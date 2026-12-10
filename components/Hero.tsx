@@ -2,7 +2,6 @@
 import React from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
-import SoundWave from './SoundWave';
 
 const Hero: React.FC = () => {
   const { scrollY } = useScroll();
@@ -12,9 +11,6 @@ const Hero: React.FC = () => {
   return (
     <section id="hero" className="min-h-screen flex flex-col justify-center px-6 md:px-12 pt-28 pb-40 relative overflow-hidden bg-transparent">
       
-      {/* Sound Wave Animation - High Intensity for Hero */}
-      <SoundWave lineCount={80} opacity={0.6} speed={0.003} />
-
       <div className="container mx-auto max-w-6xl relative z-10">
         <motion.div
           style={{ opacity, y }}

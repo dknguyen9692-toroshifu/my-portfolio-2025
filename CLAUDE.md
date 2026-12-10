@@ -29,7 +29,6 @@ There is no linter and no test framework. Verify changes with `npx tsc --noEmit`
 - **Block-based case studies.** `CaseStudyData.content` is a `ContentBlock[]` discriminated union (`text`, `image`, `list`, `testimonial`, `stats`), rendered by the `renderBlock` switch in `components/CaseStudy.tsx`. A new block type needs both a type in `types.ts` and a case in `renderBlock`. Block strings support a tiny inline markup via `formatText`: `**bold**` and `*italic*` only.
 - **Watches.** Each `Project` can carry `watches: WatchStory[]`, shown in the `WatchDrawer` (portal) inside `Projects.tsx` via the "Timepieces" button.
 - **Images** are hosted on Cloudinary; `optimizeCloudinaryUrl` in `Projects.tsx` injects `q_auto,f_auto`. Only `favicon.png` and `CNAME` live in `public/`.
-- **Global effects** in `App.tsx`: `BackgroundAnimation` and a custom cursor updated by writing to DOM refs on `mousemove` (deliberately not React state, to avoid re-renders).
 - **Styling.** Dark theme tokens (`background`, `surface`, `primary`, `secondary`, `accent`) and fonts (`font-serif` = Manrope, `font-sans` = Inter, loaded from Google Fonts in `index.html`) are defined in `tailwind.config.js`; prefer these tokens over raw colors. `vite.config.ts` splits `react-vendor` and `framer-motion` into separate chunks.
 - **Path alias:** `@/*` resolves to the repo root.
 
