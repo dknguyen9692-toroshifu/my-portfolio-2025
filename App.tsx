@@ -6,7 +6,6 @@ import About from './components/About';
 import LifeSnapshots from './components/LifeSnapshots';
 import Contact from './components/Contact';
 import BackgroundAnimation from './components/BackgroundAnimation';
-import BackgroundMusic from './components/BackgroundMusic';
 import { Project } from './types';
 
 // Lazy load CaseStudy for code splitting
@@ -72,9 +71,6 @@ function App() {
 
       {/* Global Background Animation */}
       <BackgroundAnimation />
-
-      {/* Background Music Player */}
-      <BackgroundMusic />
 
       {/* Custom Cursor Element - using refs for performance */}
       <div

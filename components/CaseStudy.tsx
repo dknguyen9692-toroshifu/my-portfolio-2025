@@ -79,7 +79,7 @@ const CaseStudy: React.FC<CaseStudyProps> = ({ project, onBack }) => {
           <motion.figure
             key={block.id}
             initial={{ opacity: 0, scale: 0.98 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
             className="mb-12 -mt-6"

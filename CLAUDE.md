@@ -45,7 +45,6 @@ npm run preview
 │   ├── LifeSnapshots.tsx # Personal gallery section
 │   ├── Contact.tsx      # Contact section
 │   ├── BackgroundAnimation.tsx # Animated background
-│   ├── BackgroundMusic.tsx     # Audio player
 │   └── SoundWave.tsx    # Sound wave visualization
 ├── public/              # Static assets
 └── tailwind.config.js   # Tailwind configuration
