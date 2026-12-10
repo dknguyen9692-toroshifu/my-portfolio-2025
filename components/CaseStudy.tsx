@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowUp, ArrowDown } from 'lucide-react';
 import { Project, ContentBlock } from '../types';
+import { icons } from '../lib/icons';
 
 interface CaseStudyProps {
   project: Project;
@@ -130,11 +131,12 @@ const CaseStudy: React.FC<CaseStudyProps> = ({ project, onBack }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {block.items.map((item, index) => {
                     if (typeof item === 'string') return null; // Cards must be objects
+                    const Icon = item.icon ? icons[item.icon] : null;
                     return (
                       <div key={index} className="bg-white/5 border border-white/10 p-6 rounded-xl hover:bg-white/10 transition-all duration-300 group">
-                        {item.icon && (
+                        {Icon && (
                           <div className="mb-4 text-white/80 group-hover:text-white transition-colors">
-                            {item.icon}
+                            <Icon size={24} />
                           </div>
                         )}
                         <h4 className="text-xl text-white font-bold mb-3">{formatText(item.label)}</h4>

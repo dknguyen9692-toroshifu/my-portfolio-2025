@@ -2,15 +2,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-
-const experiences = [
-  { role: "Principal product designer", company: "Microsoft AI", period: "Jan 2026 - Present" },
-  { role: "Staff product designer", company: "TikTok", period: "Feb 2024 - Jan 2026" },
-  { role: "Lead product designer", company: "Domino AI", period: "Mar 2023 - Feb 2024" },
-  { role: "Lead product designer", company: "Salesforce", period: "Sep 2021 - Feb 2024" },
-  { role: "Sr. product designer", company: "Oracle Cloud", period: "Aug 2017 - Sep 2021" },
-  { role: "Contract designer", company: "Microsoft", period: "Oct 2016 - June 2017" },
-];
+import { experiences } from '../data/experience';
+import { resumeUrl } from '../data/profile';
 
 const About: React.FC = () => {
   return (
@@ -75,7 +68,7 @@ const About: React.FC = () => {
 
                 <div className="mt-16">
                   <a
-                    href="https://drive.google.com/file/d/1bclHamnnNU7RgsoLQsFguTb7aA5hBz9D/view?usp=sharing"
+                    href={resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-3 px-8 py-3 border border-white/20 rounded-full text-white text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-black hover:border-transparent transition-all duration-300 group"

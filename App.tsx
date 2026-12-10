@@ -1,4 +1,5 @@
 import React, { useState, Suspense, lazy } from 'react';
+import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
@@ -45,34 +46,37 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen text-primary selection:bg-white selection:text-black relative overflow-x-hidden">
+    // Respect the OS "reduce motion" setting for every Framer Motion animation.
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen text-primary selection:bg-white selection:text-black relative overflow-x-hidden">
 
-      <Navbar onNavigate={handleNavigation} isHome={view === 'home'} />
+        <Navbar onNavigate={handleNavigation} isHome={view === 'home'} />
 
-      {view === 'home' ? (
-        <main className="relative z-10">
-          <Hero />
-          <Projects onCaseStudyClick={handleCaseStudyClick} />
-          <About />
-          <LifeSnapshots />
-        </main>
-      ) : (
-        selectedProject && (
-          <Suspense fallback={
-            <div className="min-h-screen flex items-center justify-center">
-              <div className="text-secondary">Loading...</div>
-            </div>
-          }>
-            <CaseStudy
-              project={selectedProject}
-              onBack={handleBackToHome}
-            />
-          </Suspense>
-        )
-      )}
+        {view === 'home' ? (
+          <main className="relative z-10">
+            <Hero />
+            <Projects onCaseStudyClick={handleCaseStudyClick} />
+            <About />
+            <LifeSnapshots />
+          </main>
+        ) : (
+          selectedProject && (
+            <Suspense fallback={
+              <div className="min-h-screen flex items-center justify-center">
+                <div className="text-secondary">Loading...</div>
+              </div>
+            }>
+              <CaseStudy
+                project={selectedProject}
+                onBack={handleBackToHome}
+              />
+            </Suspense>
+          )
+        )}
 
-      {view === 'home' && <Contact />}
-    </div>
+        {view === 'home' && <Contact />}
+      </div>
+    </MotionConfig>
   );
 }
 

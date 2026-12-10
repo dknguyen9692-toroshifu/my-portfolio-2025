@@ -1,15 +1,10 @@
 
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Linkedin, Instagram } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
-import { NavItem } from '../types';
-
-const navItems: NavItem[] = [
-  { label: 'Work', href: '#work' },
-  { label: 'About', href: '#about' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Contact', href: '#contact' },
-];
+import { navItems } from '../data/navigation';
+import { socials } from '../data/socials';
+import { icons } from '../lib/icons';
 
 interface NavbarProps {
   onNavigate?: (href: string) => void;
@@ -172,24 +167,21 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, isHome = true }) => {
           <div className="w-[1px] h-5 bg-white/10 mx-2"></div>
 
           <div className="flex items-center space-x-6">
-            <a 
-              href="https://www.linkedin.com/in/kylekhiemnguyen/" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="text-secondary hover:text-white transition-colors duration-300"
-              aria-label="LinkedIn"
-            >
-              <Linkedin size={20} strokeWidth={1.5} />
-            </a>
-            <a 
-              href="https://www.instagram.com/narcissistic_uncle" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="text-secondary hover:text-white transition-colors duration-300"
-              aria-label="Instagram"
-            >
-              <Instagram size={20} strokeWidth={1.5} />
-            </a>
+            {socials.map(({ platform, url, icon }) => {
+              const Icon = icons[icon];
+              return (
+                <a
+                  key={platform}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-secondary hover:text-white transition-colors duration-300"
+                  aria-label={platform}
+                >
+                  <Icon size={20} strokeWidth={1.5} />
+                </a>
+              );
+            })}
           </div>
         </nav>
 
@@ -256,22 +248,21 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, isHome = true }) => {
                   variants={itemVariants}
                   className="flex items-center space-x-8 mt-8 pt-8 border-t border-white/10 w-40 justify-center"
                 >
-                  <a 
-                    href="https://www.linkedin.com/in/kylekhiemnguyen/" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-white/50 hover:text-white transition-colors duration-300"
-                  >
-                    <Linkedin size={32} strokeWidth={1.5} />
-                  </a>
-                  <a 
-                    href="https://www.instagram.com/narcissistic_uncle" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-white/50 hover:text-white transition-colors duration-300"
-                  >
-                    <Instagram size={32} strokeWidth={1.5} />
-                  </a>
+                  {socials.map(({ platform, url, icon }) => {
+                    const Icon = icons[icon];
+                    return (
+                      <a
+                        key={platform}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-white/50 hover:text-white transition-colors duration-300"
+                        aria-label={platform}
+                      >
+                        <Icon size={32} strokeWidth={1.5} />
+                      </a>
+                    );
+                  })}
                 </motion.div>
               </motion.nav>
             </motion.div>

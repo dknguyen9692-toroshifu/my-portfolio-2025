@@ -1,4 +1,4 @@
-import React from 'react';
+import type { IconName } from './lib/icons';
 export interface WatchPhoto {
   src: string;
   caption: string;
@@ -40,7 +40,7 @@ export interface ImageBlock extends BaseBlock {
 
 export interface ListBlock extends BaseBlock {
   type: 'list';
-  items: (string | { label: string; subItems?: string[]; description?: string; icon?: React.ReactNode })[];
+  items: (string | { label: string; subItems?: string[]; description?: string; icon?: IconName })[];
   style?: 'bullet' | 'numbered' | 'cards';
   intro?: string; // Optional intro text before the list
   conclusion?: string; // Optional closing text for the list section
@@ -97,4 +97,11 @@ export interface SocialLink {
   platform: string;
   url: string;
   handle: string;
+  icon: IconName;
+}
+
+export interface Experience {
+  role: string;
+  company: string;
+  period: string;
 }

@@ -1,12 +1,8 @@
 
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { SocialLink } from '../types';
-
-const socials: SocialLink[] = [
-  { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/kylekhiemnguyen/', handle: 'linkedin.com/in/kylekhiemnguyen' },
-  { platform: 'Instagram', url: 'https://www.instagram.com/narcissistic_uncle', handle: '@narcissistic_uncle' },
-];
+import { socials } from '../data/socials';
+import { email } from '../data/profile';
 
 const Contact: React.FC = () => {
   return (
@@ -23,10 +19,10 @@ const Contact: React.FC = () => {
             </p>
             
             <a 
-              href="mailto:dknguyen.9692@gmail.com" 
+              href={`mailto:${email}`} 
               className="inline-flex items-center gap-4 text-xl md:text-3xl text-primary border-b border-white/20 pb-2 hover:border-white transition-all duration-300 group font-medium"
             >
-              dknguyen.9692@gmail.com
+              {email}
               <ArrowRight className="text-white transform group-hover:translate-x-2 transition-transform duration-300" />
             </a>
           </div>
