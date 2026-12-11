@@ -1,5 +1,5 @@
-// Family: two parents holding hands (one cradling the baby, one waving as the figure
-// comes near), a house about the figure's height, then two knee-high corgis.
+// Family: a partner cradling the baby (waving as the figure comes near, so the walker
+// completes the family), a house about the figure's height, then two knee-high corgis.
 import { near, SW, type Drawer, type Scene } from './kit.ts';
 
 function corgi({ ctx, C }: Scene, x: number, gy: number, f: number, ms: number): void {
@@ -44,24 +44,20 @@ function person(s: Scene, x: number, gy: number, k: number, arms: number[][]): v
   ctx.restore();
 }
 
-/** The two parents and the baby, left of the house. */
-function parents(s: Scene, sx: number, gy: number, o: Parameters<Drawer>[1]): void {
+/** The partner holding the baby, left of the house. */
+function partner(s: Scene, sx: number, gy: number, o: Parameters<Drawer>[1]): void {
   const { ctx, C, sim, t } = s;
-  const a = -94, b = -60, k = 0.94;
-  const hands = (a + b) / 2;
-  // Parent A waves once the figure is close; otherwise the free arm hangs.
-  const wave = near(sim, o, 40);
+  const b = -60;
+  // Waves once the figure is close; otherwise the free arm hangs.
   const sway = sim.reduce ? 0 : Math.sin(t * 7) * 3;
-  const free = wave > 0.5 ? [-10, -50 * k, -12 + sway, -66 * k] : [-6, -36, -8, -27];
-  person(s, sx + a, gy, k, [free, [hands - a, -28]]);
-  // Parent B: one hand in A's, the other arm cradling the baby against the chest.
-  person(s, sx + b, gy, 1, [[hands - b, -28], [6, -33, 21, -35]]);
+  const free = near(sim, o, 40) > 0.5 ? [-10, -50, -12 + sway, -66] : [-6, -36, -8, -27];
+  person(s, sx + b, gy, 1, [free, [6, -33, 21, -35]]);
   const rock = sim.reduce ? 0 : Math.sin(t * 2) * 0.6;
   ctx.save();
   ctx.strokeStyle = C.ink;
   ctx.lineWidth = SW / 1.2;
   ctx.beginPath();
-  // Swaddled baby lying along the forearm, head toward the parent's shoulder.
+  // Swaddled baby lying along the forearm, head toward the partner's shoulder.
   ctx.ellipse(sx + b + 17, gy - 40 + rock, 8, 4.5, -0.15, 0, Math.PI * 2);
   ctx.moveTo(sx + b + 12.5, gy - 45 + rock);
   ctx.arc(sx + b + 8, gy - 45 + rock, 4.5, 0, Math.PI * 2);
@@ -70,7 +66,7 @@ function parents(s: Scene, sx: number, gy: number, o: Parameters<Drawer>[1]): vo
 }
 
 export const drawHome: Drawer = (s, o, p) => {
-  parents(s, p.sx, p.gy, o);
+  partner(s, p.sx, p.gy, o);
   p.L([[-28, 0, -28, -42, 0, -68, 28, -42, 28, 0], [-7, 0, -7, -20, 7, -20, 7, 0]]);
   const ms = s.t * 1000;
   corgi(s, p.sx + 54, p.gy, 1, ms);
