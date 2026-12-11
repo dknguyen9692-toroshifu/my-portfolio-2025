@@ -8,7 +8,11 @@ const MARGIN = { NARROW: 20, WIDE: 64 };
 /** Below this viewport width (world px) the intro uses its small sizes. */
 const NARROW = 560;
 /** Headline sizes to try, largest first. */
-const HEAD_SIZES = [44, 40, 36, 32];
+const HEAD_SIZES = [36, 32, 28];
+/** The intro fades out once the figure is FROM px past the signpost, over OVER px (gone before the first door). */
+const FADE = { FROM: 160, OVER: 200 };
+/** The camera's leftmost position (camera.ts clamps to -40): the intro is laid out for that view. */
+const CAM_MIN = -40;
 /** Scribble: draws on after DELAY s over DRAW s, once (instant under reduced motion). */
 const SCRIBBLE = { DELAY: 0.5, DRAW: 1.8, LOOPS: 9, SAMPLES: 260 };
 
@@ -74,9 +78,13 @@ export const drawStart: Drawer = (s, o, p) => {
 
   const narrow = W < NARROW;
   const m = narrow ? MARGIN.NARROW : MARGIN.WIDE;
-  const maxW = Math.min(660, W - 2 * m);
-  const T = narrow ? 15 : 17, TL = Math.round(T * 1.5);
-  const E = narrow ? 16 : 18;
+  const maxW = Math.min(600, W - 2 * m);
+  const T = narrow ? 14 : 16, TL = Math.round(T * 1.5);
+  const E = narrow ? 15 : 16;
+
+  // Fades out as the figure walks on; the signpost stays.
+  const fade = 1 - Math.min(1, Math.max(0, (sim.fig.x - o.x - FADE.FROM) / FADE.OVER));
+  if (fade <= 0) return;
 
   // Headline: the largest size that fits in two lines (smallest size if none does).
   const toks = tokens(o.headline ?? '');
@@ -85,7 +93,7 @@ export const drawStart: Drawer = (s, o, p) => {
     ctx.font = `600 ${size}px ${FONT}`;
     if (wrap(ctx, toks, maxW).length <= 2) { H = size; break; }
   }
-  const HL = Math.round(H * 1.12);
+  const HL = Math.round(H * 1.15);
   const hFont = `600 ${H}px ${FONT}`, tFont = `400 ${T}px ${FONT}`;
   ctx.font = hFont;
   const head = wrap(ctx, toks, maxW);
@@ -94,19 +102,23 @@ export const drawStart: Drawer = (s, o, p) => {
   const gapAfter = head.map((l, i) => (i < head.length - 1 && l.some((tk) => tk.hi) ? Math.round(H * 0.35) : 0));
   const headH = (head.length - 1) * HL + gapAfter.reduce((a, b) => a + b, 0);
   ctx.font = tFont;
-  const tag = wrap(ctx, tokens(o.tagline ?? ''), Math.min(maxW, narrow ? maxW : 560));
+  const tag = wrap(ctx, tokens(o.tagline ?? ''), Math.min(maxW, narrow ? maxW : 520));
   const tagW = Math.max(0, ...tag.map((l) => width(ctx, l)));
 
-  // Center the block on the signpost, but keep it inside the viewport.
+  // Center the block on the signpost, nudged to fit the opening view (camera at its left
+  // edge). It is fixed to the line after that, so it scrolls away like everything else.
   const half = Math.max(headW, tagW) / 2;
-  const lo = m + half - p.sx, hi = W - m - half - p.sx;
+  const home = o.x - CAM_MIN;
+  const lo = m + half - home, hi = W - m - half - home;
   const cx = p.sx + (lo > hi ? 0 : Math.min(Math.max(0, lo), hi));
+  ctx.save();
+  ctx.globalAlpha = fade;
 
   // Stack bottom-up from the prompt.
   const yPrompt = p.gy - 84;
   const yTagLast = yPrompt - 34;
   const yTagFirst = yTagLast - (tag.length - 1) * TL;
-  const yHeadLast = yTagFirst - T - 28;
+  const yHeadLast = yTagFirst - T - 24;
   const yHeadFirst = yHeadLast - headH;
   const yEyebrow = yHeadFirst - H - 14;
 
@@ -143,11 +155,11 @@ export const drawStart: Drawer = (s, o, p) => {
     scribble(s, box, H, 1 - (1 - k) ** 3);
   }
 
-  ctx.globalAlpha = 0.4 + 0.6 * near(sim, o, 60);
+  ctx.globalAlpha = fade * (0.4 + 0.6 * near(sim, o, 60));
   if (o.prompt) {
     ctx.font = `400 14px ${FONT}`;
     ctx.fillStyle = C.mute;
     ctx.fillText(o.prompt, cx, yPrompt);
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
 };
