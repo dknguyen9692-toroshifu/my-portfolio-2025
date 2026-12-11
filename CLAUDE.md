@@ -16,17 +16,18 @@ Personal portfolio for khiemisme.com. On `v2` it is an Astro 7 static site (bein
 npm install
 npm run dev        # http://localhost:4321
 npm run check      # astro check: strict TypeScript + content schema validation
+npm test           # node --test: The Line's physics vs the prototype's own step() code
 npm run build      # static site in dist/ (also fails on content problems)
 npm run preview    # serve dist/
 ```
 
-There is no linter and no test framework. Verify changes with `npm run check` and `npm run build`; CI runs both.
+There is no linter. Tests use Node's built-in runner (no dependencies). `tests/line-parity.test.ts` runs the prototype's `step()` source next to `src/line/` with identical inputs and fails on any per-frame difference: if you change physics or camera on purpose, that test has to change with it. Verify changes with `npm run check`, `npm test` and `npm run build`; CI runs all three.
 
 ## Deployment
 
-- `.github/workflows/deploy.yml`: production. Runs only on pushes to `main`: check, build with `withastro/action`, deploy to GitHub Pages. `public/CNAME` (`khiemisme.com`) keeps the custom domain.
+- `.github/workflows/deploy.yml`: production. Runs only on pushes to `main`: check, test, build with `withastro/action`, deploy to GitHub Pages. `public/CNAME` (`khiemisme.com`) keeps the custom domain.
 - **Cloudflare Pages** builds `v2` (Git integration, production branch `v2`) as the hosted preview. Cloudflare sets `CF_PAGES_URL`, so preview builds use that as `site` and every page gets `noindex`. Node version comes from `.node-version`.
-- `.github/workflows/preview.yml`: runs on pushes to `v2`: check, build, upload `dist/` as the `site-preview` artifact. It never deploys to Pages; never point it at the `github-pages` environment, which would replace the live site.
+- `.github/workflows/preview.yml`: runs on pushes to `v2`: check, test, build, upload `dist/` as the `site-preview` artifact. It never deploys to Pages; never point it at the `github-pages` environment, which would replace the live site.
 
 ## Architecture
 
@@ -37,6 +38,7 @@ There is no linter and no test framework. Verify changes with `npm run check` an
 - **Routes:** `/` (The Line, plus a visually hidden ordered list of every stop for screen readers / no-JS), `/index/` (the Index), `/work/[slug]/`, `404`.
 - **Images** are on Cloudinary. Content stores canonical URLs without transforms; `src/lib/cloudinary.ts` (`cld`, `cldSrcset`) adds `f_auto,q_auto` and widths at render time.
 - **Styling:** plain CSS. Tokens (`--bg`, `--ink`, `--mute`, `--acc`, `--panel`) in `src/styles/base.css`, copied from the prototype; light/dark via `light-dark()`. Inter is self-hosted via `@fontsource/inter`.
+- **The Line** (`src/line/`, framework-free TypeScript, mounted by a `<script>` in `src/pages/index.astro`): `world.ts` (stops → layout), `physics.ts` (prototype constants in `PHYS`), `camera.ts`, `input.ts` (pure handlers + DOM wiring), `figure.ts`, `draw/*.ts` (one file per object type), `hud.ts`, `colors.ts` (reads theme colours from hidden probe elements). The page passes stops in as JSON.
 - **JavaScript budget** (brief §7): case-study pages ship no JS today (≤ 5 KB allowed); `/` ≤ 40 KB gzipped once The Line lands in `src/line/`.
 
 ## Environment

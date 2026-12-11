@@ -1,0 +1,90 @@
+// The main stick figure, ported from the prototype's drawFig(). Same 2.5px stroke as
+// the line: relaxed stance, bobbing walk with knees, breathing idle, glances around
+// after a pause, looks at nearby doors, turns through a front view, tucks in the air.
+import { dip, type Sim } from './physics.ts';
+import type { World } from './world.ts';
+import type { Palette } from './colors.ts';
+
+export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World, C: Palette, by: number, now: number): void {
+  const { fig, ink } = sim;
+  const t = now / 1000;
+  const sx = fig.x - sim.camX;
+  const gy = by + dip(sim, fig.x) - fig.y;
+  const c = fig.crouch * 7;
+  const walk = fig.ground ? Math.min(1, Math.abs(fig.vx) / 250) : 0;
+  const fs = fig.fs;
+  const fsx = Math.sign(fs || 1) * Math.max(0.3, Math.abs(fs));
+  const bob = fig.ground ? -Math.abs(Math.sin(fig.phase)) * 2.2 * walk : 0;
+  const breath = fig.ground && walk < 0.1 && !sim.reduce ? Math.sin(t * 2.2) * 0.8 : 0;
+  const lean = (fig.vx / 750) * 0.22;
+  const hip = { x: sx, y: gy - 25 + c + bob };
+  const neck = { x: sx + Math.sin(lean) * 26, y: hip.y - 26 + breath };
+
+  // where the head looks: travel direction, a nearby door, or idle glances
+  let look = fs;
+  let tilt = 0;
+  const door = world.doors.find((o) => Math.abs(o.x - fig.x) < 140);
+  if (door && walk < 0.6) { look = Math.sign(door.x - fig.x) || look; tilt = -1.5; }
+  else if (fig.idle > 3) look = Math.sin(fig.idle * 0.8) > 0 ? 1 : -1;
+
+  ctx.save();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = 1.6 + 0.9 * ink;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = 0.55 + 0.45 * ink;
+  if (ink < 0.97) ctx.setLineDash([4, 4 * (1 - ink) + 0.01]);
+  ctx.beginPath();
+  if (fig.ground) {
+    for (const s of [1, -1]) {
+      const p = fig.phase + (s === 1 ? 0 : Math.PI);
+      const th = Math.sin(p) * 0.55 * walk + s * 0.3 * (1 - walk);
+      const bend = Math.max(0, Math.cos(p)) * 0.8 * walk + c * 0.05;
+      const kx = Math.sin(th) * 13;
+      const ky = Math.cos(th) * 13;
+      const fx = kx + Math.sin(th - bend) * 13;
+      const fy = Math.min(ky + Math.cos(th - bend) * 13, gy - hip.y);
+      ctx.moveTo(hip.x, hip.y);
+      ctx.lineTo(hip.x + kx * fsx, hip.y + ky);
+      ctx.lineTo(hip.x + fx * fsx, hip.y + fy);
+    }
+  } else {
+    // tucked knees in the air
+    for (const s of [1, -1]) {
+      ctx.moveTo(hip.x, hip.y);
+      ctx.lineTo(hip.x + (9 + s * 2) * fsx, hip.y + 8);
+      ctx.lineTo(hip.x + (s * 4 - 1) * fsx, hip.y + 19);
+    }
+  }
+  ctx.moveTo(hip.x, hip.y);
+  ctx.lineTo(neck.x, neck.y);
+  for (const s of [1, -1]) {
+    const p = fig.phase + (s === 1 ? Math.PI : 0);
+    const al = fig.ground ? Math.sin(p) * 0.6 * walk + s * 0.45 * (1 - walk) : s * 0.5 + 2.3 * fsx;
+    const bendA = fig.ground ? 0.35 * walk : 0;
+    const ex = Math.sin(al) * 9;
+    const ey = Math.cos(al) * 9;
+    const hx = ex + Math.sin(al + bendA) * 9;
+    const hy = ey + Math.cos(al + bendA) * 9;
+    const flip = fig.ground ? fsx : 1;
+    ctx.moveTo(neck.x, neck.y + 4);
+    ctx.lineTo(neck.x + ex * flip, neck.y + 4 + ey);
+    ctx.lineTo(neck.x + hx * flip, neck.y + 4 + hy);
+  }
+  ctx.stroke();
+
+  const hx = neck.x + look * 1.2;
+  const hy = neck.y - 10 + tilt;
+  ctx.beginPath();
+  ctx.arc(hx, hy, 8, 0, Math.PI * 2);
+  ctx.stroke();
+  // a tiny nose tick shows which way he's looking; it disappears mid-turn (front view)
+  if (Math.abs(fs) > 0.4 || look !== fs) {
+    ctx.lineWidth = 1.4 + 0.6 * ink;
+    ctx.beginPath();
+    ctx.moveTo(hx + look * 8, hy + 1 + tilt * 0.3);
+    ctx.lineTo(hx + look * 11, hy + 2.5 + tilt * 0.3);
+    ctx.stroke();
+  }
+  ctx.restore();
+}

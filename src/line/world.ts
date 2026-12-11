@@ -1,0 +1,61 @@
+// World layout derived from the stops in src/content/line.yaml (prototype positions).
+
+export type StopType =
+  | 'start' | 'era' | 'door' | 'home' | 'float' | 'office' | 'gate'
+  | 'desk' | 'books' | 'plane' | 'end' | 'contact';
+
+/** The subset of a line.yaml stop the canvas needs. Passed in from the page as JSON. */
+export interface LineStop {
+  id: string;
+  type: StopType;
+  x: number;
+  title: string;
+  meta?: string;
+  story?: string;
+  story2?: string;
+  slug?: string;
+  soon?: boolean;
+  tagline?: string;
+  prompt?: string;
+  link?: { label: string; href: string };
+}
+
+export interface World {
+  stops: LineStop[];
+  /** World x of every door, for head turns and (milestone 4) entering. */
+  doors: LineStop[];
+  /** Leftmost / rightmost position the figure can stand. */
+  minX: number;
+  maxX: number;
+  /** Total drawn length (progress map scale, camera clamp). */
+  len: number;
+  /** The UW archway: where the line changes (milestone 5). */
+  gate: number;
+  /** "Vietnam": the end of the timeline. */
+  tlEnd: number;
+  contactX: number;
+}
+
+const MINX = 40;
+
+function xOf(stops: LineStop[], type: StopType): number {
+  const s = stops.find((o) => o.type === type);
+  if (!s) throw new Error(`The Line needs a "${type}" stop`);
+  return s.x;
+}
+
+export function createWorld(input: LineStop[]): World {
+  const stops = [...input].sort((a, b) => a.x - b.x);
+  const contactX = xOf(stops, 'contact');
+  const maxX = contactX + 80;
+  return {
+    stops,
+    doors: stops.filter((s) => s.type === 'door'),
+    minX: MINX,
+    maxX,
+    len: maxX + 140,
+    gate: xOf(stops, 'gate'),
+    tlEnd: xOf(stops, 'end'),
+    contactX,
+  };
+}
