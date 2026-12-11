@@ -17,8 +17,6 @@ import { applyZoom, enterDoor, saveReturn, standAtDoor, stepDoor, takeReturn } f
 const BASE = 0.6;
 /** Longest frame step; avoids tunnelling after a stall. */
 const MAX_DT = 0.033;
-/** "Go there" lands this far before the stop, so it's in view ahead of the figure. */
-const GO_THERE_OFFSET = 50;
 /** Narrow screens (phones in portrait) see the world at 0.8x so text and objects fit. */
 export const NARROW = { BELOW: 600, SCALE: 0.8 } as const;
 
@@ -98,15 +96,12 @@ export function mountLine(root: HTMLElement): void {
   const contact = createContactLink(el(root, '[data-line-contact]'), world);
   const announcer = createAnnouncer(el(root, '[data-line-say]'), world, data.ui, touchy);
 
-  // Index overlay: a modal <dialog>. Without JS the Index button is a plain link to /index/.
+  // Quick menu overlay: a modal <dialog>. Without JS its button is a plain link to /index/.
   const index = el<HTMLDialogElement>(root, '[data-line-index]');
   el(root, '[data-open-index]').addEventListener('click', (e) => { e.preventDefault(); index.showModal(); });
   index.addEventListener('close', () => stage.focus());
   index.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('[data-go], [data-close]');
-    if (!b) return;
-    index.close();
-    if (b.dataset.go) travel(Number(b.dataset.go) - GO_THERE_OFFSET);
+    if ((e.target as Element).closest('[data-close]')) index.close();
   });
 
   attachInput(stage, sim, world, {

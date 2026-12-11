@@ -39,7 +39,7 @@ export function tapJump(sim: Sim): void {
   sim.jbuf = PHYS.JUMP_BUFFER;
 }
 
-/** Autopilot to world x (progress map clicks, Index "Go there"). */
+/** Autopilot to world x (progress map clicks). */
 export function goTo(sim: Sim, world: World, x: number): void {
   sim.autoSpeed = PHYS.AUTOPILOT;
   sim.auto = Math.max(world.minX, Math.min(world.maxX, x));
