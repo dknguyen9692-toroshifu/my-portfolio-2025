@@ -9,6 +9,8 @@ interface Props {
   description?: string;
 }
 const { title, description } = Astro.props;
+// Anything not built for the production domain (e.g. a Cloudflare Pages preview) stays out of search results.
+const indexable = Astro.site?.hostname === 'khiemisme.com';
 ---
 <!doctype html>
 <html lang="en">
@@ -19,6 +21,7 @@ const { title, description } = Astro.props;
     {description && <meta name="description" content={description} />}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <!-- Full og:/twitter: tags and share image land in milestone 7. -->
   </head>
   <body>

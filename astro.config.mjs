@@ -2,10 +2,13 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 
-// Static site served from the custom domain root (public/CNAME).
-// PUBLIC_SITE_URL lets the preview build use its own origin for canonical/OG URLs.
+export const PRODUCTION_SITE = 'https://khiemisme.com';
+
+// Production is the custom domain root (public/CNAME). Cloudflare Pages preview
+// builds set CF_PAGES_URL automatically, so canonical URLs point at the preview
+// and Base.astro marks every page noindex. PUBLIC_SITE_URL overrides both.
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL ?? 'https://khiemisme.com',
+  site: process.env.PUBLIC_SITE_URL ?? process.env.CF_PAGES_URL ?? PRODUCTION_SITE,
   output: 'static',
   integrations: [mdx()],
 });

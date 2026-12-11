@@ -25,6 +25,7 @@ There is no linter and no test framework. Verify changes with `npm run check` an
 ## Deployment
 
 - `.github/workflows/deploy.yml`: production. Runs only on pushes to `main`: check, build with `withastro/action`, deploy to GitHub Pages. `public/CNAME` (`khiemisme.com`) keeps the custom domain.
+- **Cloudflare Pages** builds `v2` (Git integration, production branch `v2`) as the hosted preview. Cloudflare sets `CF_PAGES_URL`, so preview builds use that as `site` and every page gets `noindex`. Node version comes from `.node-version`.
 - `.github/workflows/preview.yml`: runs on pushes to `v2`: check, build, upload `dist/` as the `site-preview` artifact. It never deploys to Pages; never point it at the `github-pages` environment, which would replace the live site.
 
 ## Architecture
