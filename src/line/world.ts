@@ -24,6 +24,8 @@ export interface World {
   stops: LineStop[];
   /** World x of every door, for head turns and (milestone 4) entering. */
   doors: LineStop[];
+  /** Hidden moments, found by jumping into them. */
+  floats: LineStop[];
   /** Leftmost / rightmost position the figure can stand. */
   minX: number;
   maxX: number;
@@ -37,6 +39,13 @@ export interface World {
 }
 
 const MINX = 40;
+/** How close (px) the figure must be to a door to enter it. */
+export const DOOR_REACH = 34;
+
+/** The door the figure is standing at, if any. */
+export function doorAt(world: World, x: number): LineStop | undefined {
+  return world.doors.find((d) => Math.abs(d.x - x) < DOOR_REACH);
+}
 
 function xOf(stops: LineStop[], type: StopType): number {
   const s = stops.find((o) => o.type === type);
@@ -51,6 +60,7 @@ export function createWorld(input: LineStop[]): World {
   return {
     stops,
     doors: stops.filter((s) => s.type === 'door'),
+    floats: stops.filter((s) => s.type === 'float'),
     minX: MINX,
     maxX,
     len: maxX + 140,

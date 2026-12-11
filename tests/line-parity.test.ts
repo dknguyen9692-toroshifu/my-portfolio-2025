@@ -14,6 +14,7 @@ const W = 1280;
 const STOPS: LineStop[] = [
   { id: 'start', type: 'start', x: 240, title: 'Hi' },
   { id: 'tiktok', type: 'door', x: 1640, title: 'TikTok', slug: 'tiktok' },
+  { id: 'married', type: 'float', x: 2470, title: 'Got married', meta: '2022' },
   { id: 'uw', type: 'gate', x: 3720, title: 'UW' },
   { id: 'vn', type: 'end', x: 5340, title: 'Vietnam' },
   { id: 'contact', type: 'contact', x: 5780, title: 'Contact' },
@@ -33,7 +34,8 @@ function prototype(random: () => number) {
   const world = createWorld(STOPS);
   const body = `
     const W = ${W}, H = 800, MINX = ${world.minX}, MAXX = ${world.maxX}, LEN = ${world.len}, GATE = ${world.gate};
-    const reduce = false, WORLD = [], me = { style: {} };
+    const reduce = false, me = { style: {} };
+    const WORLD = ${JSON.stringify(world.floats.map((f) => ({ t: 'float', x: f.x, id: f.id, found: false })))};
     const fig = {fs:1, idle:0, x:70, vx:0, y:0, vy:0, face:1, phase:0, crouch:0, ground:true};
     const keys = {};
     let camX = 0, flex = 0, flexV = 0, wheelV = 0, jumpT = -1, auto = 190, autoSpeed = 130;
@@ -51,15 +53,18 @@ function prototype(random: () => number) {
       swipe(d) { auto = null; wheelV = Math.max(-900, Math.min(900, wheelV + d * 14)); },
       goTo(x) { autoSpeed = 700; auto = Math.max(MINX, Math.min(MAXX, x)); },
       setShift(v) { keys.shift = v; },
+      place(x) { fig.x = x; auto = null; },
       state: () => ({ ...fig, camX, camY, lead, flex, flexV, wheelV, jumpT, jbuf, auto,
-        dust: dust.map(d => ({ ...d })) }),
+        dust: dust.map(d => ({ ...d })), found: WORLD.filter(o => o.found).map(o => o.id).join() }),
     };`;
   return new Function('rand', body)(random);
 }
 
 type Action =
   | ['down', string, boolean?] | ['up', string] | ['shift', boolean]
-  | ['wheel', number, number] | ['swipe', number] | ['goto', number];
+  | ['wheel', number, number] | ['swipe', number] | ['goto', number]
+  /** Test-only: stand the figure at x (no input path does this). */
+  | ['place', number];
 
 /** Run a scenario: [frame index, action] pairs, with a fixed varied dt sequence. */
 function run(frames: number, script: [number, Action][]) {
@@ -79,6 +84,7 @@ function run(frames: number, script: [number, Action][]) {
         case 'wheel': proto.wheel(a[1], a[2]); wheel(sim, a[1], a[2]); break;
         case 'swipe': proto.swipe(a[1]); swipe(sim, a[1]); break;
         case 'goto': proto.goTo(a[1]); goTo(sim, world, a[1]); break;
+        case 'place': proto.place(a[1]); sim.fig.x = a[1]; sim.auto = null; break;
       }
     }
     const dt = dts[f % dts.length];
@@ -88,6 +94,7 @@ function run(frames: number, script: [number, Action][]) {
     const m = {
       ...sim.fig, camX: sim.camX, camY: sim.camY, lead: sim.lead, flex: sim.flex, flexV: sim.flexV,
       wheelV: sim.wheelV, jumpT: sim.jumpT, jbuf: sim.jbuf, auto: sim.auto, dust: sim.dust,
+      found: [...sim.found].join(),
     };
     for (const k of Object.keys(p)) {
       if (k === 'dust') continue;
@@ -119,7 +126,8 @@ test('run with Shift kicks up footstep dust', () => {
 
 test('full jump, short hop, buffered jump on landing', () => {
   run(400, [
-    [20, ['down', ' ']], [21, ['up', ' ']],            // tap: short hop
+    [20, ['down', ' ']], [21, ['up', ' ']],            // tap released during the crouch: full jump
+    [70, ['down', ' ']], [74, ['up', ' ']],            // released just after take-off: short hop
     [100, ['down', ' ']], [160, ['up', ' ']],          // hold: full jump
     [160, ['down', ' ']], [161, ['down', ' ', true]],  // pressed in the air: buffered, repeat ignored
     [170, ['up', ' ']],
@@ -139,4 +147,15 @@ test('autopilot travel and the left edge', () => {
   const s = run(500, [[0, ['goto', 3000]], [260, ['goto', -500]]]);
   const { minX } = createWorld(STOPS);
   assert.ok(s.fig.x >= minX && s.fig.x < minX + 60, `stops at the left edge (x=${s.fig.x})`);
+});
+
+test('jumping into a float finds it; walking under it does not', () => {
+  const s1 = run(260, [[0, ['goto', 2600]]]);
+  assert.equal(s1.found.size, 0, 'walking past');
+  const s2 = run(120, [[0, ['place', 2460]], [20, ['down', ' ']], [60, ['up', ' ']]]);
+  assert.ok(s2.found.has('married'), 'found by jumping');
+  // Released just after take-off (the 0.07 s crouch ends at frame 23 here). A release
+  // during the crouch itself still gives a full jump, as in the prototype.
+  const s3 = run(120, [[0, ['place', 2460]], [20, ['down', ' ']], [24, ['up', ' ']]]);
+  assert.equal(s3.found.size, 0, 'a short hop is not high enough');
 });

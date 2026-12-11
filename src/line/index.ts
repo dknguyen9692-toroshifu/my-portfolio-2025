@@ -1,18 +1,27 @@
-// Mounts The Line on `/`. Framework-free: the page passes the stops as JSON and
-// this owns the canvas, the loop and input. Milestone 2: line, figure, physics.
+// Mounts The Line on `/`. Framework-free: the page passes the stops and UI copy as
+// JSON and this owns the canvas, the loop, input and the HUD.
 import { createWorld, type LineStop } from './world.ts';
 import { createSim, step, stepFlex } from './physics.ts';
-import { attachInput } from './input.ts';
+import { attachInput, goTo } from './input.ts';
 import { watchPalette } from './colors.ts';
 import { drawLine } from './draw/line.ts';
 import { drawDust } from './draw/dust.ts';
+import { drawObjects } from './draw/objects.ts';
+import type { Scene, UiCopy } from './draw/kit.ts';
 import { drawFigure } from './figure.ts';
-import { createHint } from './hud.ts';
+import { createContactLink, createHint, createMap } from './hud.ts';
 
 /** The line sits at 60% of the stage height (prototype baseY). */
 const BASE = 0.6;
 /** Longest frame step; avoids tunnelling after a stall. */
 const MAX_DT = 0.033;
+/** "Go there" lands this far before the stop, so it's in view ahead of the figure. */
+const GO_THERE_OFFSET = 50;
+
+export interface LineData {
+  stops: LineStop[];
+  ui: UiCopy;
+}
 
 function el<T extends HTMLElement>(root: ParentNode, sel: string): T {
   const e = root.querySelector<T>(sel);
@@ -24,10 +33,10 @@ export function mountLine(root: HTMLElement): void {
   const stage = el<HTMLElement>(root, '[data-line-stage]');
   const cv = el<HTMLCanvasElement>(stage, 'canvas');
   const ctx = cv.getContext('2d');
-  if (!ctx) return; // no canvas: the hidden stop list remains
+  if (!ctx) return; // no canvas: the hidden stop list and the Index remain
 
-  const stops = JSON.parse(el(root, '[data-line-stops]').textContent ?? '[]') as LineStop[];
-  const world = createWorld(stops);
+  const data = JSON.parse(el(root, '[data-line-data]').textContent ?? '{}') as LineData;
+  const world = createWorld(data.stops);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touchy = matchMedia('(pointer: coarse)').matches;
 
@@ -55,8 +64,29 @@ export function mountLine(root: HTMLElement): void {
     focus: hintEl.dataset.focus ?? '',
   }, touchy);
 
-  attachInput(stage, sim, { poke: hint.poke, busy: () => sim.mode !== 'walk' });
+  const travel = (x: number) => { hint.poke(); goTo(sim, world, x); stage.focus(); };
+  const map = createMap(el(root, '[data-line-map]'), world, travel);
+  const contact = createContactLink(el(root, '[data-line-contact]'), world);
 
+  // Index overlay: a modal <dialog>. Without JS the Index button is a plain link to /index/.
+  const index = el<HTMLDialogElement>(root, '[data-line-index]');
+  el(root, '[data-open-index]').addEventListener('click', (e) => { e.preventDefault(); index.showModal(); });
+  index.addEventListener('close', () => stage.focus());
+  index.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-go], [data-close]');
+    if (!b) return;
+    index.close();
+    if (b.dataset.go) travel(Number(b.dataset.go) - GO_THERE_OFFSET);
+  });
+
+  attachInput(stage, sim, world, {
+    poke: hint.poke,
+    busy: () => sim.mode !== 'walk' || index.open,
+    // Milestone 4 replaces this with the doorway zoom, View Transition and return-to-spot.
+    enter: (door) => { location.assign(`/work/${door.slug}/`); },
+  });
+
+  const scene: Scene = { ctx, C, sim, world, W, t: 0, dt: 0, touchy, ui: data.ui };
   let last = performance.now();
   let raf = 0;
   const frame = (now: number) => {
@@ -65,12 +95,16 @@ export function mountLine(root: HTMLElement): void {
     if (sim.mode === 'walk') step(sim, world, dt, W);
     else stepFlex(sim, dt);
     hint.update(dt, sim);
+    map.update(sim);
 
     const by = H * BASE;
+    contact.update(sim, W, by);
+    scene.W = W; scene.t = now / 1000; scene.dt = dt;
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.translate(0, sim.camY);
     drawLine(ctx, sim, world, C, W, by);
+    drawObjects(scene, by);
     drawFigure(ctx, sim, world, C, by, now);
     drawDust(ctx, sim, C, by);
     ctx.restore();

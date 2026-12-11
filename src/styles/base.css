@@ -21,7 +21,7 @@ button, .btn {
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .meta { font-size: 14px; color: var(--mute); }
 .col { max-width: 680px; margin: 0 auto; padding: clamp(32px, 7vw, 88px) 20px; }
-.col h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.02em; margin: 8px 0 16px; text-wrap: balance; }
+.col h1, .col .h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.02em; margin: 8px 0 16px; text-wrap: balance; }
 .col p { max-width: 62ch; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -30,3 +30,12 @@ button, .btn {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The Index (page and overlay on `/`). */
+.idx-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.idx-head :is(h1, h2) { margin: 0; }
+.idx section > :is(h2, h3) { font-size: 14px; font-weight: 500; color: var(--mute); margin: 32px 0 8px; }
+.idx ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+.idx li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+.idx li small { display: block; font-size: 13px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }

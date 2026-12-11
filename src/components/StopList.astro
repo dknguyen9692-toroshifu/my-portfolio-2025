@@ -1,25 +1,33 @@
 ---
-// Every stop in order, as plain HTML. Used by the hidden nav on `/` (screen readers, no-JS)
-// and by the Index page.
+// Every stop in order, as plain HTML. Used by the hidden nav on `/` (screen readers, no-JS),
+// the Index page, and the Index overlay on `/` (with "Go there" buttons).
 import { getStops, INDEX_GROUPS } from '../lib/content';
 
 interface Props {
   grouped?: boolean;
+  /** Add "Go there" buttons (the overlay on `/`; needs The Line's script). */
+  goto?: boolean;
+  /** Group heading level: 2 on the Index page, 3 inside the overlay. */
+  level?: 2 | 3;
 }
-const { grouped = false } = Astro.props;
+const { grouped = false, goto = false, level = 2 } = Astro.props;
+const H = `h${level}`;
 const stops = await getStops();
 const label = (s: (typeof stops)[number]) => [s.title, s.meta].filter(Boolean).join(' · ');
 ---
 {grouped ? (
   INDEX_GROUPS.map((g) => (
     <section>
-      <h2>{g.heading}</h2>
+      <H>{g.heading}</H>
       <ul>
         {stops.filter((s) => g.types.includes(s.type)).map((s) => (
           <li>
             <span>{s.title}{s.meta && <small class="meta">{s.meta}</small>}</span>
-            {s.type === 'door' && <a class="btn" href={`/work/${s.slug}/`}>Open</a>}
-            {s.type === 'contact' && s.link && <a class="btn" href={s.link.href} target="_blank" rel="noopener">{s.link.label}</a>}
+            <span class="row">
+              {s.type === 'door' && <a class="btn" href={`/work/${s.slug}/`}>Open</a>}
+              {s.type === 'contact' && s.link && <a class="btn" href={s.link.href} target="_blank" rel="noopener">{s.link.label}</a>}
+              {goto && <button type="button" data-go={s.x}>Go there</button>}
+            </span>
           </li>
         ))}
       </ul>

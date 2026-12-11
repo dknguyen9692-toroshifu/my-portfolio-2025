@@ -1,0 +1,90 @@
+// Shared drawing kit (BUILD_BRIEF.md §4 "Drawing system" + "Text system").
+// One 2px stroke, round caps, no fills; title + meta below the line; story above
+// the object, fading in on approach.
+import type { Sim } from '../physics.ts';
+import type { LineStop, World } from '../world.ts';
+import type { Palette } from '../colors.ts';
+
+export const SW = 2;
+export const FONT = 'Inter, system-ui, sans-serif';
+/** Objects further than this outside the viewport are skipped. */
+export const CULL = 260;
+
+/** UI labels drawn on the canvas. Passed in from the page with the stops. */
+export interface UiCopy {
+  enter: string;
+  tapEnter: string;
+  jump: string;
+  tapJump: string;
+}
+
+export interface Scene {
+  ctx: CanvasRenderingContext2D;
+  C: Palette;
+  sim: Sim;
+  world: World;
+  W: number;
+  /** Seconds, for idle motions. */
+  t: number;
+  dt: number;
+  touchy: boolean;
+  ui: UiCopy;
+}
+
+/** 0..1 closeness of the figure to o: 1 within r px, fading to 0 over the next 140 px. */
+export function near(sim: Sim, o: LineStop, r: number): number {
+  return Math.max(0, Math.min(1, 1 - (Math.abs(o.x - sim.fig.x) - r) / 140));
+}
+
+export function text(
+  ctx: CanvasRenderingContext2D, s: string, x: number, y: number,
+  size: number, col: string, weight = 400, align: CanvasTextAlign = 'center',
+): void {
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  ctx.fillStyle = col;
+  ctx.textAlign = align;
+  ctx.fillText(s, x, y);
+}
+
+/** Drawing helpers in object space: (0, 0) is where the object meets the line. */
+export function pen(s: Scene, sx: number, gy: number) {
+  const { ctx, C } = s;
+  const p = {
+    sx,
+    gy,
+    /** Polylines: each segment is [x0, y0, x1, y1, …]. */
+    L(segs: number[][]) {
+      ctx.beginPath();
+      for (const seg of segs) {
+        ctx.moveTo(sx + seg[0], gy + seg[1]);
+        for (let i = 2; i < seg.length; i += 2) ctx.lineTo(sx + seg[i], gy + seg[i + 1]);
+      }
+      ctx.stroke();
+    },
+    R(x: number, y: number, w: number, h: number) { ctx.strokeRect(sx + x, gy + y, w, h); },
+    circle(x: number, y: number, r: number) {
+      ctx.beginPath(); ctx.arc(sx + x, gy + y, r, 0, Math.PI * 2); ctx.stroke();
+    },
+    text(str: string, x: number, y: number, size: number, col: string, weight = 400) {
+      text(ctx, str, sx + x, gy + y, size, col, weight);
+    },
+    /** (1) title and (2) meta, always, below the line. */
+    below(title: string, meta?: string) {
+      p.text(title, 0, 30, 14, C.ink, 600);
+      if (meta) p.text(meta, 0, 48, 13, C.mute);
+    },
+    /** (3) story, above the object, top px up; a = approach fade. */
+    story(top: number, a: number, l1?: string, l2?: string) {
+      if (a <= 0 || !l1) return;
+      ctx.globalAlpha = a;
+      const y = -top - 18 - (1 - a) * 6;
+      if (l2) { p.text(l1, 0, y - 20, 14, C.ink, 500); p.text(l2, 0, y, 13, C.mute); }
+      else p.text(l1, 0, y, 14, C.ink, 500);
+      ctx.globalAlpha = 1;
+    },
+  };
+  return p;
+}
+
+export type Pen = ReturnType<typeof pen>;
+export type Drawer = (s: Scene, o: LineStop, p: Pen) => void;

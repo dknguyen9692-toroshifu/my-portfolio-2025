@@ -1,9 +1,10 @@
 // Input: keyboard, wheel/trackpad, touch, autopilot. Pure handlers mutate the Sim
 // (used directly by tests); attachInput wires them to the DOM.
 import { PHYS, type Sim } from './physics.ts';
-import type { World } from './world.ts';
+import { doorAt, type LineStop, type World } from './world.ts';
 
 const WALK_KEYS = ['arrowleft', 'arrowright', 'a', 'd'];
+const ENTER_KEYS = ['arrowup', 'enter', 'w'];
 const clampWheel = (v: number) => Math.max(-PHYS.WHEEL_MAX, Math.min(PHYS.WHEEL_MAX, v));
 
 /** Returns true if the key was consumed (caller should preventDefault). */
@@ -49,13 +50,15 @@ export interface InputHooks {
   poke(): void;
   /** True while an overlay or a door transition owns the input. */
   busy(): boolean;
+  /** Enter a door (↑ / W / Enter at a door, or a tap next to one). */
+  enter(door: LineStop): void;
 }
 
 /** Elements that keep their own keyboard behaviour (Space/Enter activate them). */
 const isControl = (t: EventTarget | null) =>
   t instanceof Element && !!t.closest('a, button, input, select, textarea, [contenteditable]');
 
-export function attachInput(stage: HTMLElement, sim: Sim, hooks: InputHooks): () => void {
+export function attachInput(stage: HTMLElement, sim: Sim, world: World, hooks: InputHooks): () => void {
   const ac = new AbortController();
   const { signal } = ac;
   const passive = { passive: true, signal };
@@ -64,6 +67,11 @@ export function attachInput(stage: HTMLElement, sim: Sim, hooks: InputHooks): ()
   addEventListener('keydown', (e) => {
     if (hooks.busy() || isControl(e.target)) return;
     hooks.poke();
+    if (ENTER_KEYS.includes(e.key.toLowerCase())) {
+      const door = doorAt(world, sim.fig.x);
+      if (door) { e.preventDefault(); hooks.enter(door); }
+      return;
+    }
     if (keyDown(sim, e.key, e.repeat, e.shiftKey)) e.preventDefault();
   }, { signal });
   addEventListener('keyup', (e) => keyUp(sim, e.key, e.shiftKey), { signal });
@@ -99,8 +107,10 @@ export function attachInput(stage: HTMLElement, sim: Sim, hooks: InputHooks): ()
     e.preventDefault();
   }, active);
   stage.addEventListener('touchend', () => {
-    // Milestone 4: a tap next to a door enters it instead.
-    if (!moved && !hooks.busy()) tapJump(sim);
+    if (!moved && !hooks.busy()) {
+      const door = doorAt(world, sim.fig.x);
+      if (door) hooks.enter(door); else tapJump(sim);
+    }
     tX = tY = null;
   }, passive);
 

@@ -2,24 +2,42 @@
 import Base from '../layouts/Base.astro';
 import StopList from '../components/StopList.astro';
 import { getStops } from '../lib/content';
-import type { LineStop } from '../line/world.ts';
+import { createWorld, type LineStop, type StopType } from '../line/world.ts';
+import type { LineData } from '../line/index.ts';
 
-// Only what the canvas draws; case-study bodies stay on their own pages.
 const stops: LineStop[] = await getStops();
+const world = createWorld(stops);
+const contact = stops.find((s) => s.type === 'contact');
+
+// Labels the canvas draws (stop copy itself lives in src/content/line.yaml).
+const data: LineData = {
+  stops,
+  ui: { enter: '↑  Enter', tapEnter: 'Tap to enter', jump: 'Press space to jump', tapJump: 'Tap to jump' },
+};
+
+// Progress map markers: doors = orange squares, chapters = ticks, personal = circles.
+const CHAPTERS: StopType[] = ['era', 'gate', 'desk', 'books', 'office'];
+const PLAIN: StopType[] = ['start', 'end', 'contact'];
+const marker = (t: StopType) => (t === 'door' ? 'door' : CHAPTERS.includes(t) ? 'era' : PLAIN.includes(t) ? '' : 'personal');
+const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
 ---
 <Base title="Khiem Nguyen · The Line" description="A career you can walk: product design from Microsoft AI back to Vietnam.">
   <div class="line-app" data-line>
     <header class="top">
       <span class="name">Khiem</span>
-      <!-- Milestone 3: progress map. -->
-      <a class="btn" href="/index/">Index</a>
+      <div class="map" data-line-map role="group" aria-label="Progress map. Click to travel along the line.">
+        <div class="track"></div>
+        {stops.map((s) => <i class={marker(s.type)} style={`left:${pct(s.x)}`} title={s.title}></i>)}
+        <i class="me" data-me style={`left:${pct(70)}`}></i>
+      </div>
+      <a class="btn" href="/index/" data-open-index>Index</a>
     </header>
     <main
       class="stage"
       data-line-stage
       tabindex="0"
       role="application"
-      aria-label="The career line. Use the arrow keys to walk, Shift to run and Space to jump, or scroll."
+      aria-label="The career line. Use the arrow keys to walk, Shift to run, Space to jump and the up arrow to enter a project, or scroll."
     >
       <canvas aria-hidden="true"></canvas>
       <div
@@ -28,15 +46,29 @@ const stops: LineStop[] = await getStops();
         data-touch="<b>Swipe</b> to walk · <b>Tap</b> to jump or enter"
         data-focus="<b>Click anywhere</b>, then use <b>← →</b> to walk · or just scroll"
       ><b>← →</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>↑</b> enter · or scroll</div>
+      {contact?.link && (
+        <a class="li" data-line-contact href={contact.link.href} target="_blank" rel="noopener" tabindex="-1">{contact.link.label}</a>
+      )}
       <noscript><p class="meta fallback">The Line needs JavaScript. Every stop is in the <a href="/index/">Index</a>.</p></noscript>
     </main>
     <nav class="sr-only" aria-label="Every stop on the line, in order">
       <StopList />
     </nav>
+
+    <dialog class="overlay" data-line-index aria-labelledby="index-title">
+      <div class="col idx">
+        <div class="idx-head">
+          <h2 class="h1" id="index-title">Index</h2>
+          <button type="button" data-close autofocus>Walk the line instead</button>
+        </div>
+        <StopList grouped goto level={3} />
+      </div>
+    </dialog>
+
     <span data-probe="ink" hidden style="color: var(--ink)"></span>
     <span data-probe="mute" hidden style="color: var(--mute)"></span>
     <span data-probe="bg" hidden style="color: var(--bg)"></span>
-    <script type="application/json" data-line-stops set:html={JSON.stringify(stops)} />
+    <script type="application/json" data-line-data set:html={JSON.stringify(data)} />
   </div>
 </Base>
 
@@ -50,13 +82,34 @@ const stops: LineStop[] = await getStops();
   :global(html), :global(body) { height: 100%; }
   :global(body) { overflow: hidden; }
   .line-app { height: 100%; display: flex; flex-direction: column; }
-  .top { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 14px max(4vw, 16px); }
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 14px max(4vw, 16px); }
   .name { font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+
+  .map { position: relative; height: 28px; cursor: pointer; }
+  .map .track { position: absolute; left: 0; right: 0; top: 13px; height: 1px; background: var(--ink); opacity: 0.35; }
+  .map i { position: absolute; top: 9px; width: 9px; height: 9px; margin-left: -4.5px; border: 1.5px solid var(--ink); background: var(--bg); }
+  .map i.door { border-color: var(--acc); }
+  .map i.era { width: 1.5px; height: 12px; top: 7px; margin-left: 0; border: 0; background: var(--ink); }
+  .map i.personal { border-radius: 50%; }
+  .map i.me { border-radius: 50%; background: var(--acc); border-color: var(--acc); transition: left 0.08s linear; }
+  @media (max-width: 600px) {
+    .top { grid-template-columns: 1fr auto; }
+    .map { grid-column: 1 / -1; grid-row: 2; }
+  }
+
   .stage { position: relative; flex: 1; outline: none; touch-action: none; }
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 13px; color: var(--mute); pointer-events: none; }
   .hint :global(b) { font-weight: 500; color: var(--ink); }
   .hint:global(.pulse) { animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { color: var(--acc); transform: translateY(-3px); } }
+  .li { position: absolute; transform: translateX(-50%); opacity: 0; pointer-events: none; color: var(--ink); text-decoration: none; border: 1px solid currentColor; border-radius: 999px; padding: 9px 18px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .li:hover, .li:focus-visible { color: var(--acc); outline: none; }
+  .li:global(.on) { pointer-events: auto; }
   .fallback { text-align: center; margin-top: 30vh; }
+
+  .overlay { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); overflow: auto; }
+  .overlay[open] { animation: fade 0.35s ease; }
+  .overlay::backdrop { background: var(--bg); }
+  @keyframes fade { from { opacity: 0; } }
 </style>

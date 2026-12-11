@@ -25,6 +25,9 @@ export const PHYS = {
   RUN_DUST_SPEED: 380,
 } as const;
 
+/** A float is found when the figure is this high and this close (px). */
+export const FLOAT_REACH = { y: 45, x: 28 } as const;
+
 export interface Figure {
   x: number;
   y: number;
@@ -78,6 +81,9 @@ export interface Sim {
   /** Figure ink: 1 in the design era, 0 past the archway (milestone 5). */
   ink: number;
   mode: Mode;
+  /** Floats found by jumping into them, and their caption fade (0..1). */
+  found: Set<string>;
+  seen: Map<string, number>;
   reduce: boolean;
   random: () => number;
 }
@@ -105,6 +111,8 @@ export function createSim(opts: { reduce: boolean; viewWidth: number; random?: (
     camY: 0,
     ink: 1,
     mode: 'walk',
+    found: new Set(),
+    seen: new Map(),
     reduce,
     random: opts.random ?? Math.random,
   };
@@ -192,5 +200,8 @@ export function step(sim: Sim, world: World, dt: number, W: number): void {
   fig.crouch *= Math.pow(0.0005, dt);
   stepFlex(sim, dt);
   updateCamera(sim, world, dt, W);
-  // Milestone 3: hidden "float" moments found by jumping. Milestone 5: archway crossing.
+  for (const o of world.floats) {
+    if (!sim.found.has(o.id) && fig.y > FLOAT_REACH.y && Math.abs(o.x - fig.x) < FLOAT_REACH.x) sim.found.add(o.id);
+  }
+  // Milestone 5: archway crossing.
 }
