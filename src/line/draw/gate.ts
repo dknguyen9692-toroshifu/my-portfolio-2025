@@ -1,6 +1,6 @@
-// The UW gateway (graduate school): a collegiate Gothic gate with two spired towers, the one
+// The UW gateway (graduate school): a pointed arch between two spired towers, the one
 // place the line changes. On every crossing it flashes orange and an orange ring expands out
-// of it (fading over 1.2 s). Beside it, a UX whiteboard: sticky notes mapped to a wireframe.
+// of it (fading over 1.2 s). Beside it, a UX whiteboard: sticky notes and a wireframe.
 import { near, type Drawer, type Scene } from './kit.ts';
 
 const FLASH = 1.2;
@@ -19,25 +19,18 @@ function gateway(ctx: CanvasRenderingContext2D, sx: number, gy: number): void {
   ctx.quadraticCurveTo(X(-OPEN.HALF), Y(OPEN.APEX + 12), X(0), Y(OPEN.APEX));
   ctx.quadraticCurveTo(X(OPEN.HALF), Y(OPEN.APEX + 12), X(OPEN.HALF), Y(OPEN.SPRING));
   ctx.lineTo(X(OPEN.HALF), Y(0));
-  // wall above the opening, and an outer arch line for the stone's depth
+  // wall across the top
   ctx.moveTo(X(-TOWER.IN), Y(WALL_TOP)); ctx.lineTo(X(TOWER.IN), Y(WALL_TOP));
-  ctx.moveTo(X(-OPEN.HALF), Y(OPEN.SPRING)); ctx.lineTo(X(-TOWER.IN + 2), Y(OPEN.SPRING));
-  ctx.quadraticCurveTo(X(-TOWER.IN + 2), Y(OPEN.APEX + 6), X(0), Y(WALL_TOP + 2));
-  ctx.quadraticCurveTo(X(TOWER.IN - 2), Y(OPEN.APEX + 6), X(TOWER.IN - 2), Y(OPEN.SPRING));
-  ctx.lineTo(X(OPEN.HALF), Y(OPEN.SPRING));
-  // towers: walls, spires, window slits, a stone course
+  // towers with spires
   for (const s of [-1, 1]) {
     const inX = s * TOWER.IN, outX = s * TOWER.OUT, mid = s * (TOWER.IN + TOWER.OUT) / 2;
     ctx.moveTo(X(outX), Y(0)); ctx.lineTo(X(outX), Y(TOWER.TOP)); ctx.lineTo(X(inX), Y(TOWER.TOP)); ctx.lineTo(X(inX), Y(0));
     ctx.moveTo(X(outX), Y(TOWER.TOP)); ctx.lineTo(X(mid), Y(TOWER.SPIRE)); ctx.lineTo(X(inX), Y(TOWER.TOP));
-    ctx.moveTo(X(mid), Y(-72)); ctx.lineTo(X(mid), Y(-62));
-    ctx.moveTo(X(mid), Y(-40)); ctx.lineTo(X(mid), Y(-30));
-    ctx.moveTo(X(outX), Y(-16)); ctx.lineTo(X(inX), Y(-16));
   }
   ctx.stroke();
 }
 
-/** A UX whiteboard on an easel: sticky notes (accent) with arrows to a phone wireframe. */
+/** A UX whiteboard on an easel: two sticky notes (accent) and an arrow to a phone wireframe. */
 function whiteboard({ ctx, C }: Scene, x: number, gy: number): void {
   const X = (dx: number) => x + dx;
   const Y = (dy: number) => gy + dy;
@@ -46,19 +39,14 @@ function whiteboard({ ctx, C }: Scene, x: number, gy: number): void {
   ctx.rect(X(-24), Y(-66), 48, 34);
   ctx.moveTo(X(-16), Y(-32)); ctx.lineTo(X(-22), Y(0));
   ctx.moveTo(X(16), Y(-32)); ctx.lineTo(X(22), Y(0));
-  ctx.moveTo(X(0), Y(-32)); ctx.lineTo(X(0), Y(-6));
-  // wireframe: a phone with a header bar and two rows
+  // phone wireframe, and an arrow to it from the notes
   ctx.rect(X(8), Y(-62), 11, 26);
-  ctx.moveTo(X(10), Y(-57)); ctx.lineTo(X(17), Y(-57));
-  ctx.moveTo(X(10), Y(-51)); ctx.lineTo(X(15), Y(-51));
-  ctx.moveTo(X(10), Y(-46)); ctx.lineTo(X(16), Y(-46));
-  // arrows from the notes to the wireframe
-  ctx.moveTo(X(-6), Y(-57)); ctx.lineTo(X(5), Y(-55)); ctx.lineTo(X(2), Y(-57.5));
-  ctx.moveTo(X(-6), Y(-43)); ctx.lineTo(X(5), Y(-46)); ctx.lineTo(X(2), Y(-43.5));
+  ctx.moveTo(X(-5), Y(-49)); ctx.lineTo(X(4), Y(-49)); ctx.lineTo(X(1), Y(-52));
+  ctx.moveTo(X(4), Y(-49)); ctx.lineTo(X(1), Y(-46));
   ctx.stroke();
   ctx.strokeStyle = C.acc;
   ctx.beginPath();
-  for (const [nx, ny] of [[-20, -62], [-12, -62], [-20, -50], [-12, -48]]) ctx.rect(X(nx), Y(ny), 6, 6);
+  for (const [nx, ny] of [[-18, -58], [-16, -46]]) ctx.rect(X(nx), Y(ny), 8, 8);
   ctx.stroke();
   ctx.restore();
 }
