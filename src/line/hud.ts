@@ -1,7 +1,7 @@
 // HUD: controls hint (focus prompt + idle pulse), progress map, and the contact link
 // (a real DOM link that rides along with the canvas drawing).
 import { dip, type Sim } from './physics.ts';
-import type { LineStop, World } from './world.ts';
+import { plain, type LineStop, type World } from './world.ts';
 import { CULL, near, type UiCopy } from './draw/kit.ts';
 
 export interface HintCopy {
@@ -94,7 +94,7 @@ export function createAnnouncer(el: HTMLElement, world: World, ui: UiCopy, touch
         ? `${ui.sayFound} ${[o.title, o.meta].filter(Boolean).join(' · ')}`
         : touchy ? ui.sayFloatTouch : ui.sayFloat;
     }
-    const parts = [o.title, o.tagline, o.meta, o.story, o.story2, o.prompt];
+    const parts = [o.title, plain(o.headline), o.tagline, o.meta, o.story, o.story2, o.prompt];
     if (o.type === 'door') parts.push(touchy ? ui.sayDoorTouch : ui.sayDoor);
     return parts.filter(Boolean).map((p) => (/[.!?…→)]$/.test(p!) ? p : `${p}.`)).join(' ');
   };

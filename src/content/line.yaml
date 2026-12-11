@@ -6,7 +6,9 @@
   type: start
   x: 240
   title: Hi, I'm Khiem
-  tagline: I make technical systems intuitive, functional, and delightful
+  # *word* is drawn in orange with a tangled stroke under it that unwinds into a line.
+  headline: I'm a designer with a passion for *complex* stuff
+  tagline: I love making sense of technical systems and processes through delightful, intuitive, and functional experiences.
   prompt: Come with me on a journey back in time →
 
 - id: now

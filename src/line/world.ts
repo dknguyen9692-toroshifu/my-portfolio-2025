@@ -15,10 +15,15 @@ export interface LineStop {
   story2?: string;
   slug?: string;
   soon?: boolean;
+  /** Start only. `*word*` marks the highlighted word. */
+  headline?: string;
   tagline?: string;
   prompt?: string;
   link?: { label: string; href: string };
 }
+
+/** Headline without its `*` markers, for text that isn't drawn (screen readers, lists). */
+export const plain = (s?: string) => s?.replace(/\*/g, '');
 
 export interface World {
   stops: LineStop[];

@@ -20,7 +20,8 @@ const line = defineCollection({
       story2: z.string().optional(),
       slug: z.string().optional(),
       soon: z.boolean().optional(),
-      // start only
+      // start only (headline: *word* marks the highlighted word)
+      headline: z.string().optional(),
       tagline: z.string().optional(),
       prompt: z.string().optional(),
       // contact only
@@ -30,7 +31,8 @@ const line = defineCollection({
       const issue = (message: string) => ctx.addIssue({ code: 'custom', message: `${s.id}: ${message}` });
       if (s.type === 'door' && !s.slug) issue('doors need a slug');
       if (s.type !== 'door' && (s.slug || s.soon)) issue('only doors take slug/soon');
-      if (s.type === 'start' && (!s.tagline || !s.prompt)) issue('start needs tagline and prompt');
+      if (s.type === 'start' && (!s.headline || !s.tagline || !s.prompt)) issue('start needs headline, tagline and prompt');
+      if (s.headline && (s.headline.match(/\*/g) ?? []).length % 2) issue('headline has an unclosed *');
       if (s.type === 'contact' && !s.link) issue('contact needs a link');
       if (s.story2 && !s.story) issue('story2 needs story');
     }),

@@ -1,12 +1,139 @@
-// The opening signpost and greeting (headline sizes, the one exception to the text system).
-import { near, type Drawer } from './kit.ts';
+// The opening signpost and intro: eyebrow, headline, tagline, prompt (headline sizes,
+// the one exception to the text system). The `*word*` in the headline is drawn in the
+// accent with a tangled stroke under it that unwinds into a straight line.
+import { FONT, near, type Drawer, type Scene } from './kit.ts';
 
-export const drawStart: Drawer = ({ ctx, C, sim }, o, p) => {
+/** The intro block stays this far inside the viewport edges. */
+const MARGIN = 20;
+/** Below this viewport width (world px) the intro uses its small sizes. */
+const NARROW = 560;
+/** Scribble: draws on after DELAY s over DRAW s, once (instant under reduced motion). */
+const SCRIBBLE = { DELAY: 0.5, DRAW: 1.8, LOOPS: 9, SAMPLES: 260 };
+
+interface Token { word: string; hi: boolean }
+interface HiBox { x: number; y: number; w: number }
+
+const tokens = (s: string): Token[] => {
+  let hi = false;
+  const out: Token[] = [];
+  for (const part of s.split(/(\*)/)) {
+    if (part === '*') { hi = !hi; continue; }
+    for (const word of part.split(/\s+/).filter(Boolean)) out.push({ word, hi });
+  }
+  return out;
+};
+
+function wrap(ctx: CanvasRenderingContext2D, toks: Token[], maxW: number): Token[][] {
+  const lines: Token[][] = [];
+  let line: Token[] = [];
+  for (const t of toks) {
+    const next = [...line, t];
+    if (line.length && ctx.measureText(next.map((x) => x.word).join(' ')).width > maxW) {
+      lines.push(line);
+      line = [t];
+    } else line = next;
+  }
+  if (line.length) lines.push(line);
+  return lines;
+}
+
+const width = (ctx: CanvasRenderingContext2D, line: Token[]) => ctx.measureText(line.map((t) => t.word).join(' ')).width;
+
+/** Tangled loops that shrink to nothing: a ball of yarn unwinding into a line. */
+function scribble(s: Scene, box: HiBox, size: number, progress: number) {
+  const { ctx, C } = s;
+  const R = size * 0.22;
+  const n = Math.round(SCRIBBLE.SAMPLES * progress);
+  if (n < 2) return;
+  ctx.save();
+  ctx.strokeStyle = C.acc;
+  ctx.lineWidth = Math.max(2, size / 16);
+  ctx.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const u = i / SCRIBBLE.SAMPLES;
+    // Loops overlap at the start (slow forward motion, uneven radii), then pull straight.
+    const settle = Math.min(1, Math.max(0, (u - 0.3) / 0.4));
+    const amp = R * (1 - settle * settle * (3 - 2 * settle)) * (0.7 + 0.35 * Math.sin(u * 17 + 1));
+    const th = u * Math.PI * 2 * SCRIBBLE.LOOPS;
+    const fwd = u < 0.5 ? 0.28 * (u / 0.5) ** 1.4 : 0.28 + (u - 0.5) * 1.44;
+    const tilt = Math.sin(u * 9) * 0.6;
+    const x = box.x + fwd * box.w - amp * Math.sin(th + tilt);
+    const y = box.y + amp * 0.3 - amp * Math.cos(th) * (0.7 + 0.3 * Math.cos(u * 11)) + Math.sin(u * 23) * 0.6;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+export const drawStart: Drawer = (s, o, p) => {
+  const { ctx, C, sim, W, t } = s;
   p.L([[0, 0, 0, -44]]);
   p.R(-11, -60, 22, 16);
-  p.text(o.title, 0, -144, 28, C.ink, 600);
-  if (o.tagline) p.text(o.tagline, 0, -114, 15, C.ink, 400);
+
+  const narrow = W < NARROW;
+  const maxW = Math.min(narrow ? W - 2 * MARGIN : 660, W - 2 * MARGIN);
+  const H = narrow ? 32 : 44, HL = Math.round(H * 1.12);
+  const T = narrow ? 15 : 17, TL = Math.round(T * 1.5);
+  const E = narrow ? 16 : 18;
+
+  const hFont = `600 ${H}px ${FONT}`, tFont = `400 ${T}px ${FONT}`;
+  ctx.font = hFont;
+  const head = wrap(ctx, tokens(o.headline ?? ''), maxW);
+  const headW = Math.max(0, ...head.map((l) => width(ctx, l)));
+  ctx.font = tFont;
+  const tag = wrap(ctx, tokens(o.tagline ?? ''), Math.min(maxW, narrow ? maxW : 560));
+  const tagW = Math.max(0, ...tag.map((l) => width(ctx, l)));
+
+  // Center the block on the signpost, but keep it inside the viewport.
+  const half = Math.max(headW, tagW) / 2;
+  const lo = MARGIN + half - p.sx, hi = W - MARGIN - half - p.sx;
+  const cx = p.sx + (lo > hi ? 0 : Math.min(Math.max(0, lo), hi));
+
+  // Stack bottom-up from the prompt.
+  const yPrompt = p.gy - 84;
+  const yTagLast = yPrompt - 34;
+  const yTagFirst = yTagLast - (tag.length - 1) * TL;
+  const yHeadLast = yTagFirst - T - 28;
+  const yHeadFirst = yHeadLast - (head.length - 1) * HL;
+  const yEyebrow = yHeadFirst - H - 14;
+
+  ctx.textAlign = 'left';
+  ctx.font = `500 ${E}px ${FONT}`;
+  ctx.fillStyle = C.ink;
+  ctx.textAlign = 'center';
+  ctx.fillText(o.title, cx, yEyebrow);
+
+  ctx.font = hFont;
+  ctx.textAlign = 'left';
+  const space = ctx.measureText(' ').width;
+  let box: HiBox | null = null;
+  head.forEach((line, i) => {
+    const y = yHeadFirst + i * HL;
+    let x = cx - width(ctx, line) / 2;
+    for (const tk of line) {
+      const w = ctx.measureText(tk.word).width;
+      ctx.fillStyle = tk.hi ? C.accText : C.ink;
+      ctx.fillText(tk.word, x, y);
+      if (tk.hi) box = box && box.y === y + H * 0.24 ? { ...box, w: x + w - box.x } : { x, y: y + H * 0.24, w };
+      x += w + space;
+    }
+  });
+
+  ctx.font = tFont;
+  ctx.fillStyle = C.ink;
+  ctx.textAlign = 'center';
+  tag.forEach((line, i) => ctx.fillText(line.map((tk) => tk.word).join(' '), cx, yTagFirst + i * TL));
+
+  if (box) {
+    const k = sim.reduce ? 1 : Math.min(1, Math.max(0, (t - SCRIBBLE.DELAY) / SCRIBBLE.DRAW));
+    scribble(s, box, H, 1 - (1 - k) ** 3);
+  }
+
   ctx.globalAlpha = 0.4 + 0.6 * near(sim, o, 60);
-  if (o.prompt) p.text(o.prompt, 0, -84, 14, C.mute);
+  if (o.prompt) {
+    ctx.font = `400 14px ${FONT}`;
+    ctx.fillStyle = C.mute;
+    ctx.fillText(o.prompt, cx, yPrompt);
+  }
   ctx.globalAlpha = 1;
 };
