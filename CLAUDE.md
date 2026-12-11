@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## v2 source of truth
+
+On the `v2` branch the site is being rebuilt as "The Line". [`BUILD_BRIEF.md`](BUILD_BRIEF.md) and the approved prototype [`reference/the-line-prototype.html`](reference/the-line-prototype.html) are the source of truth for v2. Where they disagree on behavior, timing or drawing, match the prototype; on architecture, follow the brief. Build milestone by milestone (brief §8) and stop for review after each.
+
 ## Project Overview
 
 Personal portfolio site for khiemisme.com: a single-page React 19 + TypeScript app built with Vite 6, styled with Tailwind CSS 3.4, animated with Framer Motion, icons from Lucide React. Originally scaffolded from Google AI Studio.
