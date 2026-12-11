@@ -16,8 +16,16 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+// Share image: the case study's cover, cropped to 1200×630 by Cloudinary; soon pages use the site image.
+const SHARE = { width: 1200, height: 630 } as const;
+const share = d.hero && {
+  src: d.hero.src.replace('/upload/', `/upload/c_fill,g_auto,w_${SHARE.width},h_${SHARE.height},f_jpg,q_auto/`),
+  ...SHARE,
+  alt: d.hero.alt,
+};
 ---
-<Base title={`${d.title} · Khiem Nguyen`} description={d.summary}>
+<Base title={`${d.title} · Khiem Nguyen`} description={d.summary} image={share || undefined} type="article">
+  <link slot="head" rel="preconnect" href="https://res.cloudinary.com" />
   <ReadingRail />
   <main class="col case" data-case>
     <a class="btn" href="/">← Back to the line</a>

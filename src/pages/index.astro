@@ -31,7 +31,7 @@ const PLAIN: StopType[] = ['start', 'end', 'contact'];
 const marker = (t: StopType) => (t === 'door' ? 'door' : CHAPTERS.includes(t) ? 'era' : PLAIN.includes(t) ? '' : 'personal');
 const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
 ---
-<Base title="Khiem Nguyen · The Line" description="A career you can walk: product design from Microsoft AI back to Vietnam.">
+<Base>
   <div class="line-app" data-line>
     <header class="top">
       <span class="name">Khiem</span>

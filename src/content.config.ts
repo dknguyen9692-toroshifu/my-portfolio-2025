@@ -57,4 +57,16 @@ const work = defineCollection({
   }),
 });
 
-export const collections = { line, work };
+// Site-wide copy (one entry): titles and the default share text and image.
+const site = defineCollection({
+  loader: file('src/content/site.yaml'),
+  schema: z.object({
+    id: z.literal('site'),
+    name: z.string(),
+    title: z.string(),
+    description: z.string().max(160),
+    share: z.object({ src: z.string(), width: z.number().int(), height: z.number().int(), alt: z.string() }),
+  }),
+});
+
+export const collections = { line, work, site };
