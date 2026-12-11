@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createWorld, type LineStop } from '../src/line/world.ts';
-import { createSim, step, type Sim } from '../src/line/physics.ts';
+import { createSim, dip, step, stepInk, type Sim } from '../src/line/physics.ts';
 import { keyDown, keyUp, wheel, swipe, goTo } from '../src/line/input.ts';
 
 const W = 1280;
@@ -31,6 +31,9 @@ function prototype(random: () => number) {
   const to = html.indexOf('\n// drawing');
   assert.ok(from > 0 && to > from, 'prototype step() not found');
   const src = html.slice(from, to).replaceAll('Math.random()', 'rand()');
+  // The per-frame ink/ripple update lives in the prototype's frame(), not step().
+  const ink = html.match(/\{ const target = fig\.x < GATE \? 1 : 0;.*?\} \}/)?.[0];
+  assert.ok(ink, 'prototype ink update not found');
   const world = createWorld(STOPS);
   const body = `
     const W = ${W}, H = 800, MINX = ${world.minX}, MAXX = ${world.maxX}, LEN = ${world.len}, GATE = ${world.gate};
@@ -44,6 +47,8 @@ function prototype(random: () => number) {
     camX = fig.x - W * .5 + W * .13; lead = W * .13;
     return {
       step,
+      inkStep(dt) { ${ink} },
+      dip,
       // Input handlers as written in the prototype (keydown/keyup/wheel/touchmove/goTo).
       keydown(key, repeat) { const k = key.toLowerCase();
         if (['arrowleft','arrowright','a','d'].includes(k)) { keys[k] = true; auto = null; }
@@ -55,7 +60,7 @@ function prototype(random: () => number) {
       setShift(v) { keys.shift = v; },
       place(x) { fig.x = x; auto = null; },
       state: () => ({ ...fig, camX, camY, lead, flex, flexV, wheelV, jumpT, jbuf, auto,
-        dust: dust.map(d => ({ ...d })), found: WORLD.filter(o => o.found).map(o => o.id).join() }),
+        dust: dust.map(d => ({ ...d })), found: WORLD.filter(o => o.found).map(o => o.id).join(), ink, ripT, gateSide }),
     };`;
   return new Function('rand', body)(random);
 }
@@ -89,12 +94,15 @@ function run(frames: number, script: [number, Action][]) {
     }
     const dt = dts[f % dts.length];
     proto.step(dt);
+    proto.inkStep(dt);
     step(sim, world, dt, W);
+    stepInk(sim, world, dt);
     const p: Record<string, unknown> = proto.state();
     const m = {
       ...sim.fig, camX: sim.camX, camY: sim.camY, lead: sim.lead, flex: sim.flex, flexV: sim.flexV,
       wheelV: sim.wheelV, jumpT: sim.jumpT, jbuf: sim.jbuf, auto: sim.auto, dust: sim.dust,
       found: [...sim.found].join(),
+      ink: sim.ink, ripT: sim.rip, gateSide: sim.gateSide,
     };
     for (const k of Object.keys(p)) {
       if (k === 'dust') continue;
@@ -104,6 +112,11 @@ function run(frames: number, script: [number, Action][]) {
       } else assert.equal(b, a, `frame ${f}: ${k}`);
     }
     assert.deepEqual(m.dust, p.dust, `frame ${f}: dust`);
+    // The line's shape (figure weight, landing flex, archway ripple) around the figure and the archway.
+    for (const wx of [sim.fig.x - 60, sim.fig.x, sim.fig.x + 25, world.gate - 300, world.gate, world.gate + 420]) {
+      const a = proto.dip(wx), b = dip(sim, wx);
+      assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)), `frame ${f}: dip(${wx}) prototype ${a} vs port ${b}`);
+    }
   }
   return sim;
 }
@@ -158,4 +171,17 @@ test('jumping into a float finds it; walking under it does not', () => {
   // during the crouch itself still gives a full jump, as in the prototype.
   const s3 = run(120, [[0, ['place', 2460]], [20, ['down', ' ']], [24, ['up', ' ']]]);
   assert.equal(s3.found.size, 0, 'a short hop is not high enough');
+});
+
+test('crossing the archway: ink fades, ripple runs both ways, dust on the way back', () => {
+  const s = run(500, [
+    [0, ['place', 3600]], [5, ['down', 'ArrowRight']], [90, ['up', 'ArrowRight']],   // into the past
+    [200, ['down', 'ArrowLeft']], [300, ['up', 'ArrowLeft']],                         // back to the present
+  ]);
+  assert.equal(s.gateSide, -1);
+  assert.ok(s.ink > 0.99, 'inked again on the design side');
+});
+
+test('crossing while airborne and at a run', () => {
+  run(260, [[0, ['place', 3560]], [0, ['shift', true]], [2, ['down', 'd']], [12, ['down', ' ']], [60, ['up', ' ']], [140, ['up', 'd']]]);
 });

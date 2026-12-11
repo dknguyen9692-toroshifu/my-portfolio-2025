@@ -28,6 +28,23 @@ export const PHYS = {
 /** A float is found when the figure is this high and this close (px). */
 export const FLOAT_REACH = { y: 45, x: 28 } as const;
 
+/**
+ * The UW archway (BUILD_BRIEF.md §4 "Signature moment"): the figure's ink eases to 1
+ * on the design side and 0 past it; every crossing sends a ripple along the line.
+ */
+export const ARCH = {
+  INK_RATE: 3.5,
+  RIPPLE_SPEED: 650,
+  RIPPLE_AMP: 5,
+  RIPPLE_DECAY: 1.3,
+  RIPPLE_WIDTH: 36,
+  /** The crossing effect (ripple, flash, ring) ends after this many seconds. */
+  LIFE: 1.6,
+  /** Dust burst when crossing back toward the present. */
+  DUST: 8,
+  DUST_SPEED: 140,
+} as const;
+
 export interface Figure {
   x: number;
   y: number;
@@ -79,8 +96,14 @@ export interface Sim {
   lead: number;
   camX: number;
   camY: number;
-  /** Figure ink: 1 in the design era, 0 past the archway (milestone 5). */
+  /** Figure ink: 1 in the design era, 0 past the archway. */
   ink: number;
+  /** Which side of the archway the figure is on: -1 the present side, 1 the past. */
+  gateSide: number;
+  /** Seconds since the last archway crossing, or null when no effect is running. */
+  rip: number | null;
+  /** World x the ripple spreads from (the archway). */
+  ripX: number;
   mode: Mode;
   /** The door being entered or left, and zoom progress (0 = line, 1 = doorway). */
   door: LineStop | null;
@@ -114,6 +137,9 @@ export function createSim(opts: { reduce: boolean; viewWidth: number; random?: (
     camX: fig.x - W * 0.5 + W * 0.13,
     camY: 0,
     ink: 1,
+    gateSide: -1,
+    rip: null,
+    ripX: 0,
     mode: 'walk',
     door: null,
     zoomT: 0,
@@ -152,10 +178,25 @@ export function stepFlex(sim: Sim, dt: number): void {
   sim.flex += sim.flexV * dt;
 }
 
-/** How far the line dips at world x: the figure's weight and the landing flex. */
+/** How far the line dips at world x: the figure's weight, the landing flex, and the archway ripple. */
 export function dip(sim: Sim, wx: number): number {
   const g = Math.exp(-((wx - sim.fig.x) ** 2) / (2 * 42 * 42));
-  return (sim.flex + (sim.fig.ground ? 1.5 : 0)) * g;
+  let d = (sim.flex + (sim.fig.ground ? 1.5 : 0)) * g;
+  if (sim.rip !== null) {
+    const r = Math.abs(wx - sim.ripX) - sim.rip * ARCH.RIPPLE_SPEED;
+    d += ARCH.RIPPLE_AMP * Math.max(0, 1 - sim.rip / ARCH.RIPPLE_DECAY) * Math.exp(-(r * r) / (2 * ARCH.RIPPLE_WIDTH ** 2));
+  }
+  return d;
+}
+
+/** Ink and the crossing effect; runs every frame, in every mode. */
+export function stepInk(sim: Sim, world: World, dt: number): void {
+  const target = sim.fig.x < world.gate ? 1 : 0;
+  sim.ink += (target - sim.ink) * (sim.reduce ? 1 : Math.min(1, dt * ARCH.INK_RATE));
+  if (sim.rip !== null) {
+    sim.rip += dt;
+    if (sim.rip > ARCH.LIFE) sim.rip = null;
+  }
 }
 
 /** One simulation step while walking. `W` is the viewport width in CSS px. */
@@ -209,5 +250,10 @@ export function step(sim: Sim, world: World, dt: number, W: number): void {
   for (const o of world.floats) {
     if (!sim.found.has(o.id) && fig.y > FLOAT_REACH.y && Math.abs(o.x - fig.x) < FLOAT_REACH.x) sim.found.add(o.id);
   }
-  // Milestone 5: archway crossing.
+  const side = fig.x < world.gate ? -1 : 1;
+  if (side !== sim.gateSide) {
+    sim.gateSide = side;
+    if (!sim.reduce) { sim.rip = 0; sim.ripX = world.gate; }
+    if (side < 0) puff(sim, world.gate, ARCH.DUST, ARCH.DUST_SPEED);
+  }
 }

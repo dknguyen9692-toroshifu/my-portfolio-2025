@@ -1,0 +1,116 @@
+// Atmosphere (BUILD_BRIEF.md §4): faint line drawings behind the line, moving at half
+// speed (parallax), changing by era. Scenery, not copy, so it lives here with the
+// prototype's positions rather than in content.
+import type { Sim } from './physics.ts';
+import type { Palette } from './colors.ts';
+
+export const ATMOS = {
+  WIDTH: 1.2,
+  ALPHA: 0.11,
+  PARALLAX: 0.5,
+  /** Skip pieces this far outside the viewport (they're wide). */
+  CULL: 400,
+} as const;
+
+type Piece =
+  | { k: 'hills'; x: number; w: number; h: number }
+  | { k: 'block'; x: number; hs: number[] }
+  | { k: 'cloud'; x: number; y: number }
+  | { k: 'needle'; x: number }
+  | { k: 'tree'; x: number; s: number }
+  | { k: 'tower'; x: number }
+  | { k: 'waves'; x: number; w: number }
+  | { k: 'karst'; x: number; s?: number }
+  | { k: 'sun'; x: number };
+
+export const SCENERY: Piece[] = [
+  // present: soft hills and a low office campus
+  { k: 'hills', x: 420, w: 520, h: 34 }, { k: 'block', x: 760, hs: [38, 54, 30] }, { k: 'cloud', x: 980, y: 200 }, { k: 'hills', x: 1240, w: 600, h: 28 },
+  // the tech career years: a city skyline with the Space Needle
+  { k: 'cloud', x: 1700, y: 230 }, { k: 'block', x: 1950, hs: [60, 92, 74, 48] }, { k: 'needle', x: 2350 }, { k: 'block', x: 2650, hs: [84, 120, 66, 98, 52] }, { k: 'cloud', x: 3000, y: 190 }, { k: 'block', x: 3250, hs: [44, 70, 36] },
+  // university years: trees and a campus tower
+  { k: 'tree', x: 3600, s: 1 }, { k: 'tower', x: 3760 }, { k: 'tree', x: 3900, s: 0.8 }, { k: 'tree', x: 4380, s: 1.1 }, { k: 'tower', x: 4600 }, { k: 'tree', x: 4760, s: 0.9 },
+  // crossing the ocean, then home
+  { k: 'waves', x: 5000, w: 420 }, { k: 'cloud', x: 5100, y: 220 }, { k: 'karst', x: 5340 }, { k: 'karst', x: 5470, s: 0.7 },
+  // after the timeline: an open horizon and a rising sun
+  { k: 'sun', x: 5800 },
+];
+
+export function drawAtmosphere(ctx: CanvasRenderingContext2D, sim: Sim, C: Palette, W: number, by: number, t: number): void {
+  const still = sim.reduce; // no drifting clouds or moving waves
+  ctx.save();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = ATMOS.WIDTH;
+  ctx.globalAlpha = ATMOS.ALPHA;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const b of SCENERY) {
+    const x = (b.x - sim.camX - W / 2) * ATMOS.PARALLAX + W / 2;
+    const y = by - 1;
+    if (x < -ATMOS.CULL || x > W + ATMOS.CULL) continue;
+    ctx.beginPath();
+    switch (b.k) {
+      case 'hills':
+        ctx.moveTo(x - b.w / 2, y);
+        ctx.quadraticCurveTo(x - b.w / 4, y - b.h * 2, x, y - b.h * 0.6);
+        ctx.quadraticCurveTo(x + b.w / 4, y - b.h * 1.6, x + b.w / 2, y);
+        break;
+      case 'block': {
+        let bx = x - b.hs.length * 13;
+        for (const h of b.hs) { ctx.rect(bx, y - h, 24, h); bx += 26; }
+        break;
+      }
+      case 'needle':
+        ctx.moveTo(x - 6, y); ctx.lineTo(x - 2, y - 120);
+        ctx.moveTo(x + 6, y); ctx.lineTo(x + 2, y - 120);
+        ctx.ellipse(x, y - 126, 22, 5, 0, 0, Math.PI * 2);
+        ctx.moveTo(x, y - 131); ctx.lineTo(x, y - 160);
+        break;
+      case 'tree': {
+        const k = b.s;
+        ctx.moveTo(x, y); ctx.lineTo(x, y - 22 * k);
+        ctx.moveTo(x + 16 * k, y - 36 * k); ctx.arc(x, y - 36 * k, 16 * k, 0, Math.PI * 2);
+        break;
+      }
+      case 'tower':
+        ctx.rect(x - 14, y - 70, 28, 70);
+        ctx.moveTo(x - 14, y - 70); ctx.lineTo(x, y - 98); ctx.lineTo(x + 14, y - 70);
+        ctx.moveTo(x - 5, y); ctx.lineTo(x - 5, y - 14); ctx.arc(x, y - 14, 5, Math.PI, 0); ctx.lineTo(x + 5, y);
+        break;
+      case 'waves':
+        for (let i = 0; i < 9; i++) {
+          const wx = x - b.w / 2 + (i * b.w) / 9 + Math.sin(t + i) * (still ? 0 : 3);
+          ctx.moveTo(wx, y - 8); ctx.quadraticCurveTo(wx + 12, y - 16, wx + 24, y - 8);
+        }
+        break;
+      case 'karst': {
+        const k = b.s ?? 1;
+        ctx.moveTo(x - 60 * k, y);
+        ctx.bezierCurveTo(x - 58 * k, y - 90 * k, x - 20 * k, y - 96 * k, x - 14 * k, y - 40 * k);
+        ctx.bezierCurveTo(x - 8 * k, y - 120 * k, x + 34 * k, y - 116 * k, x + 40 * k, y - 50 * k);
+        ctx.bezierCurveTo(x + 46 * k, y - 70 * k, x + 64 * k, y - 60 * k, x + 70 * k, y);
+        break;
+      }
+      case 'cloud': {
+        const cx = x + (still ? 0 : Math.sin(t * 0.15 + b.x) * 14);
+        const cy = by - b.y;
+        ctx.moveTo(cx - 34, cy);
+        ctx.arc(cx - 16, cy, 14, Math.PI, Math.PI * 1.9);
+        ctx.arc(cx + 6, cy - 4, 18, Math.PI * 1.1, Math.PI * 1.95);
+        ctx.arc(cx + 26, cy, 12, Math.PI * 1.2, 0);
+        ctx.lineTo(cx - 34, cy);
+        break;
+      }
+      case 'sun':
+        ctx.arc(x, y, 46, Math.PI, 0);
+        for (let i = 0; i < 7; i++) {
+          const a = Math.PI + ((i + 0.5) * Math.PI) / 7;
+          ctx.moveTo(x + Math.cos(a) * 58, y + Math.sin(a) * 58);
+          ctx.lineTo(x + Math.cos(a) * 70, y + Math.sin(a) * 70);
+        }
+        break;
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}

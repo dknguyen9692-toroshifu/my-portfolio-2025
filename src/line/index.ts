@@ -1,7 +1,8 @@
 // Mounts The Line on `/`. Framework-free: the page passes the stops and UI copy as
 // JSON and this owns the canvas, the loop, input and the HUD.
 import { createWorld, type LineStop } from './world.ts';
-import { createSim, step, stepFlex } from './physics.ts';
+import { createSim, step, stepFlex, stepInk } from './physics.ts';
+import { drawAtmosphere } from './atmosphere.ts';
 import { attachInput, goTo } from './input.ts';
 import { watchPalette } from './colors.ts';
 import { drawLine } from './draw/line.ts';
@@ -121,6 +122,7 @@ export function mountLine(root: HTMLElement): void {
       stepFlex(sim, dt);
       if (stepDoor(sim, dt) && sim.door) leave(sim.door);
     }
+    stepInk(sim, world, dt);
     hint.update(dt, sim);
     map.update(sim);
 
@@ -131,6 +133,7 @@ export function mountLine(root: HTMLElement): void {
     ctx.save();
     applyZoom(ctx, sim, by);
     ctx.translate(0, sim.camY);
+    drawAtmosphere(ctx, sim, C, W, by, scene.t);
     drawLine(ctx, sim, world, C, W, by);
     drawObjects(scene, by);
     drawFigure(ctx, sim, world, C, by, now);

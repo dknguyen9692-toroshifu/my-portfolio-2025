@@ -21,7 +21,7 @@ npm run build      # static site in dist/ (also fails on content problems)
 npm run preview    # serve dist/
 ```
 
-There is no linter. Tests use Node's built-in runner (no dependencies). `tests/line-parity.test.ts` runs the prototype's `step()` source next to `src/line/` with identical inputs and fails on any per-frame difference: if you change physics or camera on purpose, that test has to change with it. Verify changes with `npm run check`, `npm test` and `npm run build`; CI runs all three.
+There is no linter. Tests use Node's built-in runner (no dependencies). `tests/line-parity.test.ts` runs the prototype's `step()`, `dip()` and per-frame ink update next to `src/line/` with identical inputs and fails on any per-frame difference: if you change physics or camera on purpose, that test has to change with it. Verify changes with `npm run check`, `npm test` and `npm run build`; CI runs all three.
 
 ## Deployment
 
@@ -39,7 +39,7 @@ There is no linter. Tests use Node's built-in runner (no dependencies). `tests/l
 - **Routes:** `/` (The Line, plus a visually hidden ordered list of every stop for screen readers / no-JS), `/index/` (the Index), `/work/[slug]/`, `404`.
 - **Images** are on Cloudinary. Content stores canonical URLs without transforms; `src/lib/cloudinary.ts` (`cld`, `cldSrcset`) adds `f_auto,q_auto` and widths at render time.
 - **Styling:** plain CSS. Tokens (`--bg`, `--ink`, `--mute`, `--acc`, `--panel`) in `src/styles/base.css`, copied from the prototype; light/dark via `light-dark()`. Inter is self-hosted via `@fontsource/inter`.
-- **The Line** (`src/line/`, framework-free TypeScript, mounted by a `<script>` in `src/pages/index.astro`): `world.ts` (stops → layout), `physics.ts` (prototype constants in `PHYS`), `camera.ts`, `input.ts` (pure handlers + DOM wiring), `figure.ts`, `draw/*.ts` (one file per stop type, dispatched by `draw/objects.ts`; shared pen + text system in `draw/kit.ts`), `hud.ts` (hint, progress map, contact link), `doors.ts` (doorway zoom in/out and the return spot kept in `sessionStorage`), `colors.ts` (reads theme colours from hidden probe elements). The page passes stops and canvas UI labels in as JSON, server-renders the progress map markers and the Index `<dialog>`, and the Index button falls back to `/index/` without JS.
+- **The Line** (`src/line/`, framework-free TypeScript, mounted by a `<script>` in `src/pages/index.astro`): `world.ts` (stops → layout), `physics.ts` (prototype constants in `PHYS`), `camera.ts`, `input.ts` (pure handlers + DOM wiring), `figure.ts`, `draw/*.ts` (one file per stop type, dispatched by `draw/objects.ts`; shared pen + text system in `draw/kit.ts`), `hud.ts` (hint, progress map, contact link), `doors.ts` (doorway zoom in/out and the return spot kept in `sessionStorage`), `colors.ts` (reads theme colours from hidden probe elements), `atmosphere.ts` (background scenery with parallax; positions are data there, not content). The archway moment (ink, ripple, flash, ring) is `ARCH` in `physics.ts` plus `draw/gate.ts` and the three-era stroke in `draw/line.ts`. The page passes stops and canvas UI labels in as JSON, server-renders the progress map markers and the Index `<dialog>`, and the Index button falls back to `/index/` without JS.
 - **JavaScript budget** (brief §7): case-study pages ship only the reading rail (≈0.7 KB; ≤ 5 KB allowed); `/` ≤ 40 KB gzipped once The Line lands in `src/line/`.
 
 ## Environment
