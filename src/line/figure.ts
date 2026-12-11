@@ -72,6 +72,7 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
     ctx.lineTo(neck.x + hx * flip, neck.y + 4 + hy);
   }
   ctx.stroke();
+  drawTuxedo(ctx, sim, world, neck, hip, fsx);
 
   const hx = neck.x + look * 1.2;
   const hy = neck.y - 10 + tilt;
@@ -86,5 +87,38 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
     ctx.lineTo(hx + look * 11, hy + 2.5 + tilt * 0.3);
     ctx.stroke();
   }
+  ctx.restore();
+}
+
+/** The tuxedo is fully on within FULL px of a wedding stop and gone FADE px further out. */
+const TUX = { FULL: 70, FADE: 50 };
+
+/** Near a wedding stop the figure wears a tuxedo: jacket, lapels, a button, bow tie. */
+function drawTuxedo(
+  ctx: CanvasRenderingContext2D, sim: Sim, world: World,
+  neck: { x: number; y: number }, hip: { x: number; y: number }, fsx: number,
+): void {
+  const wed = world.floats.find((o) => o.wedding);
+  if (!wed) return;
+  const a = Math.max(0, Math.min(1, 1 - (Math.abs(wed.x - sim.fig.x) - TUX.FULL) / TUX.FADE));
+  if (a <= 0) return;
+  const w = 5.5 * Math.max(0.55, Math.abs(fsx)); // narrower in side view
+  const top = neck.y + 4, bot = hip.y + 3;
+  const mid = { x: (neck.x + hip.x) / 2, y: (top + bot) / 2 };
+  ctx.save();
+  ctx.globalAlpha *= a;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  // jacket sides and hem
+  ctx.moveTo(neck.x - w, top); ctx.lineTo(hip.x - w - 1, bot); ctx.lineTo(hip.x + w + 1, bot); ctx.lineTo(neck.x + w, top);
+  // lapels meeting at the first button
+  ctx.moveTo(neck.x - w, top); ctx.lineTo(mid.x, mid.y);
+  ctx.moveTo(neck.x + w, top); ctx.lineTo(mid.x, mid.y);
+  // bow tie
+  ctx.moveTo(neck.x - 3, neck.y); ctx.lineTo(neck.x - 3, neck.y + 3); ctx.lineTo(neck.x + 3, neck.y); ctx.lineTo(neck.x + 3, neck.y + 3); ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(mid.x + 0.8, mid.y + 3); ctx.arc(mid.x, mid.y + 3, 0.8, 0, Math.PI * 2);
+  ctx.stroke();
   ctx.restore();
 }

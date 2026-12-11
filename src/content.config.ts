@@ -18,6 +18,8 @@ const line = defineCollection({
       meta: z.string().optional(),
       story: z.string().optional(),
       story2: z.string().optional(),
+      // float only: the bride stands by it, and the walking figure wears a tuxedo nearby
+      wedding: z.boolean().optional(),
       slug: z.string().optional(),
       soon: z.boolean().optional(),
       // start only (headline: *word* marks the highlighted word)
@@ -35,6 +37,7 @@ const line = defineCollection({
       if (s.headline && (s.headline.match(/\*/g) ?? []).length % 2) issue('headline has an unclosed *');
       if (s.type === 'contact' && !s.link) issue('contact needs a link');
       if (s.story2 && !s.story) issue('story2 needs story');
+      if (s.wedding && s.type !== 'float') issue('only floats take wedding');
     }),
 });
 

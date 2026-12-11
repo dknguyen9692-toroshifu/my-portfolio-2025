@@ -53,6 +53,7 @@
   x: 2470
   title: Got married
   meta: "2022"
+  wedding: true
 
 - id: salesforce
   type: door
