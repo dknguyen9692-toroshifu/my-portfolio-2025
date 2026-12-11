@@ -58,5 +58,5 @@ export const drawDoor: Drawer = (s, o, p) => {
     p.text(o.story ?? '', 0, cy - th - 14, 14, C.ink, 500);
     ctx.globalAlpha = 1;
   }
-  if (at) p.text(touchy ? ui.tapEnter : ui.enter, 0, -90, 13, C.acc, 600);
+  if (at) p.text(touchy ? ui.tapEnter : ui.enter, 0, -90, 13, C.accText, 600);
 };

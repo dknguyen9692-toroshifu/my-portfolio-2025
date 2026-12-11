@@ -10,7 +10,7 @@ import { drawDust } from './draw/dust.ts';
 import { drawObjects } from './draw/objects.ts';
 import type { Scene, UiCopy } from './draw/kit.ts';
 import { drawFigure } from './figure.ts';
-import { createContactLink, createHint, createMap } from './hud.ts';
+import { createAnnouncer, createContactLink, createHint, createMap } from './hud.ts';
 import { applyZoom, enterDoor, saveReturn, standAtDoor, stepDoor, takeReturn } from './doors.ts';
 
 /** The line sits at 60% of the stage height (prototype baseY). */
@@ -19,6 +19,8 @@ const BASE = 0.6;
 const MAX_DT = 0.033;
 /** "Go there" lands this far before the stop, so it's in view ahead of the figure. */
 const GO_THERE_OFFSET = 50;
+/** Narrow screens (phones in portrait) see the world at 0.8x so text and objects fit. */
+export const NARROW = { BELOW: 600, SCALE: 0.8 } as const;
 
 export interface LineData {
   stops: LineStop[];
@@ -42,26 +44,30 @@ export function mountLine(root: HTMLElement): void {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touchy = matchMedia('(pointer: coarse)').matches;
 
-  let W = 0;
-  let H = 0;
+  // Canvas size in CSS px, the world scale, and the viewport in world units (VW × VH).
+  let S = 1;
+  let VW = 0;
+  let VH = 0;
   const resize = () => {
     const r = stage.getBoundingClientRect();
     const d = devicePixelRatio || 1;
-    W = r.width; H = r.height;
-    cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-    ctx.setTransform(d, 0, 0, d, 0, 0);
+    S = r.width < NARROW.BELOW ? NARROW.SCALE : 1;
+    VW = r.width / S; VH = r.height / S;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    ctx.setTransform(d * S, 0, 0, d * S, 0, 0);
   };
   resize();
   new ResizeObserver(resize).observe(stage);
 
   const { palette: C } = watchPalette({
-    ink: el(root, '[data-probe=ink]'), mute: el(root, '[data-probe=mute]'), bg: el(root, '[data-probe=bg]'),
+    ink: el(root, '[data-probe=ink]'), mute: el(root, '[data-probe=mute]'),
+    bg: el(root, '[data-probe=bg]'), accText: el(root, '[data-probe=acc-text]'),
   });
 
-  const sim = createSim({ reduce, viewWidth: W });
+  const sim = createSim({ reduce, viewWidth: VW });
   // Back from a case study: start in its doorway and zoom out.
   const back = takeReturn(world);
-  if (back) standAtDoor(sim, back, W);
+  if (back) standAtDoor(sim, back, VW);
 
   const leave = (door: LineStop) => {
     saveReturn(door);
@@ -71,14 +77,15 @@ export function mountLine(root: HTMLElement): void {
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     takeReturn(world);
-    if (sim.door && sim.mode === 'leaving') standAtDoor(sim, sim.door, W);
+    if (sim.door && sim.mode === 'leaving') standAtDoor(sim, sim.door, VW);
   });
-  // Any other link to a case study (Index overlay, hidden stop list) also returns to its door.
+  // Any other link to a case study (Index overlay, stop list) also returns to its door.
   root.addEventListener('click', (e) => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="/work/"]');
     const door = a && world.doors.find((d) => a.pathname === `/work/${d.slug}/`);
     if (door) saveReturn(door);
   });
+
   const hintEl = el<HTMLElement>(root, '[data-line-hint]');
   const hint = createHint(hintEl, {
     keys: hintEl.innerHTML,
@@ -89,6 +96,7 @@ export function mountLine(root: HTMLElement): void {
   const travel = (x: number) => { hint.poke(); goTo(sim, world, x); stage.focus(); };
   const map = createMap(el(root, '[data-line-map]'), world, travel);
   const contact = createContactLink(el(root, '[data-line-contact]'), world);
+  const announcer = createAnnouncer(el(root, '[data-line-say]'), world, data.ui, touchy);
 
   // Index overlay: a modal <dialog>. Without JS the Index button is a plain link to /index/.
   const index = el<HTMLDialogElement>(root, '[data-line-index]');
@@ -111,13 +119,17 @@ export function mountLine(root: HTMLElement): void {
     },
   });
 
-  const scene: Scene = { ctx, C, sim, world, W, t: 0, dt: 0, touchy, ui: data.ui };
+  // The stage's focus ring shows only when it was reached with Tab, not on click or load.
+  addEventListener('keydown', (e) => { if (e.key === 'Tab') root.classList.add('kbd'); });
+  addEventListener('pointerdown', () => root.classList.remove('kbd'));
+
+  const scene: Scene = { ctx, C, sim, world, W: VW, t: 0, dt: 0, touchy, ui: data.ui };
   let last = performance.now();
   let raf = 0;
   const frame = (now: number) => {
     const dt = Math.min(MAX_DT, (now - last) / 1000);
     last = now;
-    if (sim.mode === 'walk') step(sim, world, dt, W);
+    if (sim.mode === 'walk') step(sim, world, dt, VW);
     else {
       stepFlex(sim, dt);
       if (stepDoor(sim, dt) && sim.door) leave(sim.door);
@@ -125,18 +137,22 @@ export function mountLine(root: HTMLElement): void {
     stepInk(sim, world, dt);
     hint.update(dt, sim);
     map.update(sim);
+    announcer.update(sim);
 
-    const by = H * BASE;
-    contact.update(sim, W, by);
-    scene.W = W; scene.t = now / 1000; scene.dt = dt;
-    ctx.clearRect(0, 0, W, H);
+    const by = VH * BASE;
+    contact.update(sim, VW, by, S);
+    scene.W = VW;
+    // Reduced motion: objects hold still (no bobbing, hammering, wagging or drifting).
+    scene.t = reduce ? 0 : now / 1000;
+    scene.dt = dt;
+    ctx.clearRect(0, 0, VW, VH);
     ctx.save();
     applyZoom(ctx, sim, by);
     ctx.translate(0, sim.camY);
-    drawAtmosphere(ctx, sim, C, W, by, scene.t);
-    drawLine(ctx, sim, world, C, W, by);
+    drawAtmosphere(ctx, sim, C, VW, by, scene.t);
+    drawLine(ctx, sim, world, C, VW, by);
     drawObjects(scene, by);
-    drawFigure(ctx, sim, world, C, by, now);
+    drawFigure(ctx, sim, world, C, by, reduce ? 0 : now);
     drawDust(ctx, sim, C, by);
     ctx.restore();
     raf = requestAnimationFrame(frame);
@@ -149,6 +165,10 @@ export function mountLine(root: HTMLElement): void {
   });
 
   root.classList.add('live');
-  stage.focus();
+  // Reduced motion lands on the Index (unless coming back from a case study).
+  if (reduce && !back) {
+    el(root, '[data-rm-note]').hidden = false;
+    index.showModal();
+  } else stage.focus();
   start();
 }

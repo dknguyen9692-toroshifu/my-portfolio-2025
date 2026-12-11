@@ -9,6 +9,8 @@ export const SW = 2;
 export const FONT = 'Inter, system-ui, sans-serif';
 /** Objects further than this outside the viewport are skipped. */
 export const CULL = 260;
+/** Story lines stay this far inside the viewport edges (they're long on phones). */
+const STORY_MARGIN = 12;
 
 /** UI labels drawn on the canvas. Passed in from the page with the stops. */
 export interface UiCopy {
@@ -16,6 +18,12 @@ export interface UiCopy {
   tapEnter: string;
   jump: string;
   tapJump: string;
+  /** Screen-reader announcements as the figure reaches a stop. */
+  sayDoor: string;
+  sayDoorTouch: string;
+  sayFloat: string;
+  sayFloatTouch: string;
+  sayFound: string;
 }
 
 export interface Scene {
@@ -73,13 +81,20 @@ export function pen(s: Scene, sx: number, gy: number) {
       p.text(title, 0, 30, 14, C.ink, 600);
       if (meta) p.text(meta, 0, 48, 13, C.mute);
     },
-    /** (3) story, above the object, top px up; a = approach fade. */
+    /** (3) story, above the object, top px up; a = approach fade. Kept inside the viewport. */
     story(top: number, a: number, l1?: string, l2?: string) {
       if (a <= 0 || !l1) return;
       ctx.globalAlpha = a;
       const y = -top - 18 - (1 - a) * 6;
-      if (l2) { p.text(l1, 0, y - 20, 14, C.ink, 500); p.text(l2, 0, y, 13, C.mute); }
-      else p.text(l1, 0, y, 14, C.ink, 500);
+      const line = (str: string, dy: number, size: number, col: string, weight: number) => {
+        ctx.font = `${weight} ${size}px ${FONT}`;
+        const half = ctx.measureText(str).width / 2;
+        const lo = STORY_MARGIN + half - sx;
+        const hi = s.W - STORY_MARGIN - half - sx;
+        p.text(str, lo > hi ? 0 : Math.min(Math.max(0, lo), hi), dy, size, col, weight);
+      };
+      if (l2) { line(l1, y - 20, 14, C.ink, 500); line(l2, y, 13, C.mute, 400); }
+      else line(l1, y, 14, C.ink, 500);
       ctx.globalAlpha = 1;
     },
   };

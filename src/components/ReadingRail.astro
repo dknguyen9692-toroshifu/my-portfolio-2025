@@ -23,8 +23,8 @@
   @keyframes draw { from { transform: scaleY(0); } }
   svg { position: absolute; top: 34px; left: 8px; width: 22px; height: 42px; margin-top: -21px; overflow: visible; animation: show 0.3s 0.6s both; }
   .rail :global(.tk) { position: absolute; left: -6px; width: 14px; height: 2px; background: var(--ink); opacity: 0.5; pointer-events: auto; cursor: pointer; animation: show 0.4s 0.55s both; }
-  /* A bigger hit area than the 2px tick. */
-  .rail :global(.tk)::before { content: ''; position: absolute; inset: -10px -6px; }
+  /* A 44px hit area around the 2px tick. */
+  .rail :global(.tk)::before { content: ''; position: absolute; inset: -21px -15px; }
   .rail :global(.tk.cur) { background: var(--acc); opacity: 1; }
   @keyframes show { from { opacity: 0; } }
   .b { display: none; }

@@ -5,16 +5,22 @@ export interface Palette {
   mute: string;
   bg: string;
   acc: string;
+  /** Orange for text: darker in light mode for contrast. */
+  accText: string;
 }
 
 export const ACCENT = '#ff5a1f';
 
-export function watchPalette(probes: { ink: HTMLElement; mute: HTMLElement; bg: HTMLElement }, onChange?: () => void) {
-  const palette: Palette = { ink: '#151515', mute: '#8a8a86', bg: '#f6f6f4', acc: ACCENT };
+export function watchPalette(
+  probes: { ink: HTMLElement; mute: HTMLElement; bg: HTMLElement; accText: HTMLElement },
+  onChange?: () => void,
+) {
+  const palette: Palette = { ink: '#151515', mute: '#71716d', bg: '#f6f6f4', acc: ACCENT, accText: '#c64618' };
   const read = () => {
     palette.ink = getComputedStyle(probes.ink).color;
     palette.mute = getComputedStyle(probes.mute).color;
     palette.bg = getComputedStyle(probes.bg).color;
+    palette.accText = getComputedStyle(probes.accText).color;
     onChange?.();
   };
   read();

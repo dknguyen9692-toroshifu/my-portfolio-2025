@@ -1,8 +1,8 @@
 // HUD: controls hint (focus prompt + idle pulse), progress map, and the contact link
 // (a real DOM link that rides along with the canvas drawing).
 import { dip, type Sim } from './physics.ts';
-import type { World } from './world.ts';
-import { CULL, near } from './draw/kit.ts';
+import type { LineStop, World } from './world.ts';
+import { CULL, near, type UiCopy } from './draw/kit.ts';
 
 export interface HintCopy {
   /** Default hint (already rendered in the element by the page). */
@@ -60,7 +60,8 @@ export function createContactLink(el: HTMLElement, world: World) {
   const stop = world.stops.find((s) => s.type === 'contact');
   let visible = true;
   return {
-    update(sim: Sim, W: number, by: number) {
+    /** W and by are in world units; scale maps them to CSS px. */
+    update(sim: Sim, W: number, by: number, scale: number) {
       if (!stop) return;
       const sx = stop.x - sim.camX;
       if (sx < -CULL || sx > W + CULL) {
@@ -70,11 +71,46 @@ export function createContactLink(el: HTMLElement, world: World) {
       visible = true;
       const a = near(sim, stop, 60);
       const on = a > 0.3 && sim.mode === 'walk';
-      el.style.left = `${sx}px`;
-      el.style.top = `${by + dip(sim, stop.x) + 26}px`;
+      el.style.left = `${sx * scale}px`;
+      el.style.top = `${(by + dip(sim, stop.x) + 26) * scale}px`;
       el.style.opacity = String(a);
       el.classList.toggle('on', on);
       el.tabIndex = on ? 0 : -1;
+    },
+  };
+}
+
+/** Within this many px of a stop, screen readers hear about it. */
+const SAY_REACH = 60;
+
+/**
+ * Screen-reader companion to the canvas: a polite live region that describes the
+ * stop the figure has reached (the same copy the canvas draws).
+ */
+export function createAnnouncer(el: HTMLElement, world: World, ui: UiCopy, touchy: boolean) {
+  const describe = (o: LineStop, sim: Sim): string => {
+    if (o.type === 'float') {
+      return sim.found.has(o.id)
+        ? `${ui.sayFound} ${[o.title, o.meta].filter(Boolean).join(' · ')}`
+        : touchy ? ui.sayFloatTouch : ui.sayFloat;
+    }
+    const parts = [o.title, o.tagline, o.meta, o.story, o.story2, o.prompt];
+    if (o.type === 'door') parts.push(touchy ? ui.sayDoorTouch : ui.sayDoor);
+    return parts.filter(Boolean).map((p) => (/[.!?…→)]$/.test(p!) ? p : `${p}.`)).join(' ');
+  };
+  let last = '';
+  return {
+    update(sim: Sim) {
+      if (sim.mode !== 'walk') return;
+      let best: LineStop | undefined;
+      let bd = SAY_REACH;
+      for (const o of world.stops) {
+        const d = Math.abs(o.x - sim.fig.x);
+        if (d < bd) { bd = d; best = o; }
+      }
+      const msg = best ? describe(best, sim) : '';
+      if (msg && msg !== last) el.textContent = msg;
+      last = msg; // walking away and back announces the stop again
     },
   };
 }

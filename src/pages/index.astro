@@ -12,7 +12,17 @@ const contact = stops.find((s) => s.type === 'contact');
 // Labels the canvas draws (stop copy itself lives in src/content/line.yaml).
 const data: LineData = {
   stops,
-  ui: { enter: '↑  Enter', tapEnter: 'Tap to enter', jump: 'Press space to jump', tapJump: 'Tap to jump' },
+  ui: {
+    enter: '↑  Enter',
+    tapEnter: 'Tap to enter',
+    jump: 'Press space to jump',
+    tapJump: 'Tap to jump',
+    sayDoor: 'Press the up arrow or Enter to open the case study.',
+    sayDoorTouch: 'Tap to open the case study.',
+    sayFloat: 'Something floats overhead. Press Space to jump.',
+    sayFloatTouch: 'Something floats overhead. Tap to jump.',
+    sayFound: 'Found:',
+  },
 };
 
 // Progress map markers: doors = orange squares, chapters = ticks, personal = circles.
@@ -25,35 +35,40 @@ const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
   <div class="line-app" data-line>
     <header class="top">
       <span class="name">Khiem</span>
-      <div class="map" data-line-map role="group" aria-label="Progress map. Click to travel along the line.">
+      <!-- Pointer shortcut; keyboard and screen-reader users travel with the Index's "Go there". -->
+      <div class="map" data-line-map aria-hidden="true">
         <div class="track"></div>
         {stops.map((s) => <i class={marker(s.type)} style={`left:${pct(s.x)}`} title={s.title}></i>)}
         <i class="me" data-me style={`left:${pct(70)}`}></i>
       </div>
       <a class="btn" href="/index/" data-open-index>Index</a>
     </header>
-    <main
-      class="stage"
-      data-line-stage
-      tabindex="0"
-      role="application"
-      aria-label="The career line. Use the arrow keys to walk, Shift to run, Space to jump and the up arrow to enter a project, or scroll."
-    >
-      <canvas aria-hidden="true"></canvas>
+    <main class="main">
       <div
-        class="hint"
-        data-line-hint
-        data-touch="<b>Swipe</b> to walk · <b>Tap</b> to jump or enter"
-        data-focus="<b>Click anywhere</b>, then use <b>← →</b> to walk · or just scroll"
-      ><b>← →</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>↑</b> enter · or scroll</div>
-      {contact?.link && (
-        <a class="li" data-line-contact href={contact.link.href} target="_blank" rel="noopener" tabindex="-1">{contact.link.label}</a>
-      )}
-      <noscript><p class="meta fallback">The Line needs JavaScript. Every stop is in the <a href="/index/">Index</a>.</p></noscript>
+        class="stage"
+        data-line-stage
+        tabindex="0"
+        role="application"
+        aria-label="The career line, from now back to Vietnam. Arrow keys walk, Shift runs, Space jumps, and the up arrow or Enter opens a project at a door. Each stop is described as you reach it. The Index lists every stop."
+      >
+        <canvas aria-hidden="true"></canvas>
+        <div
+          class="hint"
+          data-line-hint
+          aria-hidden="true"
+          data-touch="<b>Swipe</b> to walk · <b>Tap</b> to jump or enter"
+          data-focus="<b>Click anywhere</b>, then use <b>← →</b> to walk · or just scroll"
+        ><b>← →</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>↑</b> enter · or scroll</div>
+        {contact?.link && (
+          <a class="li" data-line-contact href={contact.link.href} target="_blank" rel="noopener" tabindex="-1">{contact.link.label}</a>
+        )}
+        <noscript><p class="meta fallback">The Line needs JavaScript. Every stop is in the <a href="/index/">Index</a>.</p></noscript>
+      </div>
+      <p class="sr-only" aria-live="polite" data-line-say></p>
+      <nav class="sr-only-focusable" aria-label="Every stop on the line, in order">
+        <StopList />
+      </nav>
     </main>
-    <nav class="sr-only" aria-label="Every stop on the line, in order">
-      <StopList />
-    </nav>
 
     <dialog class="overlay" data-line-index aria-labelledby="index-title">
       <div class="col idx">
@@ -61,6 +76,7 @@ const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
           <h2 class="h1" id="index-title">Index</h2>
           <button type="button" data-close autofocus>Walk the line instead</button>
         </div>
+        <p class="meta" data-rm-note hidden>Your device asks for reduced motion, so the site starts here. You can still walk the line.</p>
         <StopList grouped goto level={3} />
       </div>
     </dialog>
@@ -68,6 +84,7 @@ const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
     <span data-probe="ink" hidden style="color: var(--ink)"></span>
     <span data-probe="mute" hidden style="color: var(--mute)"></span>
     <span data-probe="bg" hidden style="color: var(--bg)"></span>
+    <span data-probe="acc-text" hidden style="color: var(--acc-text)"></span>
     <script type="application/json" data-line-data set:html={JSON.stringify(data)} />
   </div>
 </Base>
@@ -97,14 +114,17 @@ const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
     .map { grid-column: 1 / -1; grid-row: 2; }
   }
 
+  .main { position: relative; flex: 1; display: flex; }
   .stage { position: relative; flex: 1; outline: none; touch-action: none; }
+  /* Focus ring only when reached with Tab (see the kbd class in src/line/index.ts). */
+  .line-app:global(.kbd) .stage:focus-visible { outline: 2px solid var(--acc-text); outline-offset: -2px; }
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 13px; color: var(--mute); pointer-events: none; }
   .hint :global(b) { font-weight: 500; color: var(--ink); }
   .hint:global(.pulse) { animation: pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 50% { color: var(--acc); transform: translateY(-3px); } }
-  .li { position: absolute; transform: translateX(-50%); opacity: 0; pointer-events: none; color: var(--ink); text-decoration: none; border: 1px solid currentColor; border-radius: 999px; padding: 9px 18px; font-size: 14px; font-weight: 500; white-space: nowrap; }
-  .li:hover, .li:focus-visible { color: var(--acc); outline: none; }
+  @keyframes pulse { 50% { color: var(--acc-text); transform: translateY(-3px); } }
+  .li { position: absolute; transform: translateX(-50%); opacity: 0; pointer-events: none; color: var(--ink); text-decoration: none; border: 1px solid currentColor; border-radius: 999px; padding: 0 18px; min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .li:hover, .li:focus-visible { color: var(--acc-text); }
   .li:global(.on) { pointer-events: auto; }
   .fallback { text-align: center; margin-top: 30vh; }
 
