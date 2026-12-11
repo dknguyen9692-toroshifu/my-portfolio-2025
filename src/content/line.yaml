@@ -73,7 +73,7 @@
 - id: uw-graduate
   type: gate
   x: 3720
-  title: University of Washington (Graduate)
+  title: University of Washington (Grad)
   meta: Information Management · 2015–17
   story: Where I trained in UX
 
@@ -88,7 +88,7 @@
 - id: uw-undergraduate
   type: books
   x: 4670
-  title: University of Washington (Undergraduate)
+  title: University of Washington (Undergrad)
   meta: International Studies · 2012–14
 
 - id: seattle
