@@ -18,6 +18,7 @@ type Piece =
   | { k: 'cloud'; x: number; y: number }
   | { k: 'needle'; x: number }
   | { k: 'bitexco'; x: number }
+  | { k: 'suzzallo'; x: number }
   | { k: 'tree'; x: number; s: number }
   | { k: 'tower'; x: number }
   | { k: 'waves'; x: number; w: number }
@@ -29,8 +30,8 @@ export const SCENERY: Piece[] = [
   { k: 'hills', x: 420, w: 520, h: 34 }, { k: 'block', x: 760, hs: [38, 54, 30] }, { k: 'cloud', x: 980, y: 200 }, { k: 'hills', x: 1240, w: 600, h: 28 },
   // the tech career years: a city skyline with the Space Needle
   { k: 'cloud', x: 1700, y: 230 }, { k: 'block', x: 1950, hs: [60, 92, 74, 48] }, { k: 'needle', x: 2350 }, { k: 'block', x: 2650, hs: [84, 120, 66, 98, 52] }, { k: 'cloud', x: 3000, y: 190 }, { k: 'block', x: 3250, hs: [44, 70, 36] },
-  // university years: trees and a campus tower
-  { k: 'tree', x: 3600, s: 1 }, { k: 'tower', x: 3760 }, { k: 'tree', x: 3900, s: 0.8 }, { k: 'tree', x: 4380, s: 1.1 }, { k: 'tower', x: 4600 }, { k: 'tree', x: 4760, s: 0.9 },
+  // university years: trees, campus towers, and UW's Suzzallo Library between the two UW stops
+  { k: 'tree', x: 3600, s: 1 }, { k: 'tower', x: 3760 }, { k: 'tree', x: 3900, s: 0.8 }, { k: 'suzzallo', x: 4190 }, { k: 'tree', x: 4420, s: 1.1 }, { k: 'tower', x: 4600 }, { k: 'tree', x: 4760, s: 0.9 },
   // crossing the ocean, then home: Saigon's skyline (Bitexco Financial Tower) and a karst further out
   { k: 'waves', x: 5000, w: 420 }, { k: 'cloud', x: 5100, y: 220 }, { k: 'block', x: 5250, hs: [30, 46] }, { k: 'bitexco', x: 5330 }, { k: 'block', x: 5410, hs: [40, 26, 52] }, { k: 'karst', x: 5560, s: 0.6 },
   // after the timeline: an open horizon and a rising sun
@@ -82,6 +83,31 @@ export function drawAtmosphere(ctx: CanvasRenderingContext2D, sim: Sim, C: Palet
         ctx.moveTo(x + 46, y - 102); ctx.ellipse(x + 33, y - 102, 13, 3, 0, 0, Math.PI * 2);
         // a needle on the crown
         ctx.moveTo(x + 6, top); ctx.lineTo(x + 7, top - 14);
+        break;
+      }
+      case 'suzzallo': {
+        // Collegiate Gothic front: tall pointed reading-room windows between spired
+        // buttresses, a steep roof, and three arched doors at the base.
+        const half = 78, wall = 58, bays = 5, bay = (half * 2) / bays;
+        ctx.rect(x - half, y - wall, half * 2, wall);
+        ctx.moveTo(x - half, y - wall); ctx.lineTo(x - half + 14, y - wall - 22);
+        ctx.lineTo(x + half - 14, y - wall - 22); ctx.lineTo(x + half, y - wall);
+        for (let i = 0; i <= bays; i++) {
+          const bx = x - half + i * bay;
+          ctx.moveTo(bx, y - wall); ctx.lineTo(bx, y - wall - 26);
+          ctx.moveTo(bx - 3, y - wall - 26); ctx.lineTo(bx, y - wall - 38); ctx.lineTo(bx + 3, y - wall - 26); ctx.lineTo(bx - 3, y - wall - 26);
+        }
+        for (let i = 0; i < bays; i++) {
+          const wx = x - half + (i + 0.5) * bay;
+          ctx.moveTo(wx - 6, y - 22); ctx.lineTo(wx - 6, y - 40);
+          ctx.quadraticCurveTo(wx - 6, y - 47, wx, y - 51);
+          ctx.quadraticCurveTo(wx + 6, y - 47, wx + 6, y - 40);
+          ctx.lineTo(wx + 6, y - 22); ctx.lineTo(wx - 6, y - 22);
+        }
+        for (const dx of [-14, 0, 14]) {
+          ctx.moveTo(x + dx - 4, y); ctx.lineTo(x + dx - 4, y - 9);
+          ctx.arc(x + dx, y - 9, 4, Math.PI, 0); ctx.lineTo(x + dx + 4, y);
+        }
         break;
       }
       case 'tree': {
