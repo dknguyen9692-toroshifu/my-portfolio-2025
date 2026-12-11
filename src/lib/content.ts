@@ -30,10 +30,8 @@ export async function getStops() {
   return stops;
 }
 
-/** Index grouping, as in the prototype. */
+/** Index grouping: projects and contact only (chapters and personal stops are left to the line). */
 export const INDEX_GROUPS: { heading: string; types: Stop['type'][] }[] = [
   { heading: 'Projects', types: ['door'] },
-  { heading: 'Chapters', types: ['era', 'gate', 'office', 'desk', 'books', 'end'] },
-  { heading: 'Personal', types: ['home', 'float', 'plane'] },
   { heading: 'Contact', types: ['contact'] },
 ];

@@ -26,7 +26,7 @@ const label = (s: (typeof stops)[number]) => [s.title, s.meta].filter(Boolean).j
             <span class="row">
               {s.type === 'door' && <a class="btn" href={`/work/${s.slug}/`}>Open</a>}
               {s.type === 'contact' && s.link && <a class="btn" href={s.link.href} target="_blank" rel="noopener">{s.link.label}</a>}
-              {goto && <button type="button" data-go={s.x}>Go there</button>}
+              {goto && s.type !== 'contact' && <button type="button" data-go={s.x}>Go there</button>}
             </span>
           </li>
         ))}
