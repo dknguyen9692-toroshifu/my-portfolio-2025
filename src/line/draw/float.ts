@@ -1,6 +1,6 @@
 // Hidden moments: two rings floating above the line. Jump into them to find them;
-// found rings turn orange and reveal their caption. A wedding float also has the bride
-// beside it (the walking figure wears a tuxedo nearby, see figure.ts).
+// found rings turn orange and reveal their caption. On a wedding float, finding the rings
+// also brings in the bride beside them (the walking figure wears a tuxedo nearby, see figure.ts).
 import { near, SW, type Drawer, type Scene } from './kit.ts';
 
 /** Caption fade-in rate once found (prototype: 0.04 per 60 Hz frame). */
@@ -52,7 +52,6 @@ function bride({ ctx, C }: Scene, x: number, gy: number): void {
 
 export const drawFloat: Drawer = (s, o, p) => {
   const { ctx, C, sim, t, dt, touchy, ui } = s;
-  if (o.wedding) bride(s, p.sx + BRIDE_X, p.gy);
   const fy = -128 + Math.sin(t * 1.7) * 3;
   const found = sim.found.has(o.id);
   ctx.strokeStyle = found ? C.acc : C.ink;
@@ -62,6 +61,12 @@ export const drawFloat: Drawer = (s, o, p) => {
   if (found) {
     const seen = Math.min(1, (sim.seen.get(o.id) ?? 0) + dt * SEEN_RATE);
     sim.seen.set(o.id, seen);
+    if (o.wedding) {
+      ctx.save();
+      ctx.globalAlpha = seen;
+      bride(s, p.sx + BRIDE_X, p.gy);
+      ctx.restore();
+    }
     p.story(-fy + 9, seen, [o.title, o.meta].filter(Boolean).join(' · '));
   } else {
     ctx.globalAlpha = near(sim, o, 40) * 0.7;

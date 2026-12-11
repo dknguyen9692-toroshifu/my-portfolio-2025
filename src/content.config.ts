@@ -18,7 +18,7 @@ const line = defineCollection({
       meta: z.string().optional(),
       story: z.string().optional(),
       story2: z.string().optional(),
-      // float only: the bride stands by it, and the walking figure wears a tuxedo nearby
+      // float only: finding it brings in the bride; the walking figure wears a tuxedo nearby
       wedding: z.boolean().optional(),
       slug: z.string().optional(),
       soon: z.boolean().optional(),
