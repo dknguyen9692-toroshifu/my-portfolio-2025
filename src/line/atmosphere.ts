@@ -19,6 +19,7 @@ type Piece =
   | { k: 'needle'; x: number }
   | { k: 'bitexco'; x: number }
   | { k: 'suzzallo'; x: number }
+  | { k: 'rainier'; x: number }
   | { k: 'tree'; x: number; s: number }
   | { k: 'tower'; x: number }
   | { k: 'waves'; x: number; w: number }
@@ -26,8 +27,8 @@ type Piece =
   | { k: 'sun'; x: number };
 
 export const SCENERY: Piece[] = [
-  // present: soft hills and a low office campus
-  { k: 'hills', x: 420, w: 520, h: 34 }, { k: 'block', x: 760, hs: [38, 54, 30] }, { k: 'cloud', x: 980, y: 200 }, { k: 'hills', x: 1240, w: 600, h: 28 },
+  // present: soft hills, a low office campus, and Mount Rainier behind Family
+  { k: 'hills', x: 420, w: 520, h: 34 }, { k: 'block', x: 760, hs: [38, 54, 30] }, { k: 'cloud', x: 980, y: 200 }, { k: 'hills', x: 1120, w: 360, h: 22 }, { k: 'rainier', x: 1580 },
   // the tech career years: a city skyline with the Space Needle
   { k: 'cloud', x: 1700, y: 230 }, { k: 'block', x: 1950, hs: [60, 92, 74, 48] }, { k: 'needle', x: 2350 }, { k: 'block', x: 2650, hs: [84, 120, 66, 98, 52] }, { k: 'cloud', x: 3000, y: 190 }, { k: 'block', x: 3250, hs: [44, 70, 36] },
   // university years: trees, campus towers, and UW's Suzzallo Library between the two UW stops
@@ -37,6 +38,19 @@ export const SCENERY: Piece[] = [
   // after the timeline: an open horizon and a rising sun
   { k: 'sun', x: 5800 },
 ];
+
+type Pt = [number, number];
+
+/** The point on a cubic Bezier (4 control points) whose y is closest to h. */
+function atHeight(c: Pt[], h: number): Pt {
+  let best: Pt = c[0];
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60, u = 1 - t;
+    const p: Pt = [0, 1].map((k) => u * u * u * c[0][k] + 3 * u * u * t * c[1][k] + 3 * u * t * t * c[2][k] + t * t * t * c[3][k]) as Pt;
+    if (Math.abs(p[1] - h) < Math.abs(best[1] - h)) best = p;
+  }
+  return best;
+}
 
 export function drawAtmosphere(ctx: CanvasRenderingContext2D, sim: Sim, C: Palette, W: number, by: number, t: number): void {
   const still = sim.reduce; // no drifting clouds or moving waves
@@ -108,6 +122,24 @@ export function drawAtmosphere(ctx: CanvasRenderingContext2D, sim: Sim, C: Palet
           ctx.moveTo(x + dx - 4, y); ctx.lineTo(x + dx - 4, y - 9);
           ctx.arc(x + dx, y - 9, 4, Math.PI, 0); ctx.lineTo(x + dx + 4, y);
         }
+        break;
+      }
+      case 'rainier': {
+        // Broad, heavy volcano: a wide domed summit, Little Tahoma as a small peak on the
+        // right shoulder, and a jagged snow line that starts and ends on the slopes.
+        const L: Pt[] = [[-250, 0], [-165, -22], [-95, -82], [-48, -110]];
+        const R: Pt[] = [[34, -112], [52, -102], [70, -92], [86, -84]];
+        ctx.moveTo(x + L[0][0], y);
+        ctx.bezierCurveTo(x + L[1][0], y + L[1][1], x + L[2][0], y + L[2][1], x + L[3][0], y + L[3][1]);
+        ctx.quadraticCurveTo(x - 8, y - 132, x + R[0][0], y + R[0][1]);
+        ctx.bezierCurveTo(x + R[1][0], y + R[1][1], x + R[2][0], y + R[2][1], x + R[3][0], y + R[3][1]);
+        ctx.lineTo(x + 98, y - 94); ctx.lineTo(x + 110, y - 74);
+        ctx.bezierCurveTo(x + 150, y - 46, x + 200, y - 14, x + 260, y);
+        const h = -88, a = atHeight(L, h), b = atHeight(R, h);
+        const n = 10;
+        ctx.moveTo(x + a[0], y + a[1]);
+        for (let i = 1; i < n; i++) ctx.lineTo(x + a[0] + ((b[0] - a[0]) * i) / n, y + h + (i % 2 ? 10 : -3));
+        ctx.lineTo(x + b[0], y + b[1]);
         break;
       }
       case 'tree': {
