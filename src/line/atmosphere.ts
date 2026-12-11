@@ -17,6 +17,7 @@ type Piece =
   | { k: 'block'; x: number; hs: number[] }
   | { k: 'cloud'; x: number; y: number }
   | { k: 'needle'; x: number }
+  | { k: 'bitexco'; x: number }
   | { k: 'tree'; x: number; s: number }
   | { k: 'tower'; x: number }
   | { k: 'waves'; x: number; w: number }
@@ -30,8 +31,8 @@ export const SCENERY: Piece[] = [
   { k: 'cloud', x: 1700, y: 230 }, { k: 'block', x: 1950, hs: [60, 92, 74, 48] }, { k: 'needle', x: 2350 }, { k: 'block', x: 2650, hs: [84, 120, 66, 98, 52] }, { k: 'cloud', x: 3000, y: 190 }, { k: 'block', x: 3250, hs: [44, 70, 36] },
   // university years: trees and a campus tower
   { k: 'tree', x: 3600, s: 1 }, { k: 'tower', x: 3760 }, { k: 'tree', x: 3900, s: 0.8 }, { k: 'tree', x: 4380, s: 1.1 }, { k: 'tower', x: 4600 }, { k: 'tree', x: 4760, s: 0.9 },
-  // crossing the ocean, then home
-  { k: 'waves', x: 5000, w: 420 }, { k: 'cloud', x: 5100, y: 220 }, { k: 'karst', x: 5340 }, { k: 'karst', x: 5470, s: 0.7 },
+  // crossing the ocean, then home: Saigon's skyline (Bitexco Financial Tower) and a karst further out
+  { k: 'waves', x: 5000, w: 420 }, { k: 'cloud', x: 5100, y: 220 }, { k: 'block', x: 5250, hs: [30, 46] }, { k: 'bitexco', x: 5330 }, { k: 'block', x: 5410, hs: [40, 26, 52] }, { k: 'karst', x: 5560, s: 0.6 },
   // after the timeline: an open horizon and a rising sun
   { k: 'sun', x: 5800 },
 ];
@@ -66,6 +67,23 @@ export function drawAtmosphere(ctx: CanvasRenderingContext2D, sim: Sim, C: Palet
         ctx.ellipse(x, y - 126, 22, 5, 0, 0, Math.PI * 2);
         ctx.moveTo(x, y - 131); ctx.lineTo(x, y - 160);
         break;
+      case 'bitexco': {
+        // Tapered "lotus bud": straight-ish left face, right face bulging then leaning in to a
+        // slanted crown; a helipad deck cantilevered off the right side.
+        const top = y - 150;
+        ctx.moveTo(x - 15, y);
+        ctx.bezierCurveTo(x - 15, y - 60, x - 12, y - 120, x - 6, top + 6);
+        ctx.lineTo(x + 6, top);
+        ctx.moveTo(x + 15, y);
+        ctx.bezierCurveTo(x + 20, y - 50, x + 18, y - 110, x + 6, top);
+        ctx.moveTo(x - 1, y); ctx.bezierCurveTo(x - 1, y - 60, x + 1, y - 120, x, top + 3);
+        // helipad
+        ctx.moveTo(x + 17, y - 98); ctx.lineTo(x + 20, y - 102);
+        ctx.moveTo(x + 46, y - 102); ctx.ellipse(x + 33, y - 102, 13, 3, 0, 0, Math.PI * 2);
+        // a needle on the crown
+        ctx.moveTo(x + 6, top); ctx.lineTo(x + 7, top - 14);
+        break;
+      }
       case 'tree': {
         const k = b.s;
         ctx.moveTo(x, y); ctx.lineTo(x, y - 22 * k);
