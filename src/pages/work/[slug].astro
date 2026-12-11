@@ -3,6 +3,8 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Figure from '../../components/Figure.astro';
 import Stats from '../../components/Stats.astro';
+import ComingSoon from '../../components/ComingSoon.astro';
+import ReadingRail from '../../components/ReadingRail.astro';
 import { getStops, getWork } from '../../lib/content';
 import { cld, cldSrcset } from '../../lib/cloudinary';
 
@@ -16,8 +18,8 @@ const { Content } = await render(entry);
 const d = entry.data;
 ---
 <Base title={`${d.title} · Khiem Nguyen`} description={d.summary}>
-  <!-- Milestone 4: reading rail, View Transitions, coming-soon animation, return-to-position. -->
-  <main class="col case">
+  <ReadingRail />
+  <main class="col case" data-case>
     <a class="btn" href="/">← Back to the line</a>
     <p class="meta" style="margin-top: 40px">{[d.role, d.focus, d.year].join(' · ')}</p>
     <h1>{d.title}</h1>
@@ -29,16 +31,21 @@ const d = entry.data;
         srcset={cldSrcset(d.hero.src, [680, 1024, 1360])}
         sizes="(max-width: 720px) 100vw, 680px"
         alt={d.hero.alt}
+        width={d.hero.width}
+        height={d.hero.height}
         fetchpriority="high"
       />
     )}
-    <Content components={{ Figure, Stats }} />
-    <p style="margin-top: 64px"><a class="btn" href="/">← Back to the line</a></p>
+    <Content components={{ Figure, Stats, ComingSoon }} />
+    <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
 </Base>
 <style>
+  /* Clear the reading rail on narrow screens. */
+  .case { padding-left: max(56px, 20px); }
   .hook { font-size: 19px; }
   .hero { display: block; width: 100%; height: auto; margin: 32px 0; }
   .case :global(h2) { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin: 48px 0 8px; }
   .case :global(blockquote) { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--ink); }
+  .end { margin-top: 64px; }
 </style>

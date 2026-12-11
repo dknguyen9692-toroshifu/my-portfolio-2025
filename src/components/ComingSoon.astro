@@ -1,0 +1,22 @@
+---
+// The coming-soon animation (prototype SOON): the figure walks along, drawing the
+// line forward with an orange pencil. Loops; static under reduced motion.
+---
+<svg class="soon" viewBox="0 0 520 120" aria-hidden="true">
+  <path d="M10 90 H330" />
+  <path class="draw" d="M330 90 H510" />
+  <g class="who">
+    <circle cx="0" cy="44" r="7" />
+    <path d="M0 51 V72 M0 58 L-9 66 M0 58 L10 52 M0 72 L-8 90 M0 72 L8 90" />
+    <path class="pen" d="M10 52 L16 40" />
+  </g>
+</svg>
+<style>
+  .soon { display: block; width: 100%; max-width: 520px; height: auto; margin: 24px 0 8px; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+  .draw { stroke-dasharray: 180; stroke-dashoffset: 180; animation: sketch 3.6s ease-in-out infinite; }
+  .who { transform: translateX(510px); animation: pace 3.6s ease-in-out infinite; }
+  .pen { stroke: var(--acc); }
+  @keyframes sketch { 0% { stroke-dashoffset: 180; } 70%, 100% { stroke-dashoffset: 0; } }
+  @keyframes pace { 0% { transform: translateX(330px); } 70%, 100% { transform: translateX(510px); } }
+  @media (prefers-reduced-motion: reduce) { .draw { stroke-dashoffset: 0; } }
+</style>

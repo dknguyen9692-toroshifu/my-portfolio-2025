@@ -39,3 +39,10 @@ button, .btn {
 .idx li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
 .idx li small { display: block; font-size: 13px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Page changes (door → case study → back) crossfade with a native cross-document
+   View Transition: no JavaScript, and browsers without support just navigate. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; }
+}

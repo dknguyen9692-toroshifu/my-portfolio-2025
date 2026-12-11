@@ -47,7 +47,8 @@ const work = defineCollection({
     year: z.string(),
     tenure: z.string(),
     summary: z.string(),
-    hero: z.object({ src: z.url(), alt: z.string() }).optional(),
+    // width/height: the image's real pixel size (prevents layout shift).
+    hero: z.object({ src: z.url(), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() }).optional(),
     soon: z.boolean().optional(),
     order: z.number().int(),
     // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).

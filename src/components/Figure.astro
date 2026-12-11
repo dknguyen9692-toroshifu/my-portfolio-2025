@@ -4,10 +4,14 @@ import { cld, cldSrcset } from '../lib/cloudinary';
 interface Props {
   src: string;
   alt: string;
+  /** The image's real pixel size, so the page doesn't shift as it loads. */
+  width: number;
+  height: number;
   caption?: string;
 }
-const { src, alt, caption } = Astro.props;
-// TODO(milestone 4): explicit width/height per image to prevent layout shift.
+const { src, alt, width, height, caption } = Astro.props;
+// MDX props aren't type-checked, so enforce the size here: a missing one fails the build.
+if (!(width > 0 && height > 0)) throw new Error(`<Figure src="${src}"> needs width and height`);
 ---
 <figure>
   <img
@@ -15,6 +19,8 @@ const { src, alt, caption } = Astro.props;
     srcset={cldSrcset(src, [480, 800, 1200, 1600])}
     sizes="(max-width: 720px) 100vw, 680px"
     alt={alt}
+    width={width}
+    height={height}
     loading="lazy"
     decoding="async"
   />

@@ -10,6 +10,7 @@ import { drawObjects } from './draw/objects.ts';
 import type { Scene, UiCopy } from './draw/kit.ts';
 import { drawFigure } from './figure.ts';
 import { createContactLink, createHint, createMap } from './hud.ts';
+import { applyZoom, enterDoor, saveReturn, standAtDoor, stepDoor, takeReturn } from './doors.ts';
 
 /** The line sits at 60% of the stage height (prototype baseY). */
 const BASE = 0.6;
@@ -57,6 +58,26 @@ export function mountLine(root: HTMLElement): void {
   });
 
   const sim = createSim({ reduce, viewWidth: W });
+  // Back from a case study: start in its doorway and zoom out.
+  const back = takeReturn(world);
+  if (back) standAtDoor(sim, back, W);
+
+  const leave = (door: LineStop) => {
+    saveReturn(door);
+    location.assign(`/work/${door.slug}/`);
+  };
+  // Bfcache restore after leaving through a door: zoom back out instead of staying zoomed in.
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    takeReturn(world);
+    if (sim.door && sim.mode === 'leaving') standAtDoor(sim, sim.door, W);
+  });
+  // Any other link to a case study (Index overlay, hidden stop list) also returns to its door.
+  root.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="/work/"]');
+    const door = a && world.doors.find((d) => a.pathname === `/work/${d.slug}/`);
+    if (door) saveReturn(door);
+  });
   const hintEl = el<HTMLElement>(root, '[data-line-hint]');
   const hint = createHint(hintEl, {
     keys: hintEl.innerHTML,
@@ -82,8 +103,11 @@ export function mountLine(root: HTMLElement): void {
   attachInput(stage, sim, world, {
     poke: hint.poke,
     busy: () => sim.mode !== 'walk' || index.open,
-    // Milestone 4 replaces this with the doorway zoom, View Transition and return-to-spot.
-    enter: (door) => { location.assign(`/work/${door.slug}/`); },
+    enter: (door) => {
+      hint.poke();
+      enterDoor(sim, door);
+      if (sim.mode === 'leaving') leave(door); // reduced motion: no zoom
+    },
   });
 
   const scene: Scene = { ctx, C, sim, world, W, t: 0, dt: 0, touchy, ui: data.ui };
@@ -93,7 +117,10 @@ export function mountLine(root: HTMLElement): void {
     const dt = Math.min(MAX_DT, (now - last) / 1000);
     last = now;
     if (sim.mode === 'walk') step(sim, world, dt, W);
-    else stepFlex(sim, dt);
+    else {
+      stepFlex(sim, dt);
+      if (stepDoor(sim, dt) && sim.door) leave(sim.door);
+    }
     hint.update(dt, sim);
     map.update(sim);
 
@@ -102,6 +129,7 @@ export function mountLine(root: HTMLElement): void {
     scene.W = W; scene.t = now / 1000; scene.dt = dt;
     ctx.clearRect(0, 0, W, H);
     ctx.save();
+    applyZoom(ctx, sim, by);
     ctx.translate(0, sim.camY);
     drawLine(ctx, sim, world, C, W, by);
     drawObjects(scene, by);

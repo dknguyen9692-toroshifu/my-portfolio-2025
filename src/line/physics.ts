@@ -2,7 +2,7 @@
 // (BUILD_BRIEF.md §4 "Physics and controls"); order of operations is kept identical
 // so the feel matches. tests/line-parity.test.ts checks this against the prototype.
 
-import type { World } from './world.ts';
+import type { LineStop, World } from './world.ts';
 import { updateCamera } from './camera.ts';
 
 export const PHYS = {
@@ -54,7 +54,8 @@ export interface Dust {
   life: number;
 }
 
-export type Mode = 'walk' | 'zoomIn' | 'zoomOut' | 'panel';
+/** walk: input drives the figure. zoomIn/zoomOut: door transitions. leaving: navigating away. */
+export type Mode = 'walk' | 'zoomIn' | 'zoomOut' | 'leaving';
 
 export interface Sim {
   fig: Figure;
@@ -81,6 +82,9 @@ export interface Sim {
   /** Figure ink: 1 in the design era, 0 past the archway (milestone 5). */
   ink: number;
   mode: Mode;
+  /** The door being entered or left, and zoom progress (0 = line, 1 = doorway). */
+  door: LineStop | null;
+  zoomT: number;
   /** Floats found by jumping into them, and their caption fade (0..1). */
   found: Set<string>;
   seen: Map<string, number>;
@@ -111,6 +115,8 @@ export function createSim(opts: { reduce: boolean; viewWidth: number; random?: (
     camY: 0,
     ink: 1,
     mode: 'walk',
+    door: null,
+    zoomT: 0,
     found: new Set(),
     seen: new Map(),
     reduce,

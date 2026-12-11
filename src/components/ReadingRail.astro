@@ -1,0 +1,33 @@
+---
+// Reading rail (BUILD_BRIEF.md §5): the line redrawn vertically at the left. It draws
+// in on load; a tick per section (current one orange, click to jump); a small stick
+// figure walks down it as you scroll. Decorative: headings carry the structure.
+---
+<div class="rail" data-rail aria-hidden="true">
+  <div class="ln"></div>
+  <svg viewBox="0 0 22 42" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="6" r="5" />
+    <path d="M11 11 L11 27" />
+    <g class="a"><path d="M11 15 L5 23 M11 15 L17 23 M11 27 L6 40 M11 27 L16 40" /></g>
+    <g class="b"><path d="M11 15 L8 24 M11 15 L14 24 M11 27 L9 40 M11 27 L13 40" /></g>
+  </svg>
+</div>
+<script>
+  import { mountRail } from '../scripts/rail.ts';
+  const rail = document.querySelector<HTMLElement>('[data-rail]');
+  if (rail) mountRail(rail, [...document.querySelectorAll<HTMLElement>('[data-case] h2')]);
+</script>
+<style>
+  .rail { position: fixed; top: 0; bottom: 0; left: max(20px, calc(50% - 420px)); width: 2.5px; z-index: 6; pointer-events: none; color: var(--ink); }
+  .ln { position: absolute; inset: 0; background: var(--ink); transform-origin: top; animation: draw 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes draw { from { transform: scaleY(0); } }
+  svg { position: absolute; top: 34px; left: 8px; width: 22px; height: 42px; margin-top: -21px; overflow: visible; animation: show 0.3s 0.6s both; }
+  .rail :global(.tk) { position: absolute; left: -6px; width: 14px; height: 2px; background: var(--ink); opacity: 0.5; pointer-events: auto; cursor: pointer; animation: show 0.4s 0.55s both; }
+  /* A bigger hit area than the 2px tick. */
+  .rail :global(.tk)::before { content: ''; position: absolute; inset: -10px -6px; }
+  .rail :global(.tk.cur) { background: var(--acc); opacity: 1; }
+  @keyframes show { from { opacity: 0; } }
+  .b { display: none; }
+  .rail:global(.walking) .a { display: none; }
+  .rail:global(.walking) .b { display: inline; }
+</style>
