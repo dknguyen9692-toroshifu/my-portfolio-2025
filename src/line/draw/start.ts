@@ -3,10 +3,12 @@
 // accent with a tangled stroke under it that unwinds into a straight line.
 import { FONT, near, type Drawer, type Scene } from './kit.ts';
 
-/** The intro block stays this far inside the viewport edges. */
-const MARGIN = 20;
+/** The intro block stays this far inside the viewport edges (world px; phones, wider screens). */
+const MARGIN = { NARROW: 20, WIDE: 64 };
 /** Below this viewport width (world px) the intro uses its small sizes. */
 const NARROW = 560;
+/** Headline sizes to try, largest first. */
+const HEAD_SIZES = [44, 40, 36, 32];
 /** Scribble: draws on after DELAY s over DRAW s, once (instant under reduced motion). */
 const SCRIBBLE = { DELAY: 0.5, DRAW: 1.8, LOOPS: 9, SAMPLES: 260 };
 
@@ -71,22 +73,33 @@ export const drawStart: Drawer = (s, o, p) => {
   p.R(-11, -60, 22, 16);
 
   const narrow = W < NARROW;
-  const maxW = Math.min(narrow ? W - 2 * MARGIN : 660, W - 2 * MARGIN);
-  const H = narrow ? 32 : 44, HL = Math.round(H * 1.12);
+  const m = narrow ? MARGIN.NARROW : MARGIN.WIDE;
+  const maxW = Math.min(660, W - 2 * m);
   const T = narrow ? 15 : 17, TL = Math.round(T * 1.5);
   const E = narrow ? 16 : 18;
 
+  // Headline: the largest size that fits in two lines (smallest size if none does).
+  const toks = tokens(o.headline ?? '');
+  let H = HEAD_SIZES[HEAD_SIZES.length - 1];
+  for (const size of HEAD_SIZES) {
+    ctx.font = `600 ${size}px ${FONT}`;
+    if (wrap(ctx, toks, maxW).length <= 2) { H = size; break; }
+  }
+  const HL = Math.round(H * 1.12);
   const hFont = `600 ${H}px ${FONT}`, tFont = `400 ${T}px ${FONT}`;
   ctx.font = hFont;
-  const head = wrap(ctx, tokens(o.headline ?? ''), maxW);
+  const head = wrap(ctx, toks, maxW);
   const headW = Math.max(0, ...head.map((l) => width(ctx, l)));
+  // Room for the scribble under a highlighted word that isn't on the last line.
+  const gapAfter = head.map((l, i) => (i < head.length - 1 && l.some((tk) => tk.hi) ? Math.round(H * 0.35) : 0));
+  const headH = (head.length - 1) * HL + gapAfter.reduce((a, b) => a + b, 0);
   ctx.font = tFont;
   const tag = wrap(ctx, tokens(o.tagline ?? ''), Math.min(maxW, narrow ? maxW : 560));
   const tagW = Math.max(0, ...tag.map((l) => width(ctx, l)));
 
   // Center the block on the signpost, but keep it inside the viewport.
   const half = Math.max(headW, tagW) / 2;
-  const lo = MARGIN + half - p.sx, hi = W - MARGIN - half - p.sx;
+  const lo = m + half - p.sx, hi = W - m - half - p.sx;
   const cx = p.sx + (lo > hi ? 0 : Math.min(Math.max(0, lo), hi));
 
   // Stack bottom-up from the prompt.
@@ -94,7 +107,7 @@ export const drawStart: Drawer = (s, o, p) => {
   const yTagLast = yPrompt - 34;
   const yTagFirst = yTagLast - (tag.length - 1) * TL;
   const yHeadLast = yTagFirst - T - 28;
-  const yHeadFirst = yHeadLast - (head.length - 1) * HL;
+  const yHeadFirst = yHeadLast - headH;
   const yEyebrow = yHeadFirst - H - 14;
 
   ctx.textAlign = 'left';
@@ -107,8 +120,9 @@ export const drawStart: Drawer = (s, o, p) => {
   ctx.textAlign = 'left';
   const space = ctx.measureText(' ').width;
   let box: HiBox | null = null;
+  let y = yHeadFirst;
   head.forEach((line, i) => {
-    const y = yHeadFirst + i * HL;
+    if (i) y += HL + gapAfter[i - 1];
     let x = cx - width(ctx, line) / 2;
     for (const tk of line) {
       const w = ctx.measureText(tk.word).width;
