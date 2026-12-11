@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Line: portfolio prototype</title>
+<meta name="claude:search" content="A playable prototype of a minimalist portfolio where a stick figure walks along a single horizontal line through a career. Visitors walk with the arrow keys or by scrolling, jump to find hidden details, and enter doorways to open projects. It looks like a sparse line drawing with one orange accent, in the spirit of a side-scrolling platformer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, precise, a designer's sketchbook that moves.
+   IDEA: a single drawn line is the whole site; a career you walk.
+   PICTURE: the stage itself, a stick figure, doorways, small line objects.
+   COLOUR and TYPE: near-white paper, ink black, one Braun-like orange accent; Inter.
+   LAYOUT: slim header with progress map, full-bleed stage, hint line at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#121212);--ink:light-dark(#151515,#ececea);--mute:light-dark(#8a8a86,#7c7c78);--acc:#ff5a1f;--panel:light-dark(#ffffff,#1a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:24px;padding:14px max(4vw,16px)}
+.name{font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.map{position:relative;height:28px;cursor:pointer}
+.map .track{position:absolute;left:0;right:0;top:13px;height:1px;background:var(--ink);opacity:.35}
+.map i{position:absolute;top:9px;width:9px;height:9px;margin-left:-4.5px;border:1.5px solid var(--ink);background:var(--bg)}
+.map i.door{border-color:var(--acc)}
+.map i.era{width:1.5px;height:12px;top:7px;margin-left:0;border:0;background:var(--ink)}
+.map i.me{border-radius:50%;background:var(--acc);border-color:var(--acc);transition:left .08s linear}
+.map i.personal{border-radius:50%}
+@media(max-width:600px){header{grid-template-columns:1fr auto}.map{grid-column:1/-1;grid-row:2}}
+</style>
+<header>
+  <div class="name">Khiem</div>
+  <div class="map" id="map" aria-label="Progress map. Click to travel along the line." role="group"><div class="track"></div></div>
+  <button id="indexBtn" type="button">Index</button>
+</header>
+
+<style>
+#stage{position:relative;flex:1;outline:none;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:13px;color:var(--mute);pointer-events:none}
+.hint b{font-weight:500;color:var(--ink)}
+.hint.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{color:var(--acc);transform:translateY(-3px)}}
+.li{position:absolute;transform:translateX(-50%);opacity:0;pointer-events:none;color:var(--ink);text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:500;white-space:nowrap}
+.li:hover,.li:focus-visible{color:var(--acc);outline:none}
+.li.on{pointer-events:auto}
+.note{position:absolute;left:max(4vw,16px);bottom:18px;font-size:13px;color:var(--mute)}
+@media(max-width:700px){.note{display:none}}
+</style>
+<main id="stage" tabindex="0" aria-label="The career line. Use arrow keys to walk, space to jump, up arrow to enter a project.">
+  <canvas id="cv"></canvas>
+  <div class="hint" id="hint"><b>← →</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>↑</b> enter · or scroll</div>
+  <div class="note">Prototype</div>
+  <a class="li" id="li" href="https://www.linkedin.com/in/kylekhiemnguyen/" target="_blank" rel="noopener">LinkedIn ↗</a>
+</main>
+
+<style>
+.overlay{position:fixed;inset:0;background:var(--bg);display:none;overflow:auto;z-index:5}
+.overlay.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.col{max-width:680px;margin:0 auto;padding:clamp(32px,7vw,88px) 20px}
+.col h2{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:8px 0 16px;text-wrap:balance}
+.meta{font-size:14px;color:var(--mute)}
+.col p{max-width:62ch}
+.col .acc{color:var(--acc)}
+.idx h3{font-size:14px;font-weight:500;color:var(--mute);margin:32px 0 8px}
+.idx ul{list-style:none;margin:0;padding:0;border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.idx li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.idx li span small{display:block;color:var(--mute);font-size:13px}
+.btn{color:inherit;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:8px 16px;min-height:40px;display:inline-flex;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
+<style>
+.rail{position:fixed;top:0;bottom:0;left:max(20px,calc(50% - 420px));width:2.5px;z-index:6;pointer-events:none}
+.rail .ln{position:absolute;inset:0;background:var(--ink);transform-origin:top}
+#panel.on .rail .ln{animation:draw .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes draw{from{transform:scaleY(0)}}
+.rail .tk{position:absolute;left:-6px;width:14px;height:2px;background:var(--ink);opacity:.5;pointer-events:auto;cursor:pointer;animation:show .4s .55s both}
+.rail .tk.cur{background:var(--acc);opacity:1}
+.rail svg{position:absolute;left:8px;width:22px;height:42px;margin-top:-21px;overflow:visible;animation:show .3s .6s both}
+@keyframes show{from{opacity:0}}
+.rail .b{display:none}.rail.walking .a{display:none}.rail.walking .b{display:inline}
+#panel .col{padding-left:max(56px,20px)}
+.col section{padding-top:48px}
+.col h4{font-size:20px;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+.soon svg{width:100%;max-width:520px;height:auto;margin:24px 0 8px;fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+.soon .draw{stroke-dasharray:180;stroke-dashoffset:180;animation:sketch 3.6s ease-in-out infinite}
+.soon .who{animation:pace 3.6s ease-in-out infinite}
+.soon .pen{stroke:var(--acc)}
+@keyframes sketch{0%{stroke-dashoffset:180}70%,100%{stroke-dashoffset:0}}
+@keyframes pace{0%{transform:translateX(330px)}70%,100%{transform:translateX(510px)}}
+.ph{height:220px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);display:grid;place-items:center;color:var(--mute);font-size:13px;margin:20px 0}
+</style>
+<section class="overlay" id="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="rail" id="rail" aria-hidden="true">
+    <div class="ln"></div>
+    <svg viewBox="0 0 22 42" id="railFig" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink)">
+      <circle cx="11" cy="6" r="5"/>
+      <path d="M11 11 L11 27"/>
+      <g class="a"><path d="M11 15 L5 23 M11 15 L17 23 M11 27 L6 40 M11 27 L16 40"/></g>
+      <g class="b"><path d="M11 15 L8 24 M11 15 L14 24 M11 27 L9 40 M11 27 L13 40"/></g>
+    </svg>
+  </div>
+  <div class="col">
+    <button type="button" id="backBtn">← Back to the line</button>
+    <p class="meta" id="pMeta" style="margin-top:40px"></p>
+    <h2 id="pTitle"></h2>
+    <p id="pHook" style="font-size:19px"></p>
+    <div id="pBody"></div>
+    <section><h4>Back to the journey</h4><p>Going back returns you to <span class="acc">the exact spot</span> on the line where you entered.</p><button type="button" id="backBtn2">← Back to the line</button></section>
+    <p class="meta" style="margin-top:48px">Prototype. Text is condensed from your case-study export; images show as labeled frames here.</p>
+  </div>
+</section>
+
+<section class="overlay idx" id="index" role="dialog" aria-modal="true" aria-labelledby="iTitle">
+  <div class="col">
+    <div class="top"><h2 id="iTitle" style="margin:0">Index</h2><button type="button" id="closeIdx">Walk the line instead</button></div>
+    <p class="meta" id="rmNote" hidden>Your device asks for reduced motion, so the site starts here. You can still walk the line.</p>
+    <div id="idxList"></div>
+  </div>
+</section>
+
+<span id="probeInk" style="color:var(--ink);display:none"></span>
+<span id="probeMute" style="color:var(--mute);display:none"></span>
+<span id="probeBg" style="color:var(--bg);display:none"></span>
+
+<script>
+{
+const WORLD = [
+  {t:'start', x:240, label:"Hi, I'm Khiem", sub:'Come with me on a journey back in time →'},
+  {t:'era', x:540, label:'Now', sub:'Principal designer at Microsoft AI'},
+  {t:'door', x:860, id:'msai', soon:true, label:'Microsoft AI', sub:'2026–present', hook:'Still being written'},
+  {t:'home', x:1240, label:'Family', sub:'Husband, dad, and corgi parent (×2)'},
+  {t:'door', x:1640, id:'tiktok', label:'TikTok', sub:'Staff product designer · 2024–26', hook:'My first agentic AI feature'},
+  {t:'door', x:2100, id:'domino', label:'Domino AI', sub:'Lead product designer · 2023–24', hook:'Into AI/ML, right before it blew up'},
+  {t:'float', x:2470, label:'Got married', sub:'2022'},
+  {t:'door', x:2830, id:'salesforce', label:'Salesforce · MuleSoft', sub:'Lead product designer · 2021–23', hook:'Learning to tame technical complexity'},
+  {t:'office', x:3260, label:'Oracle', sub:'Sr. product designer · 2017–20'},
+  {t:'gate', x:3720, label:'University of Washington (Graduate)', sub:'Information Management · 2015–17', yr:'Information Management · 2015–17'},
+  {t:'desk', x:4180, label:'Inside sales rep', sub:'A local tech startup · 2014–15', yr:'Local tech startup · 2014–15'},
+  {t:'books', x:4670, label:'University of Washington (Undergraduate)', sub:'International Studies · 2012–14', yr:'International Studies · 2012–14'},
+  {t:'plane', x:5020, label:'Came to Seattle', sub:'From Vietnam · 2010'},
+  {t:'end', x:5340, label:'Vietnam', sub:'Home · where it started'},
+  {t:'contact', x:5780, label:"That's the line so far.", sub:"Let's draw the next part together."}
+];
+const GATE = WORLD.find(o => o.t === 'gate').x, TL_END = WORLD.find(o => o.t === 'end').x, CONTACT_X = WORLD.find(o => o.t === 'contact').x;
+const MINX = 40, MAXX = CONTACT_X + 80, LEN = MAXX + 140;
+const LINKEDIN = 'https://www.linkedin.com/in/kylekhiemnguyen/';
+const CASES = {
+  msai: {soon:true, meta:'Principal designer · Microsoft AI · 2026–present', hook:'This story is still being written.', secs:[]},
+  tiktok: {meta:'Staff product designer · Product, model & design strategy · 2025', hook:'Bringing agentic AI to the fingertips of TikTok\'s global sales teams.', secs:[
+    ['The problem','TikTok\'s internal CRM, 3M, serves about 3,000 sellers and sales leaders a day. Sellers called it "a data graveyard": scattered tools, insights without strategic context, and no view of team performance.','The 2026 vision: an AI partner that amplifies each seller'],
+    ['A fast, focused Phase 1','Six AI "superpowers" was a two-year story. I led with one flagship conversational copilot, SalesAlly, plus in-context AI actions inside existing pages, and shipped 1.0 in about three months with a team of 15.','SalesAlly summarizing revenue in context'],
+    ['Designing the substrate','The real canvas was the reasoning layer beneath the UI. For every capability I owned or co-authored the intent matrix, JSON schema, response template, prompt spec and eval rubric.','Surface vs. substrate'],
+    ['Outcome','~80% global adoption and ~89% retention in the first quarter, ~52% time saved on critical workflows, and 4.8 average CSAT. Time-to-value (~160s vs. a 90s target) became the next investment.','Post-launch impact'],
+  ]},
+  domino: {meta:'Lead product designer · Product design & research · 2023', hook:'Managing environments on Domino AI, built around how data scientists actually work.', secs:[
+    ['The problem','Environments, versioned Docker-based templates, power every run on Domino. But the experience assumed users knew exactly what they needed, and creation lived in a cramped modal.','Environments landing page'],
+    ['Research insights','Interviews and contextual inquiry showed users needed to browse and compare, that requirements.txt and Conda were the common path rather than "advanced," and that Dockerfile power tools shouldn\'t dominate.','Filter environments'],
+    ['What I designed','Real filtering, richer metadata and quick-preview panels for discovery, plus a guided multi-step drawer for creation with clear paths, syntax help and a final review step.','Create environment workflow'],
+    ['Outcome','61% fewer accidental environments, 35% more environment reuse, and ~40% faster configuration, built on the new Domino Design System.','New environment created'],
+  ]},
+  salesforce: {meta:'Lead product designer · Design research & strategy · 2022', hook:'A next-gen monitoring experience that simplifies complex network topologies for DevOps engineers.', secs:[
+    ['The problem','Anypoint Monitoring 1.0 only showed data one service at a time, with no network-level view and no traces, so detection and troubleshooting were slow.','Current state: no traces'],
+    ['Aligning the team','I led workshops that produced scenario storyboards, a cross-persona journey map and a North Star prototype that won leadership buy-in.','Cross-persona journey map'],
+    ['The solution','A network-level performance dashboard, full distributed tracing across the network, and a redesigned entity details view with logs, metrics and traces in one place.','Network dashboard'],
+    ['Outcome','~34% faster average issue resolution, ~24% more monthly active users, CSAT up from 2 to 4.5, and designs that helped secure key contract renewals.','Entity details: traces'],
+  ]}
+};
+const SOON = `<section class="soon"><svg viewBox="0 0 520 120" aria-hidden="true"><path class="done" d="M10 90 H330"/><path class="draw" d="M330 90 H510"/><g class="who"><circle cx="0" cy="44" r="7"/><path d="M0 51 V72 M0 58 L-9 66 M0 58 L10 52 M0 72 L-8 90 M0 72 L8 90"/><path class="pen" d="M10 52 L16 40"/></g></svg><h4>Coming soon</h4><p>For now: designing the CRM platform for Microsoft Advertising, and helping our designers build with AI.</p></section>`;
+function esc(v){ return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touchy = matchMedia('(pointer: coarse)').matches;
+if (touchy) $('hint').innerHTML = '<b>Swipe</b> to walk · <b>Tap</b> to jump or enter';
+
+let W = 0, H = 0, C = {};
+function colors(){ C.ink = getComputedStyle($('probeInk')).color; C.mute = getComputedStyle($('probeMute')).color; C.bg = getComputedStyle($('probeBg')).color; C.acc = '#ff5a1f'; }
+function resize(){ const r = stage.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = Math.round(W*d); cv.height = Math.round(H*d); ctx.setTransform(d,0,0,d,0,0); colors(); }
+const ro = new ResizeObserver(resize); ro.observe(stage);
+const mo = new MutationObserver(colors); mo.observe(document.documentElement, {attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colors);
+
+// state
+const fig = {fs:1, idle:0, x:reduce ? 140 : 70, vx:0, y:0, vy:0, face:1, phase:0, crouch:0, ground:true};
+let camX = 0, flex = 0, flexV = 0, wheelV = 0, jumpT = -1, auto = reduce ? null : 190, autoSpeed = 130, mode = 'walk', zoomT = 0, door = null, last = performance.now();
+let touched = false, idle = 0;
+const hint = $('hint'), hintHTML = hint.innerHTML;
+function poke(){ touched = true; idle = 0; hint.classList.remove('pulse'); }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('button,.overlay')) stage.focus(); });
+const keys = {};
+let jbuf = 0, dust = [], lead = 0, camY = 0, lastStep = 0;
+WORLD.forEach(o => { o.found = false; o.seen = 0; });
+
+// progress map
+const map = $('map');
+WORLD.forEach(o => { const cls = o.t === 'door' ? 'door' : ['era','gate','desk','books','office'].includes(o.t) ? 'era' : ['start','end','contact'].includes(o.t) ? '' : 'personal'; const i = document.createElement('i'); i.className = cls; i.style.left = (o.x/LEN*100)+'%'; i.title = o.label; map.appendChild(i); });
+const me = document.createElement('i'); me.className = 'me'; map.appendChild(me);
+map.addEventListener('click', e => { const r = map.getBoundingClientRect(); goTo(((e.clientX - r.left)/r.width)*LEN); });
+function goTo(x){ poke(); autoSpeed = 700; auto = Math.max(MINX, Math.min(MAXX, x)); stage.focus(); }
+
+// index
+const groups = [['Projects', o => o.t === 'door'], ['Chapters', o => ['era','gate','office','desk','books','end'].includes(o.t)], ['Personal', o => ['workbench','home','float','bench','plane'].includes(o.t)], ['Contact', o => o.t === 'contact']];
+$('idxList').innerHTML = groups.map(([h, f]) => `<h3>${h}</h3><ul>${WORLD.filter(f).map(o => `<li><span>${o.label}<small>${o.sub}</small></span><span class="row">${o.t === 'door' ? `<button type="button" data-open="${o.x}">Open</button>` : ''}${o.t === 'contact' ? `<a class="btn" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn ↗</a>` : ''}<button type="button" data-go="${o.x}">Go there</button></span></li>`).join('')}</ul>`).join('');
+$('idxList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; closeIdx(); if (b.dataset.go) goTo(+b.dataset.go - 50); if (b.dataset.open) { const o = WORLD.find(w => w.x === +b.dataset.open); fig.x = o.x; openDoor(o, true); } });
+function openIdx(){ $('index').classList.add('on'); }
+function closeIdx(){ $('index').classList.remove('on'); stage.focus(); }
+$('indexBtn').onclick = openIdx; $('closeIdx').onclick = closeIdx;
+if (reduce) { $('rmNote').hidden = false; openIdx(); }
+
+// doors
+const panel = $('panel'), rail = $('rail'), railFig = $('railFig');
+let secs = [];
+function showPanel(){ mode = 'panel'; panel.scrollTop = 0; panel.classList.add('on'); buildTicks(); updateRail(); $('backBtn').focus(); }
+function openDoor(o, instant){ poke(); door = o; auto = null; const c = CASES[o.id] || {meta:o.sub, hook:o.hook, secs:[]}; $('pTitle').textContent = o.label; $('pMeta').textContent = c.meta; $('pHook').textContent = c.hook; $('pBody').innerHTML = c.soon ? SOON : c.secs.map(([h, p, img]) => `<section><h4>${esc(h)}</h4><p>${esc(p)}</p>${img ? `<div class="ph">${esc(img)}</div>` : ''}</section>`).join(''); secs = [...panel.querySelectorAll('.col section')]; if (instant || reduce) showPanel(); else { mode = 'zoomIn'; zoomT = 0; } }
+function closeDoor(){ panel.classList.remove('on'); mode = reduce ? 'walk' : 'zoomOut'; zoomT = 1; stage.focus(); }
+$('backBtn').onclick = closeDoor; $('backBtn2').onclick = closeDoor;
+// reading rail: ticks per section, figure walks down with scroll
+function buildTicks(){
+  rail.querySelectorAll('.tk').forEach(t => t.remove());
+  const max = panel.scrollHeight - panel.clientHeight || 1, rh = rail.clientHeight;
+  secs.forEach((s, i) => { const t = document.createElement('i'); t.className = 'tk'; t.style.top = Math.min(rh - 20, Math.max(20, (s.offsetTop - 40) / max * (rh - 40) + 20)) + 'px'; t.onclick = () => panel.scrollTo({top: s.offsetTop - 40, behavior: reduce ? 'auto' : 'smooth'}); rail.appendChild(t); });
+}
+let walkTimer = 0;
+function updateRail(){
+  const max = panel.scrollHeight - panel.clientHeight || 1, p = Math.min(1, panel.scrollTop / max), rh = rail.clientHeight;
+  railFig.style.top = (34 + p * (rh - 68)) + 'px';
+  const ticks = rail.querySelectorAll('.tk'); let cur = 0;
+  secs.forEach((s, i) => { if (panel.scrollTop + 120 >= s.offsetTop - 40) cur = i; });
+  ticks.forEach((t, i) => t.classList.toggle('cur', i === cur));
+}
+panel.addEventListener('scroll', () => { updateRail(); if (reduce) return; rail.classList.toggle('walking', Math.floor(panel.scrollTop / 40) % 2 === 1); clearTimeout(walkTimer); walkTimer = setTimeout(() => rail.classList.remove('walking'), 160); }, {passive:true});
+addEventListener('resize', () => { if (mode === 'panel') { buildTicks(); updateRail(); } });
+const nearDoor = () => WORLD.find(o => o.t === 'door' && Math.abs(o.x - fig.x) < 34);
+
+// input
+const busy = () => mode !== 'walk' || $('index').classList.contains('on');
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (mode === 'panel') closeDoor(); else if ($('index').classList.contains('on')) closeIdx(); return; }
+  if (busy()) return;
+  const k = e.key.toLowerCase();
+  poke();
+  if (['arrowleft','arrowright','a','d'].includes(k)) { keys[k] = true; auto = null; e.preventDefault(); }
+  if (k === ' ' ) { if (!e.repeat) jbuf = .14; e.preventDefault(); }
+  if ((k === 'arrowup' || k === 'enter' || k === 'w') && nearDoor()) { openDoor(nearDoor()); e.preventDefault(); }
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; if (e.key === ' ' && !fig.ground && fig.vy > 320) fig.vy = 320; });
+stage.addEventListener('wheel', e => { if (busy()) return; e.preventDefault(); auto = null; poke(); wheelV = Math.max(-900, Math.min(900, wheelV + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 6)); }, {passive:false});
+let tY = null, tX = null, moved = false;
+stage.addEventListener('touchstart', e => { poke(); const t = e.touches[0]; tY = t.clientY; tX = t.clientX; moved = false; }, {passive:true});
+stage.addEventListener('touchmove', e => { if (busy() || tY === null) return; const t = e.touches[0]; const d = (tY - t.clientY) + (tX - t.clientX); if (Math.abs(d) > 4) moved = true; auto = null; wheelV = Math.max(-900, Math.min(900, wheelV + d * 14)); tY = t.clientY; tX = t.clientX; e.preventDefault(); }, {passive:false});
+stage.addEventListener('touchend', () => { if (!moved && !busy()) { const d = nearDoor(); if (d) openDoor(d); else jbuf = .14; } tY = null; });
+function puff(x, n, sp){ if (reduce) return; for (let i = 0; i < n; i++) { const dir = i % 2 ? 1 : -1; dust.push({x, vx: dir * (sp * (.5 + Math.random() * .7)), r: 1.5 + Math.random() * 1.5, t: 0, life: .35 + Math.random() * .2}); } }
+function jump(){ if (fig.ground && jumpT < 0) { jumpT = 0.07; fig.crouch = 1; } }
+
+// physics helpers
+const baseY = () => H * 0.6;
+// Signature moment: crossing the UW archway. Going back through it, the figure loses its ink and becomes a sketch;
+// coming forward through it, the figure inks in, the arch flashes, and a ripple runs out along the line.
+let gateSide = -1, ink = 1, ripT = null;
+const dip = wx => {
+  const g = Math.exp(-((wx - fig.x) ** 2) / (2 * 42 * 42)); let d = (flex + (fig.ground ? 1.5 : 0)) * g;
+  if (ripT !== null) { const r = Math.abs(wx - GATE) - ripT * 650; d += 5 * Math.max(0, 1 - ripT / 1.3) * Math.exp(-(r * r) / (2 * 36 * 36)); }
+  return d;
+};
+
+function step(dt){
+  let dir = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0);
+  let speed = keys.shift ? 460 : 250;
+  if (auto !== null) { const dx = auto - fig.x; if (Math.abs(dx) < 6) { auto = null; dir = 0; } else { dir = Math.sign(dx); speed = autoSpeed; } }
+  let target = dir * speed + wheelV;
+  wheelV *= Math.pow(0.02, dt);
+  if (Math.abs(wheelV) < 4) wheelV = 0;
+  target = Math.max(-750, Math.min(750, target));
+  fig.vx += (target - fig.vx) * Math.min(1, dt * (fig.ground ? 10 : 4));
+  fig.x = Math.max(MINX, Math.min(MAXX, fig.x + fig.vx * dt));
+  if (Math.abs(fig.vx) > 8) fig.face = Math.sign(fig.vx);
+  fig.fs += (fig.face - fig.fs) * Math.min(1, dt * 12);
+  fig.idle = (Math.abs(fig.vx) < 8 && fig.ground) ? fig.idle + dt : 0;
+  if (fig.ground) fig.phase += fig.vx * dt * 0.055;
+  // footstep dust when running
+  if (fig.ground && Math.abs(fig.vx) > 380) { const st = Math.floor(fig.phase / Math.PI); if (st !== lastStep) { lastStep = st; puff(fig.x - fig.face * 6, 2, 50); } }
+  dust = dust.filter(d => (d.t += dt) < d.life);
+  if (jbuf > 0) { jbuf -= dt; if (fig.ground && jumpT < 0) { jump(); jbuf = 0; } }
+  if (jumpT >= 0) { jumpT -= dt; if (jumpT < 0) { fig.vy = 760; fig.ground = false; fig.crouch = 0; jumpT = -1; } }
+  if (!fig.ground) { fig.vy -= 2200 * dt; fig.y += fig.vy * dt; if (fig.y <= 0) { const v = -fig.vy; fig.y = 0; fig.vy = 0; fig.ground = true; flexV = v * 0.09; fig.crouch = 0.6; puff(fig.x, 6, v / 6); } }
+  fig.crouch *= Math.pow(0.0005, dt);
+  flexV += (-200 * flex - 11 * flexV) * dt; flex += flexV * dt;
+  lead += ((Math.abs(fig.vx) > 30 ? fig.face : lead > 0 ? 1 : -1) * W * .13 - lead) * Math.min(1, dt * 1.6);
+  camX += ((fig.x - W * .5 + lead) - camX) * Math.min(1, dt * 4.5);
+  camY += (fig.y * .28 - camY) * Math.min(1, dt * 6);
+  camX = Math.max(-40, Math.min(LEN - W + 40, camX));
+  WORLD.forEach(o => { if (o.t === 'float' && !o.found && fig.y > 45 && Math.abs(o.x - fig.x) < 28) o.found = true; });
+  const side = fig.x < GATE ? -1 : 1;
+  if (side !== gateSide) { gateSide = side; if (!reduce) ripT = 0; if (side < 0) puff(GATE, 8, 140); }
+  me.style.left = (fig.x / LEN * 100) + '%';
+}
+
+// drawing
+function text(s, x, y, size, col, weight, align){ ctx.font = `${weight||400} ${size}px Inter, system-ui, sans-serif`; ctx.fillStyle = col; ctx.textAlign = align || 'center'; ctx.fillText(s, x, y); }
+function near(o, r){ return Math.max(0, Math.min(1, 1 - (Math.abs(o.x - fig.x) - r) / 140)); }
+
+// Atmosphere: faint line drawings behind the line, moving at half speed (parallax), changing by era.
+const BG = [
+  // present: soft hills and a low office campus
+  {k:'hills', x:420, w:520, h:34}, {k:'block', x:760, hs:[38, 54, 30]}, {k:'cloud', x:980, y:200}, {k:'hills', x:1240, w:600, h:28},
+  // the tech career years: a city skyline with the Space Needle
+  {k:'cloud', x:1700, y:230}, {k:'block', x:1950, hs:[60, 92, 74, 48]}, {k:'needle', x:2350}, {k:'block', x:2650, hs:[84, 120, 66, 98, 52]}, {k:'cloud', x:3000, y:190}, {k:'block', x:3250, hs:[44, 70, 36]},
+  // university years: trees and a campus tower
+  {k:'tree', x:3600, s:1}, {k:'tower', x:3760}, {k:'tree', x:3900, s:.8}, {k:'tree', x:4380, s:1.1}, {k:'tower', x:4600}, {k:'tree', x:4760, s:.9},
+  // crossing the ocean, then home
+  {k:'waves', x:5000, w:420}, {k:'cloud', x:5100, y:220}, {k:'karst', x:5340}, {k:'karst', x:5470, s:.7},
+  // after the timeline: an open horizon and a rising sun
+  {k:'sun', x:5800}
+];
+function drawBG(by){
+  const P = .5, t = performance.now() / 1000;
+  ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; ctx.globalAlpha = .11; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  BG.forEach(b => {
+    const x = (b.x - camX - W / 2) * P + W / 2, y = by - 1; if (x < -400 || x > W + 400) return;
+    ctx.beginPath();
+    if (b.k === 'hills') { ctx.moveTo(x - b.w / 2, y); ctx.quadraticCurveTo(x - b.w / 4, y - b.h * 2, x, y - b.h * .6); ctx.quadraticCurveTo(x + b.w / 4, y - b.h * 1.6, x + b.w / 2, y); }
+    if (b.k === 'block') { let bx = x - b.hs.length * 13; b.hs.forEach(h => { ctx.rect(bx, y - h, 24, h); bx += 26; }); }
+    if (b.k === 'needle') { ctx.moveTo(x - 6, y); ctx.lineTo(x - 2, y - 120); ctx.moveTo(x + 6, y); ctx.lineTo(x + 2, y - 120); ctx.ellipse(x, y - 126, 22, 5, 0, 0, Math.PI * 2); ctx.moveTo(x, y - 131); ctx.lineTo(x, y - 160); }
+    if (b.k === 'tree') { const k = b.s; ctx.moveTo(x, y); ctx.lineTo(x, y - 22 * k); ctx.moveTo(x + 16 * k, y - 36 * k); ctx.arc(x, y - 36 * k, 16 * k, 0, Math.PI * 2); }
+    if (b.k === 'tower') { ctx.rect(x - 14, y - 70, 28, 70); ctx.moveTo(x - 14, y - 70); ctx.lineTo(x, y - 98); ctx.lineTo(x + 14, y - 70); ctx.moveTo(x - 5, y); ctx.lineTo(x - 5, y - 14); ctx.arc(x, y - 14, 5, Math.PI, 0); ctx.lineTo(x + 5, y); }
+    if (b.k === 'waves') { for (let i = 0; i < 9; i++) { const wx = x - b.w / 2 + i * b.w / 9 + Math.sin(t + i) * (reduce ? 0 : 3); ctx.moveTo(wx, y - 8); ctx.quadraticCurveTo(wx + 12, y - 16, wx + 24, y - 8); } }
+    if (b.k === 'karst') { const k = b.s || 1; ctx.moveTo(x - 60 * k, y); ctx.bezierCurveTo(x - 58 * k, y - 90 * k, x - 20 * k, y - 96 * k, x - 14 * k, y - 40 * k); ctx.bezierCurveTo(x - 8 * k, y - 120 * k, x + 34 * k, y - 116 * k, x + 40 * k, y - 50 * k); ctx.bezierCurveTo(x + 46 * k, y - 70 * k, x + 64 * k, y - 60 * k, x + 70 * k, y); }
+    if (b.k === 'cloud') { const cx = x + (reduce ? 0 : Math.sin(t * .15 + b.x) * 14), cy = by - b.y; ctx.moveTo(cx - 34, cy); ctx.arc(cx - 16, cy, 14, Math.PI, Math.PI * 1.9); ctx.arc(cx + 6, cy - 4, 18, Math.PI * 1.1, Math.PI * 1.95); ctx.arc(cx + 26, cy, 12, Math.PI * 1.2, 0); ctx.lineTo(cx - 34, cy); }
+    if (b.k === 'sun') { ctx.arc(x, y, 46, Math.PI, 0); for (let i = 0; i < 7; i++) { const a = Math.PI + (i + .5) * Math.PI / 7; ctx.moveTo(x + Math.cos(a) * 58, y + Math.sin(a) * 58); ctx.lineTo(x + Math.cos(a) * 70, y + Math.sin(a) * 70); } }
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+const SW = 2;
+function drawWorld(){
+  const by = baseY();
+  if (Math.abs(CONTACT_X - camX - W / 2) > W) { $('li').style.opacity = 0; $('li').classList.remove('on'); }
+  drawBG(by);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // ticks
+  ctx.strokeStyle = C.ink; ctx.globalAlpha = .18; ctx.lineWidth = 1;
+  for (let wx = Math.floor(camX / 100) * 100; wx < camX + W + 100; wx += 100) { if (wx < 0 || wx > MAXX + 40) continue; const sx = wx - camX; ctx.beginPath(); ctx.moveTo(sx, by + 6 + dip(wx)); ctx.lineTo(sx, by + 10 + dip(wx)); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  // the line: solid and confident up to the UW gate, lighter and sketchier before design became the craft
+  const x0 = Math.max(0, -camX), x1 = Math.min(W, MAXX + 40 - camX), g = GATE - camX;
+  const seg = (a, b, w, dash, alpha) => { if (b <= a) return; ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.lineDashOffset = camX; ctx.globalAlpha = alpha; ctx.beginPath(); for (let sx = a; sx <= b; sx += 4) { const wy = by + dip(sx + camX); sx === a ? ctx.moveTo(sx, wy) : ctx.lineTo(sx, wy); } ctx.stroke(); ctx.restore(); };
+  seg(x0, Math.min(x1, g), 2.5, [], 1);
+  const te = TL_END - camX;
+  seg(Math.max(x0, g), Math.min(x1, te), 1.5, [7, 6], .55);
+  // after the timeline ends, the line returns solid: the wrap-up lives in the present, outside the timeline
+  seg(Math.max(x0, te), Math.min(x1, MAXX + 40 - camX), 2.5, [], 1);
+  { const cx = MAXX + 40 - camX; if (cx > -10 && cx < W + 10) { ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, by - 8); ctx.lineTo(cx, by + 8); ctx.stroke(); ctx.restore(); } }
+  WORLD.forEach(o => {
+    const sx = o.x - camX; if (sx < -260 || sx > W + 260) return;
+    const gy = by + dip(o.x), t = performance.now() / 1000;
+    // Drawing system: one 2px stroke, round caps, no fills; scale relative to the ~68px figure;
+    // <= ~8 strokes per object; orange only for things that are alive or interactive.
+    ctx.strokeStyle = C.ink; ctx.lineWidth = SW; ctx.setLineDash([]);
+    const L = (pts) => { ctx.beginPath(); pts.forEach((seg) => { ctx.moveTo(sx + seg[0], gy + seg[1]); for (let i = 2; i < seg.length; i += 2) ctx.lineTo(sx + seg[i], gy + seg[i + 1]); }); ctx.stroke(); };
+    const R = (x, y, w, h) => ctx.strokeRect(sx + x, gy + y, w, h);
+    // Text system: (1) title + (2) meta always sit below the line; (3) story fades in above the object on approach.
+    const below = (l1, l2) => { text(l1, sx, gy + 30, 14, C.ink, 600); if (l2) text(l2, sx, gy + 48, 13, C.mute); };
+    const story = (top, a, l1, l2) => { if (a <= 0) return; ctx.globalAlpha = a; const y = gy - top - 18 - (1 - a) * 6; if (l2) { text(l1, sx, y - 20, 14, C.ink, 500); text(l2, sx, y, 13, C.mute); } else text(l1, sx, y, 14, C.ink, 500); ctx.globalAlpha = 1; };
+
+    if (o.t === 'start') {
+      const a = near(o, 60);
+      L([[0, 0, 0, -44]]); R(-11, -60, 22, 16);
+      text(o.label, sx, gy - 144, 28, C.ink, 600); text('I make technical systems intuitive, functional, and delightful', sx, gy - 114, 15, C.ink, 400);
+      ctx.globalAlpha = .4 + .6 * a; text(o.sub, sx, gy - 84, 14, C.mute); ctx.globalAlpha = 1;
+    }
+    if (o.t === 'era') { L([[0, -14, 0, 0]]); below(o.label, o.sub); }
+
+    if (o.t === 'door') {
+      const n = Math.abs(o.x - fig.x) < 34 && mode === 'walk';
+      ctx.strokeStyle = n ? C.acc : C.ink;
+      if (o.soon) ctx.setLineDash([5, 4]); R(-24, -76, 48, 76); ctx.setLineDash([]);
+      const open = n ? 10 : 0; L([[-24 + open, -76 + open * .3, -24 + open, -open * .3]]);
+      ctx.strokeStyle = C.acc; L([[14 - open * .2, -38, 14 - open * .2, -32]]); ctx.strokeStyle = C.ink;
+      if (o.soon) {
+        // a second designer, same proportions as the main figure, kneeling and building beside the unfinished door
+        const sw = Math.sin(t * 7), hx = 58, hy = -20 + sw * 6; ctx.save(); ctx.globalAlpha = .45; ctx.lineWidth = 1.5;
+        L([[44, -18, 45, -44], [44, -18, 36, -6, 44, 0], [44, -18, 52, 0], [45, -38, hx, hy], [45, -38, 38, -26]]);
+        ctx.beginPath(); ctx.arc(sx + 46, gy - 53, 8, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = C.acc; L([[hx, hy, hx + 4, hy - 8], [hx, hy - 8, hx + 8, hy - 6]]);
+        ctx.strokeStyle = C.ink; R(60, -10, 16, 10);
+        if (sw > .85) { ctx.strokeStyle = C.acc; L([[66, -14, 64, -19], [71, -14, 74, -18]]); ctx.strokeStyle = C.ink; }
+        ctx.restore();
+      }
+      below(o.label, o.sub);
+      // preview card: appears as you approach, so skimmers can decide to enter or walk on
+      const a = mode === 'walk' ? Math.max(0, Math.min(1, 1 - (Math.abs(o.x - fig.x) - 40) / 130)) : 0;
+      if (a > 0) {
+        const cy = -114 - (1 - a) * 8, tw = 120, th = 70;
+        ctx.globalAlpha = a; R(-tw / 2, cy - th, tw, th);
+        ctx.globalAlpha = a * .35; L([[-tw / 2 + 12, cy - 12, -14, cy - 40, 6, cy - 22, 22, cy - 34, tw / 2 - 12, cy - 12]]); ctx.beginPath(); ctx.arc(sx + 30, gy + cy - 52, 6, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = a; text(o.hook || '', sx, gy + cy - th - 14, 14, C.ink, 500); ctx.globalAlpha = 1;
+      }
+      if (n) text(touchy ? 'Tap to enter' : '↑  Enter', sx, gy - 90, 13, C.acc, 600);
+    }
+
+    if (o.t === 'home') {
+      // house ~1x figure height, then two knee-high corgis
+      L([[-28, 0, -28, -42, 0, -68, 28, -42, 28, 0], [-7, 0, -7, -20, 7, -20, 7, 0]]);
+      corgi(sx + 54, gy, 1, t * 1000); corgi(sx + 100, gy, -1, t * 1000 + 400);
+      below(o.label, ''); story(68, near(o, 40), o.sub);
+    }
+    if (o.t === 'float') {
+      const fy = gy - 128 + Math.sin(t * 1.7) * 3;
+      ctx.strokeStyle = o.found ? C.acc : C.ink;
+      ctx.beginPath(); ctx.arc(sx - 6, fy, 9, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(sx + 6, fy, 9, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = C.ink;
+      if (o.found) { o.seen = Math.min(1, o.seen + .04); story(gy - fy + 9, o.seen, o.label + ' · ' + o.sub); } else { ctx.globalAlpha = near(o, 40) * .7; text(touchy ? 'Tap to jump' : 'Press space to jump', sx, fy + 34, 12, C.mute); ctx.globalAlpha = 1; }
+    }
+    if (o.t === 'office') {
+      // a simple block with floor lines, not a window grid
+      R(-24, -80, 48, 80); L([[-24, -60, 24, -60], [-24, -40, 24, -40], [-24, -20, -8, -20], [8, -20, 24, -20], [-8, 0, -8, -20, 8, -20, 8, 0]]);
+      below(o.label, o.sub);
+      story(80, near(o, 40), 'First real design gig, post grad school');
+    }
+    if (o.t === 'desk') {
+      // desk at ~0.45x height, chair at seat height, a sleepy rep with the main figure's proportions
+      L([[-24, -30, 42, -30], [-18, -30, -18, 0], [36, -30, 36, 0]]);
+      R(14, -45, 20, 13); L([[10, -32, 38, -32]]);
+      L([[-58, -20, -38, -20], [-56, -20, -56, 0], [-40, -20, -40, 0], [-58, -20, -60, -46]]);
+      const br = Math.sin(t * 1.4) * 1.2;
+      L([[-48, -23, -32, -23, -30, 0], [-48, -23, -28, -40 + br], [-28, -39 + br, -18, -32, 6, -32]]);
+      ctx.beginPath(); ctx.arc(sx - 18, gy - 42 + br * .6, 8, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 3; i++) { const k = ((t * .5 + i / 3) % 1); ctx.globalAlpha = Math.sin(k * Math.PI) * .8; text('z', sx - 8 + k * 18, gy - 56 - k * 34, 11 + i * 3, C.mute, 600); }
+      ctx.globalAlpha = 1;
+      below(o.label, o.yr);
+      story(92, near(o, 40), 'Not my calling (pun intended)', "…but it got me into tech, and I'd later design for sellers");
+    }
+    if (o.t === 'books') { R(-20, -10, 40, 10); R(-16, -20, 34, 10); R(-22, -30, 38, 10); below(o.label, o.yr); }
+    if (o.t === 'plane') {
+      const py = -150 + Math.sin(t * 1.1) * 4;
+      ctx.save(); ctx.globalAlpha = .35; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.moveTo(sx + 150, gy - 4); ctx.quadraticCurveTo(sx + 90, gy + py - 10, sx + 24, gy + py); ctx.stroke(); ctx.restore();
+      L([[-22, py, 22, py], [-2, py, 8, py - 16], [-2, py, 8, py + 16], [16, py, 22, py - 8]]);
+      below(o.label, o.sub);
+    }
+    if (o.t === 'gate') {
+      // archway ~1.15x figure height: the one place the line changes
+      const arch = () => { ctx.beginPath(); ctx.moveTo(sx - 30, gy); ctx.lineTo(sx - 30, gy - 50); ctx.arc(sx, gy - 50, 30, Math.PI, 0); ctx.lineTo(sx + 30, gy); ctx.stroke(); };
+      arch();
+      if (ripT !== null) {
+        const k = Math.min(1, ripT / 1.2);
+        ctx.save(); ctx.strokeStyle = C.acc; ctx.globalAlpha = 1 - k; arch();
+        ctx.lineWidth = 1.5; ctx.globalAlpha = (1 - k) * .6; ctx.beginPath(); ctx.arc(sx, gy - 40, 40 + k * 110, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); ctx.restore();
+      }
+      below(o.label, o.yr);
+      story(80, near(o, 50), 'Where I trained in UX');
+    }
+    if (o.t === 'end') { ctx.beginPath(); ctx.arc(sx, gy, 5, 0, Math.PI * 2); ctx.fillStyle = C.bg; ctx.fill(); ctx.stroke(); below(o.label, o.sub); }
+    if (o.t === 'contact') {
+      L([[0, 0, 0, -80]]); ctx.strokeStyle = C.acc; L([[0, -80, 30, -70, 0, -60]]); ctx.strokeStyle = C.ink;
+      const a = .35 + .65 * near(o, 60); ctx.globalAlpha = a;
+      text(o.label, sx, gy - 160, 30, C.ink, 600); text(o.sub, sx, gy - 128, 17, C.ink, 400);
+      ctx.globalAlpha = 1;
+      const li = $('li'), la = near(o, 60); li.style.left = sx + 'px'; li.style.top = (gy + 26) + 'px'; li.style.opacity = la; li.classList.toggle('on', la > .3 && mode === 'walk');
+    }
+  });
+  drawFig(by);
+  ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  dust.forEach(d => { const k = d.t / d.life; ctx.globalAlpha = (1 - k) * .6; ctx.beginPath(); ctx.arc(d.x + d.vx * d.t - camX, by - 2 - k * 6, d.r + k * 3, 0, Math.PI * 2); ctx.stroke(); });
+  ctx.restore();
+}
+function corgi(x, gy, f, t){
+  // long low body, short legs, big ears, wagging tail
+  const wag = Math.sin(t / 120) * 3, hop = Math.max(0, Math.sin(t / 380)) * 1.5;
+  ctx.save(); ctx.translate(x, gy - hop); ctx.scale(f * 1.1, 1.1); ctx.strokeStyle = C.ink; ctx.lineWidth = SW / 1.1; ctx.lineJoin = 'round'; ctx.beginPath();
+  ctx.moveTo(-10, -12); ctx.lineTo(7, -12); ctx.lineTo(9, -17); ctx.lineTo(11, -13); ctx.lineTo(13, -18); ctx.lineTo(14, -12); ctx.lineTo(18, -9); ctx.lineTo(9, -8); ctx.lineTo(8, -5); ctx.lineTo(-10, -5); ctx.closePath();
+  ctx.moveTo(-7, -5); ctx.lineTo(-7, 0); ctx.moveTo(5, -5); ctx.lineTo(5, 0);
+  ctx.moveTo(-10, -11); ctx.lineTo(-14, -15 + wag);
+  ctx.stroke(); ctx.restore();
+}
+function caption(o, x, y, a){ if (a <= 0) return; ctx.globalAlpha = a; if (o.label) text(o.label, x, y - 18, 15, C.ink, 600); text(o.sub, x, y, 13, C.mute); ctx.globalAlpha = 1; }
+
+function drawFig(by){
+  // Character: same 2.5px stroke as the line. Relaxed stance, bobbing walk with knees,
+  // breathing idle, glances around after a pause, looks at doors, turns through a front view.
+  const t = performance.now() / 1000;
+  const sx = fig.x - camX, gy = by + dip(fig.x) - fig.y, c = fig.crouch * 7;
+  const walk = fig.ground ? Math.min(1, Math.abs(fig.vx) / 250) : 0;
+  const fs = fig.fs, fsx = Math.sign(fs || 1) * Math.max(.3, Math.abs(fs));
+  const bob = fig.ground ? -Math.abs(Math.sin(fig.phase)) * 2.2 * walk : 0;
+  const breath = fig.ground && walk < .1 ? Math.sin(t * 2.2) * .8 : 0;
+  const lean = fig.vx / 750 * 0.22;
+  const hip = {x: sx, y: gy - 25 + c + bob}, neck = {x: sx + Math.sin(lean) * 26, y: hip.y - 26 + breath};
+  // where the head looks: travel direction, a nearby door, or idle glances
+  let look = fs, tilt = 0;
+  const d = WORLD.find(o => o.t === 'door' && Math.abs(o.x - fig.x) < 140);
+  if (d && walk < .6) { look = Math.sign(d.x - fig.x) || look; tilt = -1.5; }
+  else if (fig.idle > 3) look = Math.sin(fig.idle * .8) > 0 ? 1 : -1;
+  ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6 + .9 * ink; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = .55 + .45 * ink;
+  if (ink < .97) ctx.setLineDash([4, 4 * (1 - ink) + .01]);
+  ctx.beginPath();
+  if (fig.ground) {
+    for (const s of [1, -1]) {
+      const p = fig.phase + (s === 1 ? 0 : Math.PI);
+      const th = Math.sin(p) * .55 * walk + s * .3 * (1 - walk);
+      const bend = Math.max(0, Math.cos(p)) * .8 * walk + c * .05;
+      const kx = Math.sin(th) * 13, ky = Math.cos(th) * 13;
+      const fx = kx + Math.sin(th - bend) * 13, fy = Math.min(ky + Math.cos(th - bend) * 13, gy - hip.y);
+      ctx.moveTo(hip.x, hip.y); ctx.lineTo(hip.x + kx * fsx, hip.y + ky); ctx.lineTo(hip.x + fx * fsx, hip.y + fy);
+    }
+  } else {
+    // tucked knees in the air
+    for (const s of [1, -1]) { ctx.moveTo(hip.x, hip.y); ctx.lineTo(hip.x + (9 + s * 2) * fsx, hip.y + 8); ctx.lineTo(hip.x + (s * 4 - 1) * fsx, hip.y + 19); }
+  }
+  ctx.moveTo(hip.x, hip.y); ctx.lineTo(neck.x, neck.y);
+  for (const s of [1, -1]) {
+    const p = fig.phase + (s === 1 ? Math.PI : 0);
+    const al = fig.ground ? Math.sin(p) * .6 * walk + s * .45 * (1 - walk) : s * .5 + 2.3 * fsx;
+    const ex = Math.sin(al) * 9, ey = Math.cos(al) * 9, hx = ex + Math.sin(al + (fig.ground ? .35 * walk : 0)) * 9, hy = ey + Math.cos(al + (fig.ground ? .35 * walk : 0)) * 9;
+    ctx.moveTo(neck.x, neck.y + 4); ctx.lineTo(neck.x + ex * (fig.ground ? fsx : 1), neck.y + 4 + ey); ctx.lineTo(neck.x + hx * (fig.ground ? fsx : 1), neck.y + 4 + hy);
+  }
+  ctx.stroke();
+  const hx = neck.x + look * 1.2, hy = neck.y - 10 + tilt;
+  ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.stroke();
+  // a tiny nose tick shows which way he's looking; it disappears mid-turn (front view)
+  if (Math.abs(fs) > .4 || look !== fs) { ctx.lineWidth = 1.4 + .6 * ink; ctx.beginPath(); ctx.moveTo(hx + look * 8, hy + 1 + tilt * .3); ctx.lineTo(hx + look * 11, hy + 2.5 + tilt * .3); ctx.stroke(); }
+  ctx.restore();
+}
+
+function frame(now){
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  if (mode === 'walk') step(dt);
+  // first five seconds: if the page can't hear keys yet, say so; if nobody moves, the hint pulses
+  if (!touched && mode === 'walk') {
+    idle += dt;
+    const want = !document.hasFocus() && !touchy ? '<b>Click anywhere</b>, then use <b>← →</b> to walk · or just scroll' : hintHTML;
+    if (hint.innerHTML !== want) hint.innerHTML = want;
+    if (idle > 3.5 && auto === null) hint.classList.add('pulse');
+  } else if (touched && hint.innerHTML !== hintHTML) hint.innerHTML = hintHTML;
+  { const target = fig.x < GATE ? 1 : 0; ink += (target - ink) * (reduce ? 1 : Math.min(1, dt * 3.5)); if (ripT !== null) { ripT += dt; if (ripT > 1.6) ripT = null; } }
+  if (mode !== 'walk') { flexV += (-200 * flex - 11 * flexV) * dt; flex += flexV * dt; }
+  if (mode === 'zoomIn' && door) { const k = Math.min(1, dt * 9); fig.x += (door.x - fig.x) * k; fig.fs += (0 - fig.fs) * k; fig.phase += dt * 6; }
+  if (mode === 'zoomIn') { zoomT = Math.min(1, zoomT + dt / 0.6); if (zoomT >= 1) showPanel(); }
+  if (mode === 'zoomOut') { zoomT = Math.max(0, zoomT - dt / 0.5); if (zoomT <= 0) mode = 'walk'; }
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  if ((mode === 'zoomIn' || mode === 'zoomOut' || mode === 'panel') && door) {
+    const e = zoomT < .5 ? 4 * zoomT ** 3 : 1 - (-2 * zoomT + 2) ** 3 / 2;
+    const s = 1 + e * 14, px = door.x - camX, py = baseY() - 37;
+    ctx.translate(px, py); ctx.scale(s, s); ctx.translate(-px, -py);
+    ctx.globalAlpha = 1 - e * .2;
+  }
+  ctx.translate(0, camY);
+  drawWorld();
+  ctx.restore();
+  requestAnimationFrame(frame);
+}
+resize();
+camX = fig.x - W * .5 + W * .13; lead = W * .13;
+stage.focus();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
