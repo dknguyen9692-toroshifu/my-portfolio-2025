@@ -1,6 +1,6 @@
 // Hidden moments: two rings floating above the line. Jump into them to find them;
 // found rings turn orange and reveal their caption. On a wedding float, finding the rings
-// also brings in the bride beside them (the walking figure wears a tuxedo nearby, see figure.ts).
+// also brings in the bride beside them and puts the walking figure in a tuxedo (figure.ts).
 import { near, SW, type Drawer, type Scene } from './kit.ts';
 
 /** Caption fade-in rate once found (prototype: 0.04 per 60 Hz frame). */

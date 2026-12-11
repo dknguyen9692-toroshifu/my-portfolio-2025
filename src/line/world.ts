@@ -13,7 +13,7 @@ export interface LineStop {
   meta?: string;
   story?: string;
   story2?: string;
-  /** Float only: finding it brings in the bride; the figure wears a tuxedo nearby. */
+  /** Float only: finding it brings in the bride and puts the figure in a tuxedo nearby. */
   wedding?: boolean;
   slug?: string;
   soon?: boolean;

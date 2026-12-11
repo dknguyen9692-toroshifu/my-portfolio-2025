@@ -93,14 +93,15 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
 /** The tuxedo is fully on within FULL px of a wedding stop and gone FADE px further out. */
 const TUX = { FULL: 70, FADE: 50 };
 
-/** Near a wedding stop the figure wears a tuxedo: jacket, lapels, a button, bow tie. */
+/** Near a wedding stop whose rings are found, the figure wears a tuxedo: jacket, lapels, a button, bow tie. */
 function drawTuxedo(
   ctx: CanvasRenderingContext2D, sim: Sim, world: World,
   neck: { x: number; y: number }, hip: { x: number; y: number }, fsx: number,
 ): void {
   const wed = world.floats.find((o) => o.wedding);
-  if (!wed) return;
-  const a = Math.max(0, Math.min(1, 1 - (Math.abs(wed.x - sim.fig.x) - TUX.FULL) / TUX.FADE));
+  if (!wed || !sim.found.has(wed.id)) return; // on only once the rings are found
+  const near = Math.max(0, Math.min(1, 1 - (Math.abs(wed.x - sim.fig.x) - TUX.FULL) / TUX.FADE));
+  const a = near * (sim.seen.get(wed.id) ?? 0); // fades in with the bride and caption
   if (a <= 0) return;
   const w = 5.5 * Math.max(0.55, Math.abs(fsx)); // narrower in side view
   const top = neck.y + 4, bot = hip.y + 3;
