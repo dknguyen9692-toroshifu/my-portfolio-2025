@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import StopList from '../components/StopList.astro';
+---
+<Base title="Khiem Nguyen · The Line" description="A career you can walk: product design from Microsoft AI back to Vietnam.">
+  <header class="top">
+    <span class="name">Khiem</span>
+    <a class="btn" href="/index/">Index</a>
+  </header>
+  <main id="stage" aria-label="The career line">
+    <!-- Milestone 2 mounts The Line canvas island here (client:load). -->
+    <p class="meta placeholder">The Line arrives in milestone 2. For now, browse the <a href="/index/">Index</a>.</p>
+    <nav class="sr-only" aria-label="Every stop on the line, in order">
+      <StopList />
+    </nav>
+  </main>
+</Base>
+<style>
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 14px max(4vw, 16px); }
+  .name { font-weight: 600; letter-spacing: -0.01em; }
+  .placeholder { text-align: center; margin-top: 30vh; }
+</style>

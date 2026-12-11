@@ -8,36 +8,36 @@ On the `v2` branch the site is being rebuilt as "The Line". [`BUILD_BRIEF.md`](B
 
 ## Project Overview
 
-Personal portfolio site for khiemisme.com: a single-page React 19 + TypeScript app built with Vite 6, styled with Tailwind CSS 3.4, animated with Framer Motion, icons from Lucide React. Originally scaffolded from Google AI Studio.
+Personal portfolio for khiemisme.com. On `v2` it is an Astro 7 static site (being rebuilt milestone by milestone); `main` still serves the old React/Vite site until `v2` is merged.
 
 ## Commands
 
 ```bash
 npm install
-npm run dev        # dev server on http://localhost:3000 (bound to 0.0.0.0)
-npm run build      # production build to dist/
-npm run preview    # serve the production build
-npx tsc --noEmit   # typecheck (no script for it; Vite does not typecheck on build)
+npm run dev        # http://localhost:4321
+npm run check      # astro check: strict TypeScript + content schema validation
+npm run build      # static site in dist/ (also fails on content problems)
+npm run preview    # serve dist/
 ```
 
-There is no linter and no test framework. Verify changes with `npx tsc --noEmit` and `npm run build`; CI runs both. The typecheck is strict and `@types/react` / `@types/react-dom` are installed, so it catches real prop and JSX errors. (Before these were added, React was typed as `any` and `tsc` passed regardless — don't remove them or turn strict off.)
+There is no linter and no test framework. Verify changes with `npm run check` and `npm run build`; CI runs both.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` (Node 24, `npm ci`, typecheck, build) deploys `dist/` to GitHub Pages on every push to `main`. The custom domain comes from `public/CNAME` (`khiemisme.com`), which is why `base` in `vite.config.ts` is `'/'` — don't change it back to `'/my-portfolio-2025/'`. SEO / Open Graph tags are hand-written in `index.html`.
+- `.github/workflows/deploy.yml`: production. Runs only on pushes to `main`: check, build with `withastro/action`, deploy to GitHub Pages. `public/CNAME` (`khiemisme.com`) keeps the custom domain.
+- `.github/workflows/preview.yml`: runs on pushes to `v2`: check, build, upload `dist/` as the `site-preview` artifact. It never deploys to Pages; never point it at the `github-pages` environment, which would replace the live site.
 
 ## Architecture
 
-- **No router.** `App.tsx` holds a `view` state (`'home' | 'case-study'`) plus `selectedProject`. Home renders the section components in order; clicking a project swaps in the lazy-loaded `CaseStudy`. Navbar links are hash anchors (`#work`, `#about`, `#experience`, `#contact`) that `App.handleNavigation` resolves with `scrollIntoView`; when on a case study it switches back to home first, then scrolls after a timeout. Nav items live in `data/navigation.ts`; adding one requires a matching `id` on a section element.
-- **Content lives in `data/`, typed by `types.ts`.** `projects.ts` (projects, case studies, watch stories), `experience.ts`, `snapshots.ts`, `socials.ts` (the single source for social links, used by Navbar and Contact), `navigation.ts`, and `profile.ts` (email, resume URL). Components only render; edit copy in `data/`, not in components. Data files must stay plain serializable values — no JSX.
-- **Block-based case studies.** `CaseStudyData.content` is a `ContentBlock[]` discriminated union (`text`, `image`, `list`, `testimonial`, `stats`), rendered by the `renderBlock` switch in `components/CaseStudy.tsx`. A new block type needs both a type in `types.ts` and a case in `renderBlock`. Block strings support a tiny inline markup via `formatText`: `**bold**` and `*italic*` only.
-- **Watches.** Each `Project` can carry `watches: WatchStory[]`, shown in the `WatchDrawer` (portal) inside `Projects.tsx` via the "Timepieces" button.
-- **Icons in data are names, not components.** Fields like `ListBlock` item `icon` and `SocialLink.icon` take an `IconName`; `lib/icons.ts` maps names to Lucide components. To use a new icon in data, add it to that map first.
-- **Motion.** `App.tsx` wraps everything in `MotionConfig reducedMotion="user"`, so Framer Motion skips transform/layout animations when the OS asks for reduced motion. Scroll-linked values from `useScroll`/`useTransform` (Hero fade, project and snapshot parallax) are not covered by it.
-- **Images** are hosted on Cloudinary; `optimizeCloudinaryUrl` in `lib/cloudinary.ts` injects `q_auto,f_auto` (applied to project data, not yet to `snapshots.ts`). Only `favicon.png` and `CNAME` live in `public/`.
-- **Styling.** Dark theme tokens (`background`, `surface`, `primary`, `secondary`, `accent`) and fonts (`font-serif` = Manrope, `font-sans` = Inter, loaded from Google Fonts in `index.html`) are defined in `tailwind.config.js`; prefer these tokens over raw colors. `vite.config.ts` splits `react-vendor` and `framer-motion` into separate chunks.
-- **Path alias:** `@/*` resolves to the repo root.
+- **All copy lives in content, never in code.**
+  - `src/content/line.yaml`: every stop on the line (id, type, world `x`, title, meta, story, …). Order on the line comes from `x`, not file order.
+  - `src/content/work/*.mdx`: one case study per door. Frontmatter schema in `src/content.config.ts`. Body is `## Section` headings, Markdown prose, `<Figure src alt caption />` and `<Stats items={[…]} />`. These components are injected by `src/pages/work/[slug].astro`; MDX files don't import them.
+- **Content integrity is enforced at build time.** `getStops()` in `src/lib/content.ts` fails the build if a door points to a missing case study, a case study has no door, `soon` differs between the two, or two stops share an `x`. Always read stops and work through these helpers.
+- **Routes:** `/` (The Line, plus a visually hidden ordered list of every stop for screen readers / no-JS), `/index/` (the Index), `/work/[slug]/`, `404`.
+- **Images** are on Cloudinary. Content stores canonical URLs without transforms; `src/lib/cloudinary.ts` (`cld`, `cldSrcset`) adds `f_auto,q_auto` and widths at render time.
+- **Styling:** plain CSS. Tokens (`--bg`, `--ink`, `--mute`, `--acc`, `--panel`) in `src/styles/base.css`, copied from the prototype; light/dark via `light-dark()`. Inter is self-hosted via `@fontsource/inter`.
+- **JavaScript budget** (brief §7): case-study pages ship no JS today (≤ 5 KB allowed); `/` ≤ 40 KB gzipped once The Line lands in `src/line/`.
 
 ## Environment
 
-No environment variables or API keys are needed.
+No environment variables are required. `PUBLIC_SITE_URL` optionally overrides `site` in `astro.config.mjs` (for canonical URLs on a preview host).

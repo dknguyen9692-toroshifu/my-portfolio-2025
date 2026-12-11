@@ -1,0 +1,44 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Figure from '../../components/Figure.astro';
+import Stats from '../../components/Stats.astro';
+import { getStops, getWork } from '../../lib/content';
+import { cld, cldSrcset } from '../../lib/cloudinary';
+
+export async function getStaticPaths() {
+  await getStops(); // fails the build if doors and case studies don't line up
+  return (await getWork()).map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Base title={`${d.title} · Khiem Nguyen`} description={d.summary}>
+  <!-- Milestone 4: reading rail, View Transitions, coming-soon animation, return-to-position. -->
+  <main class="col case">
+    <a class="btn" href="/">← Back to the line</a>
+    <p class="meta" style="margin-top: 40px">{[d.role, d.focus, d.year].join(' · ')}</p>
+    <h1>{d.title}</h1>
+    <p class="hook">{d.summary}</p>
+    {d.hero && (
+      <img
+        class="hero"
+        src={cld(d.hero.src, { width: 1360 })}
+        srcset={cldSrcset(d.hero.src, [680, 1024, 1360])}
+        sizes="(max-width: 720px) 100vw, 680px"
+        alt={d.hero.alt}
+        fetchpriority="high"
+      />
+    )}
+    <Content components={{ Figure, Stats }} />
+    <p style="margin-top: 64px"><a class="btn" href="/">← Back to the line</a></p>
+  </main>
+</Base>
+<style>
+  .hook { font-size: 19px; }
+  .hero { display: block; width: 100%; height: auto; margin: 32px 0; }
+  .case :global(h2) { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin: 48px 0 8px; }
+  .case :global(blockquote) { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--ink); }
+</style>

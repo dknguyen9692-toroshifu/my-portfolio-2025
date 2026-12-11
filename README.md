@@ -1,20 +1,19 @@
 # khiemisme.com
 
-Personal portfolio of Khiem Nguyen, built with React 19, TypeScript, Vite, Tailwind CSS and Framer Motion.
+Personal portfolio of Khiem Nguyen.
 
-## Develop
+- `main`: the live site (React/Vite), deployed to GitHub Pages.
+- `v2`: the "The Line" rebuild in Astro. See [BUILD_BRIEF.md](BUILD_BRIEF.md) and [reference/the-line-prototype.html](reference/the-line-prototype.html).
+
+## Develop (v2)
 
 Requires Node.js 24 or later.
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npx tsc --noEmit   # typecheck
-npm run build      # production build in dist/
+npm run dev     # http://localhost:4321
+npm run check   # types + content validation
+npm run build   # static site in dist/
 ```
 
-Content (projects, case studies, experience, social links) lives in `data/`.
-
-## Deploy
-
-Pushing to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`) at the domain in `public/CNAME`.
+Copy lives in `src/content/`: `line.yaml` for the stops on the line, `work/*.mdx` for case studies.

@@ -1,0 +1,86 @@
+---
+title: "Domino AI"
+slug: domino
+order: 2
+role: "Lead product designer"
+focus: "Product design & research"
+year: "2023"
+tenure: "2023–24"
+summary: "Managing environments on Domino AI, built around how data scientists actually work."
+hero:
+  src: "https://res.cloudinary.com/dcc0zasye/image/upload/v1764139578/domino_ivfaiz.png"
+  alt: "Domino AI case study cover"
+product: "Domino AI Platform"
+team: "Design, PM, and Eng"
+---
+
+## The problem
+
+Environments in Domino are essentially abstracted Docker images - versioned, shareable templates that power every unit of execution on the platform. They’re central to reproducibility and collaboration.
+
+But the product experience around them wasn’t built for how users actually worked.
+
+Across customer conversations, the same patterns repeated: confusion, friction, and unnecessary complexity.
+
+## Research insights
+
+Through user interviews and contextual inquiries, we understood that:
+
+- Users often didn’t know where to start. The existing product assumed users already knew exactly which environment they needed. Many didn’t. They needed the ability to browse, compare, and explore environments.
+- The list view had almost no metadata or filtering, so browsing or comparing environments was basically impossible.
+- The creation flow lived inside a cramped modal, which led to accidental environment creation and a very unclear mental model of “basic” vs. “advanced” configuration.
+- requirements.txt / Conda-based setups were actually the most common workflow, yet the product treated them as “advanced.”
+- Advanced users (Dockerfile) needed power tools, but they shouldn’t dominate the primary paths.
+
+## What I designed
+
+1. **A better way to discover environments.**
+   - A real filtering system that lets users slice by configuration needs
+   - Richer metadata directly on the list view
+   - Quick-preview panels so users can understand an environment before diving in
+2. **A modern, guided creation workflow.**
+   - Replaced the modal with a clear multi-step drawer that keeps users anchored
+   - Clean paths for: Simple Python-package setups, requirements.txt / Conda file–based configurations, and Dockerfile editing (intentionally secondary)
+   - Added syntax suggestions in the code editor to help users avoid errors
+   - Added a final review step so nothing gets created prematurely
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764237937/new-global-environments_mba5rn.png" alt="Environments landing page" caption="Environments landing page" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238120/new-filter-environments-1_dswhye.png" alt="Filter environments" caption="Filter environments" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238121/new-filter-environments-2_gc8ycs.png" alt="Filter environments" caption="Filter environments" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238120/new-filter-environments-10_njxrkw.png" alt="Filter environments" caption="Filter environments" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238120/new-filter-environments-applied_dvzok0.png" alt="Filter environments" caption="Filter environments" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238295/new-environment-quick-view-1_srdse4.png" alt="Environments quick view" caption="Environments quick view" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238295/new-environment-quick-view-2_e4a9ei.png" alt="Environments quick view" caption="Environments quick view" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238585/new-create-environment-2_rnzcnn.png" alt="Create environment workflow" caption="Create environment workflow" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238585/new-create-environment-4_hfpflt.png" alt="Create environment workflow" caption="Create environment workflow" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238586/new-create-environment-5_gxdxuw.png" alt="Create environment workflow" caption="Create environment workflow" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238586/new-create-environment-7_rhqvfa.png" alt="Create environment workflow" caption="Create environment workflow" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238586/new-create-environment-11_dtx171.png" alt="Create environment workflow" caption="Create environment workflow" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238587/new-create-environment-10_bi3pmu.png" alt="Create environment workflow" caption="Create environment workflow" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238587/new-create-environment-13_gyjqdf.png" alt="Create environment workflow" caption="Create environment workflow" />
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238491/new-global-environment-details-created_blk3oa.png" alt="New environment created" caption="New environment created" />
+
+## Impact
+
+- Reduced accidental environment creation by **61%**, removing a major source of technical debt.
+- Increased environment reuse by **35%** thanks to the new discovery experience.
+- Decreased average configuration time by **~40%** for data scientists.
+- Brought consistency and clarity through the new Domino Design System.
+
+## What I learned
+
+Designing for data science workflows means embracing different levels of complexity without forcing users into one rigid path. The goal is to surface power when needed, hide it when not, and support exploration without breaking mental models.

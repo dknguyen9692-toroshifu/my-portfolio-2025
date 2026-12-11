@@ -1,0 +1,38 @@
+---
+// Every stop in order, as plain HTML. Used by the hidden nav on `/` (screen readers, no-JS)
+// and by the Index page.
+import { getStops, INDEX_GROUPS } from '../lib/content';
+
+interface Props {
+  grouped?: boolean;
+}
+const { grouped = false } = Astro.props;
+const stops = await getStops();
+const label = (s: (typeof stops)[number]) => [s.title, s.meta].filter(Boolean).join(' · ');
+---
+{grouped ? (
+  INDEX_GROUPS.map((g) => (
+    <section>
+      <h2>{g.heading}</h2>
+      <ul>
+        {stops.filter((s) => g.types.includes(s.type)).map((s) => (
+          <li>
+            <span>{s.title}{s.meta && <small class="meta">{s.meta}</small>}</span>
+            {s.type === 'door' && <a class="btn" href={`/work/${s.slug}/`}>Open</a>}
+            {s.type === 'contact' && s.link && <a class="btn" href={s.link.href} target="_blank" rel="noopener">{s.link.label}</a>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+) : (
+  <ol>
+    {stops.map((s) => (
+      <li>
+        {s.type === 'door' ? <a href={`/work/${s.slug}/`}>{label(s)}</a> : label(s)}
+        {s.story && ` — ${s.story}${s.story2 ? ` ${s.story2}` : ''}`}
+        {s.type === 'contact' && s.link && <> <a href={s.link.href}>{s.link.label}</a></>}
+      </li>
+    ))}
+  </ol>
+)}

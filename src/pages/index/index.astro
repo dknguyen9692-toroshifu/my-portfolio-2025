@@ -1,0 +1,21 @@
+---
+// The Index: plain list of every stop. Also the reduced-motion landing (milestone 6).
+import Base from '../../layouts/Base.astro';
+import StopList from '../../components/StopList.astro';
+---
+<Base title="Index · Khiem Nguyen" description="Every project, chapter and personal moment on Khiem Nguyen's career line.">
+  <main class="col idx">
+    <div class="head">
+      <h1>Index</h1>
+      <a class="btn" href="/">Walk the line instead</a>
+    </div>
+    <StopList grouped />
+  </main>
+</Base>
+<style>
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .idx :global(h2) { font-size: 14px; font-weight: 500; color: var(--mute); margin: 32px 0 8px; }
+  .idx :global(ul) { list-style: none; margin: 0; padding: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+  .idx :global(li) { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+  .idx :global(li small) { display: block; font-size: 13px; }
+</style>

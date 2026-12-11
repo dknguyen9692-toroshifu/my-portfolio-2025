@@ -1,0 +1,27 @@
+---
+import { cld, cldSrcset } from '../lib/cloudinary';
+
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+const { src, alt, caption } = Astro.props;
+// TODO(milestone 4): explicit width/height per image to prevent layout shift.
+---
+<figure>
+  <img
+    src={cld(src, { width: 1200 })}
+    srcset={cldSrcset(src, [480, 800, 1200, 1600])}
+    sizes="(max-width: 720px) 100vw, 680px"
+    alt={alt}
+    loading="lazy"
+    decoding="async"
+  />
+  {caption && <figcaption class="meta">{caption}</figcaption>}
+</figure>
+<style>
+  figure { margin: 24px 0; }
+  img { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 8px; }
+</style>

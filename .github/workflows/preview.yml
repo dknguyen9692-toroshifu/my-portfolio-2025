@@ -1,0 +1,37 @@
+name: Preview build (v2)
+
+# Builds the v2 rebuild on every push to `v2` and keeps the static site as a
+# downloadable artifact. It never touches GitHub Pages or the live site.
+# Where previews get hosted is still to be decided (see milestone 1 notes).
+on:
+  push:
+    branches: [ v2 ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - name: Typecheck and validate content
+        run: npm run check
+      - name: Build
+        run: npm run build
+      - name: Upload site
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-preview
+          path: dist
+          retention-days: 14
