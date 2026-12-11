@@ -1,0 +1,35 @@
+---
+// A case-study image in the wide lane that opens full size when clicked (src/scripts/zoom.ts).
+// Without JavaScript the link just opens the full-size image.
+import { cld, cldSrcset } from '../lib/cloudinary';
+
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption?: string;
+  /** The page's first image: load it eagerly. */
+  priority?: boolean;
+}
+const { src, alt, width, height, caption, priority = false } = Astro.props;
+/** Full-size view: the original, capped at this width. */
+const FULL = 2880;
+---
+<a class="zoom" href={cld(src, { width: Math.min(width, FULL) })} data-zoom data-caption={caption ?? ''} aria-label={`Enlarge image: ${alt}`}>
+  <img
+    src={cld(src, { width: 1200 })}
+    srcset={cldSrcset(src, [480, 800, 1200, 1600, 2200])}
+    sizes="(min-width: 900px) min(1100px, 100vw - 144px), 100vw"
+    alt={alt}
+    width={width}
+    height={height}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : undefined}
+    decoding="async"
+  />
+</a>
+<style>
+  .zoom { display: block; cursor: zoom-in; border-radius: 4px; }
+  img { display: block; width: 100%; height: auto; }
+</style>

@@ -19,6 +19,8 @@
 </script>
 <style>
   .rail { position: fixed; top: 0; bottom: 0; left: max(20px, calc(50% - 420px)); width: 2.5px; z-index: 6; pointer-events: none; color: var(--ink); }
+  /* Large screens: just left of the wide image lane, so images never cross it. */
+  @media (min-width: 900px) { .rail { left: max(20px, calc(50% + 18px - var(--lane) / 2 - 36px)); } }
   .ln { position: absolute; inset: 0; background: var(--ink); transform-origin: top; animation: draw 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   @keyframes draw { from { transform: scaleY(0); } }
   svg { position: absolute; top: 34px; left: 8px; width: 22px; height: 42px; margin-top: -21px; overflow: visible; animation: show 0.3s 0.6s both; }

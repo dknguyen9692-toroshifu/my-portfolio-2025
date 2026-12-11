@@ -6,7 +6,8 @@ import Stats from '../../components/Stats.astro';
 import ComingSoon from '../../components/ComingSoon.astro';
 import ReadingRail from '../../components/ReadingRail.astro';
 import { getStops, getWork } from '../../lib/content';
-import { cld, cldSrcset } from '../../lib/cloudinary';
+import ZoomImage from '../../components/ZoomImage.astro';
+import Lightbox from '../../components/Lightbox.astro';
 
 export async function getStaticPaths() {
   await getStops(); // fails the build if doors and case studies don't line up
@@ -33,26 +34,20 @@ const share = d.hero && {
     <h1>{d.title}</h1>
     <p class="hook">{d.summary}</p>
     {d.hero && (
-      <img
-        class="hero"
-        src={cld(d.hero.src, { width: 1360 })}
-        srcset={cldSrcset(d.hero.src, [680, 1024, 1360])}
-        sizes="(max-width: 720px) 100vw, 680px"
-        alt={d.hero.alt}
-        width={d.hero.width}
-        height={d.hero.height}
-        fetchpriority="high"
-      />
+      <div class="hero wide">
+        <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />
+      </div>
     )}
     <Content components={{ Figure, Stats, ComingSoon }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
+  <Lightbox />
 </Base>
 <style>
   /* Clear the reading rail on narrow screens. */
   .case { padding-left: max(56px, 20px); }
   .hook { font-size: 19px; }
-  .hero { display: block; width: 100%; height: auto; margin: 32px 0; }
+  .hero { margin-block: 32px 40px; }
   .case :global(h2) { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin: 48px 0 8px; }
   .case :global(blockquote) { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--ink); }
   .end { margin-top: 64px; }

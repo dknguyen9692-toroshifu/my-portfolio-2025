@@ -26,6 +26,11 @@ button, .btn {
 .col { max-width: 680px; margin: 0 auto; padding: clamp(32px, 7vw, 88px) 20px; }
 .col h1, .col .h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.02em; margin: 8px 0 16px; text-wrap: balance; }
 .col p { max-width: 62ch; }
+/* Case studies: images get a wider lane than the text on large screens (see Figure.astro).
+   The text column (.col with the rail padding) is 604px wide and sits 18px right of center. */
+:root { --lane: 100%; }
+@media (min-width: 900px) { :root { --lane: min(1100px, 100vw - 144px); } }
+.wide { width: var(--lane); margin-left: calc((100% - var(--lane)) / 2); }
 /* Visually hidden until something inside it has keyboard focus (then shown as a card). */
 .sr-only-focusable:not(:focus-within) {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

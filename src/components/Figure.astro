@@ -1,5 +1,5 @@
 ---
-import { cld, cldSrcset } from '../lib/cloudinary';
+import ZoomImage from './ZoomImage.astro';
 
 interface Props {
   src: string;
@@ -13,21 +13,12 @@ const { src, alt, width, height, caption } = Astro.props;
 // MDX props aren't type-checked, so enforce the size here: a missing one fails the build.
 if (!(width > 0 && height > 0)) throw new Error(`<Figure src="${src}"> needs width and height`);
 ---
-<figure>
-  <img
-    src={cld(src, { width: 1200 })}
-    srcset={cldSrcset(src, [480, 800, 1200, 1600])}
-    sizes="(max-width: 720px) 100vw, 680px"
-    alt={alt}
-    width={width}
-    height={height}
-    loading="lazy"
-    decoding="async"
-  />
+<figure class="wide">
+  <ZoomImage src={src} alt={alt} width={width} height={height} caption={caption} />
   {caption && <figcaption class="meta">{caption}</figcaption>}
 </figure>
 <style>
-  figure { margin: 24px 0; }
-  img { display: block; width: 100%; height: auto; }
-  figcaption { margin-top: 8px; }
+  figure { margin-block: 32px; }
+  /* The caption stays in the text column. */
+  figcaption { margin: 8px auto 0; max-width: 604px; }
 </style>
