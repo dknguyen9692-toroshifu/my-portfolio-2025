@@ -9,6 +9,9 @@ import { getStops, getWork } from '../../lib/content';
 import ZoomImage from '../../components/ZoomImage.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import ThemeSwitch from '../../components/ThemeSwitch.astro';
+import Glance from '../../components/Glance.astro';
+import ProductTour from '../../components/ProductTour.astro';
+import NetworkStory from '../../components/NetworkStory.astro';
 
 export async function getStaticPaths() {
   await getStops(); // fails the build if doors and case studies don't line up
@@ -33,7 +36,7 @@ const d = entry.data;
         <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />
       </div>
     )}
-    <Content components={{ Figure, Stats, ComingSoon }} />
+    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Lightbox />

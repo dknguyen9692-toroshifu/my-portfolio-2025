@@ -62,6 +62,37 @@ const work = defineCollection({
     hero: z.object({ src: z.url(), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() }).optional(),
     soon: z.boolean().optional(),
     order: z.number().int(),
+    // "At a glance" box (<Glance {...frontmatter.glance} />): label/value rows and count-up numbers.
+    glance: z
+      .object({
+        rows: z.array(z.tuple([z.string(), z.string()])),
+        stats: z.array(z.object({
+          to: z.number(), from: z.number().optional(), dec: z.number().int().min(0).optional(),
+          pre: z.string().optional(), suf: z.string().optional(), label: z.string(),
+        })),
+      })
+      .optional(),
+    // Signature scroll story (<NetworkStory steps={frontmatter.story} />, BUILD_BRIEF.md §10e):
+    // the prototype's five steps, text only (the diagram is drawn by the island).
+    story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
+    // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
+    // each with one to three product screenshots carrying one callout each.
+    tour: z
+      .array(z.object({
+        kicker: z.string(),
+        title: z.string(),
+        text: z.string(),
+        shots: z.array(z.object({
+          src: z.url(), alt: z.string(), caption: z.string(),
+          width: z.number().int().positive(), height: z.number().int().positive(),
+          // x, y: % of the image's width/height; r: % of its width; side: where the label sits.
+          callout: z.object({
+            x: z.number().min(0).max(100), y: z.number().min(0).max(100), r: z.number().positive().max(50),
+            label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
+          }),
+        })).min(1).max(3),
+      }))
+      .optional(),
     // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).
     product: z.string().optional(),
     team: z.string().optional(),

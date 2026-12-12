@@ -1,0 +1,54 @@
+---
+// "In the product" (BUILD_BRIEF.md §10e): the UI in detail, after the concept diagram
+// (NetworkStory). One group per design move: kicker, heading and a short paragraph in the
+// text column, then its screens full width in the wide lane, each with one orange callout
+// (Shot.astro). A callout draws itself when its screen scrolls into view; a click opens
+// the screen full size (the case page's image viewer). Without JavaScript the callouts
+// are simply drawn and the links open the full image.
+import Shot, { type ShotData } from './Shot.astro';
+import { cld } from '../lib/cloudinary';
+
+interface Group { kicker: string; title: string; text: string; shots: ShotData[] }
+interface Props { groups: Group[] }
+const { groups } = Astro.props;
+/** Full-size view: the original, capped at this width (as ZoomImage). */
+const FULL = 2880;
+---
+<div class="tour" data-tour>
+  {groups.map((g) => (
+    <section class="group">
+      <p class="k">{g.kicker}</p>
+      <h3>{g.title}</h3>
+      <p class="text">{g.text}</p>
+      {g.shots.map((s) => (
+        <figure class="tshot wide" data-tshot>
+          <a href={cld(s.src, { width: Math.min(s.width, FULL) })} data-zoom data-caption={s.caption} aria-label={`Enlarge image: ${s.alt}`}>
+            <Shot shot={s} sizes="(min-width: 900px) min(1100px, 100vw - 144px), 100vw" />
+          </a>
+          <figcaption>{s.caption}</figcaption>
+        </figure>
+      ))}
+    </section>
+  ))}
+</div>
+<style>
+  .tour { margin-block: 8px 16px; }
+  .group + .group { margin-top: 72px; }
+  .k { font-size: 13px; font-weight: 600; color: var(--acc-text); margin: 0 0 6px; }
+  h3 { font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .text { margin: 0 0 24px; }
+  .tshot { margin-block: 0 32px; }
+  .tshot a { display: block; cursor: zoom-in; border-radius: 6px; }
+  figcaption { margin-top: 10px; font-size: 14px; color: var(--mute); text-align: center; }
+  /* Callouts draw in once their screen is in view (src/scripts/product-tour.ts). */
+  .tshot :global(circle), .tshot :global(line) { transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.15s; }
+  .tshot :global(.label) { transition: opacity 0.3s ease 0.7s; }
+  [data-live] .tshot:not(.in) :global(.box) { --draw: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .tshot :global(circle), .tshot :global(line), .tshot :global(.label) { transition: none; }
+  }
+</style>
+<script>
+  import { mountProductTour } from '../scripts/product-tour.ts';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-tour]')) mountProductTour(el);
+</script>
