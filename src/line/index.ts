@@ -17,8 +17,9 @@ import { applyZoom, enterDoor, saveReturn, standAtDoor, stepDoor, takeReturn } f
 const BASE = 0.6;
 /** Longest frame step; avoids tunnelling after a stall. */
 const MAX_DT = 0.033;
-/** Touch: a tap within TAP_REACH (world px) of a door walks there and goes in. */
-const TAP_REACH = 44;
+/** A click or tap on a door runs there and goes in: within TAP.X world px of the door,
+ * from TAP.ABOVE px above the line (covers the preview card) to TAP.BELOW px under it (its title). */
+const TAP = { X: 44, ABOVE: 190, BELOW: 45 };
 /** Touch: a swipe that coasts to a stop within SETTLE.REACH px of a door glides into it
  * (once the figure is slower than SETTLE.SPEED), at SETTLE.GLIDE px/s. */
 const SETTLE = { REACH: 90, SPEED: 140, GLIDE: 220 };
@@ -114,7 +115,14 @@ export function mountLine(root: HTMLElement): void {
     enterDoor(sim, door);
     if (sim.mode === 'leaving') leave(door); // reduced motion: no zoom
   };
-  // Touch helpers: a door the figure is walking to (to go in on arrival), and a swipe
+  /** The door drawn under a stage point (CSS px), if any. */
+  const doorUnder = (px: number, py: number): LineStop | undefined => {
+    const wx = px / S + sim.camX;
+    const dy = py / S - sim.camY - VH * BASE;
+    if (dy < -TAP.ABOVE || dy > TAP.BELOW) return undefined;
+    return world.doors.find((d) => Math.abs(d.x - wx) < TAP.X);
+  };
+  // Click/tap helpers: a door the figure is running to (to go in on arrival), and a swipe
   // that may settle into a nearby door once it slows down.
   let heading: LineStop | null = null;
   let settling = false;
@@ -122,9 +130,9 @@ export function mountLine(root: HTMLElement): void {
     poke: hint.poke,
     busy: () => sim.mode !== 'walk' || index.open,
     enter,
-    tap: (px) => {
-      const wx = px / S + sim.camX;
-      const door = world.doors.find((d) => Math.abs(d.x - wx) < TAP_REACH);
+    over: (px, py) => !!doorUnder(px, py),
+    tap: (px, py) => {
+      const door = doorUnder(px, py);
       if (!door) return false;
       settling = false;
       if (doorAt(world, sim.fig.x) === door) { enter(door); return true; }
@@ -136,7 +144,7 @@ export function mountLine(root: HTMLElement): void {
     released: () => { heading = null; settling = true; },
   });
 
-  /** Runs each frame while walking: arrive at a tapped door, or settle into a near one. */
+  /** Runs each frame while walking: arrive at a clicked/tapped door, or settle a swipe into a near one. */
   const touchAssist = () => {
     if (heading) {
       if (sim.auto !== null) return; // still on the way

@@ -52,8 +52,10 @@ export interface InputHooks {
   busy(): boolean;
   /** Enter a door (↑ / W / Enter at a door, or a tap next to one). */
   enter(door: LineStop): void;
-  /** A tap at screen x (CSS px from the stage's left); return true if it was handled. */
-  tap?(clientX: number): boolean;
+  /** A tap or click at a stage point (CSS px from its top-left); return true if it was handled. */
+  tap?(x: number, y: number): boolean;
+  /** Mouse hover at a stage point: true if a click there would do something. */
+  over?(x: number, y: number): boolean;
   /** The finger lifted after a swipe. */
   released?(): void;
 }
@@ -112,13 +114,27 @@ export function attachInput(stage: HTMLElement, sim: Sim, world: World, hooks: I
   }, active);
   stage.addEventListener('touchend', (e) => {
     if (!moved && !hooks.busy()) {
-      const x = e.changedTouches[0].clientX - stage.getBoundingClientRect().left;
-      if (!hooks.tap?.(x)) {
+      const r = stage.getBoundingClientRect();
+      const t = e.changedTouches[0];
+      if (!hooks.tap?.(t.clientX - r.left, t.clientY - r.top)) {
         const door = doorAt(world, sim.fig.x);
         if (door) hooks.enter(door); else tapJump(sim);
       }
     } else if (moved) hooks.released?.();
     tX = tY = null;
+  }, passive);
+
+  // Mouse / pen: click a door to go in; the cursor shows which spots are clickable.
+  // (Touch is handled above; browsers also send a click after a tap, so skip those.)
+  stage.addEventListener('click', (e) => {
+    if (e.pointerType === 'touch' || hooks.busy()) return;
+    const r = stage.getBoundingClientRect();
+    if (hooks.tap?.(e.clientX - r.left, e.clientY - r.top)) hooks.poke();
+  }, { signal });
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const r = stage.getBoundingClientRect();
+    stage.style.cursor = !hooks.busy() && hooks.over?.(e.clientX - r.left, e.clientY - r.top) ? 'pointer' : '';
   }, passive);
 
   return () => ac.abort();
