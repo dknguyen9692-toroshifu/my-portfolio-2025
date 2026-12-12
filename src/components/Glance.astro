@@ -1,0 +1,39 @@
+---
+// "At a glance" box (reference/salesforce-network-prototype.html): label/value rows and
+// key numbers. The box draws itself in once as it enters view and the numbers count up
+// once (src/scripts/glance.ts). The final numbers are in the HTML, so without JavaScript
+// or with reduced motion they simply show.
+interface Stat { to: number; from?: number; dec?: number; pre?: string; suf?: string; label: string }
+interface Props { rows: [string, string][]; stats: Stat[] }
+const { rows, stats } = Astro.props;
+const show = (s: Stat) => `${s.pre ?? ''}${s.to.toFixed(s.dec ?? 0)}${s.suf ?? ''}`;
+---
+<div class="glance" data-glance>
+  <dl>
+    {rows.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+  </dl>
+  <div class="nums">
+    {stats.map((s) => (
+      <div>
+        <b data-to={s.to} data-from={s.from} data-dec={s.dec} data-pre={s.pre} data-suf={s.suf}>{show(s)}</b>
+        <span>{s.label}</span>
+      </div>
+    ))}
+  </div>
+</div>
+<style>
+  .glance { margin-top: 16px; border: 2px solid var(--ink); padding: 22px 24px; }
+  .glance.draw { animation: drawbox 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes drawbox { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; margin: 0; font-size: 15px; }
+  dt { color: var(--mute); }
+  dd { margin: 0; }
+  .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+  b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  span { font-size: 13px; color: var(--mute); }
+  @media (max-width: 520px) { .nums { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { mountGlance } from '../scripts/glance.ts';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-glance]')) mountGlance(el);
+</script>

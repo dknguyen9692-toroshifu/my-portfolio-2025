@@ -12,22 +12,80 @@ hero:
   height: 1875
   alt: Anypoint Monitoring 2.0
 order: 4
+glance:
+  rows:
+    - [Role, "Lead designer, from research and strategy through delivery"]
+    - [Team, "PM, content design and engineering"]
+    - [Timeline, "About a year, from the first workshops to launch"]
+  stats:
+    - { to: 34, pre: "~", suf: "%", label: faster issue resolution }
+    - { from: 2, to: 4.5, dec: 1, pre: "2 → ", label: CSAT }
+    - { to: 24, pre: "~", suf: "%", label: more monthly active users }
+# "Taming the complexity": the scroll-driven network (BUILD_BRIEF.md §10e,
+# reference/salesforce-network-prototype.html). Callout x/y are % of the
+# screenshot's width/height, r is % of its width; side = where the label sits.
+story:
+  - kicker: Before
+    title: An incident starts in a tangle
+    text: Hundreds of services and connections, and no obvious place to look. In 1.0, engineers had to pick one service and hope it was the right one.
+    shot:
+      src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764403284/no-traces_hxqlz1.png
+      width: 2063
+      height: 1098
+      alt: "Monitoring 1.0 covered metrics (how apps perform) and logs (what they did), but traces, the end-to-end lifecycle of a request, were missing."
+      caption: what 1.0 covered
+      callout: { x: 92.6, y: 73.8, r: 5.2, label: No traces, side: bl }
+  - kicker: 1 · See the whole
+    title: Start with the whole, then drill in
+    text: A network-level dashboard organizes every service by system and shows its health in real time. The problem surfaces on its own.
+    shot:
+      src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764312066/sfanypoint_1_oednsd.png
+      width: 2160
+      height: 1350
+      alt: "Anypoint Monitoring's Entities overview: network-wide metrics (982 active entities, 24% error rate, 109 ms p95 latency, 5.7K requests) above a list of every entity and its status."
+      caption: network-level dashboard
+      callout: { x: 46.4, y: 40.2, r: 10.5, label: "The whole network’s health", side: br }
+  - kicker: 2 · Ask precisely
+    title: Ask precise questions
+    text: A query filter narrows the network to exactly the services that matter, so everything else steps back.
+    shot:
+      src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373091/sfanypoint_22_rcmhbr.png
+      width: 2160
+      height: 1350
+      alt: "The filter bar with a query being typed, environment production AND AVG(api_response_time), and a menu of operators such as greater than."
+      caption: query filters
+      callout: { x: 44, y: 16.1, r: 7, label: Query any signal, side: bl }
+  - kicker: 3 · Read at a glance
+    title: Read health at a glance
+    text: Healthy, degraded or failing is visible from the shape of each node, without reading a single number.
+    shot:
+      src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6_idlv1p.png
+      width: 2160
+      height: 1350
+      alt: "An API's performance page: charts of top endpoints, latency percentiles, requests by status with a highlighted error spike, and policy violations."
+      caption: entity details
+      callout: { x: 59.1, y: 78.6, r: 6, label: "An error spike, at a glance", side: tr }
+  - kicker: 4 · Follow the evidence
+    title: Keep the evidence together
+    text: Drill into the failing service and follow its trace across the network, with metrics, logs and traces in one place.
+    shot:
+      src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-1_rj7twz.png
+      width: 2160
+      height: 1350
+      alt: "The API's traces list: /api/make-payment and /api/process-payment fail with 502 Bad Gateway and the slowest response times, above successful traces."
+      caption: traces
+      callout: { x: 64.5, y: 52, r: 5.5, label: The failing span, side: tr }
 ---
 
 ## At a glance
 
-- **Role:** Lead designer for Anypoint Monitoring 2.0, from research and strategy through delivery
-- **Team:** PM, content design and engineering
-- **Timeline:** About a year, from the first workshops to launch
-- **Outcomes:** ~34% faster issue resolution · CSAT from 2 to 4.5 · helped secure key contract renewals
+<Glance {...frontmatter.glance} />
 
 ## The problem
 
 MuleSoft connects the scattered systems of large enterprises. When something breaks, DevOps engineers have to find which service failed and why, fast.
 
 Anypoint Monitoring 1.0 made that hard. It only showed data one service at a time, so nobody could see the health of the whole network. And it had metrics and logs but no traces, so following a problem across services meant digging by hand. The product was missing its business goals.
-
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764403284/no-traces_hxqlz1.png" alt={"Before: no network view, and no traces for troubleshooting"} caption={"Before: no network view, and no traces for troubleshooting"} width={2063} height={1098} />
 
 ## Getting everyone to the same picture
 
@@ -37,16 +95,9 @@ The prototype did the convincing. I walked leadership through one real incident 
 
 ## Taming the complexity
 
-The network didn't get any simpler. The design made it navigable, with four moves:
+The network didn't get simpler. The design made it navigable. Scroll to watch it happen.
 
-1. **Start with the whole, then drill in.** A network-level dashboard shows every service's health in real time.
-2. **Ask precise questions.** A query-based filter narrows the network to exactly the services that matter.
-3. **Read health at a glance.** Visual signals show what's healthy, degraded or failing without reading numbers.
-4. **Keep the evidence together.** One service view holds metrics, logs and full traces, with quick previews to peek without losing your place.
-
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764312066/sfanypoint_1_oednsd.png" alt={"The network-level dashboard"} caption={"The network-level dashboard"} width={2160} height={1350} />
-
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-1_rj7twz.png" alt={"Traces: following an issue across services"} caption={"Traces: following an issue across services"} width={2160} height={1350} />
+<NetworkStory steps={frontmatter.story} />
 
 ## What happened
 

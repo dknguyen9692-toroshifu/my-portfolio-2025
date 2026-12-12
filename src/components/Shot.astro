@@ -1,0 +1,64 @@
+---
+// A product screenshot with one orange callout (BUILD_BRIEF.md §10e): a 2px ring on the
+// relevant UI, a thin leader line and a short label. Callout x/y are % of the image's
+// width/height and r is % of its width, so it scales with the image.
+import { cld, cldSrcset } from '../lib/cloudinary';
+
+export interface ShotData {
+  src: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+  callout: { x: number; y: number; r: number; label: string; side?: 'tl' | 'tr' | 'bl' | 'br' };
+}
+interface Props { shot: ShotData; sizes: string }
+const { shot, sizes } = Astro.props;
+const { width: w, height: h, callout: c } = shot;
+/** Leader length beyond the ring, as a fraction of the image width. */
+const LEAD = 0.05;
+const side = c.side ?? 'tr';
+const sx = side.endsWith('l') ? -1 : 1;
+const sy = side.startsWith('t') ? -1 : 1;
+const cx = (c.x / 100) * w;
+const cy = (c.y / 100) * h;
+const r = (c.r / 100) * w;
+const d = Math.SQRT1_2;
+const [x1, y1] = [cx + sx * d * r, cy + sy * d * r];
+const [x2, y2] = [cx + sx * d * (r + LEAD * w), cy + sy * d * (r + LEAD * w)];
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
+---
+<div class="box" style={`--ar: ${w / h}`}>
+  <img
+    src={cld(shot.src, { width: 1200 })}
+    srcset={cldSrcset(shot.src, [480, 800, 1200, 1600])}
+    sizes={sizes}
+    alt={shot.alt}
+    width={w}
+    height={h}
+    loading="lazy"
+    decoding="async"
+  />
+  <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true" data-callout>
+    <circle cx={cx} cy={cy} r={r} pathLength="1" />
+    <line x1={x1} y1={y1} x2={x2} y2={y2} pathLength="1" />
+  </svg>
+  <span class="label" data-x={sx} data-y={sy} style={`left: ${pct(x2, w)}; top: ${pct(y2, h)}`} aria-hidden="true">{c.label}</span>
+</div>
+<style>
+  .box { position: relative; aspect-ratio: var(--ar); border: 2px solid var(--ink); border-radius: 6px; }
+  img { display: block; width: 100%; height: 100%; border-radius: 4px; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  circle, line { fill: none; stroke: var(--acc); vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: var(--draw, 0); }
+  circle { stroke-width: 2; }
+  line { stroke-width: 1.5; }
+  .label {
+    position: absolute; padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+    font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--acc-text); background: var(--bg);
+    opacity: calc(1 - var(--draw, 0));
+  }
+  .label[data-x='-1'] { translate: calc(-100% - 2px) 0; }
+  .label[data-x='1'] { translate: 2px 0; }
+  .label[data-y='-1'] { margin-top: -1.6em; }
+  .label[data-y='1'] { margin-top: 0.1em; }
+</style>
