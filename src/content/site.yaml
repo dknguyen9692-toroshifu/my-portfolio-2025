@@ -1,9 +1,9 @@
 # Site-wide copy: page titles and the default share text and image.
-# `description` is the share text approved for main (Dec 2026).
+# Title and description: share text approved Dec 2026 (BUILD_BRIEF.md §10b).
 - id: site
   name: Khiem Nguyen
-  title: Khiem Nguyen · Product designer
-  description: Seattle-based product designer who loves solving complex problems. Currently at Microsoft AI, designing and shipping UI with AI.
+  title: Khiem · Principal product designer
+  description: I make technical systems intuitive, functional, and delightful. Walk the line through my work, from Vietnam to AI.
   share:
     src: /og.png
     width: 1200
