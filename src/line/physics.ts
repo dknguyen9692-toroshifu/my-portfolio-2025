@@ -115,16 +115,19 @@ export interface Sim {
   random: () => number;
 }
 
+/** The opening: the figure starts at FROM and walks itself to TO (reduced motion: stands at STILL). */
+export const OPENING = { FROM: 70, TO: 190, STILL: 140 } as const;
+
 export function createSim(opts: { reduce: boolean; viewWidth: number; random?: () => number }): Sim {
   const { reduce, viewWidth: W } = opts;
   const fig: Figure = {
-    x: reduce ? 140 : 70, y: 0, vx: 0, vy: 0, face: 1, fs: 1, idle: 0, phase: 0, crouch: 0, ground: true,
+    x: reduce ? OPENING.STILL : OPENING.FROM, y: 0, vx: 0, vy: 0, face: 1, fs: 1, idle: 0, phase: 0, crouch: 0, ground: true,
   };
   return {
     fig,
     keys: {},
     // First load: the figure walks itself ~120px in, slowly.
-    auto: reduce ? null : 190,
+    auto: reduce ? null : OPENING.TO,
     autoSpeed: PHYS.INTRO_SPEED,
     wheelV: 0,
     jbuf: 0,

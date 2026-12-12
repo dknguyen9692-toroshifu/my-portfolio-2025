@@ -52,6 +52,12 @@ export interface InputHooks {
   busy(): boolean;
   /** Enter a door (↑ / W / Enter at a door, or a tap next to one). */
   enter(door: LineStop): void;
+  /** A tap or click at a stage point (CSS px from its top-left); return true if it was handled. */
+  tap?(x: number, y: number): boolean;
+  /** The mouse moved to a stage point, or left the stage (null). */
+  over?(x: number | null, y?: number): void;
+  /** The finger lifted after a swipe. */
+  released?(): void;
 }
 
 /** Elements that keep their own keyboard behaviour (Space/Enter activate them). */
@@ -106,13 +112,31 @@ export function attachInput(stage: HTMLElement, sim: Sim, world: World, hooks: I
     tX = t.clientX; tY = t.clientY;
     e.preventDefault();
   }, active);
-  stage.addEventListener('touchend', () => {
+  stage.addEventListener('touchend', (e) => {
     if (!moved && !hooks.busy()) {
-      const door = doorAt(world, sim.fig.x);
-      if (door) hooks.enter(door); else tapJump(sim);
-    }
+      const r = stage.getBoundingClientRect();
+      const t = e.changedTouches[0];
+      if (!hooks.tap?.(t.clientX - r.left, t.clientY - r.top)) {
+        const door = doorAt(world, sim.fig.x);
+        if (door) hooks.enter(door); else tapJump(sim);
+      }
+    } else if (moved) hooks.released?.();
     tX = tY = null;
   }, passive);
+
+  // Mouse / pen: click a door to go in; the cursor shows which spots are clickable.
+  // (Touch is handled above; browsers also send a click after a tap, so skip those.)
+  stage.addEventListener('click', (e) => {
+    if (e.pointerType === 'touch' || hooks.busy()) return;
+    const r = stage.getBoundingClientRect();
+    if (hooks.tap?.(e.clientX - r.left, e.clientY - r.top)) hooks.poke();
+  }, { signal });
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const r = stage.getBoundingClientRect();
+    hooks.over?.(e.clientX - r.left, e.clientY - r.top);
+  }, passive);
+  stage.addEventListener('pointerleave', () => hooks.over?.(null), passive);
 
   return () => ac.abort();
 }

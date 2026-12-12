@@ -2,6 +2,8 @@
 // the one exception to the text system). The `*word*` in the headline is drawn in the
 // accent with a tangled stroke under it that unwinds into a straight line.
 import { FONT, near, type Drawer, type Scene } from './kit.ts';
+import { OPENING } from '../physics.ts';
+import { CAM } from '../camera.ts';
 
 /** The intro block stays this far inside the viewport edges (world px; phones, wider screens). */
 const MARGIN = { NARROW: 20, WIDE: 64 };
@@ -11,7 +13,7 @@ const NARROW = 560;
 const HEAD_SIZES = [36, 32, 28];
 /** The intro fades out once the figure is FROM px past the signpost, over OVER px (gone before the first door). */
 const FADE = { FROM: 160, OVER: 200 };
-/** The camera's leftmost position (camera.ts clamps to -40): the intro is laid out for that view. */
+/** The camera's leftmost position (camera.ts clamps to -40). */
 const CAM_MIN = -40;
 /** Scribble: draws on after DELAY s over DRAW s, once (instant under reduced motion). */
 const SCRIBBLE = { DELAY: 0.5, DRAW: 1.8, LOOPS: 9, SAMPLES: 260 };
@@ -104,7 +106,11 @@ export const drawStart: Drawer = (s, o, p) => {
   // Center the block on the signpost, nudged to fit the opening view (camera at its left
   // edge). It is fixed to the line after that, so it scrolls away like everything else.
   const half = headW / 2;
-  const home = o.x - CAM_MIN;
+  // The opening view: where the camera rests once the figure has walked in. That is the
+  // leftmost position on wide screens; on phones the camera has followed the figure further.
+  // While the camera is left of that (the walk-in, or walking back), the block stays in view.
+  const openCam = Math.max(CAM_MIN, (sim.reduce ? OPENING.STILL : OPENING.TO) - W * (0.5 - CAM.LEAD));
+  const home = o.x - Math.min(Math.max(CAM_MIN, sim.camX), openCam);
   const lo = m + half - home, hi = W - m - half - home;
   const cx = p.sx + (lo > hi ? 0 : Math.min(Math.max(0, lo), hi));
   ctx.save();

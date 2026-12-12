@@ -1,6 +1,6 @@
 // Doors: the case studies. Orange handle; the whole door turns orange and opens a
-// crack when you stand at it. A preview card fades in on approach. "Soon" doors are
-// dashed, with a lighter builder figure hammering beside them.
+// crack when you stand at it or hover it with the mouse. A preview card fades in on
+// approach or hover. "Soon" doors are dashed, with a lighter builder figure hammering beside them.
 import { type Drawer, type Scene, type Pen } from './kit.ts';
 import { DOOR_REACH } from '../world.ts';
 
@@ -26,15 +26,25 @@ function builder({ ctx, C, t }: Scene, p: Pen): void {
   ctx.restore();
 }
 
+/** Mouse hover (desktop): eases in/out at this rate per second. */
+const HOVER_RATE = 10;
+const hovers = new Map<string, number>();
+
 export const drawDoor: Drawer = (s, o, p) => {
-  const { ctx, C, sim, touchy, ui } = s;
+  const { ctx, C, sim, touchy, ui, dt } = s;
   const walking = sim.mode === 'walk';
   const at = Math.abs(o.x - sim.fig.x) < DOOR_REACH && walking;
-  ctx.strokeStyle = at ? C.acc : C.ink;
+  // Hovered with the mouse: the door lights up and opens a crack, its card shows,
+  // and "Click to enter" appears (unless the figure is already at it).
+  const h0 = hovers.get(o.id) ?? 0;
+  const hk = h0 + ((s.hover === o.id ? 1 : 0) - h0) * (sim.reduce ? 1 : Math.min(1, dt * HOVER_RATE));
+  hovers.set(o.id, hk);
+  const lit = at || hk > 0.5;
+  ctx.strokeStyle = lit ? C.acc : C.ink;
   if (o.soon) ctx.setLineDash([5, 4]);
   p.R(-24, -76, 48, 76);
   ctx.setLineDash([]);
-  const open = at ? 10 : 0;
+  const open = at ? 10 : hk * 6;
   p.L([[-24 + open, -76 + open * 0.3, -24 + open, -open * 0.3]]);
   ctx.strokeStyle = C.acc;
   p.L([[14 - open * 0.2, -38, 14 - open * 0.2, -32]]);
@@ -43,7 +53,7 @@ export const drawDoor: Drawer = (s, o, p) => {
   p.below(o.title, o.meta);
 
   // Preview card: appears as you approach, so skimmers can decide to enter or walk on.
-  const a = walking ? Math.max(0, Math.min(1, 1 - (Math.abs(o.x - sim.fig.x) - 40) / 130)) : 0;
+  const a = walking ? Math.max(hk, Math.min(1, 1 - (Math.abs(o.x - sim.fig.x) - 40) / 130), 0) : 0;
   if (a > 0) {
     const cy = -114 - (1 - a) * 8;
     const tw = 120;
@@ -59,4 +69,9 @@ export const drawDoor: Drawer = (s, o, p) => {
     ctx.globalAlpha = 1;
   }
   if (at) p.text(touchy ? ui.tapEnter : ui.enter, 0, -90, 13, C.accText, 600);
+  else if (hk > 0.01) {
+    ctx.globalAlpha = hk;
+    p.text(ui.clickEnter, 0, -90, 13, C.accText, 600);
+    ctx.globalAlpha = 1;
+  }
 };

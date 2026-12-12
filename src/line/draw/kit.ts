@@ -16,6 +16,8 @@ const STORY_MARGIN = 12;
 export interface UiCopy {
   enter: string;
   tapEnter: string;
+  /** Shown over a door the mouse is hovering. */
+  clickEnter: string;
   jump: string;
   tapJump: string;
   /** Screen-reader announcements as the figure reaches a stop. */
@@ -37,6 +39,8 @@ export interface Scene {
   dt: number;
   touchy: boolean;
   ui: UiCopy;
+  /** Id of the door under the mouse pointer (desktop only), if any. */
+  hover: string | null;
 }
 
 /** 0..1 closeness of the figure to o: 1 within r px, fading to 0 over the next 140 px. */
