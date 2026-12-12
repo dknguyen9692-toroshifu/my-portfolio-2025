@@ -1,106 +1,66 @@
 ---
-title: "Salesforce · MuleSoft"
+title: Salesforce · MuleSoft
 slug: salesforce
-order: 3
-role: "Lead product designer"
-focus: "Design research & strategy"
+role: Lead product designer
+focus: Design research & strategy
 year: "2022"
-tenure: "2021–23"
-summary: "A next-gen monitoring experience that simplifies complex network topologies for DevOps engineers."
+tenure: 2021–23
+summary: "Taming technical complexity: start with the whole network, then let people drill in."
 hero:
-  src: "https://res.cloudinary.com/dcc0zasye/image/upload/v1764132665/salesforce_zftcfi.png"
+  src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764132665/salesforce_zftcfi.png
   width: 3840
   height: 1875
-  alt: "Salesforce · MuleSoft case study cover"
-product: "Anypoint Monitoring Platform"
-team: "Design, PM, Content, and Eng"
+  alt: Anypoint Monitoring 2.0
+order: 4
 ---
 
-## Overview
+## At a glance
 
-Mulesoft helps large enterprises integrate massive, scattered data systems. The original Anypoint Monitoring (1.0) wasn’t meeting business goals - users couldn’t see network-wide performance, troubleshooting was slow, and the product felt disconnected from the rest of the platform.
+- **Role:** Lead designer for Anypoint Monitoring 2.0, from research and strategy through delivery
+- **Team:** PM, content design and engineering
+- **Timeline:** About a year, from the first workshops to launch
+- **Outcomes:** ~34% faster issue resolution · CSAT from 2 to 4.5 · helped secure key contract renewals
 
-My job was to redesign it so DevOps engineers could actually detect, investigate, and resolve issues effectively.
+## The problem
 
-## Key problems identified
+MuleSoft connects the scattered systems of large enterprises. When something breaks, DevOps engineers have to find which service failed and why, fast.
 
-After interviews and contextual inquiries, two issues stood out:
+Anypoint Monitoring 1.0 made that hard. It only showed data one service at a time, so nobody could see the health of the whole network. And it had metrics and logs but no traces, so following a problem across services meant digging by hand. The product was missing its business goals.
 
-- **No network-level visibility.** Anypoint Monitoring 1.0 only showed data after the user picked a single service. There was no top-level dashboard, no way to spot anomalies across the entire application network.
-- **Incomplete troubleshooting tools.** DevOps needs metrics, logs, and traces. Anypoint Monitoring 1.0 only provided metrics and logs - and only for one service at a time.
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764403284/no-traces_hxqlz1.png" alt={"Before: no network view, and no traces for troubleshooting"} caption={"Before: no network view, and no traces for troubleshooting"} width={2063} height={1098} />
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764403284/no-traces_hxqlz1.png" width={2063} height={1098} alt="Current state - no traces data available for troubleshooting" caption="Current state - no traces data available for troubleshooting" />
+## Getting everyone to the same picture
 
-These gaps directly impacted time to issue detection, identification, and resolution.
+After interviews with DevOps engineers, I led workshops with PM and engineering to rethink the product from scratch. They produced scenario storyboards, a journey map of how DevOps works with SREs and architects, and a North Star prototype.
 
-## What I did
+The prototype did the convincing. I walked leadership through one real incident twice, once as it worked then and once in the North Star, and the cost of the gap became obvious. The main pushback was engineering effort, since network-wide tracing was a big lift. We agreed on one goal, *help DevOps engineers resolve issues faster*, and sequenced the work around it.
 
-I led workshops with PMs and engineers to re-think the experience from scratch. Three outputs aligned the team:
+## Taming the complexity
 
-- **Scenario storyboards** For real-world detection + troubleshooting flows
-- **Cross-persona journey map** Capturing how DevOps collaborates with SREs and architects
-- **A North Star prototype** Defined the future-state experience and got leadership buy-in.
+The network didn't get any simpler. The design made it navigable, with four moves:
 
-Once aligned, we focused on the highest-impact goal: *help DevOps engineers resolve issues faster.*
+1. **Start with the whole, then drill in.** A network-level dashboard shows every service's health in real time.
+2. **Ask precise questions.** A query-based filter narrows the network to exactly the services that matter.
+3. **Read health at a glance.** Visual signals show what's healthy, degraded or failing without reading numbers.
+4. **Keep the evidence together.** One service view holds metrics, logs and full traces, with quick previews to peek without losing your place.
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764405902/journey_n7vctk.png" width={2880} height={1917} alt="Cross-persona E2E journey map" caption="Cross-persona E2E journey map" />
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764312066/sfanypoint_1_oednsd.png" alt={"The network-level dashboard"} caption={"The network-level dashboard"} width={2160} height={1350} />
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764404699/storyboard_u99fs5.png" width={2063} height={1854} alt="Scenario storyboards" caption="Scenario storyboards" />
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-1_rj7twz.png" alt={"Traces: following an issue across services"} caption={"Traces: following an issue across services"} width={2160} height={1350} />
 
-## The solution
+## What happened
 
-We defined and delivered three major pillars for Anypoint Monitoring 2.0:
+Anypoint Monitoring went from a single-service tool to a network-first observability product.
 
-- **Network-level performance dashboard.**
-  - Real-time health of the entire application network
-  - Robust filters for drilling into problem areas quickly
-- **Full traces support across the network.**
-  - True distributed tracing
-  - Clear visibility into how issues propagate between services
-- **A redesigned Entity Details view.**
-  - Cleaner IA
-  - Easier access to logs, metrics, and traces
-  - Contextual insights into how each service impacts the wider network
+- **~34%** reduction in average time to resolve an issue, from detection to resolution, before vs. after launch
+- **~24%** increase in monthly active users
+- **CSAT from 2 to 4.5** in in-product surveys
+- The redesign helped secure important contract renewals
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764312066/sfanypoint_1_oednsd.png" width={2160} height={1350} alt="Network dashboard" caption="Network dashboard" />
+> "With the search query it's so much easier for me to drill down into my network and identify critical signals that can help me with my troubleshooting."
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764373091/sfanypoint_22_rcmhbr.png" width={2160} height={1350} alt="Network dashboard query filters" caption="Network dashboard query filters" />
+## What I learned
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6_idlv1p.png" width={2160} height={1350} alt="Entity details - Landing" caption="Entity details - Landing" />
+**Complexity isn't removed, it's sequenced.** Show the whole first, then let people drill into what matters. I've used that pattern ever since, from Domino's environments to TikTok's AI answers.
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6-1_vhcczk.png" width={2160} height={1350} alt="Metric quick preview" caption="Metric quick preview" />
-
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6-2_f74yqg.png" width={2160} height={1350} alt="Entity details - More metrics" caption="Entity details - More metrics" />
-
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-1_rj7twz.png" width={2160} height={1350} alt="Entity details - Traces" caption="Entity details - Traces" />
-
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-2_x7dy6h.png" width={2160} height={1350} alt="Trace preview" caption="Trace preview" />
-
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7_czefz6.png" width={2160} height={1350} alt="Entity details - Logs" caption="Entity details - Logs" />
-
-## Impact
-
-The redesign directly targeted the key business, product, and experience-level KPIs:
-
-<Stats items={[
-  { value: "Revenue", label: "Designs helped secured important contract renewals", category: "Business", trend: "up" },
-  { value: "~34%", label: "Reduction in avg. time to resolve an issue", category: "Product", trend: "down" },
-  { value: "~24%", label: "Increase in monthly active user rate", category: "Product", trend: "up" },
-  { value: "2 → 4.5", label: "Boosted avg. CSAT score significantly", category: "Experience" },
-]} />
-
-Most importantly, the new design shifted Anypoint Monitoring from a single-entity tool to a **network-first, user-centered observability experience.**
-
-## Qualitative validation
-
-For me, nevertheless, the best kind of validation is always the direct feedback coming from our users and customers. Many of whom told us that the redesigned experience truly made troubleshooting significantly faster and more intuitive for their teams.
-
-> **“I love the flexibility of the Entities Search Query...**
->
-> ...with the search query it’s so much easier for me to drill-down into my network and identify critical signals that can help me with my troubleshooting.”
-
-> **“The product is aiding me debug a lot quicker...**
->
-> ...by providing metrics and logs-level data right in-context of the apps & APIs I’m investigating. The UI visual signals are also a game-changer! These factors all really streamlined the workflow so I don’t have to keep digging around the system to gather such data.”
-
-Please contact me directly for more deep dives into key success metrics!
+**Prototypes move organizations.** A North Star made the future concrete in a way no document could, and that's where I learned a designer's influence often comes from.

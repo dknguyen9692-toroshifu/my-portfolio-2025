@@ -24,6 +24,7 @@
   meta: 2026–present
   story: A journey in progress
   slug: microsoft-ai
+  thumb: sketch
   soon: true
 
 - id: family
@@ -39,6 +40,7 @@
   meta: Staff product designer · 2024–26
   story: My first agentic AI feature
   slug: tiktok
+  thumb: chat
 
 - id: domino
   type: door
@@ -47,6 +49,7 @@
   meta: Lead product designer · 2023–24
   story: My first foray into AI/ML tech
   slug: domino
+  thumb: containers
 
 - id: married
   type: float
@@ -62,6 +65,7 @@
   meta: Lead product designer · 2021–23
   story: Learning to tame technical complexity
   slug: salesforce
+  thumb: network
 
 - id: oracle
   type: office

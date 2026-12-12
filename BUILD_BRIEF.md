@@ -175,3 +175,26 @@ Faint background line art (1.2px, 11% alpha), parallax factor 0.5, by era: hills
 - Microsoft AI case study (currently "coming soon").
 - Real thumbnails for door preview cards.
 - Additional contact links besides LinkedIn (email?).
+
+## 10. Updates
+
+Decisions made after the build. Where they differ from earlier sections, these win.
+
+**a) Case studies.** The three `.mdx` files in `src/content/work/` (TikTok, Domino AI, Salesforce · MuleSoft) are the final content. Each follows the same structure: At a glance → The problem → (story sections) → What happened → What I learned. The reading rail's ticks map to these H2 sections. The Microsoft AI page stays "coming soon".
+
+**b) Share metadata for v2.** All pages default to the values below; case-study pages override title and description with their own.
+- Title: Khiem · Principal product designer
+- Description: I make technical systems intuitive, functional, and delightful. Walk the line through my work, from Vietnam to AI.
+- `og:image` / `twitter:image`: `/og/share-card.png` (1200×630), `twitter:card` = `summary_large_image`
+
+**c) Contact.** LinkedIn only (https://www.linkedin.com/in/kylekhiemnguyen/).
+
+**d) Door preview thumbnails.** Replace the placeholder "mountain" image inside each door's preview card with a small line drawing per project, drawn on the canvas in the line's drawing system: 2px ink strokes, round caps, no fills, ≤ ~8 strokes, centered in the 120×70 frame with ~12px padding. Orange (`#ff5a1f`) is used for exactly one "alive" detail per drawing. Each door in `line.yaml` gets a `thumb` field:
+- `tiktok` → `chat`: a speech bubble (rounded rectangle with a tail) containing two short text lines; a small orange citation mark (a tiny circle or bracket) after the second line. Idea: trust in AI answers.
+- `domino` → `containers`: three stacked boxes, slightly offset, each with one short horizontal line as a label; the top box's label in orange. Idea: environments/containers.
+- `salesforce` → `network`: five small circles connected by lines in a loose network; one node orange with a slightly larger ring around it. Idea: see the whole, then drill in.
+- `microsoft-ai` → `sketch`: a rectangle whose top and right sides are solid and whose remaining sides are dashed (unfinished), with a small pencil at the end of the drawn stroke; pencil tip orange. Idea: still being written.
+
+Optional: one subtle idle motion per thumbnail (e.g. the orange node ring pulses slowly, the pencil nudges), disabled under `prefers-reduced-motion`.
+
+This settles the §9 items on case-study endings, door thumbnails and contact links.

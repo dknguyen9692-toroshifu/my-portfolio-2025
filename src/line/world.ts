@@ -17,6 +17,8 @@ export interface LineStop {
   wedding?: boolean;
   slug?: string;
   soon?: boolean;
+  /** Door only: the preview card's line drawing (BUILD_BRIEF.md §10d). */
+  thumb?: 'chat' | 'containers' | 'network' | 'sketch';
   /** Start only. `*word*` marks the highlighted word. */
   headline?: string;
   tagline?: string;

@@ -1,6 +1,7 @@
 // Doors: the case studies. Orange handle; the whole door turns orange and opens a
 // crack when you stand at it or hover it with the mouse. A preview card fades in on
 // approach or hover. "Soon" doors are dashed, with a lighter builder figure hammering beside them.
+import { drawThumb } from './thumbs.ts';
 import { type Drawer, type Scene, type Pen } from './kit.ts';
 import { DOOR_REACH } from '../world.ts';
 
@@ -60,11 +61,7 @@ export const drawDoor: Drawer = (s, o, p) => {
     const th = 70;
     ctx.globalAlpha = a;
     p.R(-tw / 2, cy - th, tw, th);
-    // Thumbnail sketch (a mountain and a sun) until real thumbnails land.
-    ctx.globalAlpha = a * 0.35;
-    p.L([[-tw / 2 + 12, cy - 12, -14, cy - 40, 6, cy - 22, 22, cy - 34, tw / 2 - 12, cy - 12]]);
-    p.circle(30, cy - 52, 6);
-    ctx.globalAlpha = a;
+    drawThumb(s, o.thumb, p.sx, p.gy + cy - th / 2);
     p.text(o.story ?? '', 0, cy - th - 14, 14, C.ink, 500);
     ctx.globalAlpha = 1;
   }

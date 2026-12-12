@@ -2,6 +2,9 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// Door preview thumbnails (BUILD_BRIEF.md §10d), drawn in src/line/draw/thumbs.ts.
+export const THUMBS = ['chat', 'containers', 'network', 'sketch'] as const;
+
 const STOP_TYPES = [
   'start', 'era', 'door', 'home', 'float', 'office', 'gate', 'desk', 'books', 'plane', 'end', 'contact',
 ] as const;
@@ -22,6 +25,8 @@ const line = defineCollection({
       wedding: z.boolean().optional(),
       slug: z.string().optional(),
       soon: z.boolean().optional(),
+      // door only: which line drawing fills its preview card
+      thumb: z.enum(THUMBS).optional(),
       // start only (headline: *word* marks the highlighted word)
       headline: z.string().optional(),
       tagline: z.string().optional(),
@@ -32,7 +37,8 @@ const line = defineCollection({
     .superRefine((s, ctx) => {
       const issue = (message: string) => ctx.addIssue({ code: 'custom', message: `${s.id}: ${message}` });
       if (s.type === 'door' && !s.slug) issue('doors need a slug');
-      if (s.type !== 'door' && (s.slug || s.soon)) issue('only doors take slug/soon');
+      if (s.type === 'door' && !s.thumb) issue('doors need a thumb');
+      if (s.type !== 'door' && (s.slug || s.soon || s.thumb)) issue('only doors take slug/soon/thumb');
       if (s.type === 'start' && (!s.headline || !s.tagline || !s.prompt)) issue('start needs headline, tagline and prompt');
       if (s.headline && (s.headline.match(/\*/g) ?? []).length % 2) issue('headline has an unclosed *');
       if (s.type === 'contact' && !s.link) issue('contact needs a link');
