@@ -8,7 +8,7 @@ On the `v2` branch the site is being rebuilt as "The Line". [`BUILD_BRIEF.md`](B
 
 ## Project Overview
 
-Personal portfolio for khiemisme.com. On `v2` it is an Astro 7 static site (being rebuilt milestone by milestone); `main` still serves the old React/Vite site until `v2` is merged.
+Personal portfolio for khiemisme.com: an Astro 7 static site, "The Line". `v2` was merged into `main` and went live in Dec 2026; work happens on `v2` (preview) and is merged into `main` to go live.
 
 ## Commands
 
