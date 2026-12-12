@@ -24,57 +24,82 @@ glance:
 # "Taming the complexity": the scroll-driven network (BUILD_BRIEF.md §10e,
 # reference/salesforce-network-prototype.html). Callout x/y are % of the
 # screenshot's width/height, r is % of its width; side = where the label sits.
+# Each move has one or two product screens; they crossfade as the step scrolls.
 story:
   - kicker: Before
     title: An incident starts in a tangle
     text: Hundreds of services and connections, and no obvious place to look. In 1.0, engineers had to pick one service and hope it was the right one.
-    shot:
-      src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764403284/no-traces_hxqlz1.png
-      width: 2063
-      height: 1098
-      alt: "Monitoring 1.0 covered metrics (how apps perform) and logs (what they did), but traces, the end-to-end lifecycle of a request, were missing."
-      caption: what 1.0 covered
-      callout: { x: 92.6, y: 73.8, r: 5.2, label: No traces, side: bl }
+    shots:
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764403284/no-traces_hxqlz1.png
+        width: 2063
+        height: 1098
+        alt: "Monitoring 1.0 covered metrics (how apps perform) and logs (what they did), but traces, the end-to-end lifecycle of a request, were missing."
+        caption: what 1.0 covered
+        callout: { x: 92.6, y: 73.8, r: 5.2, label: No traces, side: bl }
   - kicker: 1 · See the whole
     title: Start with the whole, then drill in
     text: A network-level dashboard organizes every service by system and shows its health in real time. The problem surfaces on its own.
-    shot:
-      src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764312066/sfanypoint_1_oednsd.png
-      width: 2160
-      height: 1350
-      alt: "Anypoint Monitoring's Entities overview: network-wide metrics (982 active entities, 24% error rate, 109 ms p95 latency, 5.7K requests) above a list of every entity and its status."
-      caption: network-level dashboard
-      callout: { x: 46.4, y: 40.2, r: 10.5, label: "The whole network’s health", side: br }
+    shots:
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764312066/sfanypoint_1_oednsd.png
+        width: 2160
+        height: 1350
+        alt: "Anypoint Monitoring's Entities overview: network-wide metrics (982 active entities, 24% error rate, 109 ms p95 latency, 5.7K requests) above a list of every entity and its status."
+        caption: network-level dashboard
+        callout: { x: 46.4, y: 40.2, r: 10.5, label: "The whole network’s health", side: br }
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6-2_f74yqg.png
+        width: 2160
+        height: 1350
+        alt: "An API's Client applications tab: top client IDs and client IPs by requests, a tooltip on the busiest client, and a world map of the top 10 locations by request volume."
+        caption: client applications
+        callout: { x: 60.3, y: 84.5, r: 4, label: Traffic by location, side: tl }
   - kicker: 2 · Ask precisely
     title: Ask precise questions
     text: A query filter narrows the network to exactly the services that matter, so everything else steps back.
-    shot:
-      src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373091/sfanypoint_22_rcmhbr.png
-      width: 2160
-      height: 1350
-      alt: "The filter bar with a query being typed, environment production AND AVG(api_response_time), and a menu of operators such as greater than."
-      caption: query filters
-      callout: { x: 44, y: 16.1, r: 7, label: Query any signal, side: bl }
+    shots:
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373091/sfanypoint_22_rcmhbr.png
+        width: 2160
+        height: 1350
+        alt: "The filter bar with a query being typed, environment production AND AVG(api_response_time), and a menu of operators such as greater than."
+        caption: query filters
+        callout: { x: 44, y: 16.1, r: 7, label: Query any signal, side: bl }
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6-1_vhcczk.png
+        width: 2160
+        height: 1350
+        alt: "Metric preview dialog: a response-time chart built from filter chips for metric, dimension and time period, with the spike highlighted, and actions to download, explore or pin it to a dashboard."
+        caption: metric preview
+        callout: { x: 34.1, y: 27.6, r: 8, label: Compose the exact question, side: br }
   - kicker: 3 · Read at a glance
     title: Read health at a glance
     text: Healthy, degraded or failing is visible from the shape of each node, without reading a single number.
-    shot:
-      src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6_idlv1p.png
-      width: 2160
-      height: 1350
-      alt: "An API's performance page: charts of top endpoints, latency percentiles, requests by status with a highlighted error spike, and policy violations."
-      caption: entity details
-      callout: { x: 59.1, y: 78.6, r: 6, label: "An error spike, at a glance", side: tr }
+    shots:
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6_idlv1p.png
+        width: 2160
+        height: 1350
+        alt: "An API's performance page: charts of top endpoints, latency percentiles, requests by status with a highlighted error spike, and policy violations."
+        caption: entity details
+        callout: { x: 59.1, y: 78.6, r: 6, label: "An error spike, at a glance", side: tr }
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7_czefz6.png
+        width: 2160
+        height: 1350
+        alt: "An API's Logs tab: searchable log messages with level filters, where one ERROR entry stands out in red among Info lines."
+        caption: logs
+        callout: { x: 20, y: 83.4, r: 5, label: The error stands out, side: tr }
   - kicker: 4 · Follow the evidence
     title: Keep the evidence together
     text: Drill into the failing service and follow its trace across the network, with metrics, logs and traces in one place.
-    shot:
-      src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-1_rj7twz.png
-      width: 2160
-      height: 1350
-      alt: "The API's traces list: /api/make-payment and /api/process-payment fail with 502 Bad Gateway and the slowest response times, above successful traces."
-      caption: traces
-      callout: { x: 64.5, y: 52, r: 5.5, label: The failing span, side: tr }
+    shots:
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-1_rj7twz.png
+        width: 2160
+        height: 1350
+        alt: "The API's traces list: /api/make-payment and /api/process-payment fail with 502 Bad Gateway and the slowest response times, above successful traces."
+        caption: traces
+        callout: { x: 64.5, y: 52, r: 5.5, label: "Failing requests, slowest first", side: tr }
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-2_x7dy6h.png
+        width: 2160
+        height: 1350
+        alt: "Trace preview for /api/make-payment: 502 Bad Gateway, 81 ms, and a waterfall of spans where the failing ones are marked in red."
+        caption: trace preview
+        callout: { x: 77.8, y: 88.6, r: 6, label: The failing span, side: tl }
 ---
 
 ## At a glance

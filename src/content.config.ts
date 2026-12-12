@@ -73,13 +73,13 @@ const work = defineCollection({
       })
       .optional(),
     // Signature scroll story (<NetworkStory steps={frontmatter.story} />, BUILD_BRIEF.md §10e):
-    // one entry per step, each proved by a product screenshot with one callout.
+    // one entry per step, each proved by one to three product screenshots with one callout each.
     story: z
       .array(z.object({
         kicker: z.string(),
         title: z.string(),
         text: z.string(),
-        shot: z.object({
+        shots: z.array(z.object({
           src: z.url(), alt: z.string(), caption: z.string(),
           width: z.number().int().positive(), height: z.number().int().positive(),
           // x, y: % of the image's width/height; r: % of its width; side: where the label sits.
@@ -87,7 +87,7 @@ const work = defineCollection({
             x: z.number().min(0).max(100), y: z.number().min(0).max(100), r: z.number().positive().max(50),
             label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
           }),
-        }),
+        })).min(1).max(3),
       }))
       .length(5)
       .optional(),

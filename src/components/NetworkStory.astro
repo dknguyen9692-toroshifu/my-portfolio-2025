@@ -1,40 +1,36 @@
 ---
-// Salesforce's signature interaction (BUILD_BRIEF.md §10e, reference/salesforce-network-prototype.html):
-// text steps beside a sticky frame. In each step the network diagram makes the point, then
-// shrinks to an inset map while the matching product screenshot proves it.
-// Behaviour: src/scripts/network-story.ts. Without JavaScript (no data-live) the frame is
-// hidden and each step shows its screenshot inline.
+// Salesforce's signature interaction (BUILD_BRIEF.md §10e, reference/salesforce-network-prototype.html).
+// A sticky stage behind the step text: the network diagram starts large (the tangle),
+// then docks as a live map above the step text and keeps animating each design move,
+// while the product screens take the large frame, one or two per move, crossfading.
+// Behaviour: src/scripts/network-story.ts. Without JavaScript (no data-live) the stage is
+// hidden and each step shows its screenshots inline.
 import Shot, { type ShotData } from './Shot.astro';
 
-interface Step { kicker: string; title: string; text: string; shot: ShotData }
+interface Step { kicker: string; title: string; text: string; shots: ShotData[] }
 interface Props { steps: Step[] }
 const { steps } = Astro.props;
-const FRAME = '(min-width: 821px) 640px, 100vw';
+/** Where the first screen (Before) comes in: as the tangle docks, part-way through the step. */
+const FIRST_AT = 0.45;
+// Every screen in order, with the point in the story (step index + local progress) where it comes in.
+const screens = steps.flatMap((s, i) =>
+  s.shots.map((shot, j) => ({ shot, at: i === 0 ? FIRST_AT + j / (2 * s.shots.length) : i + j / s.shots.length })),
+);
+const FRAME = '(min-width: 821px) min(900px, 70vw), 100vw';
 const INLINE = '(min-width: 900px) 680px, 100vw';
 ---
-<div class="story wide" data-story>
-  <ol class="steps">
-    {steps.map((s) => (
-      <li class="step" data-step>
-        <div class="card">
-          <p class="k">{s.kicker}</p>
-          <h3>{s.title}</h3>
-          <p>{s.text}</p>
-        </div>
-        <figure class="inline">
-          <Shot shot={s.shot} sizes={INLINE} />
-          <figcaption>In the product: {s.shot.caption}</figcaption>
+<div class="story" data-story>
+  <div class="stage" data-stage>
+    <div class="slot-big" data-slot="big"></div>
+    <div class="slot-map" data-slot="map"></div>
+    <div class="shots">
+      {screens.map(({ shot, at }) => (
+        <figure class="shot" data-shot data-at={at}>
+          <Shot shot={shot} sizes={FRAME} />
+          <figcaption>In the product: {shot.caption}</figcaption>
         </figure>
-      </li>
-    ))}
-  </ol>
-  <div class="fig" data-fig>
-    {steps.map((s) => (
-      <figure class="shot" data-shot>
-        <Shot shot={s.shot} sizes={FRAME} />
-        <figcaption>In the product: {s.shot.caption}</figcaption>
-      </figure>
-    ))}
+      ))}
+    </div>
     <div class="dg" data-dg>
       <canvas role="img" aria-label="A network of services that organizes itself as you scroll: grouped by system, filtered by a query, marked by health, and finally a failing request traced across four services."></canvas>
       <div class="pill" data-pill aria-hidden="true"></div>
@@ -46,6 +42,23 @@ const INLINE = '(min-width: 900px) 680px, 100vw';
       </div>
     </div>
   </div>
+  <ol class="steps">
+    {steps.map((s) => (
+      <li class="step" data-step>
+        <div class="card">
+          <p class="k">{s.kicker}</p>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </div>
+        {s.shots.map((shot) => (
+          <figure class="inline">
+            <Shot shot={shot} sizes={INLINE} />
+            <figcaption>In the product: {shot.caption}</figcaption>
+          </figure>
+        ))}
+      </li>
+    ))}
+  </ol>
   <span class="probe" data-probe="ink"></span><span class="probe" data-probe="bg"></span><span class="probe" data-probe="mute"></span><span class="probe" data-probe="acc"></span>
 </div>
 <style>
@@ -54,51 +67,65 @@ const INLINE = '(min-width: 900px) 680px, 100vw';
   .k { font-size: 13px; font-weight: 600; color: var(--acc-text); margin: 0 0 6px; }
   h3 { font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
   .card p:last-child { margin: 0; }
-  .inline { margin: 20px 0 48px; }
+  .inline { margin: 20px 0 32px; }
+  .inline + .inline { margin-top: 0; }
+  .step { margin-bottom: 24px; }
   figcaption { margin-top: 8px; font-size: 13px; color: var(--mute); }
-  .fig, .probe { display: none; }
+  .stage, .probe { display: none; }
   .probe[data-probe='ink'] { color: var(--ink); }
   .probe[data-probe='bg'] { color: var(--bg); }
   .probe[data-probe='mute'] { color: var(--mute); }
   .probe[data-probe='acc'] { color: var(--acc); }
 
-  /* Live (JavaScript running): steps on the left, sticky frame on the right. */
-  .story[data-live] { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 48px; }
-  [data-live] .inline { display: none; }
-  [data-live] .steps { padding: 12vh 0 30vh; }
-  [data-live] .step { min-height: 160vh; }
-  [data-live] .card { position: sticky; top: 34vh; max-width: 400px; opacity: 0.28; transition: opacity 0.35s; }
-  [data-live] .step.on .card { opacity: 1; }
-  [data-live] .fig { display: block; position: sticky; top: 8vh; height: 84vh; container-type: size; }
-  /* Screenshots sit in the space below the inset map (30% + its 12px margin). */
-  .shot { position: absolute; inset: 0; margin: 0; padding-top: calc(30cqh + 24px); display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; visibility: hidden; }
-  .shot :global(.box) { width: min(100%, calc((70cqh - 56px) * var(--ar))); }
-  .shot figcaption { align-self: stretch; text-align: center; }
-  .dg {
-    position: absolute; inset: 0; z-index: 2; transform-origin: 0 0; background: var(--bg);
-    border: calc(2px / var(--s, 1)) solid color-mix(in srgb, var(--ink) calc(var(--k, 0) * 100%), transparent);
-    border-radius: calc(6px / var(--s, 1));
+  /* Live (JavaScript running). Desktop: the stage spans a wider lane than the text; the
+     left column holds the map (top) and the step text; the right holds the large frame. */
+  .story[data-live] {
+    --gap: 48px; --side: 30cqw; --map-h: calc(var(--side) / 1.45); --top: 8vh;
+    container-type: inline-size; position: relative;
   }
+  @media (min-width: 821px) {
+    .story[data-live] { width: min(1280px, 100vw - 160px); margin-left: calc((100% - min(1280px, 100vw - 160px)) / 2); }
+  }
+  [data-live] .inline { display: none; }
+  [data-live] .stage { display: block; position: sticky; top: 0; height: 100vh; z-index: 2; pointer-events: none; }
+  [data-live] .steps { position: relative; z-index: 3; margin-top: -100vh; width: var(--side); padding-bottom: 30vh; }
+  /* Text passes over the diagram while it docks; once docked, the map sits above outgoing text. */
+  [data-docked] .steps { z-index: 1; }
+  [data-live] .step { min-height: 220vh; margin: 0; }
+  [data-live] .step:first-child { min-height: 160vh; padding-top: 30vh; }
+  [data-live] .card { position: sticky; top: calc(var(--top) + var(--map-h) + 28px); opacity: 0.28; transition: opacity 0.35s; }
+  [data-live] .step.on .card { opacity: 1; }
+  .slot-big, .shots { position: absolute; left: calc(var(--side) + var(--gap)); right: 0; top: var(--top); bottom: var(--top); }
+  .slot-map { position: absolute; left: 0; top: var(--top); width: var(--side); height: var(--map-h); }
+  .shots { container-type: size; }
+  .shot { position: absolute; inset: 0; margin: 0; background: var(--bg); display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; visibility: hidden; }
+  .shot :global(.box) { width: min(100%, calc((100cqh - 32px) * var(--ar))); }
+  .shot figcaption { align-self: stretch; text-align: center; background: var(--bg); }
+  .dg { position: absolute; transform-origin: 0 0; background: var(--bg); border-radius: 6px; border: 2px solid color-mix(in srgb, var(--ink) calc(var(--k, 0) * 100%), transparent); }
   .dg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .pill {
-    position: absolute; left: 50%; top: 6%; transform: translateX(-50%); border: 1.5px solid var(--ink); border-radius: 999px;
-    padding: 7px 14px; font-size: 14px; white-space: nowrap; background: var(--bg); opacity: 0;
+    position: absolute; left: 50%; top: 6%; transform: translateX(-50%) scale(var(--f, 1)); transform-origin: 50% 0;
+    border: 1.5px solid var(--ink); border-radius: 999px; padding: 7px 14px; font-size: 14px; white-space: nowrap; background: var(--bg); opacity: 0;
   }
   .pill :global(i) { font-style: normal; color: var(--acc-text); }
-  .spans { position: absolute; left: 8%; right: 8%; bottom: 4%; opacity: 0; font-size: 12px; color: var(--mute); }
-  .span { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 6px; }
-  .bar { height: 8px; border: 1.5px solid var(--ink); border-radius: 2px; }
+  .spans { position: absolute; left: 8%; right: 8%; bottom: 4%; opacity: 0; font-size: calc(12px * var(--f, 1)); color: var(--mute); }
+  .span { display: grid; grid-template-columns: calc(132px * var(--f, 1)) minmax(0, 1fr); align-items: center; gap: 10px; margin-top: calc(6px * var(--f, 1)); }
+  .bar { height: calc(8px * var(--f, 1)); border: 1.5px solid var(--ink); border-radius: 2px; }
   .span.bad .bar { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 18%, transparent); }
   .span.bad { color: var(--ink); }
 
+  /* Phones: the stage's top band holds the frame (map above the screen); text scrolls beneath. */
   @media (max-width: 820px) {
-    .story[data-live] { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    [data-live] .fig { order: -1; top: 0; height: 60vh; background: var(--bg); z-index: 3; border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
-    [data-live] .steps { padding: 4vh 0 20vh; }
-    [data-live] .step { min-height: 150vh; }
-    [data-live] .card { top: calc(60vh + 16px); background: var(--bg); }
-    .span { grid-template-columns: 104px minmax(0, 1fr); margin-top: 3px; }
-    .spans { bottom: 2%; font-size: 11px; }
+    .story[data-live] { --side: 42cqw; --band: 50vh; --top: 8px; }
+    [data-live] .steps { width: 100%; z-index: 1; }
+    [data-live] .step:first-child { padding-top: calc(var(--band) + 16px); }
+    [data-live] .card { top: calc(var(--band) + 20px); }
+    [data-live] .stage::before {
+      content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--band) + 8px); background: var(--bg);
+      box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    }
+    .slot-big { left: 0; right: 0; top: var(--top); bottom: auto; height: calc(var(--band) - 8px); }
+    .shots { left: 0; right: 0; top: calc(var(--top) + var(--map-h) + 10px); bottom: auto; height: calc(var(--band) - var(--map-h) - 18px); }
   }
 </style>
 <script>
