@@ -73,8 +73,11 @@ const work = defineCollection({
       })
       .optional(),
     // Signature scroll story (<NetworkStory steps={frontmatter.story} />, BUILD_BRIEF.md §10e):
-    // one entry per step, each proved by one to three product screenshots with one callout each.
-    story: z
+    // the prototype's five steps, text only (the diagram is drawn by the island).
+    story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
+    // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
+    // each with one to three product screenshots carrying one callout each.
+    tour: z
       .array(z.object({
         kicker: z.string(),
         title: z.string(),
@@ -89,7 +92,6 @@ const work = defineCollection({
           }),
         })).min(1).max(3),
       }))
-      .length(5)
       .optional(),
     // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).
     product: z.string().optional(),
