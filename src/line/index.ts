@@ -1,6 +1,6 @@
 // Mounts The Line on `/`. Framework-free: the page passes the stops and UI copy as
 // JSON and this owns the canvas, the loop, input and the HUD.
-import { createWorld, type LineStop } from './world.ts';
+import { createWorld, doorAt, type LineStop } from './world.ts';
 import { createSim, step, stepFlex, stepInk } from './physics.ts';
 import { drawAtmosphere } from './atmosphere.ts';
 import { attachInput, goTo } from './input.ts';
@@ -17,6 +17,11 @@ import { applyZoom, enterDoor, saveReturn, standAtDoor, stepDoor, takeReturn } f
 const BASE = 0.6;
 /** Longest frame step; avoids tunnelling after a stall. */
 const MAX_DT = 0.033;
+/** Touch: a tap within TAP_REACH (world px) of a door walks there and goes in. */
+const TAP_REACH = 44;
+/** Touch: a swipe that coasts to a stop within SETTLE.REACH px of a door glides into it
+ * (once the figure is slower than SETTLE.SPEED), at SETTLE.GLIDE px/s. */
+const SETTLE = { REACH: 90, SPEED: 140, GLIDE: 220 };
 /** Narrow screens (phones in portrait) see the world at 0.8x so text and objects fit. */
 export const NARROW = { BELOW: 600, SCALE: 0.8 } as const;
 
@@ -104,15 +109,51 @@ export function mountLine(root: HTMLElement): void {
     if ((e.target as Element).closest('[data-close]')) index.close();
   });
 
+  const enter = (door: LineStop) => {
+    hint.poke();
+    enterDoor(sim, door);
+    if (sim.mode === 'leaving') leave(door); // reduced motion: no zoom
+  };
+  // Touch helpers: a door the figure is walking to (to go in on arrival), and a swipe
+  // that may settle into a nearby door once it slows down.
+  let heading: LineStop | null = null;
+  let settling = false;
   attachInput(stage, sim, world, {
     poke: hint.poke,
     busy: () => sim.mode !== 'walk' || index.open,
-    enter: (door) => {
-      hint.poke();
-      enterDoor(sim, door);
-      if (sim.mode === 'leaving') leave(door); // reduced motion: no zoom
+    enter,
+    tap: (px) => {
+      const wx = px / S + sim.camX;
+      const door = world.doors.find((d) => Math.abs(d.x - wx) < TAP_REACH);
+      if (!door) return false;
+      settling = false;
+      if (doorAt(world, sim.fig.x) === door) { enter(door); return true; }
+      heading = door;
+      sim.wheelV = 0;
+      goTo(sim, world, door.x);
+      return true;
     },
+    released: () => { heading = null; settling = true; },
   });
+
+  /** Runs each frame while walking: arrive at a tapped door, or settle into a near one. */
+  const touchAssist = () => {
+    if (heading) {
+      if (sim.auto !== null) return; // still on the way
+      const door = heading;
+      heading = null;
+      if (doorAt(world, sim.fig.x) === door) enter(door);
+      return;
+    }
+    if (!settling || sim.auto !== null || !sim.fig.ground || Math.abs(sim.fig.vx) > SETTLE.SPEED) return;
+    settling = false;
+    if (doorAt(world, sim.fig.x)) return; // already at one
+    const near = world.doors.find((d) => Math.abs(d.x - sim.fig.x) < SETTLE.REACH);
+    if (!near) return;
+    sim.wheelV = 0;
+    goTo(sim, world, near.x);
+    sim.autoSpeed = SETTLE.GLIDE;
+  };
 
   // The stage's focus ring shows only when it was reached with Tab, not on click or load.
   addEventListener('keydown', (e) => { if (e.key === 'Tab') root.classList.add('kbd'); });
@@ -124,7 +165,7 @@ export function mountLine(root: HTMLElement): void {
   const frame = (now: number) => {
     const dt = Math.min(MAX_DT, (now - last) / 1000);
     last = now;
-    if (sim.mode === 'walk') step(sim, world, dt, VW);
+    if (sim.mode === 'walk') { touchAssist(); step(sim, world, dt, VW); }
     else {
       stepFlex(sim, dt);
       if (stepDoor(sim, dt) && sim.door) leave(sim.door);

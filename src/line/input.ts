@@ -52,6 +52,10 @@ export interface InputHooks {
   busy(): boolean;
   /** Enter a door (↑ / W / Enter at a door, or a tap next to one). */
   enter(door: LineStop): void;
+  /** A tap at screen x (CSS px from the stage's left); return true if it was handled. */
+  tap?(clientX: number): boolean;
+  /** The finger lifted after a swipe. */
+  released?(): void;
 }
 
 /** Elements that keep their own keyboard behaviour (Space/Enter activate them). */
@@ -106,11 +110,14 @@ export function attachInput(stage: HTMLElement, sim: Sim, world: World, hooks: I
     tX = t.clientX; tY = t.clientY;
     e.preventDefault();
   }, active);
-  stage.addEventListener('touchend', () => {
+  stage.addEventListener('touchend', (e) => {
     if (!moved && !hooks.busy()) {
-      const door = doorAt(world, sim.fig.x);
-      if (door) hooks.enter(door); else tapJump(sim);
-    }
+      const x = e.changedTouches[0].clientX - stage.getBoundingClientRect().left;
+      if (!hooks.tap?.(x)) {
+        const door = doorAt(world, sim.fig.x);
+        if (door) hooks.enter(door); else tapJump(sim);
+      }
+    } else if (moved) hooks.released?.();
     tX = tY = null;
   }, passive);
 
