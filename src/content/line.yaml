@@ -1,0 +1,113 @@
+# The Line: every stop, left → right = present → past. World positions (x) are the prototype's.
+# Text system: title + meta always sit below the line; story fades in above the object on approach.
+# Copy here is final unless BUILD_BRIEF.md §9 says otherwise.
+
+- id: start
+  type: start
+  x: 240
+  title: Hi, I'm Khiem
+  # *word* is drawn in orange with a tangled stroke under it that unwinds into a line.
+  headline: I'm a designer with a passion for *complex* stuff
+  tagline: I love making sense of technical systems and processes through delightful, intuitive, and functional experiences.
+  prompt: Come with me on a journey back in time →
+
+- id: now
+  type: era
+  x: 540
+  title: Now
+  meta: Principal designer at Microsoft AI
+
+- id: microsoft-ai
+  type: door
+  x: 860
+  title: Microsoft AI
+  meta: 2026–present
+  story: A journey in progress
+  slug: microsoft-ai
+  soon: true
+
+- id: family
+  type: home
+  x: 1240
+  title: My family
+  story: Husband, dad, and corgi parent (×2)
+
+- id: tiktok
+  type: door
+  x: 1640
+  title: TikTok
+  meta: Staff product designer · 2024–26
+  story: My first agentic AI feature
+  slug: tiktok
+
+- id: domino
+  type: door
+  x: 2100
+  title: Domino AI
+  meta: Lead product designer · 2023–24
+  story: My first foray into AI/ML tech
+  slug: domino
+
+- id: married
+  type: float
+  x: 2470
+  title: Got married
+  meta: "2022"
+  wedding: true
+
+- id: salesforce
+  type: door
+  x: 2830
+  title: Salesforce · MuleSoft
+  meta: Lead product designer · 2021–23
+  story: Learning to tame technical complexity
+  slug: salesforce
+
+- id: oracle
+  type: office
+  x: 3260
+  title: Oracle
+  meta: Sr. product designer · 2017–20
+  story: First real design gig, post grad school
+
+- id: uw-graduate
+  type: gate
+  x: 3720
+  title: University of Washington (Grad)
+  meta: Information Management · 2015–17
+  story: Where I trained in UX
+
+- id: inside-sales
+  type: desk
+  x: 4180
+  title: Inside sales rep
+  meta: Local tech startup · 2014–15
+  story: Not my calling (pun intended)
+  story2: …but it got me a foot into tech
+
+- id: uw-undergraduate
+  type: books
+  x: 4670
+  title: University of Washington (Undergrad)
+  meta: International Studies · 2012–14
+
+- id: seattle
+  type: plane
+  x: 5020
+  title: Came to Seattle
+  meta: From Vietnam · 2010
+
+- id: vietnam
+  type: end
+  x: 5340
+  title: Vietnam
+  meta: Home · where it started
+
+- id: contact
+  type: contact
+  x: 5780
+  title: That's the line so far.
+  meta: Let's draw the next part together.
+  link:
+    label: LinkedIn ↗
+    href: https://www.linkedin.com/in/kylekhiemnguyen/

@@ -1,0 +1,157 @@
+// The opening signpost and intro: eyebrow, headline, prompt (headline sizes,
+// the one exception to the text system). The `*word*` in the headline is drawn in the
+// accent with a tangled stroke under it that unwinds into a straight line.
+import { FONT, near, type Drawer, type Scene } from './kit.ts';
+
+/** The intro block stays this far inside the viewport edges (world px; phones, wider screens). */
+const MARGIN = { NARROW: 20, WIDE: 64 };
+/** Below this viewport width (world px) the intro uses its small sizes. */
+const NARROW = 560;
+/** Headline sizes to try, largest first. */
+const HEAD_SIZES = [36, 32, 28];
+/** The intro fades out once the figure is FROM px past the signpost, over OVER px (gone before the first door). */
+const FADE = { FROM: 160, OVER: 200 };
+/** The camera's leftmost position (camera.ts clamps to -40): the intro is laid out for that view. */
+const CAM_MIN = -40;
+/** Scribble: draws on after DELAY s over DRAW s, once (instant under reduced motion). */
+const SCRIBBLE = { DELAY: 0.5, DRAW: 1.8, LOOPS: 9, SAMPLES: 260 };
+
+interface Token { word: string; hi: boolean }
+interface HiBox { x: number; y: number; w: number }
+
+const tokens = (s: string): Token[] => {
+  let hi = false;
+  const out: Token[] = [];
+  for (const part of s.split(/(\*)/)) {
+    if (part === '*') { hi = !hi; continue; }
+    for (const word of part.split(/\s+/).filter(Boolean)) out.push({ word, hi });
+  }
+  return out;
+};
+
+function wrap(ctx: CanvasRenderingContext2D, toks: Token[], maxW: number): Token[][] {
+  const lines: Token[][] = [];
+  let line: Token[] = [];
+  for (const t of toks) {
+    const next = [...line, t];
+    if (line.length && ctx.measureText(next.map((x) => x.word).join(' ')).width > maxW) {
+      lines.push(line);
+      line = [t];
+    } else line = next;
+  }
+  if (line.length) lines.push(line);
+  return lines;
+}
+
+const width = (ctx: CanvasRenderingContext2D, line: Token[]) => ctx.measureText(line.map((t) => t.word).join(' ')).width;
+
+/** Tangled loops that shrink to nothing: a ball of yarn unwinding into a line. */
+function scribble(s: Scene, box: HiBox, size: number, progress: number) {
+  const { ctx, C } = s;
+  const R = size * 0.22;
+  const n = Math.round(SCRIBBLE.SAMPLES * progress);
+  if (n < 2) return;
+  ctx.save();
+  ctx.strokeStyle = C.acc;
+  ctx.lineWidth = Math.max(2, size / 16);
+  ctx.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const u = i / SCRIBBLE.SAMPLES;
+    // Loops overlap at the start (slow forward motion, uneven radii), then pull straight.
+    const settle = Math.min(1, Math.max(0, (u - 0.3) / 0.4));
+    const amp = R * (1 - settle * settle * (3 - 2 * settle)) * (0.7 + 0.35 * Math.sin(u * 17 + 1));
+    const th = u * Math.PI * 2 * SCRIBBLE.LOOPS;
+    const fwd = u < 0.5 ? 0.28 * (u / 0.5) ** 1.4 : 0.28 + (u - 0.5) * 1.44;
+    const tilt = Math.sin(u * 9) * 0.6;
+    const x = box.x + fwd * box.w - amp * Math.sin(th + tilt);
+    const y = box.y + amp * 0.3 - amp * Math.cos(th) * (0.7 + 0.3 * Math.cos(u * 11)) + Math.sin(u * 23) * 0.6;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+export const drawStart: Drawer = (s, o, p) => {
+  const { ctx, C, sim, W, t } = s;
+  p.L([[0, 0, 0, -44]]);
+  p.R(-11, -60, 22, 16);
+
+  const narrow = W < NARROW;
+  const m = narrow ? MARGIN.NARROW : MARGIN.WIDE;
+  const maxW = Math.min(600, W - 2 * m);
+  const E = narrow ? 15 : 16;
+
+  // Fades out as the figure walks on; the signpost stays.
+  const fade = 1 - Math.min(1, Math.max(0, (sim.fig.x - o.x - FADE.FROM) / FADE.OVER));
+  if (fade <= 0) return;
+
+  // Headline: the largest size that fits in two lines (smallest size if none does).
+  const toks = tokens(o.headline ?? '');
+  let H = HEAD_SIZES[HEAD_SIZES.length - 1];
+  for (const size of HEAD_SIZES) {
+    ctx.font = `600 ${size}px ${FONT}`;
+    if (wrap(ctx, toks, maxW).length <= 2) { H = size; break; }
+  }
+  const HL = Math.round(H * 1.15);
+  const hFont = `600 ${H}px ${FONT}`;
+  ctx.font = hFont;
+  const head = wrap(ctx, toks, maxW);
+  const headW = Math.max(0, ...head.map((l) => width(ctx, l)));
+  // Room for the scribble under a highlighted word that isn't on the last line.
+  const gapAfter = head.map((l, i) => (i < head.length - 1 && l.some((tk) => tk.hi) ? Math.round(H * 0.35) : 0));
+  const headH = (head.length - 1) * HL + gapAfter.reduce((a, b) => a + b, 0);
+
+  // Center the block on the signpost, nudged to fit the opening view (camera at its left
+  // edge). It is fixed to the line after that, so it scrolls away like everything else.
+  const half = headW / 2;
+  const home = o.x - CAM_MIN;
+  const lo = m + half - home, hi = W - m - half - home;
+  const cx = p.sx + (lo > hi ? 0 : Math.min(Math.max(0, lo), hi));
+  ctx.save();
+  ctx.globalAlpha = fade;
+
+  // Stack bottom-up from the prompt.
+  const yPrompt = p.gy - 84;
+  // The tagline isn't drawn (it stays in the stop list and announcer); leave room for the scribble.
+  const yHeadLast = yPrompt - Math.round(H * 0.6) - 36;
+  const yHeadFirst = yHeadLast - headH;
+  const yEyebrow = yHeadFirst - H - 14;
+
+  ctx.textAlign = 'left';
+  ctx.font = `500 ${E}px ${FONT}`;
+  ctx.fillStyle = C.ink;
+  ctx.textAlign = 'center';
+  ctx.fillText(o.title, cx, yEyebrow);
+
+  ctx.font = hFont;
+  ctx.textAlign = 'left';
+  const space = ctx.measureText(' ').width;
+  let box: HiBox | null = null;
+  let y = yHeadFirst;
+  head.forEach((line, i) => {
+    if (i) y += HL + gapAfter[i - 1];
+    let x = cx - width(ctx, line) / 2;
+    for (const tk of line) {
+      const w = ctx.measureText(tk.word).width;
+      ctx.fillStyle = tk.hi ? C.accText : C.ink;
+      ctx.fillText(tk.word, x, y);
+      if (tk.hi) box = box && box.y === y + H * 0.24 ? { ...box, w: x + w - box.x } : { x, y: y + H * 0.24, w };
+      x += w + space;
+    }
+  });
+
+  ctx.textAlign = 'center';
+
+  if (box) {
+    const k = sim.reduce ? 1 : Math.min(1, Math.max(0, (t - SCRIBBLE.DELAY) / SCRIBBLE.DRAW));
+    scribble(s, box, H, 1 - (1 - k) ** 3);
+  }
+
+  ctx.globalAlpha = fade * (0.4 + 0.6 * near(sim, o, 60));
+  if (o.prompt) {
+    ctx.font = `400 14px ${FONT}`;
+    ctx.fillStyle = C.mute;
+    ctx.fillText(o.prompt, cx, yPrompt);
+  }
+  ctx.restore();
+};

@@ -1,69 +1,51 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/claude-code) when working with code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## v2 source of truth
+
+On the `v2` branch the site is being rebuilt as "The Line". [`BUILD_BRIEF.md`](BUILD_BRIEF.md) and the approved prototype [`reference/the-line-prototype.html`](reference/the-line-prototype.html) are the source of truth for v2. Where they disagree on behavior, timing or drawing, match the prototype; on architecture, follow the brief. Build milestone by milestone (brief §8) and stop for review after each.
 
 ## Project Overview
 
-This is a personal portfolio website built with React 19, TypeScript, Vite, and Tailwind CSS. It features animated backgrounds, case studies for projects, and a custom cursor effect.
+Personal portfolio for khiemisme.com. On `v2` it is an Astro 7 static site (being rebuilt milestone by milestone); `main` still serves the old React/Vite site until `v2` is merged.
 
-## Tech Stack
-
-- **Framework**: React 19 with TypeScript
-- **Build Tool**: Vite 6
-- **Styling**: Tailwind CSS 3.4
-- **Animation**: Framer Motion
-- **Icons**: Lucide React
-
-## Common Commands
+## Commands
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+npm run dev        # http://localhost:4321
+npm run check      # astro check: strict TypeScript + content schema validation
+npm test           # node --test: The Line's physics vs the prototype's own step() code
+npm run build      # static site in dist/ (also fails on content problems)
+npm run preview    # serve dist/
 ```
 
-## Project Structure
+There is no linter. Tests use Node's built-in runner (no dependencies). `tests/line-parity.test.ts` runs the prototype's `step()`, `dip()` and per-frame ink update next to `src/line/` with identical inputs and fails on any per-frame difference: if you change physics or camera on purpose, that test has to change with it. Verify changes with `npm run check`, `npm test` and `npm run build`; CI runs all three.
 
-```
-├── App.tsx              # Main app component with view routing
-├── index.tsx            # React entry point
-├── types.ts             # TypeScript interfaces (Project, CaseStudyData, etc.)
-├── components/
-│   ├── Navbar.tsx       # Navigation bar
-│   ├── Hero.tsx         # Landing hero section
-│   ├── Projects.tsx     # Project grid/listing
-│   ├── CaseStudy.tsx    # Individual case study view
-│   ├── About.tsx        # About section
-│   ├── LifeSnapshots.tsx # Personal gallery section
-│   ├── Contact.tsx      # Contact section
-│   ├── BackgroundAnimation.tsx # Animated background
-│   └── SoundWave.tsx    # Sound wave visualization
-├── public/              # Static assets
-└── tailwind.config.js   # Tailwind configuration
-```
+## Deployment
 
-## Key Architecture Patterns
+- `.github/workflows/deploy.yml`: production. Runs only on pushes to `main`: check, test, build with `withastro/action`, deploy to GitHub Pages. `public/CNAME` (`khiemisme.com`) keeps the custom domain.
+- **Cloudflare Pages** builds `v2` (Git integration, production branch `v2`) as the hosted preview. Cloudflare sets `CF_PAGES_URL`, so preview builds use that as `site` and every page gets `noindex`. Node version comes from `.node-version`.
+- `.github/workflows/preview.yml`: runs on pushes to `v2`: check, test, build, upload `dist/` as the `site-preview` artifact. It never deploys to Pages; never point it at the `github-pages` environment, which would replace the live site.
 
-- **View State Management**: App.tsx manages `home` vs `case-study` views via React state
-- **Content Blocks**: Case studies use a flexible block-based content system (types: `text`, `image`, `list`, `testimonial`, `stats`)
-- **Path Aliases**: `@/*` maps to project root (configured in tsconfig.json)
+## Architecture
 
-## Type System
-
-Key interfaces defined in `types.ts`:
-- `Project`: Main project data structure with optional `caseStudyData` and `watches`
-- `CaseStudyData`: Contains role, product, team, and dynamic `ContentBlock[]` array
-- `ContentBlock`: Union type for flexible case study sections
+- **All copy lives in content, never in code.**
+  - `src/content/line.yaml`: every stop on the line (id, type, world `x`, title, meta, story, …). Order on the line comes from `x`, not file order.
+  - `src/content/work/*.mdx`: one case study per door. Frontmatter schema in `src/content.config.ts`. Body is `## Section` headings, Markdown prose, `<Figure src alt caption />` and `<Stats items={[…]} />`. These components are injected by `src/pages/work/[slug].astro`; MDX files don't import them.
+- **Content integrity is enforced at build time.** `getStops()` in `src/lib/content.ts` fails the build if a door points to a missing case study, a case study has no door, `soon` differs between the two, or two stops share an `x`. Always read stops and work through these helpers.
+- **Case pages** (`src/pages/work/[slug].astro`): reading rail (`ReadingRail.astro` + `src/scripts/rail.ts`, ticks per `##` heading), `<Figure>` needs the image's real `width`/`height` (the build fails without them; hero sizes are in frontmatter), and `<ComingSoon />` is available to MDX. Figures and the hero sit in a wider lane than the text on screens ≥ 900px (`--lane` and `.wide` in `base.css`; the rail moves left of the lane) and open full size on click (`ZoomImage.astro` links to the full image, `Lightbox.astro` + `src/scripts/zoom.ts` show it in a `<dialog>` with ← → and swipe). Page changes use a CSS cross-document View Transition (`@view-transition` in `base.css`), so case pages need no router JS.
+- **Routes:** `/` (The Line, plus a visually hidden ordered list of every stop for screen readers / no-JS), `/index/` (the Index), `/work/[slug]/`, `404` (noindex), `robots.txt` and `sitemap.xml` (generated; previews disallow all).
+- **Share tags:** `src/layouts/Base.astro` writes title, description, canonical, Open Graph and Twitter tags. Site-wide title, share text and the default image live in `src/content/site.yaml`; `public/og.png` (1200×630) was drawn with The Line's own drawing code. Case pages use their hero cropped to 1200×630 by Cloudinary (`c_fill,g_auto`).
+- **Images** are on Cloudinary. Content stores canonical URLs without transforms; `src/lib/cloudinary.ts` (`cld`, `cldSrcset`) adds `f_auto,q_auto` and widths at render time.
+- **Light/dark switch:** `ThemeSwitch.astro` (on the line's header, the Quick menu page and case pages) sets `data-theme` on `<html>` and saves it in `localStorage` (`src/scripts/theme.ts`); an inline script in `Base.astro` applies the saved choice before first paint. With no saved choice the site follows the system. The canvas follows because `colors.ts` re-reads its palette when `<html>` attributes change.
+- **Styling:** plain CSS. Tokens (`--bg`, `--ink`, `--mute`, `--acc`, `--acc-text`, `--panel`) in `src/styles/base.css`, from the prototype; light/dark via `light-dark()`. `--mute` is darkened and `--acc-text` added so all text passes WCAG AA (approved): use `--acc-text` / `C.accText` for orange *text* and focus rings, `--acc` / `C.acc` for strokes. Inter is self-hosted via `@fontsource/inter`.
+- **The Line** (`src/line/`, framework-free TypeScript, mounted by a `<script>` in `src/pages/index.astro`): `world.ts` (stops → layout), `physics.ts` (prototype constants in `PHYS`), `camera.ts`, `input.ts` (pure handlers + DOM wiring), `figure.ts`, `draw/*.ts` (one file per stop type, dispatched by `draw/objects.ts`; shared pen + text system in `draw/kit.ts`), `hud.ts` (hint, progress map, contact link), `doors.ts` (doorway zoom in/out and the return spot kept in `sessionStorage`), `colors.ts` (reads theme colours from hidden probe elements), `atmosphere.ts` (background scenery with parallax; positions are data there, not content). The archway moment (ink, ripple, flash, ring) is `ARCH` in `physics.ts` plus `draw/gate.ts` (a pointed-arch gateway between two spired towers, with a UX whiteboard beside it; the whole gateway flashes) and the three-era stroke in `draw/line.ts`. The page passes stops and canvas UI labels in as JSON, server-renders the progress map markers and the Index `<dialog>`, and the Index button falls back to `/index/` without JS.
+- **Accessibility on `/`:** the stage is `role="application"` with the controls in its label; a polite live region (`createAnnouncer` in `hud.ts`) describes each stop as the figure reaches it; the stop list is visually hidden but appears as a card when tabbed into (`.sr-only-focusable`); the progress map is `aria-hidden` (keyboard users walk with the arrow keys; the Quick menu (the Index in code, at `/index/`) lists only Projects and Contact, `INDEX_GROUPS` in `content.ts`). Reduced motion opens the Quick menu overlay on load (with a note), freezes idle motion and skips zooms, ripples and transitions.
+- **Phones:** below 600px wide the world is drawn at 0.8x (`NARROW` in `src/line/index.ts`); the sim works in world units (viewport = CSS px / scale). Story lines are kept inside the viewport.
+- **JavaScript budget** (brief §7): case-study pages ship the reading rail, image viewer and theme switch (≈1.4 KB; ≤ 5 KB allowed); `/` ≤ 40 KB gzipped once The Line lands in `src/line/`.
 
 ## Environment
 
-- Requires `GEMINI_API_KEY` in `.env.local` (if using AI features)
-- No test framework currently configured
+No environment variables are required. `PUBLIC_SITE_URL` optionally overrides `site` in `astro.config.mjs` (for canonical URLs on a preview host).

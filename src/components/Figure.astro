@@ -1,0 +1,24 @@
+---
+import ZoomImage from './ZoomImage.astro';
+
+interface Props {
+  src: string;
+  alt: string;
+  /** The image's real pixel size, so the page doesn't shift as it loads. */
+  width: number;
+  height: number;
+  caption?: string;
+}
+const { src, alt, width, height, caption } = Astro.props;
+// MDX props aren't type-checked, so enforce the size here: a missing one fails the build.
+if (!(width > 0 && height > 0)) throw new Error(`<Figure src="${src}"> needs width and height`);
+---
+<figure class="wide">
+  <ZoomImage src={src} alt={alt} width={width} height={height} caption={caption} />
+  {caption && <figcaption class="meta">{caption}</figcaption>}
+</figure>
+<style>
+  figure { margin-block: 32px; }
+  /* The caption stays in the text column. */
+  figcaption { margin: 8px auto 0; max-width: 604px; }
+</style>

@@ -1,0 +1,56 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Figure from '../../components/Figure.astro';
+import Stats from '../../components/Stats.astro';
+import ComingSoon from '../../components/ComingSoon.astro';
+import ReadingRail from '../../components/ReadingRail.astro';
+import { getStops, getWork } from '../../lib/content';
+import ZoomImage from '../../components/ZoomImage.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import ThemeSwitch from '../../components/ThemeSwitch.astro';
+
+export async function getStaticPaths() {
+  await getStops(); // fails the build if doors and case studies don't line up
+  return (await getWork()).map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+// Share image: the case study's cover, cropped to 1200×630 by Cloudinary; soon pages use the site image.
+const SHARE = { width: 1200, height: 630 } as const;
+const share = d.hero && {
+  src: d.hero.src.replace('/upload/', `/upload/c_fill,g_auto,w_${SHARE.width},h_${SHARE.height},f_jpg,q_auto/`),
+  ...SHARE,
+  alt: d.hero.alt,
+};
+---
+<Base title={`${d.title} · Khiem Nguyen`} description={d.summary} image={share || undefined} type="article">
+  <link slot="head" rel="preconnect" href="https://res.cloudinary.com" />
+  <ReadingRail />
+  <main class="col case" data-case>
+    <div class="case-top"><a class="btn" href="/">← Back to the line</a><ThemeSwitch /></div>
+    <p class="meta" style="margin-top: 40px">{[d.role, d.focus, d.year].join(' · ')}</p>
+    <h1>{d.title}</h1>
+    <p class="hook">{d.summary}</p>
+    {d.hero && (
+      <div class="hero wide">
+        <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />
+      </div>
+    )}
+    <Content components={{ Figure, Stats, ComingSoon }} />
+    <p class="end"><a class="btn" href="/">← Back to the line</a></p>
+  </main>
+  <Lightbox />
+</Base>
+<style>
+  /* Clear the reading rail on narrow screens. */
+  .case { padding-left: max(56px, 20px); }
+  .hook { font-size: 19px; }
+  .case-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .hero { margin-block: 32px 40px; }
+  .case :global(h2) { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin: 48px 0 8px; }
+  .case :global(blockquote) { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--ink); }
+  .end { margin-top: 64px; }
+</style>

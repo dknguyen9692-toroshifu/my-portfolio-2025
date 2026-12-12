@@ -1,0 +1,77 @@
+import { defineCollection } from 'astro:content';
+import { file, glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const STOP_TYPES = [
+  'start', 'era', 'door', 'home', 'float', 'office', 'gate', 'desk', 'books', 'plane', 'end', 'contact',
+] as const;
+
+// The Line: one entry per stop. Order on the line comes from `x` (see src/lib/content.ts).
+const line = defineCollection({
+  loader: file('src/content/line.yaml'),
+  schema: z
+    .object({
+      id: z.string(),
+      type: z.enum(STOP_TYPES),
+      x: z.number().int().nonnegative(),
+      title: z.string(),
+      meta: z.string().optional(),
+      story: z.string().optional(),
+      story2: z.string().optional(),
+      // float only: finding it brings in the bride and puts the walking figure in a tuxedo nearby
+      wedding: z.boolean().optional(),
+      slug: z.string().optional(),
+      soon: z.boolean().optional(),
+      // start only (headline: *word* marks the highlighted word)
+      headline: z.string().optional(),
+      tagline: z.string().optional(),
+      prompt: z.string().optional(),
+      // contact only
+      link: z.object({ label: z.string(), href: z.url() }).optional(),
+    })
+    .superRefine((s, ctx) => {
+      const issue = (message: string) => ctx.addIssue({ code: 'custom', message: `${s.id}: ${message}` });
+      if (s.type === 'door' && !s.slug) issue('doors need a slug');
+      if (s.type !== 'door' && (s.slug || s.soon)) issue('only doors take slug/soon');
+      if (s.type === 'start' && (!s.headline || !s.tagline || !s.prompt)) issue('start needs headline, tagline and prompt');
+      if (s.headline && (s.headline.match(/\*/g) ?? []).length % 2) issue('headline has an unclosed *');
+      if (s.type === 'contact' && !s.link) issue('contact needs a link');
+      if (s.story2 && !s.story) issue('story2 needs story');
+      if (s.wedding && s.type !== 'float') issue('only floats take wedding');
+    }),
+});
+
+// Case studies: one MDX file per door. Body = `## Section` headings, prose, <Figure>, <Stats>.
+const work = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/work' }),
+  schema: z.object({
+    title: z.string(),
+    slug: z.string(),
+    role: z.string(),
+    focus: z.string(),
+    year: z.string(),
+    tenure: z.string(),
+    summary: z.string(),
+    // width/height: the image's real pixel size (prevents layout shift).
+    hero: z.object({ src: z.url(), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() }).optional(),
+    soon: z.boolean().optional(),
+    order: z.number().int(),
+    // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).
+    product: z.string().optional(),
+    team: z.string().optional(),
+  }),
+});
+
+// Site-wide copy (one entry): titles and the default share text and image.
+const site = defineCollection({
+  loader: file('src/content/site.yaml'),
+  schema: z.object({
+    id: z.literal('site'),
+    name: z.string(),
+    title: z.string(),
+    description: z.string().max(160),
+    share: z.object({ src: z.string(), width: z.number().int(), height: z.number().int(), alt: z.string() }),
+  }),
+});
+
+export const collections = { line, work, site };

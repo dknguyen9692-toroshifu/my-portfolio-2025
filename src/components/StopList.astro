@@ -1,0 +1,47 @@
+---
+// Every stop in order, as plain HTML. Used by the hidden nav on `/` (screen readers, no-JS),
+// the Quick menu page, and the Quick menu overlay on `/`.
+// In the menu, Contact shows only its second line ("Let's draw…"); the line still shows both.
+import { getStops, INDEX_GROUPS } from '../lib/content';
+
+interface Props {
+  grouped?: boolean;
+  /** Group heading level: 2 on the Quick menu page, 3 inside the overlay. */
+  level?: 2 | 3;
+}
+const { grouped = false, level = 2 } = Astro.props;
+const H = `h${level}`;
+const stops = await getStops();
+const label = (s: (typeof stops)[number]) => [s.title, s.meta].filter(Boolean).join(' · ');
+---
+{grouped ? (
+  INDEX_GROUPS.map((g) => (
+    <section>
+      <H>{g.heading}</H>
+      <ul>
+        {stops.filter((s) => g.types.includes(s.type)).map((s) => (
+          <li>
+            {s.type === 'contact'
+              ? <span>{s.meta ?? s.title}</span>
+              : <span>{s.title}{s.meta && <small class="meta">{s.meta}</small>}</span>}
+            <span class="row">
+              {s.type === 'door' && <a class="btn" href={`/work/${s.slug}/`}>Open</a>}
+              {s.type === 'contact' && s.link && <a class="btn" href={s.link.href} target="_blank" rel="noopener">{s.link.label}</a>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+) : (
+  <ol>
+    {stops.map((s) => (
+      <li>
+        {s.type === 'door' ? <a href={`/work/${s.slug}/`}>{label(s)}</a> : label(s)}
+        {s.story && ` — ${s.story}${s.story2 ? ` ${s.story2}` : ''}`}
+        {s.type === 'start' && ` — ${s.headline?.replace(/\*/g, '')}. ${s.tagline}`}
+        {s.type === 'contact' && s.link && <> <a href={s.link.href}>{s.link.label}</a></>}
+      </li>
+    ))}
+  </ol>
+)}

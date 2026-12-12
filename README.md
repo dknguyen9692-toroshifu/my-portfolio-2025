@@ -1,20 +1,19 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# khiemisme.com
 
-# Run and deploy your AI Studio app
+Personal portfolio of Khiem Nguyen.
 
-This contains everything you need to run your app locally.
+- `main`: the live site (React/Vite), deployed to GitHub Pages.
+- `v2`: the "The Line" rebuild in Astro. See [BUILD_BRIEF.md](BUILD_BRIEF.md) and [reference/the-line-prototype.html](reference/the-line-prototype.html).
 
-View your app in AI Studio: https://ai.studio/apps/drive/1e9vE_LmDo-MDZw1ipZBQmAZbClyamb5E
+## Develop (v2)
 
-## Run Locally
+Requires Node.js 24 or later.
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+npm run dev     # http://localhost:4321
+npm run check   # types + content validation
+npm run build   # static site in dist/
+```
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Copy lives in `src/content/`: `line.yaml` for the stops on the line, `work/*.mdx` for case studies.
