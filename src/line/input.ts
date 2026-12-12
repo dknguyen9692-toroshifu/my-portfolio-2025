@@ -54,8 +54,8 @@ export interface InputHooks {
   enter(door: LineStop): void;
   /** A tap or click at a stage point (CSS px from its top-left); return true if it was handled. */
   tap?(x: number, y: number): boolean;
-  /** Mouse hover at a stage point: true if a click there would do something. */
-  over?(x: number, y: number): boolean;
+  /** The mouse moved to a stage point, or left the stage (null). */
+  over?(x: number | null, y?: number): void;
   /** The finger lifted after a swipe. */
   released?(): void;
 }
@@ -134,8 +134,9 @@ export function attachInput(stage: HTMLElement, sim: Sim, world: World, hooks: I
   stage.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     const r = stage.getBoundingClientRect();
-    stage.style.cursor = !hooks.busy() && hooks.over?.(e.clientX - r.left, e.clientY - r.top) ? 'pointer' : '';
+    hooks.over?.(e.clientX - r.left, e.clientY - r.top);
   }, passive);
+  stage.addEventListener('pointerleave', () => hooks.over?.(null), passive);
 
   return () => ac.abort();
 }

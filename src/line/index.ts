@@ -125,12 +125,14 @@ export function mountLine(root: HTMLElement): void {
   // Click/tap helpers: a door the figure is running to (to go in on arrival), and a swipe
   // that may settle into a nearby door once it slows down.
   let heading: LineStop | null = null;
+  /** Last mouse position over the stage (desktop), re-tested every frame as the camera moves. */
+  let pointer: { x: number; y: number } | null = null;
   let settling = false;
   attachInput(stage, sim, world, {
     poke: hint.poke,
     busy: () => sim.mode !== 'walk' || index.open,
     enter,
-    over: (px, py) => !!doorUnder(px, py),
+    over: (px, py) => { pointer = px === null ? null : { x: px, y: py ?? 0 }; },
     tap: (px, py) => {
       const door = doorUnder(px, py);
       if (!door) return false;
@@ -167,7 +169,7 @@ export function mountLine(root: HTMLElement): void {
   addEventListener('keydown', (e) => { if (e.key === 'Tab') root.classList.add('kbd'); });
   addEventListener('pointerdown', () => root.classList.remove('kbd'));
 
-  const scene: Scene = { ctx, C, sim, world, W: VW, t: 0, dt: 0, touchy, ui: data.ui };
+  const scene: Scene = { ctx, C, sim, world, W: VW, t: 0, dt: 0, touchy, ui: data.ui, hover: null };
   let last = performance.now();
   let raf = 0;
   const frame = (now: number) => {
@@ -179,6 +181,9 @@ export function mountLine(root: HTMLElement): void {
       if (stepDoor(sim, dt) && sim.door) leave(sim.door);
     }
     stepInk(sim, world, dt);
+    const hovered = pointer && sim.mode === 'walk' && !index.open ? doorUnder(pointer.x, pointer.y) : undefined;
+    scene.hover = hovered?.id ?? null;
+    stage.style.cursor = hovered ? 'pointer' : '';
     hint.update(dt, sim);
     map.update(sim);
     announcer.update(sim);
