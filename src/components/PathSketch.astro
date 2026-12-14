@@ -1,0 +1,73 @@
+---
+// What I learned: the site's stick figure (same strokes as on the Line and in ComingSoon) at
+// the edge of a tangled network, drawing a path through it with his orange pencil to the one
+// node that matters, which lights up: "make complexity navigable, not smaller". In the slide
+// deck the path draws once when the slide is shown, then the target keeps a soft pulse; the
+// finished drawing is the default (no JavaScript, reduced motion).
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<figure class="path-sketch">
+  <svg viewBox="0 0 480 300" role="img" aria-label={label}>
+    <path class="web" d="M160 70 L205 108 M160 70 L258 58 M205 108 L274 104 M258 58 L338 52 M258 58 L214 30 M160 70 L214 30 M338 52 L436 64 M338 52 L274 104 M274 104 L404 128 M404 128 L424 156 M424 156 L440 214 M440 214 L384 226 M384 226 L352 178 M352 178 L292 196 M292 196 L252 244 M252 244 L178 236 M178 236 L148 146 M148 146 L160 70 M148 146 L205 108 M205 108 L292 196 M274 104 L352 178 M352 178 L404 128 M436 64 L404 128 M326 250 L292 196 M326 250 L384 226 M252 244 L326 250 M214 30 L338 52 M258 58 L274 104 M424 156 L384 226 M148 146 L222 164 M178 236 L222 164 M205 108 L222 164 M292 196 L222 164 M274 104 L304 130 M352 178 L304 130 M404 128 L398 90 M338 52 L398 90 M436 64 L398 90 M424 156 L398 90 M258 58 L304 130 M222 164 L304 130 M304 130 L398 90" />
+    <g class="nodes">
+    <circle cx="160" cy="70" r="4.5" />
+    <circle cx="205" cy="108" r="4.5" />
+    <circle cx="258" cy="58" r="4.5" />
+    <circle cx="292" cy="196" r="4.5" />
+    <circle cx="338" cy="52" r="4.5" />
+    <circle cx="352" cy="178" r="4.5" />
+    <circle cx="424" cy="156" r="4.5" />
+    <circle cx="178" cy="236" r="4.5" />
+    <circle cx="252" cy="244" r="4.5" />
+    <circle cx="384" cy="226" r="4.5" />
+    <circle cx="436" cy="64" r="4.5" />
+    <circle cx="148" cy="146" r="4.5" />
+    <circle cx="274" cy="104" r="4.5" />
+    <circle cx="404" cy="128" r="4.5" />
+    <circle cx="326" cy="250" r="4.5" />
+    <circle cx="440" cy="214" r="4.5" />
+    <circle cx="214" cy="30" r="4.5" />
+    </g>
+    <g class="on-path">
+    <circle cx="222" cy="164" r="4.5" />
+    <circle cx="304" cy="130" r="4.5" />
+    </g>
+    <path class="line" d="M16 280 H464" />
+    <path class="route" d="M89.6 200.0 C 118 204, 172 188, 222 164 L 304 130 L 398 90" pathLength="335" style="--len: 335" />
+    <circle class="ping" cx="398" cy="90" r="14" />
+    <circle class="goal" cx="398" cy="90" r="6" />
+    <g class="who" transform="translate(64 280) scale(1.6)">
+      <circle cx="0" cy="-46" r="7" />
+      <path d="M7 -45.5 L9.5 -44.2" />
+      <path d="M0 -39 V-18 M0 -32 L-9 -24 M0 -32 L10 -38 M0 -18 L-8 0 M0 -18 L8 0" />
+      <path class="pen" d="M10 -38 L16 -50" />
+    </g>
+  </svg>
+</figure>
+<style>
+  .path-sketch { margin: 0; }
+  svg { display: block; width: 100%; height: auto; max-height: calc(100cqh - 20px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .web { stroke: color-mix(in srgb, var(--ink) 22%, transparent); stroke-width: 1.2; }
+  .nodes circle { fill: var(--bg); stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.6; }
+  .on-path circle { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; }
+  .line { stroke: var(--ink); stroke-width: 2.5; }
+  .route { stroke: var(--acc); stroke-width: 3.2; }
+  .goal { fill: var(--acc); stroke: var(--bg); stroke-width: 2; }
+  .ping { stroke: var(--acc); stroke-width: 2; opacity: 0.35; }
+  .who { stroke: var(--ink); stroke-width: 2.5; }
+  .who circle { fill: var(--bg); }
+  .pen { stroke: var(--acc); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .route { stroke-dasharray: var(--len); animation: route 1.8s cubic-bezier(0.45, 0, 0.25, 1) 0.4s both; }
+    :global(.deck .slide.on) .on-path circle { animation: lit 0.3s ease-out both; }
+    :global(.deck .slide.on) .on-path circle:nth-child(1) { animation-delay: 1.15s; }
+    :global(.deck .slide.on) .on-path circle:nth-child(2) { animation-delay: 1.65s; }
+    :global(.deck .slide.on) .goal { transform-box: fill-box; transform-origin: center; animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 2.2s both; }
+    :global(.deck .slide.on) .ping { transform-box: fill-box; transform-origin: center; animation: ping 2.4s ease-out 2.4s infinite both; }
+  }
+  @keyframes route { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+  @keyframes lit { from { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.6; } }
+  @keyframes pop { from { transform: scale(0); } }
+  @keyframes ping { 0% { transform: scale(0.5); opacity: 0.6; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
+</style>
