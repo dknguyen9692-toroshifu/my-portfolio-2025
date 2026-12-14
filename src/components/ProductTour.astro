@@ -6,9 +6,12 @@
 // (Deck.astro). Without JavaScript the callouts are simply drawn and the links open the
 // full image.
 import Shot, { type ShotData } from './Shot.astro';
+import OverviewDemo from './OverviewDemo.astro';
 import { cld } from '../lib/cloudinary';
 
-interface Group { kicker: string; title: string; text: string; shots: ShotData[] }
+/** A shot with `demo` shows OverviewDemo (the click-through) instead of the screenshot. */
+type TourShot = Omit<ShotData, 'callout'> & { callout?: ShotData['callout']; demo?: { hints: string[]; replay: string } };
+interface Group { kicker: string; title: string; text: string; shots: TourShot[] }
 interface Props { groups: Group[] }
 const { groups } = Astro.props;
 /** Full-size view: the original, capped at this width (as ZoomImage). */
@@ -22,9 +25,11 @@ const FULL = 2880;
       <p class="text">{g.text}</p>
       {g.shots.map((s) => (
         <figure class="tshot wide" data-tshot>
-          <a href={cld(s.src, { width: Math.min(s.width, FULL) })} data-zoom data-caption={s.caption} aria-label={`Enlarge image: ${s.alt}`}>
-            <Shot shot={s} sizes="(min-width: 900px) min(1100px, 100vw - 144px), 100vw" />
-          </a>
+          {s.demo ? <OverviewDemo alt={s.alt} hints={s.demo.hints} replay={s.demo.replay} /> : s.callout && (
+            <a href={cld(s.src, { width: Math.min(s.width, FULL) })} data-zoom data-caption={s.caption} aria-label={`Enlarge image: ${s.alt}`}>
+              <Shot shot={{ ...s, callout: s.callout }} sizes="(min-width: 900px) min(1100px, 100vw - 144px), 100vw" />
+            </a>
+          )}
           <figcaption>{s.caption}</figcaption>
         </figure>
       ))}

@@ -97,14 +97,17 @@ const work = defineCollection({
         title: z.string(),
         text: z.string(),
         shots: z.array(z.object({
-          src: z.url(), alt: z.string(), caption: z.string(),
+          src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(), caption: z.string(),
           width: z.number().int().positive(), height: z.number().int().positive(),
           // x, y: % of the image's width/height; r: % of its width; side: where the label sits.
           callout: z.object({
             x: z.number().min(0).max(100), y: z.number().min(0).max(100), r: z.number().positive().max(50),
             label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
-          }),
-        })).min(1).max(3),
+          }).optional(),
+          // demo: the Entities overview click-through (OverviewDemo.astro) instead of the screenshot:
+          // one hint per step (four) and the replay label. A shot has a callout or a demo.
+          demo: z.object({ hints: z.array(z.string()).length(4), replay: z.string() }).optional(),
+        }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
       }))
       .optional(),
     // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).

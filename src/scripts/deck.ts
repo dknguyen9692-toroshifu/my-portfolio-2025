@@ -151,6 +151,7 @@ export function openDeck(start: number): void {
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
+    if (k === ' ' && (e.target as Element).closest('button, a')) return; // Space presses buttons
     if (['ArrowRight', 'PageDown', ' '].includes(k)) go(cur + 1);
     else if (['ArrowLeft', 'PageUp'].includes(k)) go(cur - 1);
     else if (k === 'Home') go(0);
