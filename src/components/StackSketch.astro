@@ -1,0 +1,54 @@
+---
+// Domino's What I learned: the site's stick figure (same strokes as on the Line and in
+// PathSketch) setting the top container onto a neat stack, the door's `containers` drawing
+// made whole: an environment built in layers, the same every time. Loose, unused copies fade
+// out behind him. In the slide deck the top box settles and its orange label draws once when
+// the slide is shown; the finished drawing is the default (no JavaScript, reduced motion).
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<figure class="stack-sketch">
+  <svg viewBox="0 0 480 300" role="img" aria-label={label}>
+    <g class="loose">
+      <rect x="42" y="96" width="70" height="30" rx="4" transform="rotate(-12 77 111)" />
+      <rect x="96" y="56" width="70" height="30" rx="4" transform="rotate(9 131 71)" />
+      <rect x="30" y="160" width="70" height="30" rx="4" transform="rotate(6 65 175)" />
+    </g>
+    <path class="line" d="M16 280 H464" />
+    <g class="stack">
+      <rect x="250" y="240" width="140" height="40" rx="5" />
+      <path d="M266 256 H318 M266 267 H294" />
+      <rect x="262" y="200" width="140" height="40" rx="5" />
+      <path d="M278 216 H330 M278 227 H306" />
+    </g>
+    <g class="top">
+      <rect x="244" y="160" width="140" height="40" rx="5" />
+      <path class="tag" d="M260 176 H312" pathLength="52" style="--len: 52" />
+      <path d="M260 187 H288" />
+    </g>
+    <g class="who" transform="translate(200 280) scale(1.6)">
+      <circle cx="0" cy="-46" r="7" />
+      <path d="M7 -45.5 L9.5 -44.2" />
+      <path d="M0 -39 V-18 M0 -32 L-9 -24 M0 -32 L27 -45 M0 -18 L-8 0 M0 -18 L8 0" />
+    </g>
+  </svg>
+</figure>
+<style>
+  .stack-sketch { margin: 0; }
+  svg { display: block; width: 100%; height: auto; max-height: calc(100cqh - 20px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .loose rect { stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 1.4; stroke-dasharray: 4 3; opacity: 0.35; }
+  .line { stroke: var(--ink); stroke-width: 2.5; }
+  .stack rect, .top rect { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; }
+  .stack path, .top path { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 2; }
+  .top .tag { stroke: var(--acc); stroke-width: 3; }
+  .who { stroke: var(--ink); stroke-width: 2.5; }
+  .who circle { fill: var(--bg); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .loose rect { animation: fade 1.4s ease-in 0.2s both; }
+    :global(.deck .slide.on) .top { animation: settle 0.9s cubic-bezier(0.3, 0, 0.2, 1) 0.4s both; }
+    :global(.deck .slide.on) .top .tag { stroke-dasharray: var(--len); animation: draw 0.6s ease-out 1.4s both; }
+  }
+  @keyframes fade { from { opacity: 1; } }
+  @keyframes settle { from { transform: translate(-14px, -34px) rotate(-4deg); } 70% { transform: translate(0, 2px); } to { transform: none; } }
+  @keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+</style>

@@ -1,0 +1,127 @@
+---
+// "In the product" for Domino (a tour shot with `demo: find`, `peek` or `create`): a click-through
+// of full screens, as if someone were using the product, on a loop. Each screen was rendered from
+// the design files into public/work/domino/ (1375×800). The cursor glides to each screen's `at`
+// point (via `hover` first, if given), clicks, and the next screen appears; the last screen holds,
+// then the loop starts over. Pure CSS, generated here from the timeline below, run while the
+// slide is shown. Without JavaScript or with reduced motion it shows the last screen. The deck
+// leaves these images lazy (data-lazy), so they load when the slide is first shown.
+// Points are in the screen's own 1375×800 coordinates.
+interface Props { flow: 'find' | 'peek' | 'create'; alt: string }
+const { flow, alt } = Astro.props;
+
+type Pt = [number, number];
+interface Frame { img: string; at?: Pt; hover?: Pt }
+/** The last frame's `at` is where the cursor comes to rest. */
+const FLOWS: Record<Props['flow'], Frame[]> = {
+  // Filters: Tags = Training, then Created after Dec 1, then Apply.
+  find: [
+    { img: 'global-environments', at: [1155, 380] },
+    { img: 'filter-environments-1', at: [797, 125] },
+    { img: 'filter-environments-2', at: [726, 321] },
+    { img: 'filter-environments-3', at: [1179, 173] },
+    { img: 'filter-environments-4', at: [1126, 207] },
+    { img: 'filter-environments-5', at: [761, 169] },
+    { img: 'filter-environments-6', at: [738, 212] },
+    { img: 'filter-environments-7', at: [1004, 173] },
+    { img: 'filter-environments-8', at: [973, 243] },
+    { img: 'filter-environments-9', at: [1005, 283] },
+    { img: 'filter-environments-10', at: [1315, 773] },
+    { img: 'filter-environments-applied', at: [1004, 400] },
+  ],
+  // Quick view: open an environment from the list, then its packages.
+  peek: [
+    { img: 'global-environments', at: [300, 531] },
+    { img: 'environment-quick-view-1', hover: [1180, 420], at: [1057, 83] },
+    { img: 'environment-quick-view-2', at: [1180, 500] },
+  ],
+  // Create: base from an existing environment, Dockerfile with suggestions, tags, visibility, review.
+  create: [
+    { img: 'global-environments', at: [342, 380] },
+    { img: 'create-environment-1', at: [960, 285] },
+    { img: 'create-environment-2', at: [729, 356] },
+    { img: 'create-environment-3', at: [621, 589] },
+    { img: 'create-environment-4', at: [1304, 774] },
+    { img: 'create-environment-5', at: [958, 152] },
+    { img: 'create-environment-7', hover: [730, 561], at: [1304, 774] },
+    { img: 'create-environment-8', at: [764, 125] },
+    { img: 'create-environment-9', at: [1320, 125] },
+    { img: 'create-environment-10', at: [1304, 774] },
+    { img: 'create-environment-11-1', at: [606, 196] },
+    { img: 'create-environment-11', at: [1304, 774] },
+    { img: 'create-environment-13', at: [1312, 774] },
+    { img: 'global-environment-details-created', at: [900, 70] },
+  ],
+};
+
+const W = 1375, H = 800, DIR = '/work/domino';
+/** Seconds: a look at each new screen, cursor travel, pause before a click, the press, the time a hover lingers, the final hold. */
+const LOOK = 0.3, MOVE = 0.6, AIM = 0.15, PRESS = 0.3, LINGER = 0.6, HOLD = 3.4, FADE = 0.5;
+const START: Pt = [690, 760];
+/** Cursor hotspot inside its box (px at 1375 wide). */
+const HOT: Pt = [9.5, 2.9];
+
+const frames = FLOWS[flow];
+const id = `fd-${flow}`;
+// The timeline: when each frame appears, and the cursor's keyframes.
+const starts: number[] = [];
+const cur: { t: number; x: number; y: number; s?: number; ease?: boolean }[] = [];
+let t = 0.5, pos = START;
+cur.push({ t: 0, x: pos[0], y: pos[1] });
+const glide = (to: Pt) => { cur.push({ t, x: pos[0], y: pos[1], ease: true }); t += MOVE; pos = to; cur.push({ t, x: pos[0], y: pos[1] }); };
+frames.forEach((f, i) => {
+  starts.push(i === 0 ? 0 : t);
+  t += LOOK;
+  if (f.hover) { glide(f.hover); t += LINGER; }
+  if (f.at) glide(f.at);
+  if (i < frames.length - 1) {
+    t += AIM;
+    cur.push({ t, x: pos[0], y: pos[1], s: 1 }, { t: t + PRESS / 2, x: pos[0], y: pos[1], s: 0.8 }, { t: t + PRESS, x: pos[0], y: pos[1], s: 1 });
+    t += PRESS;
+  }
+});
+const T = +(t + HOLD + FADE).toFixed(2);
+const p = (s: number) => `${((s / T) * 100).toFixed(2)}%`;
+const lx = (x: number) => `${(((x - HOT[0]) / W) * 100).toFixed(2)}%`;
+const ty = (y: number) => `${(((y - HOT[1]) / H) * 100).toFixed(2)}%`;
+const end = T - FADE;
+const layers = frames.slice(1).map((_, k) => {
+  const s = starts[k + 1];
+  return `@keyframes ${id}-${k + 1} { 0%, ${p(s)} { opacity: 0; } ${p(s + 0.12)}, ${p(end)} { opacity: 1; } 100% { opacity: 0; } }
+  .deck .slide.on .${id} .l${k + 1} { animation-name: ${id}-${k + 1}; }`;
+}).join('\n');
+const cursorFrames = cur.map((c) =>
+  `${p(c.t)} { left: ${lx(c.x)}; top: ${ty(c.y)};${c.s ? ` scale: ${c.s};` : ''}${c.ease ? ' animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);' : ''} }`).join(' ');
+const css = `@media (prefers-reduced-motion: no-preference) {
+  .deck .slide.on .${id} :is(.fd-l, .fd-cur) { animation: ${T}s linear infinite both; }
+  ${layers}
+  @keyframes ${id}-cur { 0% { opacity: 0; } ${p(0.4)}, ${p(end)} { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes ${id}-move { ${cursorFrames} 100% { left: ${lx(pos[0])}; top: ${ty(pos[1])}; } }
+  .deck .slide.on .${id} .fd-cur { animation-name: ${id}-cur, ${id}-move; }
+}`;
+const set = (n: string) => `${DIR}/${n}-1375.webp 1375w, ${DIR}/${n}-2750.webp 2750w`;
+const last = frames.length - 1;
+---
+<div class={`fd ${id}`}>
+  <div class="win">
+    <img class="fd-base" src={`${DIR}/${frames[0].img}-1375.webp`} srcset={set(frames[0].img)} sizes="(min-width: 900px) 60vw, 100vw"
+      width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
+    {frames.slice(1).map((f, k) => (
+      <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} src={`${DIR}/${f.img}-1375.webp`} srcset={set(f.img)} sizes="(min-width: 900px) 60vw, 100vw"
+        width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+    ))}
+    <img class="fd-cur" src={`${DIR}/cursor.webp`} alt="" width="52" height="52" loading="lazy" data-lazy aria-hidden="true"
+      style={`left:${lx(pos[0])};top:${ty(pos[1])}`} />
+  </div>
+</div>
+<style is:inline set:html={css}></style>
+<style is:global>
+  /* .fd.fd: beat the deck's generic `.deck .media img` sizing for the layers. */
+  .fd .win { position: relative; aspect-ratio: 1375 / 800; border-radius: 10px; overflow: hidden; background: #fff;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .fd.fd img.fd-base, .fd.fd img.fd-l { display: block; width: 100%; height: 100%; max-height: none; border-radius: 0; margin: 0; }
+  .fd.fd img.fd-l { position: absolute; inset: 0; opacity: 0; }
+  .fd.fd img.fd-l.last { opacity: 1; }
+  .fd.fd img.fd-cur { position: absolute; display: block; width: 1.8%; height: auto; max-height: none; border-radius: 0; margin: 0; opacity: 0; }
+  .deck .media .fd { width: min(100%, calc((100cqh - 40px) * 1.72)); margin-inline: auto; }
+</style>

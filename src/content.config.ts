@@ -79,8 +79,8 @@ const work = defineCollection({
         })),
       })
       .optional(),
-    // Signature scroll story (<NetworkStory steps={frontmatter.story} />, BUILD_BRIEF.md §10e):
-    // the prototype's five steps, text only (the diagram is drawn by the island).
+    // Signature story, five steps, text only (the diagram is drawn by the component): Salesforce's
+    // <NetworkStory steps={frontmatter.story} /> (BUILD_BRIEF.md §10e) or Domino's <CatalogStory />.
     story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
     // "The problem" warning signals before the redesign (<Signals groups={frontmatter.signals} />).
     signals: z.array(z.object({
@@ -112,8 +112,9 @@ const work = defineCollection({
           // building a filter query), drill (DrillDemo.astro, from the network to one API's
           // callers), preview (PreviewDemo.astro, a chart opened in Metric preview) or spike
           // (SpikeDemo.astro, hovering a latency spike) or trace (TraceDemo.astro, from a failing trace
-          // to its span, then the logs). A shot has a callout or a demo.
-          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace']).optional(),
+          // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
+          // the catalog, a quick view, creating an environment). A shot has a callout or a demo.
+          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create']).optional(),
         }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
       }))
       .optional(),
