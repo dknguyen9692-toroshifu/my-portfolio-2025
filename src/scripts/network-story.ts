@@ -15,6 +15,10 @@ const LINE = 0.6;
 const MOVE = 0.6;
 /** Present mode: time (ms) to animate from one step to the next. */
 const STEP_MS = 1100;
+/** Present mode, landing on the first step: time (ms) for the tangle to form. */
+const ENTER_MS = 1700;
+/** Then alerts flash on a few nodes at a time, one batch every ALERT_S seconds. */
+const ALERT_S = 0.75;
 /** Width (px) at which the diagram draws at full text size. */
 const FULL_W = 420;
 /** Diagram text and glyphs scale down on narrow screens, but not below this. */
@@ -98,6 +102,8 @@ export function mountNetworkStory(root: HTMLElement): void {
   let P = 0;
   // tween.to is -1 while the scroll drives P (or before anything has).
   let tween = { from: 0, to: -1, t0: 0 };
+  // Present mode, first step: when the tangle started forming (-1: not playing, fully formed).
+  let enterAt = -1;
   const progress = () => {
     const at = root.dataset.present;
     if (at !== undefined) {
@@ -107,6 +113,7 @@ export function mountNetworkStory(root: HTMLElement): void {
       // means nothing. Between story slides it animates.
       if (tween.to === -1) tween = { from: goal, to: goal, t0: now };
       else if (goal !== tween.to) tween = { from: P, to: goal, t0: now };
+      if (goal !== 0) enterAt = -1;
       const k = reduce ? 1 : clamp((now - tween.t0) / STEP_MS);
       P = tween.from + (tween.to - tween.from) * (1 - (1 - k) ** 3);
       steps.forEach((s, i) => s.classList.toggle('on', i === goal));
@@ -151,6 +158,13 @@ export function mountNetworkStory(root: HTMLElement): void {
     const t2 = ease(clamp(P - 1));
     const t3 = ease(clamp(P - 2));
     const t4 = ease(clamp(P - 3));
+    // the tangle forming on landing (present mode, first step): k runs 0 → 1
+    const k = enterAt < 0 ? 1 : clamp((now - enterAt) / ENTER_MS);
+    const out = (v: number) => 1 - (1 - v) ** 3;
+    /** A node's own entrance, staggered by its phase. */
+    const nodeIn = (n: Node) => out(clamp((k - (n.ph / 6.28) * 0.45) / 0.4));
+    /** Connections draw in from one end once the nodes are mostly there. */
+    const edgeIn = out(clamp((k - 0.3) / 0.6));
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     // camera: drill into the Payments system on the last step
@@ -172,7 +186,15 @@ export function mountNetworkStory(root: HTMLElement): void {
       n.x = lerp(n.tx * W + Math.sin(t * 1.3 + n.ph) * jit, ox, t1);
       n.y = lerp(n.ty * H + Math.cos(t * 1.1 + n.ph) * jit, oy, t1);
       n.a = 1 - 0.85 * t2 * (match(n) ? 0 : 1);
+      if (k < 1) {
+        // each node drifts out from the middle into its place
+        const e = nodeIn(n);
+        n.x = lerp(W / 2 + (n.x - W / 2) * 0.35, n.x, e);
+        n.y = lerp(H / 2 + (n.y - H / 2) * 0.35, n.y, e);
+        n.a *= e;
+      }
     }
+    const reach = (a: Node, b: Node) => [lerp(a.x, b.x, edgeIn), lerp(a.y, b.y, edgeIn)] as const;
 
     // the tangle's noise edges dissolve as the network organizes
     ctx.strokeStyle = C.ink;
@@ -180,7 +202,7 @@ export function mountNetworkStory(root: HTMLElement): void {
     if (t1 < 1) {
       ctx.globalAlpha = 0.28 * (1 - t1);
       ctx.beginPath();
-      for (const [a, b] of noise) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
+      for (const [a, b] of noise) { ctx.moveTo(a.x, a.y); ctx.lineTo(...reach(a, b)); }
       ctx.stroke();
     }
     // real connections
@@ -189,7 +211,7 @@ export function mountNetworkStory(root: HTMLElement): void {
       ctx.lineWidth = (k === 'in' ? 1.5 : 1.2) / s;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      ctx.lineTo(...reach(a, b));
       ctx.stroke();
     }
 
@@ -232,7 +254,7 @@ export function mountNetworkStory(root: HTMLElement): void {
       ctx.strokeStyle = fail && t1 > 0.05 ? C.acc : C.ink;
       ctx.lineWidth = 2 / s;
       ctx.beginPath();
-      ctx.arc(n.x, n.y, 5 * g, 0, Math.PI * 2);
+      ctx.arc(n.x, n.y, 5 * g * (k < 1 ? 0.4 + 0.6 * nodeIn(n) : 1), 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       if (fail && t1 > 0.05) {
@@ -283,6 +305,22 @@ export function mountNetworkStory(root: HTMLElement): void {
       }
     }
 
+    // the tangle, once formed: alerts flash on a few nodes at a time, all over, so there is no
+    // obvious place to look (present mode, first step only)
+    if (root.dataset.present === '0' && k >= 1 && t1 < 0.05 && !reduce) {
+      const slot = Math.floor(t / ALERT_S);
+      const f = (t / ALERT_S) % 1;
+      ctx.strokeStyle = C.acc;
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 3; i++) {
+        const n = nodes[(slot * 7 + i * 11 + ((slot * 13) % 5)) % nodes.length];
+        ctx.globalAlpha = (1 - f) * 0.85;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, (6 + f * 12) * g, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
     // labels
     ctx.textAlign = 'center';
     SYS.forEach((name, c) => {
@@ -316,6 +354,12 @@ export function mountNetworkStory(root: HTMLElement): void {
     raf = requestAnimationFrame(loop);
   };
   new IntersectionObserver(([e]) => {
+    // landing on the first step in present mode: the tangle forms (skipped with reduced motion)
+    if (e.isIntersecting && root.dataset.present === '0' && !reduce) {
+      enterAt = performance.now();
+      tween = { from: 0, to: 0, t0: enterAt };
+      P = 0;
+    }
     cancelAnimationFrame(raf);
     raf = e.isIntersecting ? requestAnimationFrame(loop) : 0;
   }).observe(root);
