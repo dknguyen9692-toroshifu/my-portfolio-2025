@@ -72,19 +72,13 @@ tour:
     title: Start with the whole, then drill in
     text: "The Entities overview opens on the health of the whole network, and any API drills down to who is calling it and from where."
     shots:
-      # The click-through demo (OverviewDemo.astro, layers in public/work/salesforce/): one hint per step.
+      # The looping demo (OverviewDemo.astro, layers in public/work/salesforce/).
       - src: /work/salesforce/overview-screen-2880.webp
         width: 2880
         height: 1800
         alt: "Anypoint Monitoring's Entities overview: network-wide metrics (982 active entities, 24% error rate, 109 ms p95 latency, 5.7K requests) above a list of every entity, filtered with the query AVG(api_response_time) > 100ms."
         caption: Network-level dashboard
-        demo:
-          hints:
-            - Click the filter bar
-            - Pick an operator
-            - Use the example
-            - "p95 latency is over 100 ms"
-          replay: Replay
+        demo: true
       - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6-2_f74yqg.png
         width: 2160
         height: 1350

@@ -104,9 +104,9 @@ const work = defineCollection({
             x: z.number().min(0).max(100), y: z.number().min(0).max(100), r: z.number().positive().max(50),
             label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
           }).optional(),
-          // demo: the Entities overview click-through (OverviewDemo.astro) instead of the screenshot:
-          // one hint per step (four) and the replay label. A shot has a callout or a demo.
-          demo: z.object({ hints: z.array(z.string()).length(4), replay: z.string() }).optional(),
+          // demo: the Entities overview demo on a loop (OverviewDemo.astro) instead of the
+          // screenshot. A shot has a callout or a demo.
+          demo: z.literal(true).optional(),
         }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
       }))
       .optional(),

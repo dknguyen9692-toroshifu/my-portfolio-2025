@@ -1,26 +1,23 @@
 ---
-// "In the product", first screen (a tour shot with `demo`): a click-through demo on the
-// Entities overview. Layers were rendered from the design files into public/work/salesforce/.
-//   0  the whole network                       hint: click the filter bar
-//   1  the query types itself, operators open  hint: pick an operator
-//   2  "greater than" picked, example shown    hint: use the example
-//   3  the query reads "> 100ms", and the p95 card (109 ms) is the one breaking it; replay
-// Each hint is a button that moves on; in the deck the steps also move on by themselves after a
-// pause, and start again each time the slide is shown (src/scripts/overview-demo.ts). Without
-// JavaScript it shows the last step, without hints. Layer boxes are in the screen's own
-// 1440×900 coordinates. Hint and replay text come from content.
-interface Props { alt: string; hints: string[]; replay: string }
-const { alt, hints, replay } = Astro.props;
+// "In the product", first screen (a tour shot with `demo: true`): the Entities overview as if
+// someone were using it, on a loop. Layers were rendered from the design files into
+// public/work/salesforce/. One 12 s cycle, pure CSS, run while the slide is shown:
+//   0.3–1.2 s  the cursor goes to the filter bar and clicks; the bar focuses
+//   1.4–2.4 s  "AND AVG (api_response_time)" types itself; 2.6 s the operator list opens
+//   3.2–4.0 s  the cursor picks "greater than"; 4.3 s the query example pops
+//   4.8–5.7 s  the cursor clicks the example; the list closes and the query reads "> 100ms"
+//   6.4 s      the p95 latency card (109 ms, over 100 ms) is ringed; hold, then reset at 10.5 s
+// Without JavaScript or with reduced motion it shows the last frame. Layer boxes are in the
+// screen's own 1440×900 coordinates.
+interface Props { alt: string }
+const { alt } = Astro.props;
 const DIR = '/work/salesforce';
 const W = 1440, H = 900;
 const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
 const box = (x: number, y: number, w: number, h?: number) =>
   `left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};${h ? `height:${pct(h, H)};` : ''}`;
-const at = (x: number, y: number) => `left:${pct(x, W)};top:${pct(y, H)};`;
-/** Where each step's hotspot sits. */
-const SPOTS: [number, number][] = [[640, 145], [858, 280], [1236, 298], [971, 470]];
 ---
-<div class="od" data-demo data-s="3">
+<div class="od">
   <div class="win">
     <img class="od-base" src={`${DIR}/overview-screen-1440.webp`} srcset={`${DIR}/overview-screen-1440.webp 1440w, ${DIR}/overview-screen-2880.webp 2880w`}
       sizes="(min-width: 900px) 60vw, 100vw" width={W} height={H} alt={alt} loading="eager" decoding="async" />
@@ -35,80 +32,88 @@ const SPOTS: [number, number][] = [[640, 145], [858, 280], [1236, 298], [971, 47
     </div>
     <img class="od-l tip" style={box(1094, 228, 290, 108)} src={`${DIR}/query-tooltip.webp`} alt="" width="580" height="216" aria-hidden="true" />
     <img class="od-l cur" src={`${DIR}/query-cursor.webp`} alt="" width="52" height="52" aria-hidden="true" />
-    {hints.map((h, i) => (
-      <button type="button" class="od-hint" data-step={i} data-demo-go style={at(...SPOTS[i])}>
-        {i < 3 && <i class="dot" aria-hidden="true"></i>}
-        <span>{h}{i === 3 && <b>{replay} ↺</b>}</span>
-      </button>
-    ))}
   </div>
 </div>
 <style is:global>
   /* .od.od: beat the deck's generic `.deck .media img` sizing for the layers. */
-  .od { --cx: 66.4%; --cy: 33%; }
-  .od .win { position: relative; aspect-ratio: 1440 / 900; border-radius: 10px; background: #fff;
+  .od .win { position: relative; aspect-ratio: 1440 / 900; border-radius: 10px; overflow: hidden; background: #fff;
     box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
-  .od.od img.od-base { display: block; width: 100%; height: 100%; max-height: none; border-radius: 10px; }
-  /* No overflow clipping on .win, so hints near an edge can stick out of the screen. */
+  .od.od img.od-base { display: block; width: 100%; height: 100%; max-height: none; border-radius: 0; }
   .od .od-l { position: absolute; display: block; margin: 0; }
   .od.od .od-l img, .od.od img.od-l { display: block; width: 100%; height: auto; max-height: none; border-radius: 0; }
+  .od.od img.cur { width: 1.8%; left: 75%; top: 60%; opacity: 0; }
   .od .type { overflow: hidden; }
-  .od .caret { background: #262728; }
-  .od .drop { filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.16)); transform-origin: 50% 0; }
-  .od .row { position: absolute; background: #eef4ff; mix-blend-mode: multiply; }
-  .od .tip { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.14)); transform-origin: 0 50%; }
+  .od .caret { background: #262728; translate: calc(55 / 1.2 * 100%) 0; }
+  .od .drop { filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.16)); transform-origin: 50% 0; opacity: 0; }
+  .od .row { position: absolute; background: #eef4ff; mix-blend-mode: multiply; opacity: 0; }
+  .od .tip { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.14)); transform-origin: 0 50%; opacity: 0; }
   .od .ring { border: 3px solid var(--acc); border-radius: 8px; }
-  .od.od img.cur { width: 1.8%; left: var(--cx); top: var(--cy); transition: left 0.7s cubic-bezier(0.45, 0, 0.2, 1), top 0.7s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.3s; }
-
-  /* Which layers each step shows. */
-  .od .qbar, .od .type, .od .val, .od .caret, .od .ring, .od .drop, .od .row, .od .tip, .od .cur { opacity: 0; transition: opacity 0.25s; }
-  .od:not([data-s="0"]) :is(.qbar, .type, .caret) { opacity: 1; }
-  .od:is([data-s="1"], [data-s="2"]) .drop, .od[data-s="2"] :is(.row, .tip) { opacity: 1; }
-  .od[data-s="3"] :is(.val, .ring) { opacity: 1; }
-  .od[data-s="3"] .caret { translate: calc(55 / 1.2 * 100%) 0; }
-  /* The cursor heads for the next thing to click. */
-  .deck .od .cur { opacity: 1; }
-  .deck .od[data-s="0"] { --cx: 46%; --cy: 17.5%; }
-  .deck .od[data-s="1"] { --cx: 63.2%; --cy: 30.6%; }
-  .deck .od[data-s="2"] { --cx: 84.8%; --cy: 32.4%; }
-  .deck .od[data-s="3"] .cur { opacity: 0; }
-
-  /* Hints: only in the deck (they need JavaScript), one per step. */
-  .od-hint { display: none; }
-  .deck .od-hint { position: absolute; z-index: 2; display: none; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
-  .deck .od[data-s="0"] .od-hint[data-step="0"], .deck .od[data-s="1"] .od-hint[data-step="1"],
-  .deck .od[data-s="2"] .od-hint[data-step="2"], .deck .od[data-s="3"] .od-hint[data-step="3"] { display: block; }
-  .od-hint .dot { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: color-mix(in srgb, var(--acc) 35%, transparent); border: 2px solid var(--acc); }
-  .od-hint span { position: absolute; left: 0; top: 18px; translate: -50% 0; white-space: nowrap; padding: 6px 11px; border-radius: 999px; background: #1c1c1c; color: #fff; font-size: 13px; line-height: 1.2; box-shadow: 0 6px 16px rgb(0 0 0 / 0.22); }
-  .od-hint[data-step="2"] span { translate: -78% 0; }
-  .od-hint[data-step="3"] span { top: 0; }
-  @media (max-width: 760px) { .od-hint[data-step="3"] span { translate: -70% 0; } }
-  .od-hint b { font-weight: 600; margin-left: 10px; color: #ffb38a; }
-  .od-hint:focus-visible span { outline: 2px solid var(--acc-text); outline-offset: 2px; }
   .deck .media .od { width: min(100%, calc((100cqh - 40px) * 1.6)); margin-inline: auto; }
 
+  /* The loop: every layer on the same 12 s clock (percentages are of 12 s). */
   @media (prefers-reduced-motion: no-preference) {
-    .deck .od[data-s="1"] .type { animation: od-type 1s steps(27, end) 0.15s both; }
-    .deck .od[data-s="1"] .caret { animation: od-caret 1s steps(27, end) 0.15s both; }
-    .deck .od[data-s="1"] .drop { animation: od-drop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 1.3s both; }
-    .deck .od[data-s="1"] .od-hint { animation: od-fade 0.3s ease 1.7s both; }
-    .deck .od[data-s="2"] .tip { animation: od-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 0.15s both; }
-    .deck .od[data-s="3"] .val { animation: od-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
-    .deck .od[data-s="3"] .ring { animation: od-ring 1.2s ease 0.5s both; }
-    .deck .od[data-s="3"] .od-hint { animation: od-fade 0.3s ease 0.9s both; }
-    .deck .od-hint .dot { animation: od-pulse 1.4s ease-out infinite; }
+    .deck .slide.on .od :is(.qbar, .type, .val, .caret, .ring, .drop, .row, .tip, .cur) { animation: 12s linear infinite both; }
+    .deck .slide.on .od .qbar { animation-name: od-bar; }
+    .deck .slide.on .od .type { animation-name: od-type; }
+    .deck .slide.on .od .caret { animation-name: od-caret; }
+    .deck .slide.on .od .drop { animation-name: od-drop; }
+    .deck .slide.on .od .row { animation-name: od-row; }
+    .deck .slide.on .od .tip { animation-name: od-tip; }
+    .deck .slide.on .od .val { animation-name: od-val; }
+    .deck .slide.on .od .ring { animation-name: od-ring; }
+    .deck .slide.on .od .cur { animation-name: od-cur; }
   }
-  @media (prefers-reduced-motion: reduce) { .od *, .od-hint * { transition: none !important; } }
-  @keyframes od-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-  /* The caret starts at the query's start (x 516) and ends after it (x 757). */
-  @keyframes od-caret { from { translate: calc(-241 / 1.2 * 100%) 0; } to { translate: 0 0; } }
-  @keyframes od-drop { from { opacity: 0; transform: translateY(-8px) scaleY(0.6); } }
-  @keyframes od-pop { from { opacity: 0; transform: scale(0.85); } }
-  @keyframes od-ring { from { opacity: 0; transform: scale(1.12); } 40% { opacity: 1; transform: scale(1); } }
-  @keyframes od-fade { from { opacity: 0; } }
-  @keyframes od-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+  @keyframes od-bar { 0%, 10.8% { opacity: 0; } 11.5%, 87.5% { opacity: 1; } 91.7%, 100% { opacity: 0; } }
+  @keyframes od-type {
+    0% { opacity: 1; clip-path: inset(0 100% 0 0); }
+    11.7% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(27, end); }
+    20%, 87.5% { opacity: 1; clip-path: inset(0 0 0 0); }
+    91.7%, 100% { opacity: 0; clip-path: inset(0 0 0 0); }
+  }
+  /* The caret: hidden, then at the query's start (x 516), typed to its end (757), then after "> 100ms" (812). */
+  @keyframes od-caret {
+    0%, 10.8% { opacity: 0; translate: calc(-241 / 1.2 * 100%) 0; }
+    11.5% { opacity: 1; translate: calc(-241 / 1.2 * 100%) 0; }
+    11.7% { translate: calc(-241 / 1.2 * 100%) 0; animation-timing-function: steps(27, end); }
+    20%, 49.2% { translate: 0 0; }
+    50%, 87.5% { opacity: 1; translate: calc(55 / 1.2 * 100%) 0; }
+    91.7%, 100% { opacity: 0; translate: calc(55 / 1.2 * 100%) 0; }
+  }
+  @keyframes od-drop {
+    0%, 21.7% { opacity: 0; transform: translateY(-8px) scaleY(0.6); }
+    24.5%, 49.2% { opacity: 1; transform: none; }
+    50.8%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes od-row { 0%, 33.2% { opacity: 0; } 33.8%, 49.2% { opacity: 1; } 50.8%, 100% { opacity: 0; } }
+  @keyframes od-tip {
+    0%, 35.8% { opacity: 0; transform: scale(0.85); }
+    38%, 49.2% { opacity: 1; transform: none; }
+    50.8%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes od-val {
+    0%, 49.2% { opacity: 0; transform: scale(0.8); }
+    52%, 87.5% { opacity: 1; transform: none; }
+    91.7%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes od-ring {
+    0%, 53.3% { opacity: 0; transform: scale(1.1); }
+    56%, 87.5% { opacity: 1; transform: none; }
+    91.7%, 100% { opacity: 0; transform: none; }
+  }
+  /* The cursor: in from the lower right, to the filter bar, "greater than", the example, then away. Each press is a quick dip. */
+  @keyframes od-cur {
+    0% { opacity: 0; left: 75%; top: 60%; scale: 1; }
+    2.5% { opacity: 1; left: 75%; top: 60%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    10% { left: 46%; top: 17.5%; scale: 1; }
+    10.4% { scale: 0.8; } 11% { scale: 1; }
+    26.7% { left: 46%; top: 17.5%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    32.5% { left: 63.2%; top: 30.6%; scale: 1; }
+    33% { scale: 0.8; } 33.6% { scale: 1; }
+    40% { left: 63.2%; top: 30.6%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    46% { left: 84.8%; top: 32.4%; scale: 1; }
+    47% { scale: 0.8; } 47.6% { scale: 1; opacity: 1; }
+    52% { left: 84.8%; top: 32.4%; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    58% { left: 78%; top: 72%; opacity: 0; }
+    100% { opacity: 0; left: 75%; top: 60%; }
+  }
 </style>
-<script>
-  import { mountDemos } from '../scripts/overview-demo';
-  mountDemos();
-</script>
