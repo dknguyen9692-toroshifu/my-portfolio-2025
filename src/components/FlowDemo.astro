@@ -85,9 +85,13 @@ const p = (s: number) => `${((s / T) * 100).toFixed(2)}%`;
 const lx = (x: number) => `${(((x - HOT[0]) / W) * 100).toFixed(2)}%`;
 const ty = (y: number) => `${(((y - HOT[1]) / H) * 100).toFixed(2)}%`;
 const end = T - FADE;
+const last = frames.length - 1;
 const layers = frames.slice(1).map((_, k) => {
   const s = starts[k + 1];
-  return `@keyframes ${id}-${k + 1} { 0%, ${p(s)} { opacity: 0; } ${p(s + 0.12)}, ${p(end)} { opacity: 1; } 100% { opacity: 0; } }
+  // At the reset only the last screen fades back to the first; the ones under it, still
+  // covered, go at once, so none of them shows through the fade.
+  const out = k + 1 === last ? `${p(end)} { opacity: 1; } 100% { opacity: 0; }` : `${p(end)} { opacity: 1; } ${p(end + 0.01)}, 100% { opacity: 0; }`;
+  return `@keyframes ${id}-${k + 1} { 0%, ${p(s)} { opacity: 0; } ${p(s + 0.12)} { opacity: 1; } ${out} }
   .deck .slide.on .${id} .l${k + 1} { animation-name: ${id}-${k + 1}; }`;
 }).join('\n');
 const cursorFrames = cur.map((c) =>
@@ -100,7 +104,6 @@ const css = `@media (prefers-reduced-motion: no-preference) {
   .deck .slide.on .${id} .fd-cur { animation-name: ${id}-cur, ${id}-move; }
 }`;
 const set = (n: string) => `${DIR}/${n}-1375.webp 1375w, ${DIR}/${n}-2750.webp 2750w`;
-const last = frames.length - 1;
 ---
 <div class={`fd ${id}`}>
   <div class="win">
