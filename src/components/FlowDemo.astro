@@ -14,13 +14,14 @@
 // Typing: a frame's `type` steps run before its `at` click. Each one optionally clicks into a
 // field, then reveals the text already in the screen character by character, from x0 to x1,
 // behind a white cover whose left edge is the caret (`caret: false` reveals all at once, for
-// suggestions that appear after typing). `right` is where the field's inside ends.
+// suggestions that appear after typing). `right` is where the field's inside ends. `ph` is the
+// empty field's placeholder (a strip cut from the screen where it shows), kept until typing starts.
 interface Props { flow: 'find' | 'peek' | 'create'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
 interface Drawer { x: number; dim?: boolean }
-interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; right: number; chars: number; caret?: boolean }
+interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; right: number; chars: number; caret?: boolean; ph?: string }
 interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number }
 /** The last frame's `at` is where the cursor comes to rest. */
 const FLOWS: Record<Props['flow'], Frame[]> = {
@@ -55,16 +56,16 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'create-environment-2', at: [729, 356] },
     { img: 'create-environment-3', at: [621, 589] },
     { img: 'create-environment-4', at: [1304, 774], type: [
-      { at: [760, 114], x0: 609, x1: 820, y0: 103, y1: 126, right: 1345, chars: 29 },
-      { at: [900, 188], x0: 609, x1: 1302, y0: 177, y1: 199, right: 1345, chars: 84 },
+      { at: [760, 114], x0: 609, x1: 820, y0: 103, y1: 126, right: 1345, chars: 29, ph: 'ph-name' },
+      { at: [900, 188], x0: 609, x1: 1302, y0: 177, y1: 199, right: 1345, chars: 84, ph: 'ph-description' },
     ] },
     { img: 'create-environment-5', at: [958, 152] },
     // The Dockerfile before typing (the "U" and its suggestions painted out), then after.
     { img: 'create-environment-7-0', at: [700, 530] },
     { img: 'create-environment-7', hover: [730, 561], at: [1304, 774] },
     { img: 'create-environment-9', at: [1320, 125], type: [
-      { at: [700, 125], x0: 610, x1: 627, y0: 115, y1: 137, right: 928, chars: 2 },
-      { at: [1050, 125], x0: 952, x1: 1006, y0: 115, y1: 137, right: 1274, chars: 6 },
+      { at: [700, 125], x0: 610, x1: 627, y0: 115, y1: 137, right: 926, chars: 2, ph: 'ph-tag-name' },
+      { at: [1050, 125], x0: 952, x1: 1006, y0: 115, y1: 137, right: 1274, chars: 6, ph: 'ph-tag-value' },
     ] },
     { img: 'create-environment-10', at: [1304, 774] },
     { img: 'create-environment-11-1', at: [606, 196] },
@@ -157,16 +158,23 @@ const typing = typed.map(({ i, j, ty, t0, dur }) => {
   const gone = t0 + dur + (ty.caret === false ? 0 : 0.3);
   // The caret shows only once its field is clicked into.
   const off = ty.caret === false ? '' : 'box-shadow: none;', on = ty.caret === false ? '' : `box-shadow: ${CARET};`;
-  return rule(`t${i}-${j}`, `t${i}-${j}`, `0%, ${p(s)} { opacity: 0; ${wide(ty.x0)} ${off} } ${p(s + 0.12)} { opacity: 1; }
+  // The cover is whole the moment its screen starts to fade in (step-start), so the typed
+  // text never shows through the fade.
+  return rule(`t${i}-${j}`, `t${i}-${j}`, `0%, ${p(s)} { opacity: 0; ${wide(ty.x0)} ${off} animation-timing-function: step-start; } ${p(s + 0.12)} { opacity: 1; }
     ${p(t0 - 0.12)} { ${off} } ${p(t0)} { opacity: 1; ${on} ${wide(ty.x0)} animation-timing-function: steps(${ty.chars}, end); } ${p(t0 + dur)} { opacity: 1; ${wide(ty.x1)} }
     ${p(gone)}, 100% { opacity: 0; ${wide(ty.x1)} }`);
 }).join('\n');
+/** Placeholders: there from the moment their screen comes in until typing starts. */
+const placeholders = typed.filter(({ ty }) => ty.ph).map(({ i, j, t0 }) =>
+  rule(`p${i}-${j}`, `p${i}-${j}`, `0%, ${p(starts[i])} { opacity: 0; animation-timing-function: step-start; }
+    ${p(t0)} { opacity: 1; animation-timing-function: step-start; } ${p(t0 + 0.01)}, 100% { opacity: 0; }`)).join('\n');
 const cursorFrames = cur.map((c) =>
   `${p(c.t)} { left: ${lx(c.x)}; top: ${ty(c.y)};${c.s ? ` scale: ${c.s};` : ''}${c.ease ? ' animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);' : ''} }`).join(' ');
 const css = `@media (prefers-reduced-motion: no-preference) {
-  .deck .slide.on .${id} :is(.fd-l, .fd-cur) { animation: ${T}s linear infinite both; }
+  .deck .slide.on .${id} :is(.fd-l, .fd-ph, .fd-cur) { animation: ${T}s linear infinite both; }
   ${layers}
   ${typing}
+  ${placeholders}
   @keyframes ${id}-cur { 0% { opacity: 0; } ${p(0.4)}, ${p(end)} { opacity: 1; } 100% { opacity: 0; } }
   @keyframes ${id}-move { ${cursorFrames} 100% { left: ${lx(pos[0])}; top: ${ty(pos[1])}; } }
   .deck .slide.on .${id} .fd-cur { animation-name: ${id}-cur, ${id}-move; }
@@ -185,6 +193,10 @@ const set = (n: string) => `${DIR}/${n}-1375.webp 1375w, ${DIR}/${n}-2750.webp 2
         {(f.type ?? []).map((ty, j) => (
           <i class={`fd-l tp t${k + 1}-${j}${ty.caret === false ? '' : ' caret'}`} aria-hidden="true"
             style={`left:${px(ty.x0, W)};top:${px(ty.y0, H)};width:${px(ty.right - ty.x0, W)};height:${px(ty.y1 - ty.y0, H)}`}></i>
+        ))}
+        {(f.type ?? []).map((ty, j) => ty.ph && (
+          <img class={`fd-ph p${k + 1}-${j}`} src={`${DIR}/${ty.ph}.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async"
+            style={`left:${px(ty.x0, W)};top:${px(ty.y0, H)};width:${px(ty.right - ty.x0, W)};height:${px(ty.y1 - ty.y0, H)}`} />
         ))}
         {f.close?.dim && <i class={`fd-l dim u${k + 1}`} aria-hidden="true"></i>}
         {f.close && (
@@ -209,6 +221,7 @@ const set = (n: string) => `${DIR}/${n}-1375.webp 1375w, ${DIR}/${n}-2750.webp 2
   .fd .dim { position: absolute; inset: 0; background: rgb(56 55 55 / 0.25); opacity: 0; }
   /* Typing covers (white, as the fields); the caret is their left edge (CARET). */
   .fd .tp { position: absolute; background: #fff; opacity: 0; }
+  .fd.fd img.fd-ph { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; opacity: 0; }
   .fd.fd img.fd-cur { position: absolute; display: block; width: 1.8%; height: auto; max-height: none; border-radius: 0; margin: 0; opacity: 0; }
   .deck .media .fd { width: min(100%, calc((100cqh - 40px) * 1.72)); margin-inline: auto; }
 </style>
