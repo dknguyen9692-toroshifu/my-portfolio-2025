@@ -3,7 +3,8 @@
 // network down to one API's callers, as if someone were using it, on a loop. Screens were
 // rendered from the design files into public/work/salesforce/. One 19 s cycle, pure CSS, run
 // while the slide is shown:
-//   0.4–1.8 s   the cursor goes to apiTraffic in the Entities list and clicks: API details
+//   0.4–1.8 s   on the Entities overview filtered to APIs slower than 100 ms (where the query demo
+//               ends), the cursor goes to apiTraffic and clicks: API details
 //   3.0–5.9 s   it rests on the latency spike: "Latency anomaly detected" shows
 //   6.0–7.0 s   it clicks the Performance tab; 8.6–9.4 s Errors; 11.0–11.8 s Client applications
 //   13.0–14.0 s it rests on the top client ID, and its tooltip shows; hold, reset at 17.5 s
@@ -21,7 +22,7 @@ const set = (name: string) => `${DIR}/${name}-1440.webp 1440w, ${DIR}/${name}-28
 ---
 <div class="dd">
   <div class="win">
-    <img class="dd-base" src={`${DIR}/overview-screen-1440.webp`} srcset={set('overview-screen')}
+    <img class="dd-base" src={`${DIR}/overview-result-1440.webp`} srcset={set('overview-result')}
       sizes="(min-width: 900px) 60vw, 100vw" width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
     {SCREENS.map((s, i) => (
       <>
