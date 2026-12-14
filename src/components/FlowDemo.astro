@@ -18,22 +18,24 @@
 // empty field's placeholder (a strip cut from the screen where it shows), kept until typing starts.
 // `bg` is the cover's colour where the field isn't white.
 // `shell` (the closing slide) is the design system's navigation shell on its own canvas (SIZE).
-// Resizing: a frame with `resize` changes the panel from one box to another (x0, y0, x1, y1) with
-// a little spring, before its own screen comes in: a white panel takes the new size while `img`
-// (the expanded screen) shows through it, clipped to the panel and shifted by `dx` (its rows'
-// icons line up with the rail's), so the labels are cut away or revealed by the panel's edge.
+// Resizing: a frame with `resize` moves the panel's right edge from x `from` to x `to`, with a
+// little spring, before its own screen comes in. `img` (the expanded screen, whose panel shares
+// the rail's left edge, top, bottom and icons) shows under a cover of the canvas that carries the
+// panel's rounded edge; only the cover moves (a transform), so the labels are cut away or revealed.
 interface Props { flow: 'find' | 'peek' | 'create' | 'shell'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
 interface Drawer { x: number; dim?: boolean }
 interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; right: number; chars: number; caret?: boolean; ph?: string; bg?: string }
-type Box = [number, number, number, number];
-interface Resize { from: Box; to: Box; img: string; dx: [number, number] }
+interface Resize { from: number; to: number; img: string }
 interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize }
 /** The last frame's `at` is where the cursor comes to rest. */
-/** The shell's panel, expanded and as its rail (canvas px). */
-const PANEL: Box = [27, 25, 226.5, 824], RAIL: Box = [24, 24, 80, 831.5];
+/** The shell panel's right edge, expanded and as its rail, and its top and bottom (canvas px). */
+const PANEL = 226.5, RAIL = 82.5, PANEL_Y: Pt = [24.5, 823.5];
+/** The cover's white edge (canvas px): wide enough to hide the labels at the rail's width (they start
+ * 16px in from it), narrow enough to miss the icons (they end 18px in) and the rows' trailing icons. */
+const EDGE = 18;
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
   find: [
@@ -105,8 +107,8 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     // username again closes its menu, then the nav collapses to its rail and expands again.
     { img: 'shell-user', at: [84, 738] },
     { img: 'shell-base', at: [202, 800] },
-    { img: 'shell-compact', at: [52, 800], wait: 0.45, resize: { from: PANEL, to: RAIL, img: 'shell-base', dx: [0, -5] } },
-    { img: 'shell-base', at: [300, 560], wait: 0.45, resize: { from: RAIL, to: PANEL, img: 'shell-base', dx: [-5, 0] } },
+    { img: 'shell-compact', at: [52, 800], wait: 0.45, resize: { from: PANEL, to: RAIL, img: 'shell-base' } },
+    { img: 'shell-base', at: [300, 560], wait: 0.45, resize: { from: RAIL, to: PANEL, img: 'shell-base' } },
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
@@ -159,8 +161,8 @@ const last = frames.length - 1;
 const SLIDE_IN = 0.45, SLIDE_OUT = 0.45, DIM_IN = 0.3;
 /** The drawer's close: the mask fades on the same curve, so it clears as the drawer leaves. */
 const CLOSE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
-/** Seconds a panel takes to resize, and its curve: quick, past the mark a touch, then settling. */
-const RESIZE = 0.55, SPRING = 'cubic-bezier(0.3, 1.25, 0.45, 1)';
+/** Seconds a panel takes to resize, and how far (canvas px) it runs past its mark before settling. */
+const RESIZE = 0.5, OVERSHOOT = 5;
 /** How far a drawer starting at x travels to leave the screen (% of the image's width). */
 const off = (d: Drawer) => `translateX(${(((W - d.x) / W) * 100).toFixed(2)}%)`;
 const clip = (d: Drawer) => `clip-path: inset(0 0 0 ${((d.x / W) * 100).toFixed(2)}%)`;
@@ -179,16 +181,19 @@ const layers = frames.slice(1).flatMap((f, k) => {
       ${p(s + SLIDE_IN)} { transform: none; } ${out}`));
     if (f.open.dim) css.push(rule(`${i}d`, `d${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + DIM_IN)} { opacity: 1; } ${out}`));
   } else if (f.resize) {
-    // The resize first; the frame's own screen comes in as it settles.
-    const r = f.resize, e = s + RESIZE, gone = `${p(end)} { opacity: 1; } ${p(end + 0.01)}, 100% { opacity: 0; }`;
-    const box = (b: Box) => `left: ${px(b[0], W)}; top: ${px(b[1], H)}; width: ${px(b[2] - b[0], W)}; height: ${px(b[3] - b[1], H)};`;
-    const cut = (b: Box, dx: number) => `clip-path: inset(${px(b[1], H)} ${px(W - b[2] + dx, W)} ${px(H - b[3], H)} ${px(b[0] - dx, W)} round 6px); transform: translateX(${px(dx, W)});`;
-    css.push(rule(`${i}g`, `g${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.01)} { opacity: 1; } ${gone}`));
-    css.push(rule(`${i}b`, `b${i}`, `0%, ${p(s)} { opacity: 0; ${box(r.from)} } ${p(s + 0.01)} { opacity: 1; ${box(r.from)} animation-timing-function: ${SPRING}; }
-      ${p(e)} { opacity: 1; ${box(r.to)} } ${gone}`));
-    css.push(rule(`${i}c`, `c${i}`, `0%, ${p(s)} { opacity: 0; ${cut(r.from, r.dx[0])} } ${p(s + 0.01)} { opacity: 0; ${cut(r.from, r.dx[0])} animation-timing-function: ${SPRING}; }
-      ${p(s + 0.12)} { opacity: 1; } ${p(e)} { opacity: 1; ${cut(r.to, r.dx[1])} } ${gone}`));
-    css.push(rule(`${i}`, `l${i}`, `0%, ${p(e - 0.04)} { opacity: 0; } ${p(e + (f.fade ?? 0.12))} { opacity: 1; } ${out}`));
+    // The expanded screen fades in under the cover, which comes in at once (together they match the
+    // screen before); the cover
+    // glides to the new edge (growing, a few px past it, then settling); then the frame's own screen.
+    // Shrinking doesn't overshoot: the edge would cut into the icons.
+    const r = f.resize, e = s + RESIZE, over = r.to > r.from ? OVERSHOOT : 0;
+    const at = (x: number) => `transform: translateX(${px(x - r.from, W)});`;
+    const gone = `${p(end)} { opacity: 1; } ${p(end + 0.01)}, 100% { opacity: 0; }`;
+    css.push(rule(`${i}c`, `c${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.1)} { opacity: 1; } ${gone}`));
+    css.push(rule(`${i}k`, `k${i}`, `0%, ${p(s)} { opacity: 0; ${at(r.from)} animation-timing-function: step-end; }
+      ${p(s + 0.01)} { opacity: 1; ${at(r.from)} animation-timing-function: ${over ? 'cubic-bezier(0.55, 0, 0.3, 1)' : 'cubic-bezier(0.6, 0, 0.15, 1)'}; }
+      ${over ? `${p(s + RESIZE * 0.7)} { ${at(r.to + over)} animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }` : ''}
+      ${p(e)} { opacity: 1; ${at(r.to)} } ${gone}`));
+    css.push(rule(`${i}`, `l${i}`, `0%, ${p(e - 0.12)} { opacity: 0; } ${p(e + 0.06)} { opacity: 1; } ${out}`));
   } else {
     css.push(rule(`${i}`, `l${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + (f.fade ?? 0.12))} { opacity: 1; } ${out}`));
   }
@@ -242,10 +247,10 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
         {f.open?.dim && <i class={`fd-l dim d${k + 1}`} aria-hidden="true"></i>}
         {f.resize && (
           <Fragment>
-            <i class={`fd-l rz-bg g${k + 1}`} aria-hidden="true"></i>
-            <i class={`fd-l rz-panel b${k + 1}`} aria-hidden="true"></i>
             <img class={`fd-l c${k + 1}`} src={`${DIR}/${f.resize.img}-${W}.webp`} srcset={set(f.resize.img)} sizes={sizes}
               width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+            <i class={`fd-l rz k${k + 1}`} aria-hidden="true"
+              style={`left:${px(f.resize.from, W)};--t:${px(PANEL_Y[0], H)};--b:${px(H - PANEL_Y[1], H)};--w:${px(EDGE, W)}`}></i>
           </Fragment>
         )}
         <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} style={f.open && clip(f.open)} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
@@ -281,10 +286,10 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
   .fd .dim { position: absolute; inset: 0; background: rgb(56 55 55 / 0.25); opacity: 0; }
   /* Typing covers (white, as the fields); the caret is their left edge (CARET). */
   .fd .tp { position: absolute; background: #fff; opacity: 0; }
-  /* A resize: the canvas behind the panel, and the panel (as the shell's: white, rounded, a soft shadow). */
-  .fd .rz-bg { position: absolute; inset: 0; background: rgb(236 234 230); opacity: 0; }
-  .fd .rz-panel { position: absolute; background: #fff; border-radius: 6px; opacity: 0;
-    box-shadow: 0 1px 2px rgb(40 30 20 / 0.08), 0 6px 16px -6px rgb(40 30 20 / 0.12); }
+  /* A resize's cover: the canvas right of the panel, its left side the panel's rounded edge. */
+  .fd .rz { position: absolute; top: 0; bottom: 0; width: 100%; background: rgb(236 234 230); opacity: 0; will-change: transform; }
+  .fd .rz::before { content: ''; position: absolute; right: 100%; top: var(--t); bottom: var(--b); width: var(--w);
+    background: #fff; border-radius: 0 6px 6px 0; box-shadow: 3px 0 6px -3px rgb(40 30 20 / 0.14); }
   .fd.fd img.fd-ph { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; opacity: 0; }
   .fd.fd img.fd-cur { position: absolute; display: block; height: auto; max-height: none; border-radius: 0; margin: 0; opacity: 0; }
   .deck .media .fd { width: min(100%, calc((100cqh - 40px) * 1.72)); margin-inline: auto; }
