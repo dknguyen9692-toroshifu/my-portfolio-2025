@@ -6,7 +6,7 @@
 //   1.4–2.4 s  "AND AVG (api_response_time)" types itself; 2.6 s the operator list opens
 //   3.2–4.0 s  the cursor picks "greater than"; 4.3 s the query example pops
 //   4.8–5.7 s  the cursor clicks the example; the list closes and the query reads "> 100ms"
-//   6.4 s      the p95 latency card (109 ms, over 100 ms) is ringed; hold, then reset at 10.5 s
+//   hold on the finished query, then reset at 10.5 s
 // Without JavaScript or with reduced motion it shows the last frame. Layer boxes are in the
 // screen's own 1440×900 coordinates.
 interface Props { alt: string }
@@ -25,7 +25,6 @@ const box = (x: number, y: number, w: number, h?: number) =>
     <div class="od-l type" style={box(512, 134, 240, 24)} aria-hidden="true"><img src={`${DIR}/query-query.webp`} alt="" width="480" height="48" /></div>
     <img class="od-l val" style={box(747, 134.8, 67.6, 23.3)} src={`${DIR}/query-value.webp`} alt="" width="116" height="40" aria-hidden="true" />
     <i class="od-l caret" style={box(757, 139, 1.2, 16)} aria-hidden="true"></i>
-    <i class="od-l ring" style={box(829, 257, 284, 212)} aria-hidden="true"></i>
     <div class="od-l drop" style={box(736, 160, 382, 566)} aria-hidden="true">
       <img src={`${DIR}/query-dropdown.webp`} alt="" width="764" height="1132" />
       <i class="row" style="left:4.19%;top:17.67%;width:91.36%;height:7.07%"></i>
@@ -47,12 +46,11 @@ const box = (x: number, y: number, w: number, h?: number) =>
   .od .drop { filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.16)); transform-origin: 50% 0; opacity: 0; }
   .od .row { position: absolute; background: #eef4ff; mix-blend-mode: multiply; opacity: 0; }
   .od .tip { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.14)); transform-origin: 0 50%; opacity: 0; }
-  .od .ring { border: 3px solid var(--acc); border-radius: 8px; }
   .deck .media .od { width: min(100%, calc((100cqh - 40px) * 1.6)); margin-inline: auto; }
 
   /* The loop: every layer on the same 12 s clock (percentages are of 12 s). */
   @media (prefers-reduced-motion: no-preference) {
-    .deck .slide.on .od :is(.qbar, .type, .val, .caret, .ring, .drop, .row, .tip, .cur) { animation: 12s linear infinite both; }
+    .deck .slide.on .od :is(.qbar, .type, .val, .caret, .drop, .row, .tip, .cur) { animation: 12s linear infinite both; }
     .deck .slide.on .od .qbar { animation-name: od-bar; }
     .deck .slide.on .od .type { animation-name: od-type; }
     .deck .slide.on .od .caret { animation-name: od-caret; }
@@ -60,7 +58,6 @@ const box = (x: number, y: number, w: number, h?: number) =>
     .deck .slide.on .od .row { animation-name: od-row; }
     .deck .slide.on .od .tip { animation-name: od-tip; }
     .deck .slide.on .od .val { animation-name: od-val; }
-    .deck .slide.on .od .ring { animation-name: od-ring; }
     .deck .slide.on .od .cur { animation-name: od-cur; }
   }
   @keyframes od-bar { 0%, 10.8% { opacity: 0; } 11.5%, 87.5% { opacity: 1; } 91.7%, 100% { opacity: 0; } }
@@ -93,11 +90,6 @@ const box = (x: number, y: number, w: number, h?: number) =>
   @keyframes od-val {
     0%, 49.2% { opacity: 0; transform: scale(0.8); }
     52%, 87.5% { opacity: 1; transform: none; }
-    91.7%, 100% { opacity: 0; transform: none; }
-  }
-  @keyframes od-ring {
-    0%, 53.3% { opacity: 0; transform: scale(1.1); }
-    56%, 87.5% { opacity: 1; transform: none; }
     91.7%, 100% { opacity: 0; transform: none; }
   }
   /* The cursor: in from the lower right, to the filter bar, "greater than", the example, then away. Each press is a quick dip. */
