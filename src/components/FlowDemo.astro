@@ -84,18 +84,19 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // account menu, then collapsed to its compact rail and expanded again. Screens built from the
   // design system's component sheets on one canvas (the compact rail's rows remapped to the
   // expanded sidebar's, so only the width changes). The selected item (light purple) is the one
-  // last clicked: none at first, then Recents, Search, then username (kept through the collapse).
+  // last clicked: none at first, then Recents, then username; collapsing clears it.
+  // Search takes the product's input focus (white, 1px blue-violet outline) instead.
   shell: [
     { img: 'shell-base', at: [79, 92] },
     { img: 'shell-switch', at: [84, 178] },
     { img: 'shell-recents', at: [110, 136] },
     { img: 'shell-search', at: [84, 738], type: [
-      { x0: 71, x1: 140, y0: 126, y1: 146, right: 209, chars: 11, ph: 'shell-ph-search', bg: 'rgb(240 238 252)' },
+      { x0: 71, x1: 140, y0: 126, y1: 146, right: 209, chars: 11, ph: 'shell-ph-search', bg: '#fff' },
       { x0: 230, x1: 502, y0: 0, y1: 856, right: 502, chars: 1, caret: false, bg: 'rgb(236 234 230)' },
     ] },
     { img: 'shell-user', at: [202, 800] },
     { img: 'shell-compact', at: [52, 800], fade: 0.25 },
-    { img: 'shell-base-user', at: [300, 560], fade: 0.25 },
+    { img: 'shell-base', at: [300, 560], fade: 0.25 },
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
