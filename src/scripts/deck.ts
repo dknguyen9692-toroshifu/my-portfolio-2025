@@ -105,6 +105,9 @@ export function openDeck(start: number): void {
     if (glance) {
       add('glance', title, [copy(glance)]);
     } else if (story && nodes.includes(story)) {
+      // The section's intro, if any, leads into the story on its own slide.
+      const lead = nodes.filter((e) => e !== story);
+      if (lead.length) add('text', title, [text(lead)]);
       story.querySelectorAll('[data-step]').forEach((_, k) => add('story', title, [h('div', 'hold')], k));
     } else if (tour) {
       for (const g of tour.querySelectorAll('.group')) {
