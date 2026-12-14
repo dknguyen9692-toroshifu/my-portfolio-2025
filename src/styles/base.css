@@ -27,7 +27,7 @@ button, .btn {
 .col h1, .col .h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.02em; margin: 8px 0 16px; text-wrap: balance; }
 .col p { max-width: 62ch; }
 /* Case studies: images get a wider lane than the text on large screens (see Figure.astro).
-   The text column (.col with the rail padding) is 604px wide and sits 18px right of center. */
+   The text column (.col) is 640px wide. Without JavaScript this is the case-study layout. */
 :root { --lane: 100%; }
 @media (min-width: 900px) { :root { --lane: min(1100px, 100vw - 144px); } }
 .wide { width: var(--lane); margin-left: calc((100% - var(--lane)) / 2); }

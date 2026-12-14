@@ -5,38 +5,70 @@ role: Lead product designer
 focus: Design research & strategy
 year: "2022"
 tenure: 2021–23
-summary: "Taming technical complexity: start with the whole network, then let people drill in."
+summary: Taming technical complexity.
+# The title-slide hero animates the query being built (QueryHero.astro; layers in public/work/salesforce/).
 hero:
-  src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764132665/salesforce_zftcfi.png
-  width: 3840
-  height: 1875
-  alt: Anypoint Monitoring 2.0
+  src: /work/salesforce/query-screen-2880.webp
+  width: 2880
+  height: 1800
+  scene: query
+  alt: "Anypoint Monitoring 2.0, Entities overview: a query filters production entities by average API response time, with the filter operator list open on \"greater than\" and a query example beside it"
 order: 4
 glance:
   rows:
     - [Role, "Lead designer, from research and strategy through delivery"]
     - [Team, "PM, content design and engineering"]
     - [Timeline, "About a year, from the first workshops to launch"]
+  statsTitle: Impact
   stats:
     - { to: 34, pre: "~", suf: "%", label: faster issue resolution }
     - { from: 2, to: 4.5, dec: 1, pre: "2 → ", label: CSAT }
     - { to: 24, pre: "~", suf: "%", label: more monthly active users }
+# "What happened": number + before/after bars per result (<Results items={frontmatter.results} />).
+# Bars are drawn to scale against max (default: the largest value).
+# "The problem": where the legacy product was heading (<Signals />), set like the results.
+signals:
+  - { group: Business, value: Declining, label: Annual contract value, trend: down }
+  - { group: Product, value: High, label: "Average time to detect, identify and resolve an issue", trend: up }
+  - { group: Product, value: Low, label: Monthly active user rate, trend: down }
+  - { group: Product, value: "2", of: "/ 5", label: CSAT score, trend: down }
+results:
+  - to: 34
+    pre: "~"
+    suf: "%"
+    label: faster issue resolution
+    detail: "Average time from detection to resolution, before vs. after launch"
+    compare: [[Before, 100], [After, 66]]
+  - to: 24
+    pre: "~"
+    suf: "%"
+    label: more monthly active users
+    detail: "Monthly active users, before vs. after launch"
+    compare: [[Before, 100], [After, 124]]
+  - from: 2
+    to: 4.5
+    dec: 1
+    pre: "2 → "
+    label: CSAT
+    detail: "In-product surveys, out of 5"
+    compare: [[Before, 2], [After, 4.5]]
+    max: 5
 # "Taming the complexity": the scroll-driven network (BUILD_BRIEF.md §10e,
 # reference/salesforce-network-prototype.html). Concept only: no screenshots.
 story:
   - kicker: Before
     title: An incident starts in a tangle
-    text: Hundreds of services and connections, and no obvious place to look. In 1.0, engineers had to pick one service and hope it was the right one.
-  - kicker: 1 · See the whole
+    text: Hundreds of services and connections, and no obvious place to look. In the legacy product, engineers had to pick one service and hope it was the right one.
+  - kicker: After · 1 · See the whole
     title: Start with the whole, then drill in
     text: A network-level dashboard organizes every service by system and shows its health in real time. The problem surfaces on its own.
-  - kicker: 2 · Ask precisely
+  - kicker: After · 2 · Ask precisely
     title: Ask precise questions
     text: A query filter narrows the network to exactly the services that matter, so everything else steps back.
-  - kicker: 3 · Read at a glance
+  - kicker: After · 3 · Read at a glance
     title: Read health at a glance
     text: Healthy, degraded or failing is visible from the shape of each node, without reading a single number.
-  - kicker: 4 · Follow the evidence
+  - kicker: After · 4 · Follow the evidence
     title: Keep the evidence together
     text: Drill into the failing service and follow its trace across the network, with metrics, logs and traces in one place.
 # "In the product": the UI in detail, one group per design move. Callout x/y are % of
@@ -46,66 +78,49 @@ tour:
     title: Start with the whole, then drill in
     text: "The Entities overview opens on the health of the whole network, and any API drills down to who is calling it and from where."
     shots:
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764312066/sfanypoint_1_oednsd.png
-        width: 2160
-        height: 1350
-        alt: "Anypoint Monitoring's Entities overview: network-wide metrics (982 active entities, 24% error rate, 109 ms p95 latency, 5.7K requests) above a list of every entity and its status."
-        caption: Network-level dashboard
-        callout: { x: 46.4, y: 40.2, r: 10.5, label: "The whole network’s health", side: br }
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6-2_f74yqg.png
-        width: 2160
-        height: 1350
-        alt: "An API's Client applications tab: top client IDs and client IPs by requests, a tooltip on the busiest client, and a world map of the top 10 locations by request volume."
+      # Looping demos (OverviewDemo.astro, DrillDemo.astro; screens in public/work/salesforce/).
+      - src: /work/salesforce/api-clients-2880.webp
+        width: 2880
+        height: 1800
+        alt: "Drilling from the Entities overview, filtered to APIs slower than 100 ms, into the apiTraffic API, where a latency spike is flagged as an anomaly, through its Overview, Performance and Errors tabs, to Client applications: top client IDs and client IPs by requests, a tooltip on the busiest client, and a world map of the top 10 locations by request volume."
         caption: Client applications
-        callout: { x: 60.3, y: 84.5, r: 4, label: "Traffic by location", side: tl }
+        demo: drill
   - kicker: 2 · Ask precisely
     title: Ask precise questions
     text: "Filters are queries: type an expression and pick an operator, or compose a metric from chips, then pin it to a dashboard."
     shots:
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373091/sfanypoint_22_rcmhbr.png
-        width: 2160
-        height: 1350
-        alt: "The filter bar with a query being typed, environment production AND AVG(api_response_time), and a menu of operators such as greater than."
+      - src: /work/salesforce/overview-result-2880.webp
+        width: 2880
+        height: 1800
+        alt: "Building a filter query on the Entities overview: typing AVG(api_response_time), picking the greater than operator and a query example, then submitting AVG(api_response_time) > 100ms, which narrows the list to the 2 entities that match."
         caption: Query filters
-        callout: { x: 44, y: 16.1, r: 7, label: "Query any signal", side: bl }
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6-1_vhcczk.png
-        width: 2160
-        height: 1350
-        alt: "Metric preview dialog: a response-time chart built from filter chips for metric, dimension and time period, with the spike highlighted, and actions to download, explore or pin it to a dashboard."
+        demo: query
+      - src: /work/salesforce/metric-preview-2880.webp
+        width: 2880
+        height: 1800
+        alt: "On an API's Performance tab, opening the Requests latency by percentiles chart in Metric preview: a response-time chart built from filter chips for metric, dimension and time period, with the spike highlighted, and actions to download, explore or pin it to a dashboard."
         caption: Metric preview
-        callout: { x: 34.1, y: 27.6, r: 8, label: "Compose the exact question", side: br }
+        demo: preview
   - kicker: 3 · Read at a glance
     title: Read health at a glance
-    text: "An entity's pages lead with visual signals: an error spike reads as a shape on the chart, and an error stands out among the log lines."
+    text: "An entity's pages lead with visual signals: a latency spike reads as a shape on the chart."
     shots:
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6_idlv1p.png
-        width: 2160
-        height: 1350
-        alt: "An API's performance page: charts of top endpoints, latency percentiles, requests by status with a highlighted error spike, and policy violations."
+      - src: /work/salesforce/api-overview-2880.webp
+        width: 2880
+        height: 1800
+        alt: "The apiTraffic API's Overview: a requests latency chart where a p95 spike stands out in a highlighted band; hovering it shows Latency anomaly detected, click to investigate in metric preview mode. Beside it, the slowest traces by response time, and below, total requests, p95 latency, failed requests and alerts."
         caption: Entity details
-        callout: { x: 59.1, y: 78.6, r: 6, label: "An error spike, at a glance", side: tr }
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7_czefz6.png
-        width: 2160
-        height: 1350
-        alt: "An API's Logs tab: searchable log messages with level filters, where one ERROR entry stands out in red among Info lines."
-        caption: Logs
-        callout: { x: 20, y: 83.4, r: 5, label: "The error stands out", side: tr }
+        demo: spike
   - kicker: 4 · Follow the evidence
     title: Keep the evidence together
     text: "Traces are ranked by what's failing, and a preview opens the span waterfall in place, so the failing span is one click from the list."
     shots:
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-1_rj7twz.png
-        width: 2160
-        height: 1350
-        alt: "The API's traces list: /api/make-payment and /api/process-payment fail with 502 Bad Gateway and the slowest response times, above successful traces."
+      - src: /work/salesforce/trace-preview-2880.webp
+        width: 2880
+        height: 1800
+        alt: "The apiTraffic API's Traces tab, where /api/make-payment and /api/process-payment fail with 502 Bad Gateway and the slowest response times. Preview on /api/make-payment opens the trace preview beside the list: 502 Bad Gateway, 81 ms, and a waterfall of spans where the failing ones are marked in red. Then the Logs tab, where an ERROR line stands out among Info lines."
         caption: Traces
-        callout: { x: 64.5, y: 52, r: 5.5, label: "Failing requests, slowest first", side: tr }
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-2_x7dy6h.png
-        width: 2160
-        height: 1350
-        alt: "Trace preview for /api/make-payment: 502 Bad Gateway, 81 ms, and a waterfall of spans where the failing ones are marked in red."
-        caption: Trace preview
-        callout: { x: 77.8, y: 88.6, r: 6, label: "The failing span", side: tl }
+        demo: trace
 ---
 
 ## At a glance
@@ -114,21 +129,29 @@ tour:
 
 ## The problem
 
-MuleSoft connects the scattered systems of large enterprises. When something breaks, DevOps engineers have to find which service failed and why, fast.
+MuleSoft Anypoint Monitoring connects the scattered systems of large enterprises. When something breaks, DevOps engineers have to find which service failed and why, fast.
 
-Anypoint Monitoring 1.0 made that hard. It only showed data one service at a time, so nobody could see the health of the whole network. And it had metrics and logs but no traces, so following a problem across services meant digging by hand. The product was missing its business goals.
+The legacy Anypoint Monitoring product made that hard. It only showed data one service at a time, so nobody could see the health of the whole network. And it had metrics and logs but no traces, so following a problem across services meant digging by hand.
 
 <Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764403284/no-traces_hxqlz1.png" alt={"Before: no network view, and no traces for troubleshooting"} caption={"Before: no network view, and no traces for troubleshooting"} width={2063} height={1098} />
+
+The product was not meeting its business goals.
+
+<Signals items={frontmatter.signals} />
 
 ## Getting everyone to the same picture
 
 After interviews with DevOps engineers, I led workshops with PM and engineering to rethink the product from scratch. They produced scenario storyboards, a journey map of how DevOps works with SREs and architects, and a North Star prototype.
 
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764405902/journey_n7vctk.png" alt={"MuleSoft monitoring and observability journey map: the North Star journey across Detect, Identify and Resolve, with the end users, current challenges, today's supporting features and opportunities at each stage"} caption={"Journey map: detect, identify, resolve, with who is involved and what gets in the way at each stage"} width={2880} height={1917} />
+
 The prototype did the convincing. I walked leadership through one real incident twice, once as it worked then and once in the North Star, and the cost of the gap became obvious. The main pushback was engineering effort, since network-wide tracing was a big lift. We agreed on one goal, *help DevOps engineers resolve issues faster*, and sequenced the work around it.
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764404699/storyboard_u99fs5.png" alt={"Scenario storyboard: a DevOps engineer gets a customer's alert about slow APIs, analyzes network-level metrics, pinpoints two critical APIs, investigates their details, and traces the root cause to a capacity issue in logs and traces"} caption={"Scenario storyboard: one incident, from the customer's alert to the fix"} width={2063} height={1854} />
 
 ## Taming the complexity
 
-The network didn't get simpler. The design made it navigable. Scroll to watch it happen.
+The network was not going to get simpler, the design goal was to make it navigable. Here is conceptually what it meant in a nutshell.
 
 <NetworkStory steps={frontmatter.story} />
 
@@ -142,15 +165,22 @@ The same four moves, in Anypoint Monitoring 2.0.
 
 Anypoint Monitoring went from a single-service tool to a network-first observability product.
 
-- **~34%** reduction in average time to resolve an issue, from detection to resolution, before vs. after launch
-- **~24%** increase in monthly active users
-- **CSAT from 2 to 4.5** in in-product surveys
-- The redesign helped secure important contract renewals
+<Results items={frontmatter.results} />
+
+The redesign also helped secure important contract renewals.
 
 > "With the search query it's so much easier for me to drill down into my network and identify critical signals that can help me with my troubleshooting."
+>
+> <cite>A DevOps engineer using Anypoint Monitoring</cite>
+
+> "The product is aiding me debug a lot quicker by providing metrics and logs-level data right in context of the apps and APIs I'm investigating. The UI visual signals are also a game-changer!"
+>
+> <cite>An Anypoint Monitoring customer</cite>
 
 ## What I learned
 
-**Complexity isn't removed, it's sequenced.** Show the whole first, then let people drill into what matters. I've used that pattern ever since, from Domino's environments to TikTok's AI answers.
+**Make complexity navigable, not smaller.** The network stayed as complex as it was. What changed was the path through it: the whole picture first, then the detail that matters.
 
 **Prototypes move organizations.** A North Star made the future concrete in a way no document could, and that's where I learned a designer's influence often comes from.
+
+<PathSketch label="The site's stick figure stands beside a tangled network and draws an orange path through it with his pencil, straight to the one node that matters." />

@@ -2,13 +2,20 @@
 // "In the product" (BUILD_BRIEF.md §10e): the UI in detail, after the concept diagram
 // (NetworkStory). One group per design move: kicker, heading and a short paragraph in the
 // text column, then its screens full width in the wide lane, each with one orange callout
-// (Shot.astro). A callout draws itself when its screen scrolls into view; a click opens
-// the screen full size (the case page's image viewer). Without JavaScript the callouts
-// are simply drawn and the links open the full image.
+// (Shot.astro). In the slide deck each screen gets its own slide and its callout draws in
+// (Deck.astro). Without JavaScript the callouts are simply drawn and the links open the
+// full image.
 import Shot, { type ShotData } from './Shot.astro';
+import OverviewDemo from './OverviewDemo.astro';
+import DrillDemo from './DrillDemo.astro';
+import PreviewDemo from './PreviewDemo.astro';
+import SpikeDemo from './SpikeDemo.astro';
+import TraceDemo from './TraceDemo.astro';
 import { cld } from '../lib/cloudinary';
 
-interface Group { kicker: string; title: string; text: string; shots: ShotData[] }
+/** A shot with `demo` shows a looping product demo (OverviewDemo, DrillDemo, PreviewDemo, SpikeDemo or TraceDemo) instead of the screenshot. */
+type TourShot = Omit<ShotData, 'callout'> & { callout?: ShotData['callout']; demo?: 'query' | 'drill' | 'preview' | 'spike' | 'trace' };
+interface Group { kicker: string; title: string; text: string; shots: TourShot[] }
 interface Props { groups: Group[] }
 const { groups } = Astro.props;
 /** Full-size view: the original, capped at this width (as ZoomImage). */
@@ -22,9 +29,11 @@ const FULL = 2880;
       <p class="text">{g.text}</p>
       {g.shots.map((s) => (
         <figure class="tshot wide" data-tshot>
-          <a href={cld(s.src, { width: Math.min(s.width, FULL) })} data-zoom data-caption={s.caption} aria-label={`Enlarge image: ${s.alt}`}>
-            <Shot shot={s} sizes="(min-width: 900px) min(1100px, 100vw - 144px), 100vw" />
-          </a>
+          {s.demo === 'query' ? <OverviewDemo alt={s.alt} /> : s.demo === 'drill' ? <DrillDemo alt={s.alt} /> : s.demo === 'preview' ? <PreviewDemo alt={s.alt} /> : s.demo === 'spike' ? <SpikeDemo alt={s.alt} /> : s.demo === 'trace' ? <TraceDemo alt={s.alt} /> : s.callout && (
+            <a href={cld(s.src, { width: Math.min(s.width, FULL) })} data-zoom data-caption={s.caption} aria-label={`Enlarge image: ${s.alt}`}>
+              <Shot shot={{ ...s, callout: s.callout }} sizes="(min-width: 900px) min(1100px, 100vw - 144px), 100vw" />
+            </a>
+          )}
           <figcaption>{s.caption}</figcaption>
         </figure>
       ))}
@@ -40,15 +49,4 @@ const FULL = 2880;
   .tshot { margin-block: 0 32px; }
   .tshot a { display: block; cursor: zoom-in; border-radius: 6px; }
   figcaption { margin-top: 10px; font-size: 14px; color: var(--mute); text-align: center; }
-  /* Callouts draw in once their screen is in view (src/scripts/product-tour.ts). */
-  .tshot :global(circle), .tshot :global(line) { transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.15s; }
-  .tshot :global(.label) { transition: opacity 0.3s ease 0.7s; }
-  [data-live] .tshot:not(.in) :global(.box) { --draw: 1; }
-  @media (prefers-reduced-motion: reduce) {
-    .tshot :global(circle), .tshot :global(line), .tshot :global(.label) { transition: none; }
-  }
 </style>
-<script>
-  import { mountProductTour } from '../scripts/product-tour.ts';
-  for (const el of document.querySelectorAll<HTMLElement>('[data-tour]')) mountProductTour(el);
-</script>

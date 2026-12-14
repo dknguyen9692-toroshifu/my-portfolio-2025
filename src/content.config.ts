@@ -59,13 +59,20 @@ const work = defineCollection({
     tenure: z.string(),
     summary: z.string(),
     // width/height: the image's real pixel size (prevents layout shift).
-    hero: z.object({ src: z.url(), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() }).optional(),
+    // hero.scene: an animated hero instead of the plain image (query: QueryHero.astro, whose layers
+    // live in public/, so src may also be a site path).
+    hero: z.object({
+      src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(),
+      width: z.number().int().positive(), height: z.number().int().positive(),
+      scene: z.enum(['query']).optional(),
+    }).optional(),
     soon: z.boolean().optional(),
     order: z.number().int(),
     // "At a glance" box (<Glance {...frontmatter.glance} />): label/value rows and count-up numbers.
     glance: z
       .object({
         rows: z.array(z.tuple([z.string(), z.string()])),
+        statsTitle: z.string().optional(),
         stats: z.array(z.object({
           to: z.number(), from: z.number().optional(), dec: z.number().int().min(0).optional(),
           pre: z.string().optional(), suf: z.string().optional(), label: z.string(),
@@ -75,6 +82,17 @@ const work = defineCollection({
     // Signature scroll story (<NetworkStory steps={frontmatter.story} />, BUILD_BRIEF.md §10e):
     // the prototype's five steps, text only (the diagram is drawn by the island).
     story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
+    // "The problem" warning signals before the redesign (<Signals groups={frontmatter.signals} />).
+    signals: z.array(z.object({
+      group: z.string(), value: z.string(), of: z.string().optional(), label: z.string(), trend: z.enum(['up', 'down']),
+    })).optional(),
+    // "What happened" results: a number (counts up in the deck) and before/after bars (<Results />).
+    results: z.array(z.object({
+      to: z.number(), from: z.number().optional(), dec: z.number().int().optional(), pre: z.string().optional(), suf: z.string().optional(),
+      label: z.string(), detail: z.string().optional(),
+      compare: z.array(z.tuple([z.string(), z.number().nonnegative()])).min(1),
+      max: z.number().positive().optional(),
+    })).optional(),
     // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
     // each with one to three product screenshots carrying one callout each.
     tour: z
@@ -83,14 +101,20 @@ const work = defineCollection({
         title: z.string(),
         text: z.string(),
         shots: z.array(z.object({
-          src: z.url(), alt: z.string(), caption: z.string(),
+          src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(), caption: z.string(),
           width: z.number().int().positive(), height: z.number().int().positive(),
           // x, y: % of the image's width/height; r: % of its width; side: where the label sits.
           callout: z.object({
             x: z.number().min(0).max(100), y: z.number().min(0).max(100), r: z.number().positive().max(50),
             label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
-          }),
-        })).min(1).max(3),
+          }).optional(),
+          // demo: a looping product demo instead of the screenshot: query (OverviewDemo.astro,
+          // building a filter query), drill (DrillDemo.astro, from the network to one API's
+          // callers), preview (PreviewDemo.astro, a chart opened in Metric preview) or spike
+          // (SpikeDemo.astro, hovering a latency spike) or trace (TraceDemo.astro, from a failing trace
+          // to its span, then the logs). A shot has a callout or a demo.
+          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace']).optional(),
+        }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
       }))
       .optional(),
     // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).

@@ -140,6 +140,8 @@ Faint background line art (1.2px, 11% alpha), parallax factor 0.5, by era: hills
 
 ## 5. Case study pages
 
+> Superseded by §10f: case studies are now slide decks. The reading layout below is what visitors without JavaScript get; the reading rail was removed.
+
 - Calm vertical reading layout, max ~680px column.
 - **Reading rail:** the line redrawn vertically at the left (draws in on load), ticks per section (current one orange, click to jump), small stick figure walks down it with scroll (two-pose walk while scrolling).
 - Header: "← Back to the line" · meta (role · focus · year) · title · one-line summary. Same button at the end.
@@ -206,3 +208,5 @@ This settles the §9 items on case-study endings, door thumbnails and contact li
 - Screenshot treatment: 2px ink border, 6px radius, no shadow, product colours untouched (orange is reserved for callouts). Caption under the frame (the screen's name), 14px grey.
 - The "At a glance" box draws itself in once when it enters view, and its numbers count up once.
 - Reduced motion: no jitter or pulses; callouts are simply drawn. Without JS: the diagram's steps read as a list, and the product screens show with their callouts as real images with alt text.
+
+**f) Case studies are slide decks.** (Prototyped as a "Present" mode on Salesforce, then made the only view.) Every case study opens as a full-screen slide deck. Header: "← Back to the line" and the theme switch; footer: ← slide count →, with a thin orange progress line. Slides are built from the rendered article, so copy stays in the MDX: a title slide (meta, title, hook, hero, and anything else before the first `##`); then per section, At a glance → one slide (draws in, numbers count up); the network story → one slide per step, with the diagram animating from step to step; each "In the product" screen → its own slide with its move's heading and text (its callout draws in); figures → each beside the text that comes before it, or alone full width; remaining text → one slide; each quote → its own slide (a `<cite>` inside the blockquote attributes it). Results can be visual too: `<Results>` (a number that counts up and before/after bars that grow, drawn to scale). ← → / Space / Page keys, Home/End, swipe. `?slide=N` links to a slide (the first keeps a clean URL). On larger screens long text shrinks to fit its slide; phones stack text above the image and scroll. Reduced motion: no slide, step or callout animation. The article stays in the HTML for search, link previews and no-JS visitors, hidden before first paint when JavaScript runs. The reading rail and the click-to-enlarge image viewer were removed.

@@ -1,0 +1,122 @@
+---
+// A case study is a full-screen slide deck (BUILD_BRIEF.md §10f). Slides are built from the
+// rendered article (src/scripts/deck.ts), so copy stays in the MDX; the article stays in
+// the HTML for search, link previews and no-JS visitors, and the page hides it before first
+// paint when JavaScript runs (html.deck-on, set in [slug].astro). Header: back to the line
+// and the theme switch. ← → / Space / Page keys, Home/End, swipe; ?slide=N links to a slide.
+import ThemeSwitch from './ThemeSwitch.astro';
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<div class="deck" data-deck role="region" aria-roledescription="slide deck" aria-label={title}>
+  <header class="top">
+    <a class="btn" href="/">← Back to the line</a>
+    <ThemeSwitch />
+  </header>
+  <div class="slides" data-deck-slides></div>
+  <div class="bar">
+    <button type="button" data-deck-prev aria-label="Previous slide">←</button>
+    <span class="meta count" data-deck-count aria-live="polite"></span>
+    <button type="button" data-deck-next aria-label="Next slide">→</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i data-deck-prog></i></div>
+</div>
+<script>
+  import { openDeck } from '../scripts/deck';
+  openDeck(Math.max(0, (Number(new URLSearchParams(location.search).get('slide')) || 1) - 1));
+</script>
+<style is:global>
+  .deck { display: none; }
+  html.deck-on { overflow: hidden; }
+  html.deck-on .deck {
+    position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto;
+    color: var(--ink); background: var(--bg);
+  }
+  .deck .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px clamp(20px, 6vw, 96px) 0; }
+  .deck .prog { height: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  .deck .prog i { display: block; height: 100%; width: 0; background: var(--acc); transition: width 0.3s ease; }
+  .deck .slides { position: relative; min-height: 0; }
+  .deck .bar { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px 16px 12px; }
+  .deck .count { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+
+  /* A slide: the section title, then a body laid out by the slide's kind. */
+  .deck .slide {
+    position: absolute; inset: 0; display: none; flex-direction: column; gap: clamp(16px, 2.5vh, 28px);
+    padding: clamp(16px, 3.5vh, 40px) clamp(20px, 6vw, 96px) 8px; overflow: auto;
+  }
+  .deck .slide.on { display: flex; animation: deck-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @keyframes deck-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); } }
+  /* A screenshot's callout draws itself as its slide appears. */
+  .deck .slide.on circle, .deck .slide.on line { animation: deck-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both; }
+  .deck .slide.on .label { animation: deck-label 0.3s ease 0.9s both; }
+  @keyframes deck-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes deck-label { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .deck .slide.on, .deck .slide.on circle, .deck .slide.on line, .deck .slide.on .label { animation: none; }
+    .deck .prog i { transition: none; }
+  }
+  .deck .slide > h2 { margin: 0; font-size: clamp(22px, 2.4vw, 34px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; }
+  .deck .body {
+    flex: 1; min-height: 0; display: grid; align-items: center; gap: clamp(24px, 4vw, 72px);
+    font-size: clamp(17px, 1.45vw, 22px); line-height: 1.5;
+  }
+  .deck .body p, .deck .body ul { max-width: 60ch; margin: 0 0 0.8em; }
+  /* The line after the results spans their full width. */
+  .deck .body .text [data-results] + p { max-width: none; }
+  /* The problem's signals are a full-width row, not a text list. */
+  .deck .body .text ul[data-signals] { max-width: none; margin: 8px 0 0; }
+  .deck .body .text [data-signals] li { margin: 0; }
+  .deck .body li + li { margin-top: 0.3em; }
+  .deck .text > :last-child { margin-bottom: 0; }
+  .deck .wide { width: auto; margin-left: 0; }
+  .deck figure { margin: 0; }
+  .deck figcaption { margin-top: 10px; text-align: center; font-size: 14px; color: var(--mute); max-width: none; }
+
+  /* Media column: images fit both its width and its height. */
+  .deck .media { height: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: center; container-type: size; }
+  .deck .media img { display: block; max-width: 100%; max-height: calc(100cqh - 40px); width: auto; height: auto; margin-inline: auto; border-radius: 4px; }
+  .deck .media .box { width: min(100%, calc((100cqh - 40px) * var(--ar))); margin-inline: auto; }
+  .deck .media .box img { max-height: none; width: 100%; height: 100%; }
+
+  .deck .s-title .body { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .deck .s-title h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.02; letter-spacing: -0.025em; margin: 10px 0 18px; text-wrap: balance; }
+  .deck .s-title .hook { font-size: clamp(19px, 1.7vw, 26px); }
+  .deck .s-text .body { align-content: center; font-size: clamp(19px, 1.9vw, 30px); line-height: 1.45; }
+  .deck .s-text .body p, .deck .s-text .body ul { max-width: 46ch; }
+  .deck .s-split .body { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .deck .s-figure .body { grid-template-rows: minmax(0, 1fr); }
+  .deck .s-shot .body { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr); }
+  .deck .s-shot .k { font-size: 14px; font-weight: 600; color: var(--acc-text); margin: 0 0 8px; }
+  .deck .s-shot h3 { font-size: clamp(22px, 2vw, 30px); line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 12px; }
+  .deck .s-shot .text p { font-size: clamp(16px, 1.2vw, 19px); }
+  .deck .s-glance .body { justify-items: center; }
+  .deck .s-glance .glance { width: min(100%, 960px); margin: 0; font-size: 1rem; }
+  .deck .s-glance dl { font-size: clamp(15px, 1.3vw, 19px); }
+  .deck .s-glance b { font-size: clamp(30px, 3.6vw, 52px); }
+  .deck .s-quote .body { justify-items: center; }
+  .deck .s-quote blockquote {
+    margin: 0; max-width: 28ch; padding-left: 0.6em; border-left: 3px solid var(--acc);
+    font-size: clamp(26px, 3.4vw, 50px); line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance;
+  }
+  .deck .s-quote blockquote p { max-width: none; margin: 0; }
+  .deck .s-quote cite { display: block; margin-top: 0.9em; font-style: normal; font-size: 0.42em; letter-spacing: 0; color: var(--mute); }
+  .deck .s-quote cite::before { content: '— '; }
+  /* Results bars start empty until their slide is shown (unless reduced motion). */
+  @media (prefers-reduced-motion: no-preference) {
+    .deck [data-results]:not(.draw) i { width: 0; }
+  }
+  .deck .s-story .body { display: block; }
+  .deck .hold { height: 100%; }
+
+  /* Phones and portrait screens: one column, text above the image. */
+  @media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
+    .deck .s-title .body, .deck .s-split .body, .deck .s-shot .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(220px, 1fr); align-items: start; }
+    .deck .body, .deck .s-text .body { font-size: 16px; gap: 20px; }
+    .deck .s-text .body, .deck .s-title .body, .deck .s-split .body, .deck .s-shot .body { align-content: start; align-items: start; }
+    .deck .s-title .body { padding-top: 4vh; }
+    .deck .s-title .media, .deck .s-split .media, .deck .s-shot .media { justify-content: flex-start; }
+    .deck .s-title h1 { font-size: 34px; }
+    .deck .s-title .hook { font-size: 18px; }
+    .deck .s-quote blockquote { font-size: 24px; }
+  }
+</style>

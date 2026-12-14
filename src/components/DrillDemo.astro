@@ -1,0 +1,95 @@
+---
+// "In the product", second screen (a tour shot with `demo: drill`): drilling from the whole
+// network down to one API's callers, as if someone were using it, on a loop. Screens were
+// rendered from the design files into public/work/salesforce/. One 19 s cycle, pure CSS, run
+// while the slide is shown:
+//   0.4–1.8 s   on the Entities overview filtered to APIs slower than 100 ms (where the query demo
+//               ends), the cursor goes to apiTraffic and clicks: API details
+//   3.0–5.9 s   it rests on the latency spike: "Latency anomaly detected" shows
+//   6.0–7.0 s   it clicks the Performance tab; 8.6–9.4 s Errors; 11.0–11.8 s Client applications
+//   13.0–14.0 s it rests on the top client ID, and its tooltip shows; hold, reset at 17.5 s
+// Each screen sits on the one before and fades in; the reset fades them all back to the
+// overview. Without JavaScript or with reduced motion it shows the last frame. The deck
+// leaves these images lazy (data-lazy), so they load when the slide is first shown.
+// Positions are in the screen's own 1440×900 coordinates.
+interface Props { alt: string }
+const { alt } = Astro.props;
+const DIR = '/work/salesforce';
+const W = 1440, H = 900;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const SCREENS = ['api-overview', 'api-performance', 'api-errors', 'api-clients'];
+const set = (name: string) => `${DIR}/${name}-1440.webp 1440w, ${DIR}/${name}-2880.webp 2880w`;
+---
+<div class="dd">
+  <div class="win">
+    <img class="dd-base" src={`${DIR}/overview-result-1440.webp`} srcset={set('overview-result')}
+      sizes="(min-width: 900px) 60vw, 100vw" width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
+    {SCREENS.map((s, i) => (
+      <>
+        <img class={`dd-l scr s${i + 1}`} src={`${DIR}/${s}-1440.webp`} srcset={set(s)} sizes="(min-width: 900px) 60vw, 100vw"
+          width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+        {i === 0 && <img class="dd-l anom" style={`left:${pct(604, W)};top:${pct(384, H)};width:${pct(280, W)};`} src={`${DIR}/api-overview-anomaly.webp`}
+          alt="" width="560" height="104" loading="lazy" decoding="async" data-lazy aria-hidden="true" />}
+      </>
+    ))}
+    <img class="dd-l hov" style={`left:${pct(330, W)};top:${pct(380, H)};width:${pct(500, W)};`} src={`${DIR}/api-clients-hover.webp`}
+      alt="" width="1000" height="180" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+    <img class="dd-l cur" src={`${DIR}/query-cursor.webp`} alt="" width="52" height="52" loading="lazy" data-lazy aria-hidden="true" />
+  </div>
+</div>
+<style is:global>
+  /* .dd.dd: beat the deck's generic `.deck .media img` sizing for the layers. */
+  .dd .win { position: relative; aspect-ratio: 1440 / 900; border-radius: 10px; overflow: hidden; background: #fff;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .dd.dd img.dd-base { display: block; width: 100%; height: 100%; max-height: none; border-radius: 0; }
+  .dd.dd img.dd-l { position: absolute; display: block; margin: 0; max-height: none; border-radius: 0; }
+  .dd.dd img.scr { inset: 0; width: 100%; height: 100%; }
+  .dd.dd img:is(.hov, .anom) { height: auto; }
+  .dd .anom { opacity: 0; }
+  .dd.dd img.cur { width: 1.8%; height: auto; left: 37.5%; top: 44.67%; opacity: 0; }
+  .deck .media .dd { width: min(100%, calc((100cqh - 40px) * 1.6)); margin-inline: auto; }
+
+  /* The loop: every layer on the same 19 s clock (keyframe percentages are of 19 s). */
+  @media (prefers-reduced-motion: no-preference) {
+    .deck .slide.on .dd :is(.scr, .hov, .anom, .cur) { animation: 19s linear infinite both; }
+    .deck .slide.on .dd .s1 { animation-name: dd-s1; }
+    .deck .slide.on .dd .s2 { animation-name: dd-s2; }
+    .deck .slide.on .dd .s3 { animation-name: dd-s3; }
+    .deck .slide.on .dd .s4 { animation-name: dd-s4; }
+    .deck .slide.on .dd .anom { animation-name: dd-anom; }
+    .deck .slide.on .dd .hov { animation-name: dd-hov; }
+    .deck .slide.on .dd .cur { animation-name: dd-cur; }
+  }
+  /* Screens come in on each click (2.0 s, 7.2 s, 9.6 s, 12.0 s) and all go at 17.5 s. */
+  @keyframes dd-s1 { 0%, 10.53% { opacity: 0; } 12.11%, 92.11% { opacity: 1; } 95.79%, 100% { opacity: 0; } }
+  @keyframes dd-s2 { 0%, 37.89% { opacity: 0; } 39.47%, 92.11% { opacity: 1; } 95.79%, 100% { opacity: 0; } }
+  @keyframes dd-s3 { 0%, 50.53% { opacity: 0; } 52.11%, 92.11% { opacity: 1; } 95.79%, 100% { opacity: 0; } }
+  @keyframes dd-s4 { 0%, 63.16% { opacity: 0; } 64.74%, 92.11% { opacity: 1; } 95.79%, 100% { opacity: 0; } }
+  /* Hovers: the latency anomaly on the Overview (3.9–5.9 s), then the top client ID (from 14 s). */
+  @keyframes dd-anom { 0%, 20.26% { opacity: 0; } 20.79%, 31.05% { opacity: 1; } 31.58%, 100% { opacity: 0; } }
+  @keyframes dd-hov { 0%, 72.89% { opacity: 0; } 73.95%, 92.11% { opacity: 1; } 95.79%, 100% { opacity: 0; } }
+  /* The cursor (its box's top-left): apiTraffic, the latency spike, Performance, Errors, Client
+     applications, the top client bar. On each hover the screen's own drawn cursor takes over.
+     Each click is a quick dip. */
+  @keyframes dd-cur {
+    0% { opacity: 0; left: 62.5%; top: 84.4%; scale: 1; }
+    2.11% { opacity: 1; left: 62.5%; top: 84.4%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    8.42% { left: 19.4%; top: 74.1%; scale: 1; }
+    9.47% { scale: 0.8; } 10.53% { scale: 1; }
+    15.79% { left: 19.4%; top: 74.1%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    20% { left: 42.43%; top: 44.22%; opacity: 1; }
+    20.53%, 31.05% { left: 42.43%; top: 44.22%; opacity: 0; }
+    31.58% { left: 42.43%; top: 44.22%; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    35.79% { left: 23.8%; top: 31%; scale: 1; }
+    36.84% { scale: 0.8; } 37.89% { scale: 1; }
+    45.26% { left: 23.8%; top: 31%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    48.42% { left: 30.3%; top: 31%; scale: 1; }
+    49.47% { scale: 0.8; } 50.53% { scale: 1; }
+    57.89% { left: 30.3%; top: 31%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    61.05% { left: 37.9%; top: 31%; scale: 1; }
+    62.11% { scale: 0.8; } 63.16% { scale: 1; }
+    68.42% { left: 37.9%; top: 31%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    72.63% { left: 37.5%; top: 44.67%; opacity: 1; }
+    73.16%, 100% { left: 37.5%; top: 44.67%; opacity: 0; }
+  }
+</style>

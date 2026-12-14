@@ -1,18 +1,20 @@
 ---
 // "At a glance" box (reference/salesforce-network-prototype.html): label/value rows and
-// key numbers. The box draws itself in once as it enters view and the numbers count up
-// once (src/scripts/glance.ts). The final numbers are in the HTML, so without JavaScript
-// or with reduced motion they simply show.
+// key numbers. In the slide deck the box draws itself in and the numbers count up when its
+// slide is shown (deck.ts mounts src/scripts/glance.ts on its copy). The final numbers are
+// in the HTML, so without JavaScript or with reduced motion they simply show.
 interface Stat { to: number; from?: number; dec?: number; pre?: string; suf?: string; label: string }
-interface Props { rows: [string, string][]; stats: Stat[] }
-const { rows, stats } = Astro.props;
+/** statsTitle: a heading over the numbers, e.g. "Impact". */
+interface Props { rows: [string, string][]; stats: Stat[]; statsTitle?: string }
+const { rows, stats, statsTitle } = Astro.props;
 const show = (s: Stat) => `${s.pre ?? ''}${s.to.toFixed(s.dec ?? 0)}${s.suf ?? ''}`;
 ---
 <div class="glance" data-glance>
   <dl>
     {rows.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
   </dl>
-  <div class="nums">
+  {statsTitle && <div class="nums-h">{statsTitle}</div>}
+  <div class={statsTitle ? 'nums titled' : 'nums'}>
     {stats.map((s) => (
       <div>
         <b data-to={s.to} data-from={s.from} data-dec={s.dec} data-pre={s.pre} data-suf={s.suf}>{show(s)}</b>
@@ -29,11 +31,9 @@ const show = (s: Stat) => `${s.pre ?? ''}${s.to.toFixed(s.dec ?? 0)}${s.suf ?? '
   dt { color: var(--mute); }
   dd { margin: 0; }
   .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+  .nums-h { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
+  .nums.titled { margin-top: 10px; padding-top: 0; border-top: 0; }
   b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   span { font-size: 13px; color: var(--mute); }
   @media (max-width: 520px) { .nums { grid-template-columns: 1fr; } }
 </style>
-<script>
-  import { mountGlance } from '../scripts/glance.ts';
-  for (const el of document.querySelectorAll<HTMLElement>('[data-glance]')) mountGlance(el);
-</script>
