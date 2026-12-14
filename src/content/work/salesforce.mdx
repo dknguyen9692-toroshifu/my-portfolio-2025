@@ -26,6 +26,16 @@ glance:
     - { to: 24, pre: "~", suf: "%", label: more monthly active users }
 # "What happened": number + before/after bars per result (<Results items={frontmatter.results} />).
 # Bars are drawn to scale against max (default: the largest value).
+# "The problem": where the legacy product was heading (<Signals />). ** marks bold.
+signals:
+  - title: Business
+    items:
+      - { text: Declining annual contract value, trend: down }
+  - title: Product
+    items:
+      - { text: "High avg. time to **detect, identify, and resolve** an issue", trend: up }
+      - { text: Low monthly active user rate, trend: down }
+      - { text: "Low CSAT score **(2)**", trend: down }
 results:
   - to: 34
     pre: "~"
@@ -125,9 +135,13 @@ tour:
 
 MuleSoft Anypoint Monitoring connects the scattered systems of large enterprises. When something breaks, DevOps engineers have to find which service failed and why, fast.
 
-The legacy Anypoint Monitoring product made that hard. It only showed data one service at a time, so nobody could see the health of the whole network. And it had metrics and logs but no traces, so following a problem across services meant digging by hand. The product was not meeting its business goals.
+The legacy Anypoint Monitoring product made that hard. It only showed data one service at a time, so nobody could see the health of the whole network. And it had metrics and logs but no traces, so following a problem across services meant digging by hand.
 
 <Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764403284/no-traces_hxqlz1.png" alt={"Before: no network view, and no traces for troubleshooting"} caption={"Before: no network view, and no traces for troubleshooting"} width={2063} height={1098} />
+
+The product was not meeting its business goals.
+
+<Signals groups={frontmatter.signals} />
 
 ## Getting everyone to the same picture
 

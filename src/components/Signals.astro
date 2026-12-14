@@ -1,0 +1,35 @@
+---
+// Warning signals before a redesign, in groups (frontmatter `signals`): e.g. Business and
+// Product, each item with the direction it was heading. `**text**` in an item is bold. All
+// items are problems, so every arrow is red, whichever way it points.
+interface Item { text: string; trend: 'up' | 'down' }
+interface Group { title: string; items: Item[] }
+interface Props { groups: Group[] }
+const { groups } = Astro.props;
+const parts = (t: string) => t.split('**').map((s, i) => ({ s, b: i % 2 === 1 }));
+---
+<div class="signals" data-signals>
+  {groups.map((g) => (
+    <div class="g">
+      <h3>{g.title}</h3>
+      <ul>
+        {g.items.map((it) => (
+          <li>
+            {parts(it.text).map((p) => (p.b ? <strong>{p.s}</strong> : p.s))}
+            <span class="tr" role="img" aria-label={it.trend === 'up' ? '(rising)' : '(falling)'}>{it.trend === 'up' ? '↗' : '↘'}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
+<style>
+  .signals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 64px; margin: 24px 0; }
+  .signals:has(.g:nth-child(2)) { grid-template-columns: minmax(240px, 2fr) minmax(280px, 3fr); }
+  h3 { margin: 0 0 16px; font-size: clamp(22px, 2.4vw, 34px); font-weight: 600; letter-spacing: -0.01em; }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+  li { font-size: clamp(17px, 1.75vw, 24px); line-height: 1.4; max-width: none; }
+  strong { font-weight: 600; }
+  .tr { margin-left: 0.45em; font-weight: 600; color: light-dark(#d92d20, #ff7a6e); }
+  @media (max-width: 760px) { .signals:has(.g:nth-child(2)) { grid-template-columns: 1fr; } }
+</style>

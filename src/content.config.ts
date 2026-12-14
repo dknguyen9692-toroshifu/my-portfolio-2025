@@ -82,6 +82,11 @@ const work = defineCollection({
     // Signature scroll story (<NetworkStory steps={frontmatter.story} />, BUILD_BRIEF.md §10e):
     // the prototype's five steps, text only (the diagram is drawn by the island).
     story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
+    // "The problem" warning signals before the redesign (<Signals groups={frontmatter.signals} />).
+    signals: z.array(z.object({
+      title: z.string(),
+      items: z.array(z.object({ text: z.string(), trend: z.enum(['up', 'down']) })).min(1),
+    })).optional(),
     // "What happened" results: a number (counts up in the deck) and before/after bars (<Results />).
     results: z.array(z.object({
       to: z.number(), from: z.number().optional(), dec: z.number().int().optional(), pre: z.string().optional(), suf: z.string().optional(),

@@ -12,6 +12,7 @@ import ProductTour from '../../components/ProductTour.astro';
 import NetworkStory from '../../components/NetworkStory.astro';
 import Deck from '../../components/Deck.astro';
 import Results from '../../components/Results.astro';
+import Signals from '../../components/Signals.astro';
 import QueryHero from '../../components/QueryHero.astro';
 
 export async function getStaticPaths() {
@@ -45,7 +46,7 @@ const d = entry.data;
           : <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />}
       </div>
     )}
-    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results }} />
+    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results, Signals }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Deck title={d.title} />
