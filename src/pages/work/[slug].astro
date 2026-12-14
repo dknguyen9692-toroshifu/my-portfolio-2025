@@ -12,6 +12,7 @@ import ProductTour from '../../components/ProductTour.astro';
 import NetworkStory from '../../components/NetworkStory.astro';
 import Deck from '../../components/Deck.astro';
 import Results from '../../components/Results.astro';
+import QueryHero from '../../components/QueryHero.astro';
 
 export async function getStaticPaths() {
   await getStops(); // fails the build if doors and case studies don't line up
@@ -39,7 +40,9 @@ const d = entry.data;
     <p class="hook">{d.summary}</p>
     {d.hero && (
       <div class="hero wide">
-        <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />
+        {d.hero.scene === 'query'
+          ? <QueryHero alt={d.hero.alt} />
+          : <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />}
       </div>
     )}
     <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results }} />

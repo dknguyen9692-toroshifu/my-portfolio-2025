@@ -59,7 +59,13 @@ const work = defineCollection({
     tenure: z.string(),
     summary: z.string(),
     // width/height: the image's real pixel size (prevents layout shift).
-    hero: z.object({ src: z.url(), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() }).optional(),
+    // hero.scene: an animated hero instead of the plain image (query: QueryHero.astro, whose layers
+    // live in public/, so src may also be a site path).
+    hero: z.object({
+      src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(),
+      width: z.number().int().positive(), height: z.number().int().positive(),
+      scene: z.enum(['query']).optional(),
+    }).optional(),
     soon: z.boolean().optional(),
     order: z.number().int(),
     // "At a glance" box (<Glance {...frontmatter.glance} />): label/value rows and count-up numbers.
