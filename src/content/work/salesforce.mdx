@@ -26,16 +26,12 @@ glance:
     - { to: 24, pre: "~", suf: "%", label: more monthly active users }
 # "What happened": number + before/after bars per result (<Results items={frontmatter.results} />).
 # Bars are drawn to scale against max (default: the largest value).
-# "The problem": where the legacy product was heading (<Signals />). ** marks bold.
+# "The problem": where the legacy product was heading (<Signals />), set like the results.
 signals:
-  - title: Business
-    items:
-      - { text: Declining annual contract value, trend: down }
-  - title: Product
-    items:
-      - { text: "High avg. time to **detect, identify, and resolve** an issue", trend: up }
-      - { text: Low monthly active user rate, trend: down }
-      - { text: "Low CSAT score **(2)**", trend: down }
+  - { group: Business, value: Declining, label: Annual contract value, trend: down }
+  - { group: Product, value: High, label: "Average time to detect, identify and resolve an issue", trend: up }
+  - { group: Product, value: Low, label: Monthly active user rate, trend: down }
+  - { group: Product, value: "2", of: "/ 5", label: CSAT score, trend: down }
 results:
   - to: 34
     pre: "~"
@@ -141,7 +137,7 @@ The legacy Anypoint Monitoring product made that hard. It only showed data one s
 
 The product was not meeting its business goals.
 
-<Signals groups={frontmatter.signals} />
+<Signals items={frontmatter.signals} />
 
 ## Getting everyone to the same picture
 

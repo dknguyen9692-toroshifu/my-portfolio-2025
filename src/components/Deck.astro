@@ -63,6 +63,9 @@ const { title } = Astro.props;
   .deck .body p, .deck .body ul { max-width: 60ch; margin: 0 0 0.8em; }
   /* The line after the results spans their full width. */
   .deck .body .text [data-results] + p { max-width: none; }
+  /* The problem's signals are a full-width row, not a text list. */
+  .deck .body .text ul[data-signals] { max-width: none; margin: 8px 0 0; }
+  .deck .body .text [data-signals] li { margin: 0; }
   .deck .body li + li { margin-top: 0.3em; }
   .deck .text > :last-child { margin-bottom: 0; }
   .deck .wide { width: auto; margin-left: 0; }

@@ -84,8 +84,7 @@ const work = defineCollection({
     story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
     // "The problem" warning signals before the redesign (<Signals groups={frontmatter.signals} />).
     signals: z.array(z.object({
-      title: z.string(),
-      items: z.array(z.object({ text: z.string(), trend: z.enum(['up', 'down']) })).min(1),
+      group: z.string(), value: z.string(), of: z.string().optional(), label: z.string(), trend: z.enum(['up', 'down']),
     })).optional(),
     // "What happened" results: a number (counts up in the deck) and before/after bars (<Results />).
     results: z.array(z.object({
