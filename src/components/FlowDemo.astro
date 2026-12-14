@@ -11,12 +11,17 @@
 // before, as the page behind dims; a frame with `close` slides the previous frame's drawer out.
 // The screens inside a drawer share one background (normalized when rendered: the first screen
 // dimmed with DIM below), so between them only the drawer's content changes.
+// Typing: a frame's `type` steps run before its `at` click. Each one optionally clicks into a
+// field, then reveals the text already in the screen character by character, from x0 to x1,
+// behind a white cover whose left edge is the caret (`caret: false` reveals all at once, for
+// suggestions that appear after typing). `right` is where the field's inside ends.
 interface Props { flow: 'find' | 'peek' | 'create'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
 interface Drawer { x: number; dim?: boolean }
-interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer }
+interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; right: number; chars: number; caret?: boolean }
+interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer; type?: Typing[] }
 /** The last frame's `at` is where the cursor comes to rest. */
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
@@ -25,6 +30,9 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'filter-environments-1', at: [797, 125], open: { x: 676, dim: true } },
     { img: 'filter-environments-2', at: [726, 321] },
     { img: 'filter-environments-3', at: [1179, 173] },
+    // The search typed in (its suggestions painted out), then the suggestions arrive.
+    // A frame with no `at` moves on without a click.
+    { img: 'filter-environments-4-0', type: [{ x0: 1115, x1: 1128, y0: 163, y1: 184, right: 1302, chars: 2 }] },
     { img: 'filter-environments-4', at: [1126, 207] },
     { img: 'filter-environments-5', at: [761, 169] },
     { img: 'filter-environments-6', at: [738, 212] },
@@ -46,11 +54,18 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'create-environment-1', at: [960, 285], open: { x: 367, dim: true } },
     { img: 'create-environment-2', at: [729, 356] },
     { img: 'create-environment-3', at: [621, 589] },
-    { img: 'create-environment-4', at: [1304, 774] },
+    { img: 'create-environment-4', at: [1304, 774], type: [
+      { at: [760, 114], x0: 609, x1: 820, y0: 103, y1: 126, right: 1345, chars: 29 },
+      { at: [900, 188], x0: 609, x1: 1302, y0: 177, y1: 199, right: 1345, chars: 84 },
+    ] },
     { img: 'create-environment-5', at: [958, 152] },
+    // The Dockerfile before typing (the "U" and its suggestions painted out), then after.
+    { img: 'create-environment-7-0', at: [700, 530] },
     { img: 'create-environment-7', hover: [730, 561], at: [1304, 774] },
-    { img: 'create-environment-8', at: [764, 125] },
-    { img: 'create-environment-9', at: [1320, 125] },
+    { img: 'create-environment-9', at: [1320, 125], type: [
+      { at: [700, 125], x0: 610, x1: 627, y0: 115, y1: 137, right: 928, chars: 2 },
+      { at: [1050, 125], x0: 952, x1: 1006, y0: 115, y1: 137, right: 1274, chars: 6 },
+    ] },
     { img: 'create-environment-10', at: [1304, 774] },
     { img: 'create-environment-11-1', at: [606, 196] },
     { img: 'create-environment-11', at: [1304, 774] },
@@ -73,17 +88,26 @@ const starts: number[] = [];
 const cur: { t: number; x: number; y: number; s?: number; ease?: boolean }[] = [];
 let t = 0.5, pos = START;
 cur.push({ t: 0, x: pos[0], y: pos[1] });
+/** Seconds per typed character, and the longest a field takes to type. */
+const CHAR = 0.045, MAX_TYPE = 1.4;
+const typed: { i: number; j: number; ty: Typing; t0: number; dur: number }[] = [];
+const press = () => {
+  cur.push({ t, x: pos[0], y: pos[1], s: 1 }, { t: t + PRESS / 2, x: pos[0], y: pos[1], s: 0.8 }, { t: t + PRESS, x: pos[0], y: pos[1], s: 1 });
+  t += PRESS;
+};
 const glide = (to: Pt) => { cur.push({ t, x: pos[0], y: pos[1], ease: true }); t += MOVE; pos = to; cur.push({ t, x: pos[0], y: pos[1] }); };
 frames.forEach((f, i) => {
   starts.push(i === 0 ? 0 : t);
   t += LOOK;
+  (f.type ?? []).forEach((ty, j) => {
+    if (ty.at) { glide(ty.at); t += AIM; press(); }
+    const dur = ty.caret === false ? 0.05 : Math.min(MAX_TYPE, Math.max(0.2, ty.chars * CHAR));
+    typed.push({ i, j, ty, t0: t + 0.15, dur });
+    t += 0.15 + dur + (ty.caret === false ? 0.35 : 0.25);
+  });
   if (f.hover) { glide(f.hover); t += LINGER; }
   if (f.at) glide(f.at);
-  if (i < frames.length - 1) {
-    t += AIM;
-    cur.push({ t, x: pos[0], y: pos[1], s: 1 }, { t: t + PRESS / 2, x: pos[0], y: pos[1], s: 0.8 }, { t: t + PRESS, x: pos[0], y: pos[1], s: 1 });
-    t += PRESS;
-  }
+  if (f.at && i < frames.length - 1) { t += AIM; press(); }
 });
 const T = +(t + HOLD + FADE).toFixed(2);
 const p = (s: number) => `${((s / T) * 100).toFixed(2)}%`;
@@ -120,11 +144,24 @@ const layers = frames.slice(1).flatMap((f, k) => {
   }
   return css;
 }).join('\n');
+const CARET = 'inset 1.5px 0 0 #1f2328';
+const px = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+/** A typing cover: hides the text, then gives it back a character at a time (steps). */
+const typing = typed.map(({ i, j, ty, t0, dur }) => {
+  const s = starts[i], wide = (x: number) => `left: ${px(x, W)}; width: ${px(ty.right - x, W)};`;
+  const gone = t0 + dur + (ty.caret === false ? 0 : 0.3);
+  // The caret shows only once its field is clicked into.
+  const off = ty.caret === false ? '' : 'box-shadow: none;', on = ty.caret === false ? '' : `box-shadow: ${CARET};`;
+  return rule(`t${i}-${j}`, `t${i}-${j}`, `0%, ${p(s)} { opacity: 0; ${wide(ty.x0)} ${off} } ${p(s + 0.12)} { opacity: 1; }
+    ${p(t0 - 0.12)} { ${off} } ${p(t0)} { opacity: 1; ${on} ${wide(ty.x0)} animation-timing-function: steps(${ty.chars}, end); } ${p(t0 + dur)} { opacity: 1; ${wide(ty.x1)} }
+    ${p(gone)}, 100% { opacity: 0; ${wide(ty.x1)} }`);
+}).join('\n');
 const cursorFrames = cur.map((c) =>
   `${p(c.t)} { left: ${lx(c.x)}; top: ${ty(c.y)};${c.s ? ` scale: ${c.s};` : ''}${c.ease ? ' animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);' : ''} }`).join(' ');
 const css = `@media (prefers-reduced-motion: no-preference) {
   .deck .slide.on .${id} :is(.fd-l, .fd-cur) { animation: ${T}s linear infinite both; }
   ${layers}
+  ${typing}
   @keyframes ${id}-cur { 0% { opacity: 0; } ${p(0.4)}, ${p(end)} { opacity: 1; } 100% { opacity: 0; } }
   @keyframes ${id}-move { ${cursorFrames} 100% { left: ${lx(pos[0])}; top: ${ty(pos[1])}; } }
   .deck .slide.on .${id} .fd-cur { animation-name: ${id}-cur, ${id}-move; }
@@ -140,6 +177,10 @@ const set = (n: string) => `${DIR}/${n}-1375.webp 1375w, ${DIR}/${n}-2750.webp 2
         {f.open?.dim && <i class={`fd-l dim d${k + 1}`} aria-hidden="true"></i>}
         <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} style={f.open && clip(f.open)} src={`${DIR}/${f.img}-1375.webp`} srcset={set(f.img)} sizes="(min-width: 900px) 60vw, 100vw"
           width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+        {(f.type ?? []).map((ty, j) => (
+          <i class={`fd-l tp t${k + 1}-${j}${ty.caret === false ? '' : ' caret'}`} aria-hidden="true"
+            style={`left:${px(ty.x0, W)};top:${px(ty.y0, H)};width:${px(ty.right - ty.x0, W)};height:${px(ty.y1 - ty.y0, H)}`}></i>
+        ))}
         {f.close?.dim && <i class={`fd-l dim u${k + 1}`} aria-hidden="true"></i>}
         {f.close && (
           <img class={`fd-l s${k + 1}`} style={clip(f.close)} src={`${DIR}/${frames[k].img}-1375.webp`} srcset={set(frames[k].img)} sizes="(min-width: 900px) 60vw, 100vw"
@@ -161,6 +202,8 @@ const set = (n: string) => `${DIR}/${n}-1375.webp 1375w, ${DIR}/${n}-2750.webp 2
   .fd.fd img.fd-l.last { opacity: 1; }
   /* DIM: the page behind a modal drawer, as in the design files. */
   .fd .dim { position: absolute; inset: 0; background: rgb(56 55 55 / 0.25); opacity: 0; }
+  /* Typing covers (white, as the fields); the caret is their left edge (CARET). */
+  .fd .tp { position: absolute; background: #fff; opacity: 0; }
   .fd.fd img.fd-cur { position: absolute; display: block; width: 1.8%; height: auto; max-height: none; border-radius: 0; margin: 0; opacity: 0; }
   .deck .media .fd { width: min(100%, calc((100cqh - 40px) * 1.72)); margin-inline: auto; }
 </style>
