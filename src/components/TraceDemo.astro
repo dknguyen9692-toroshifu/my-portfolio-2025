@@ -1,0 +1,78 @@
+---
+// "In the product", Follow the evidence (a tour shot with `demo: trace`): from an error in the
+// logs to the failing span, as if someone were using it, on a loop. Layers were rendered from
+// the design files into public/work/salesforce/. One 11 s cycle, pure CSS, run while the slide
+// is shown:
+//   0.4–2.2 s  on apiTraffic's Logs tab, the cursor goes to the ERROR line
+//   3.3–3.9 s  it clicks the Traces tab: the traces list, failing requests first
+//   5.1–6.0 s  it clicks Preview on /api/make-payment: the trace preview slides in
+//   7.1 s      it rests on the failing span in the waterfall; reset at 9.6–10.2 s
+// Without JavaScript or with reduced motion it shows the last frame (the trace preview). The
+// preview is one screen shown twice: the dimmed page on the left, the panel sliding in.
+interface Props { alt: string }
+const { alt } = Astro.props;
+const DIR = '/work/salesforce';
+const W = 1440, H = 900;
+const set = (name: string) => `${DIR}/${name}-1440.webp 1440w, ${DIR}/${name}-2880.webp 2880w`;
+const sizes = '(min-width: 900px) 60vw, 100vw';
+---
+<div class="td">
+  <div class="win">
+    <img class="td-base" src={`${DIR}/api-logs-1440.webp`} srcset={set('api-logs')} sizes={sizes}
+      width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
+    <img class="td-l list" src={`${DIR}/api-traces-1440.webp`} srcset={set('api-traces')} sizes={sizes}
+      width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+    <img class="td-l dim" src={`${DIR}/trace-preview-1440.webp`} srcset={set('trace-preview')} sizes={sizes}
+      width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+    <img class="td-l panel" src={`${DIR}/trace-preview-1440.webp`} srcset={set('trace-preview')} sizes={sizes}
+      width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+    <img class="td-l cur" src={`${DIR}/query-cursor.webp`} alt="" width="52" height="52" loading="lazy" data-lazy aria-hidden="true" />
+  </div>
+</div>
+<style is:global>
+  /* .td.td: beat the deck's generic `.deck .media img` sizing for the layers. */
+  .td .win { position: relative; aspect-ratio: 1440 / 900; border-radius: 10px; overflow: hidden; background: #fff;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .td.td img { display: block; margin: 0; max-height: none; border-radius: 0; }
+  .td.td img.td-base { width: 100%; height: 100%; }
+  .td.td img.td-l { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* The panel starts at x = 820 of 1440 (56.94%). */
+  .td.td img.dim { clip-path: inset(0 43.06% 0 0); }
+  .td.td img.panel { clip-path: inset(0 0 0 56.94%); filter: drop-shadow(-8px 0 18px rgb(0 0 0 / 0.12)); }
+  .td.td img.cur { inset: auto; width: 1.8%; height: auto; left: 69.44%; top: 88.56%; opacity: 0; }
+  .deck .media .td { width: min(100%, calc((100cqh - 40px) * 1.6)); margin-inline: auto; }
+
+  /* The loop: every layer on the same 11 s clock (percentages are of 11 s). */
+  @media (prefers-reduced-motion: no-preference) {
+    .deck .slide.on .td :is(.list, .dim, .panel, .cur) { animation: 11s linear infinite both; }
+    .deck .slide.on .td .list { animation-name: td-list; }
+    .deck .slide.on .td .dim { animation-name: td-dim; }
+    .deck .slide.on .td .panel { animation-name: td-panel; }
+    .deck .slide.on .td .cur { animation-name: td-cur; }
+  }
+  /* Traces tab clicked at 3.5 s: the traces list. */
+  @keyframes td-list { 0%, 32.73% { opacity: 0; } 35.45%, 87.27% { opacity: 1; } 92.73%, 100% { opacity: 0; } }
+  /* Preview clicked at 5.3 s: the page dims and the trace preview slides in from the right. */
+  @keyframes td-dim { 0%, 49.09% { opacity: 0; } 53.64%, 87.27% { opacity: 1; } 92.73%, 100% { opacity: 0; } }
+  @keyframes td-panel {
+    0%, 49.09% { opacity: 1; translate: 43.06% 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+    54.55%, 87.27% { opacity: 1; translate: 0 0; }
+    92.73%, 100% { opacity: 0; translate: 0 0; }
+  }
+  /* The cursor (its box's top-left): the ERROR log line, the Traces tab, Preview on
+     /api/make-payment, then the failing span in the waterfall. */
+  @keyframes td-cur {
+    0% { opacity: 0; left: 59.72%; top: 76.33%; scale: 1; }
+    3.64% { opacity: 1; left: 59.72%; top: 76.33%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    14.55%, 20% { left: 18.19%; top: 83.22%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    30% { left: 45.42%; top: 31.00%; scale: 1; }
+    30.91% { scale: 0.8; } 32.73% { scale: 1; }
+    35.45% { left: 45.42%; top: 31.00%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    46.36% { left: 93.54%; top: 51.89%; scale: 1; }
+    47.27% { scale: 0.8; } 49.09% { scale: 1; }
+    55.45% { left: 93.54%; top: 51.89%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    64.55%, 87.27% { left: 69.44%; top: 88.56%; opacity: 1; }
+    92.73% { left: 82.64%; top: 97.44%; opacity: 0; }
+    100% { opacity: 0; left: 59.72%; top: 76.33%; }
+  }
+</style>

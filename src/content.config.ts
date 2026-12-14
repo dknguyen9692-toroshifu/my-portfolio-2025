@@ -107,8 +107,9 @@ const work = defineCollection({
           // demo: a looping product demo instead of the screenshot: query (OverviewDemo.astro,
           // building a filter query), drill (DrillDemo.astro, from the network to one API's
           // callers), preview (PreviewDemo.astro, a chart opened in Metric preview) or spike
-          // (SpikeDemo.astro, hovering a latency spike). A shot has a callout or a demo.
-          demo: z.enum(['query', 'drill', 'preview', 'spike']).optional(),
+          // (SpikeDemo.astro, hovering a latency spike) or trace (TraceDemo.astro, from the logs to a
+          // failing span). A shot has a callout or a demo.
+          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace']).optional(),
         }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
       }))
       .optional(),

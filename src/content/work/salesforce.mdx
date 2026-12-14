@@ -115,18 +115,12 @@ tour:
     title: Keep the evidence together
     text: "Traces are ranked by what's failing, and a preview opens the span waterfall in place, so the failing span is one click from the list."
     shots:
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-1_rj7twz.png
-        width: 2160
-        height: 1350
-        alt: "The API's traces list: /api/make-payment and /api/process-payment fail with 502 Bad Gateway and the slowest response times, above successful traces."
+      - src: /work/salesforce/trace-preview-2880.webp
+        width: 2880
+        height: 1800
+        alt: "From an ERROR line on the apiTraffic API's Logs tab to its Traces tab, where /api/make-payment and /api/process-payment fail with 502 Bad Gateway and the slowest response times. Preview on /api/make-payment opens the trace preview beside the list: 502 Bad Gateway, 81 ms, and a waterfall of spans where the failing ones are marked in red."
         caption: Traces
-        callout: { x: 64.5, y: 52, r: 5.5, label: "Failing requests, slowest first", side: tr }
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_7-2_x7dy6h.png
-        width: 2160
-        height: 1350
-        alt: "Trace preview for /api/make-payment: 502 Bad Gateway, 81 ms, and a waterfall of spans where the failing ones are marked in red."
-        caption: Trace preview
-        callout: { x: 77.8, y: 88.6, r: 6, label: "The failing span", side: tl }
+        demo: trace
 ---
 
 ## At a glance
