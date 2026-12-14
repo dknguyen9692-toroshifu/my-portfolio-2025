@@ -21,7 +21,7 @@ const { flow, alt } = Astro.props;
 type Pt = [number, number];
 interface Drawer { x: number; dim?: boolean }
 interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; right: number; chars: number; caret?: boolean }
-interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer; type?: Typing[] }
+interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number }
 /** The last frame's `at` is where the cursor comes to rest. */
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
@@ -70,7 +70,9 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'create-environment-11-1', at: [606, 196] },
     { img: 'create-environment-11', at: [1304, 774] },
     { img: 'create-environment-13', at: [1312, 774] },
-    { img: 'global-environment-details-created', at: [900, 70], close: { x: 367, dim: true } },
+    // After Create the drawer leaves the list it opened over; then the new environment's page fades in.
+    { img: 'global-environments', close: { x: 367, dim: true }, wait: 0.5 },
+    { img: 'global-environment-details-created', at: [900, 70], fade: 0.35 },
   ],
 };
 
@@ -98,7 +100,7 @@ const press = () => {
 const glide = (to: Pt) => { cur.push({ t, x: pos[0], y: pos[1], ease: true }); t += MOVE; pos = to; cur.push({ t, x: pos[0], y: pos[1] }); };
 frames.forEach((f, i) => {
   starts.push(i === 0 ? 0 : t);
-  t += LOOK;
+  t += LOOK + (f.wait ?? 0);
   (f.type ?? []).forEach((ty, j) => {
     if (ty.at) { glide(ty.at); t += AIM; press(); }
     const dur = ty.caret === false ? 0.05 : Math.min(MAX_TYPE, Math.max(0.2, ty.chars * CHAR));
@@ -116,7 +118,9 @@ const ty = (y: number) => `${(((y - HOT[1]) / H) * 100).toFixed(2)}%`;
 const end = T - FADE;
 const last = frames.length - 1;
 /** Seconds: a drawer sliding in, sliding out; the dim fading in. */
-const SLIDE_IN = 0.45, SLIDE_OUT = 0.4, DIM_IN = 0.3;
+const SLIDE_IN = 0.45, SLIDE_OUT = 0.45, DIM_IN = 0.3;
+/** The drawer's close: the mask fades on the same curve, so it clears as the drawer leaves. */
+const CLOSE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
 /** How far a drawer starting at x travels to leave the screen (% of the image's width). */
 const off = (d: Drawer) => `translateX(${(((W - d.x) / W) * 100).toFixed(2)}%)`;
 const clip = (d: Drawer) => `clip-path: inset(0 0 0 ${((d.x / W) * 100).toFixed(2)}%)`;
@@ -134,13 +138,13 @@ const layers = frames.slice(1).flatMap((f, k) => {
       ${p(s + SLIDE_IN)} { transform: none; } ${out}`));
     if (f.open.dim) css.push(rule(`${i}d`, `d${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + DIM_IN)} { opacity: 1; } ${out}`));
   } else {
-    css.push(rule(`${i}`, `l${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.12)} { opacity: 1; } ${out}`));
+    css.push(rule(`${i}`, `l${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + (f.fade ?? 0.12))} { opacity: 1; } ${out}`));
   }
   if (f.close) {
     css.push(rule(`${i}s`, `s${i}`, `0%, ${p(s)} { opacity: 0; transform: none; }
-      ${p(s + 0.01)} { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
+      ${p(s + 0.01)} { opacity: 1; transform: none; animation-timing-function: ${CLOSE_EASE}; }
       ${p(s + SLIDE_OUT)} { opacity: 1; transform: ${off(f.close)}; } ${p(s + SLIDE_OUT + 0.01)}, 100% { opacity: 0; transform: ${off(f.close)}; }`));
-    if (f.close.dim) css.push(rule(`${i}u`, `u${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.01)} { opacity: 1; } ${p(s + SLIDE_OUT)}, 100% { opacity: 0; }`));
+    if (f.close.dim) css.push(rule(`${i}u`, `u${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.01)} { opacity: 1; animation-timing-function: ${CLOSE_EASE}; } ${p(s + SLIDE_OUT)}, 100% { opacity: 0; }`));
   }
   return css;
 }).join('\n');
