@@ -70,9 +70,10 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'create-environment-11-1', at: [606, 196] },
     { img: 'create-environment-11', at: [1304, 774] },
     { img: 'create-environment-13', at: [1312, 774] },
-    // After Create the drawer leaves the list it opened over; then the new environment's page fades in.
-    { img: 'global-environments', close: { x: 367, dim: true }, wait: 0.5 },
-    { img: 'global-environment-details-created', at: [900, 70], fade: 0.35 },
+    // After Create the drawer leaves, and the list has the new environment on top. This screen
+    // isn't in the design files: it's the list with its rows moved down one and a new first row
+    // (composed from the list and the success toast of the details screen).
+    { img: 'global-environments-created', close: { x: 367, dim: true }, at: [330, 479] },
   ],
 };
 
