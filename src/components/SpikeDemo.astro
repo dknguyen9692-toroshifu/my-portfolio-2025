@@ -1,0 +1,57 @@
+---
+// "In the product", Read at a glance (a tour shot with `demo: spike`): spotting a latency
+// spike on an API's Overview, as if someone were using it, on a loop. Same layers as
+// DrillDemo's Overview (public/work/salesforce/). One 9 s cycle, pure CSS, run while the slide
+// is shown:
+//   0.4–1.6 s  the cursor comes into the latency chart
+//   1.6–3.0 s  it follows the line to the spike
+//   3.1–7.0 s  it rests on the spike: "Latency anomaly detected" shows
+//   7.1–8.0 s  it moves off; reset at 9 s
+// Without JavaScript or with reduced motion it shows the anomaly. Layer boxes are in the
+// screen's own 1440×900 coordinates.
+interface Props { alt: string }
+const { alt } = Astro.props;
+const DIR = '/work/salesforce';
+const W = 1440, H = 900;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+---
+<div class="sd">
+  <div class="win">
+    <img class="sd-base" src={`${DIR}/api-overview-1440.webp`} srcset={`${DIR}/api-overview-1440.webp 1440w, ${DIR}/api-overview-2880.webp 2880w`}
+      sizes="(min-width: 900px) 60vw, 100vw" width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
+    <img class="sd-l anom" style={`left:${pct(604, W)};top:${pct(384, H)};width:${pct(280, W)};`} src={`${DIR}/api-overview-anomaly.webp`}
+      alt="" width="560" height="104" loading="lazy" data-lazy aria-hidden="true" />
+    <img class="sd-l cur" src={`${DIR}/query-cursor.webp`} alt="" width="52" height="52" loading="lazy" data-lazy aria-hidden="true" />
+  </div>
+</div>
+<style is:global>
+  /* .sd.sd: beat the deck's generic `.deck .media img` sizing for the layers. */
+  .sd .win { position: relative; aspect-ratio: 1440 / 900; border-radius: 10px; overflow: hidden; background: #fff;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .sd.sd img.sd-base { display: block; width: 100%; height: 100%; max-height: none; border-radius: 0; }
+  .sd.sd img.sd-l { position: absolute; display: block; margin: 0; height: auto; max-height: none; border-radius: 0; }
+  .sd.sd img.cur { width: 1.8%; left: 42.43%; top: 44.22%; opacity: 0; }
+  .deck .media .sd { width: min(100%, calc((100cqh - 40px) * 1.6)); margin-inline: auto; }
+
+  /* The loop: every layer on the same 9 s clock (percentages are of 9 s). */
+  @media (prefers-reduced-motion: no-preference) {
+    .deck .slide.on .sd :is(.anom, .cur) { animation: 9s linear infinite both; }
+    .deck .slide.on .sd .anom { animation-name: sd-anom; }
+    .deck .slide.on .sd .cur { animation-name: sd-cur; }
+  }
+  /* The anomaly tooltip (with its own drawn cursor) from 3.1 s to 7.0 s. */
+  @keyframes sd-anom { 0%, 33.33% { opacity: 0; } 34.44%, 77.78% { opacity: 1; } 78.89%, 100% { opacity: 0; } }
+  /* The cursor (its box's top-left): into the chart, along the line, onto the spike. */
+  @keyframes sd-cur {
+    0% { opacity: 0; left: 72%; top: 88%; }
+    4.44% { opacity: 1; left: 72%; top: 88%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    17.78% { left: 22%; top: 62%; animation-timing-function: ease-in-out; }
+    23.33% { left: 30%; top: 58.5%; }
+    27.78% { left: 37%; top: 57%; animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+    33.33% { left: 42.43%; top: 44.22%; opacity: 1; }
+    34.44%, 77.78% { left: 42.43%; top: 44.22%; opacity: 0; }
+    78.89% { left: 42.43%; top: 44.22%; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    88.89% { left: 60%; top: 80%; opacity: 0; }
+    100% { left: 72%; top: 88%; opacity: 0; }
+  }
+</style>
