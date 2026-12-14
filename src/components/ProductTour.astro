@@ -8,10 +8,11 @@
 import Shot, { type ShotData } from './Shot.astro';
 import OverviewDemo from './OverviewDemo.astro';
 import DrillDemo from './DrillDemo.astro';
+import PreviewDemo from './PreviewDemo.astro';
 import { cld } from '../lib/cloudinary';
 
-/** A shot with `demo` shows a looping product demo (OverviewDemo or DrillDemo) instead of the screenshot. */
-type TourShot = Omit<ShotData, 'callout'> & { callout?: ShotData['callout']; demo?: 'query' | 'drill' };
+/** A shot with `demo` shows a looping product demo (OverviewDemo, DrillDemo or PreviewDemo) instead of the screenshot. */
+type TourShot = Omit<ShotData, 'callout'> & { callout?: ShotData['callout']; demo?: 'query' | 'drill' | 'preview' };
 interface Group { kicker: string; title: string; text: string; shots: TourShot[] }
 interface Props { groups: Group[] }
 const { groups } = Astro.props;
@@ -26,7 +27,7 @@ const FULL = 2880;
       <p class="text">{g.text}</p>
       {g.shots.map((s) => (
         <figure class="tshot wide" data-tshot>
-          {s.demo === 'query' ? <OverviewDemo alt={s.alt} /> : s.demo === 'drill' ? <DrillDemo alt={s.alt} /> : s.callout && (
+          {s.demo === 'query' ? <OverviewDemo alt={s.alt} /> : s.demo === 'drill' ? <DrillDemo alt={s.alt} /> : s.demo === 'preview' ? <PreviewDemo alt={s.alt} /> : s.callout && (
             <a href={cld(s.src, { width: Math.min(s.width, FULL) })} data-zoom data-caption={s.caption} aria-label={`Enlarge image: ${s.alt}`}>
               <Shot shot={{ ...s, callout: s.callout }} sizes="(min-width: 900px) min(1100px, 100vw - 144px), 100vw" />
             </a>

@@ -1,0 +1,86 @@
+---
+// "In the product", Ask precisely (a tour shot with `demo: preview`): opening a chart in
+// Metric preview, as if someone were using it, on a loop. Layers were rendered from the design
+// files into public/work/salesforce/. One 12 s cycle, pure CSS, run while the slide is shown:
+//   0.4–1.8 s  on an API's Performance tab, the cursor clicks ⋮ on "Requests latency by
+//              percentiles"; the menu opens
+//   2.6–3.6 s  it moves to "Metric preview" (the row highlights) and clicks
+//   3.8 s      the Metric preview dialog opens: the chart as filter chips, ready to download,
+//              explore or pin; 5.0–6.0 s the cursor comes to rest on "Pin to custom dashboard"
+//   hold, then reset at 10 s
+// Without JavaScript or with reduced motion it shows the last frame (the dialog). The deck
+// leaves these images lazy (data-lazy), so they load when the slide is first shown.
+// Layer boxes are in the screen's own 1440×900 coordinates.
+interface Props { alt: string }
+const { alt } = Astro.props;
+const DIR = '/work/salesforce';
+const W = 1440, H = 900;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const box = (x: number, y: number, w: number) => `left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};`;
+const set = (name: string) => `${DIR}/${name}-1440.webp 1440w, ${DIR}/${name}-2880.webp 2880w`;
+---
+<div class="pd">
+  <div class="win">
+    <img class="pd-base" src={`${DIR}/api-performance-1440.webp`} srcset={set('api-performance')} sizes="(min-width: 900px) 60vw, 100vw"
+      width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
+    <img class="pd-l keb" style={box(559.5, 591.5, 46)} src={`${DIR}/perf-kebab.webp`} alt="" width="92" height="92" loading="lazy" data-lazy aria-hidden="true" />
+    <div class="pd-l menu" style={box(391.5, 627.5, 222)} aria-hidden="true">
+      <img src={`${DIR}/perf-menu.webp`} alt="" width="444" height="472" loading="lazy" data-lazy />
+      <i class="row" style="left:4.95%;top:7.6%;width:89.6%;height:16.9%"></i>
+    </div>
+    <img class="pd-l dlg" src={`${DIR}/metric-preview-1440.webp`} srcset={set('metric-preview')} sizes="(min-width: 900px) 60vw, 100vw"
+      width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+    <img class="pd-l cur" src={`${DIR}/query-cursor.webp`} alt="" width="52" height="52" loading="lazy" data-lazy aria-hidden="true" />
+  </div>
+</div>
+<style is:global>
+  /* .pd.pd: beat the deck's generic `.deck .media img` sizing for the layers. */
+  .pd .win { position: relative; aspect-ratio: 1440 / 900; border-radius: 10px; overflow: hidden; background: #fff;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .pd.pd img.pd-base { display: block; width: 100%; height: 100%; max-height: none; border-radius: 0; }
+  .pd .pd-l { position: absolute; display: block; margin: 0; }
+  .pd.pd .pd-l img, .pd.pd img.pd-l { display: block; width: 100%; height: auto; max-height: none; border-radius: 0; }
+  .pd.pd img.dlg { inset: 0; height: 100%; }
+  .pd.pd img.cur { width: 1.8%; left: 82.57%; top: 80%; opacity: 0; }
+  .pd .keb, .pd .menu, .pd .row { opacity: 0; }
+  .pd .menu { filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.16)); transform-origin: 90% 0; }
+  .pd .row { position: absolute; background: #eef4ff; mix-blend-mode: multiply; }
+  .deck .media .pd { width: min(100%, calc((100cqh - 40px) * 1.6)); margin-inline: auto; }
+
+  /* The loop: every layer on the same 12 s clock (percentages are of 12 s). */
+  @media (prefers-reduced-motion: no-preference) {
+    .deck .slide.on .pd :is(.keb, .menu, .row, .dlg, .cur) { animation: 12s linear infinite both; }
+    .deck .slide.on .pd .keb { animation-name: pd-keb; }
+    .deck .slide.on .pd .menu { animation-name: pd-menu; }
+    .deck .slide.on .pd .row { animation-name: pd-row; }
+    .deck .slide.on .pd .dlg { animation-name: pd-dlg; }
+    .deck .slide.on .pd .cur { animation-name: pd-cur; }
+  }
+  /* ⋮ pressed and the menu at 1.9 s; "Metric preview" highlighted at 3.2 s; both go at 3.8 s. */
+  @keyframes pd-keb { 0%, 15% { opacity: 0; } 15.83%, 31.67% { opacity: 1; } 32.5%, 100% { opacity: 0; } }
+  @keyframes pd-menu {
+    0%, 15.83% { opacity: 0; transform: translateY(-6px) scale(0.96); }
+    17.5%, 31.67% { opacity: 1; transform: none; }
+    33.33%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes pd-row { 0%, 26.25% { opacity: 0; } 27.08%, 31.67% { opacity: 1; } 33.33%, 100% { opacity: 0; } }
+  /* The dialog opens at 3.8 s and stays until the reset at 10 s. */
+  @keyframes pd-dlg {
+    0%, 31.67% { opacity: 0; transform: scale(0.98); }
+    35%, 83.33% { opacity: 1; transform: none; }
+    88.33%, 100% { opacity: 0; transform: none; }
+  }
+  /* The cursor (its box's top-left): ⋮, "Metric preview", then "Pin to custom dashboard". */
+  @keyframes pd-cur {
+    0% { opacity: 0; left: 62.5%; top: 86.7%; scale: 1; }
+    3.33% { opacity: 1; left: 62.5%; top: 86.7%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    13.33% { left: 39.65%; top: 67.67%; scale: 1; }
+    15% { scale: 0.8; } 16.67% { scale: 1; }
+    21.67% { left: 39.65%; top: 67.67%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    26.67% { left: 36.04%; top: 73.33%; scale: 1; }
+    30% { scale: 0.8; } 31.67% { scale: 1; }
+    41.67% { left: 36.04%; top: 73.33%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    50%, 83.33% { left: 82.57%; top: 80%; opacity: 1; }
+    88.33%, 100% { left: 82.57%; top: 80%; opacity: 0; }
+  }
+</style>
