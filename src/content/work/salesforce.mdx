@@ -21,6 +21,37 @@ glance:
     - { to: 34, pre: "~", suf: "%", label: faster issue resolution }
     - { from: 2, to: 4.5, dec: 1, pre: "2 → ", label: CSAT }
     - { to: 24, pre: "~", suf: "%", label: more monthly active users }
+# "What happened": number + before/after bars per result (<Results items={frontmatter.results} />).
+# Bars are drawn to scale against max (default: the largest value).
+results:
+  - to: 34
+    pre: "~"
+    suf: "%"
+    label: faster issue resolution
+    detail: "Average time from detection to resolution, before vs. after launch"
+    compare: [[Before, 100], [After, 66]]
+  - to: 24
+    pre: "~"
+    suf: "%"
+    label: more monthly active users
+    detail: "Monthly active users, before vs. after launch"
+    compare: [[Before, 100], [After, 124]]
+  - from: 2
+    to: 4.5
+    dec: 1
+    pre: "2 → "
+    label: CSAT
+    detail: "In-product surveys, out of 5"
+    compare: [[Before, 2], [After, 4.5]]
+    max: 5
+# "What I learned": each lesson with its line drawing (<Lessons items={frontmatter.lessons} />).
+lessons:
+  - icon: sequence
+    title: "Complexity isn’t removed, it’s sequenced."
+    text: "Show the whole first, then let people drill into what matters. I’ve used that pattern ever since, from Domino’s environments to TikTok’s AI answers."
+  - icon: prototype
+    title: Prototypes move organizations.
+    text: "A North Star made the future concrete in a way no document could, and that’s where I learned a designer’s influence often comes from."
 # "Taming the complexity": the scroll-driven network (BUILD_BRIEF.md §10e,
 # reference/salesforce-network-prototype.html). Concept only: no screenshots.
 story:
@@ -124,7 +155,11 @@ Anypoint Monitoring 1.0 made that hard. It only showed data one service at a tim
 
 After interviews with DevOps engineers, I led workshops with PM and engineering to rethink the product from scratch. They produced scenario storyboards, a journey map of how DevOps works with SREs and architects, and a North Star prototype.
 
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764405902/journey_n7vctk.png" alt={"MuleSoft monitoring and observability journey map: the North Star journey across Detect, Identify and Resolve, with the end users, current challenges, today's supporting features and opportunities at each stage"} caption={"Journey map: detect, identify, resolve, with who is involved and what gets in the way at each stage"} width={2880} height={1917} />
+
 The prototype did the convincing. I walked leadership through one real incident twice, once as it worked then and once in the North Star, and the cost of the gap became obvious. The main pushback was engineering effort, since network-wide tracing was a big lift. We agreed on one goal, *help DevOps engineers resolve issues faster*, and sequenced the work around it.
+
+<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764404699/storyboard_u99fs5.png" alt={"Scenario storyboard: a DevOps engineer gets a customer's alert about slow APIs, analyzes network-level metrics, pinpoints two critical APIs, investigates their details, and traces the root cause to a capacity issue in logs and traces"} caption={"Scenario storyboard: one incident, from the customer's alert to the fix"} width={2063} height={1854} />
 
 ## Taming the complexity
 
@@ -142,15 +177,14 @@ The same four moves, in Anypoint Monitoring 2.0.
 
 Anypoint Monitoring went from a single-service tool to a network-first observability product.
 
-- **~34%** reduction in average time to resolve an issue, from detection to resolution, before vs. after launch
-- **~24%** increase in monthly active users
-- **CSAT from 2 to 4.5** in in-product surveys
-- The redesign helped secure important contract renewals
+<Results items={frontmatter.results} />
+
+The redesign also helped secure important contract renewals.
 
 > "With the search query it's so much easier for me to drill down into my network and identify critical signals that can help me with my troubleshooting."
+>
+> <cite>A DevOps engineer using Anypoint Monitoring</cite>
 
 ## What I learned
 
-**Complexity isn't removed, it's sequenced.** Show the whole first, then let people drill into what matters. I've used that pattern ever since, from Domino's environments to TikTok's AI answers.
-
-**Prototypes move organizations.** A North Star made the future concrete in a way no document could, and that's where I learned a designer's influence often comes from.
+<Lessons items={frontmatter.lessons} />

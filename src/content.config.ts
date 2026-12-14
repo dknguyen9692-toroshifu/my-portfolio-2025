@@ -75,6 +75,15 @@ const work = defineCollection({
     // Signature scroll story (<NetworkStory steps={frontmatter.story} />, BUILD_BRIEF.md §10e):
     // the prototype's five steps, text only (the diagram is drawn by the island).
     story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
+    // "What happened" results: a number (counts up in the deck) and before/after bars (<Results />).
+    results: z.array(z.object({
+      to: z.number(), from: z.number().optional(), dec: z.number().int().optional(), pre: z.string().optional(), suf: z.string().optional(),
+      label: z.string(), detail: z.string().optional(),
+      compare: z.array(z.tuple([z.string(), z.number().nonnegative()])).min(1),
+      max: z.number().positive().optional(),
+    })).optional(),
+    // "What I learned" lessons, each with one of Lessons.astro's line drawings.
+    lessons: z.array(z.object({ icon: z.enum(['sequence', 'prototype']), title: z.string(), text: z.string() })).optional(),
     // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
     // each with one to three product screenshots carrying one callout each.
     tour: z

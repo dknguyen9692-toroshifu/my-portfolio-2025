@@ -1,0 +1,47 @@
+---
+// "What happened" results: a big number per result and a before/after bar pair showing the
+// change (frontmatter `results`). In the slide deck the numbers count up and the bars grow
+// when the slide is shown (deck.ts mounts src/scripts/glance.ts on its copy, which adds
+// .draw). The final numbers and bars are in the HTML, so without JavaScript or with reduced
+// motion they simply show. Bars are drawn to scale against `max` (default: the largest value).
+interface Result {
+  to: number; from?: number; dec?: number; pre?: string; suf?: string;
+  label: string; detail?: string; compare: [string, number][]; max?: number;
+}
+interface Props { items: Result[] }
+const { items } = Astro.props;
+const show = (r: Result) => `${r.pre ?? ''}${r.to.toFixed(r.dec ?? 0)}${r.suf ?? ''}`;
+---
+<div class="results" data-results>
+  {items.map((r) => {
+    const max = r.max ?? Math.max(...r.compare.map(([, v]) => v));
+    return (
+      <div class="r">
+        <b data-to={r.to} data-from={r.from} data-dec={r.dec} data-pre={r.pre} data-suf={r.suf}>{show(r)}</b>
+        <p class="lbl">{r.label}</p>
+        {r.detail && <p class="det">{r.detail}</p>}
+        <div class="bars">
+          {r.compare.map(([k, v], i) => (
+            <div class="row">
+              <span>{k}</span>
+              <div class="track"><i class={i === r.compare.length - 1 ? 'now' : ''} style={`--w: ${((v / max) * 100).toFixed(1)}%; --k: ${i}`}></i></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  })}
+</div>
+<style>
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 40px; margin: 24px 0; }
+  b { display: block; font-size: clamp(36px, 4.4vw, 60px); font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lbl { margin: 8px 0 0; font-size: 17px; font-weight: 600; max-width: none; }
+  .det { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--mute); max-width: none; }
+  .bars { margin-top: 16px; display: grid; gap: 8px; }
+  .row { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13px; color: var(--mute); }
+  .track { height: 12px; }
+  i { display: block; height: 100%; width: var(--w); border-radius: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  i.now { background: var(--acc); }
+  .results:global(.draw) i { animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.35s); }
+  @keyframes grow { from { width: 0; } }
+</style>

@@ -11,6 +11,8 @@ import Glance from '../../components/Glance.astro';
 import ProductTour from '../../components/ProductTour.astro';
 import NetworkStory from '../../components/NetworkStory.astro';
 import Deck from '../../components/Deck.astro';
+import Results from '../../components/Results.astro';
+import Lessons from '../../components/Lessons.astro';
 
 export async function getStaticPaths() {
   await getStops(); // fails the build if doors and case studies don't line up
@@ -41,7 +43,7 @@ const d = entry.data;
         <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />
       </div>
     )}
-    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour }} />
+    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results, Lessons }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Deck title={d.title} />
@@ -54,5 +56,7 @@ const d = entry.data;
   .hero { margin-block: 32px 40px; }
   .case :global(h2) { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin: 48px 0 8px; }
   .case :global(blockquote) { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--ink); }
+  .case :global(blockquote cite) { font-style: normal; font-size: 14px; color: var(--mute); }
+  .case :global(blockquote cite)::before { content: '— '; }
   .end { margin-top: 64px; }
 </style>

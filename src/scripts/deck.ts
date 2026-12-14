@@ -2,7 +2,8 @@
 // article into slides, so copy stays in the MDX:
 //   title     meta, title, hook, hero image (and anything else before the first ##)
 //   per ## section, by what it holds:
-//     At a glance box  → one slide; it draws in and its numbers count up when shown
+//     At a glance box  → one slide; it draws in and its numbers count up when shown (so do
+//                        Results and Lessons wherever they sit)
 //     NetworkStory     → one slide per step; the diagram itself moves into the deck and
 //                        animates from step to step (network-story.ts, data-present)
 //     ProductTour      → one slide per screen, with its move's heading and text
@@ -101,9 +102,7 @@ export function openDeck(start: number): void {
     const glance = nodes.find((e) => e.matches('[data-glance]'));
     const tour = nodes.find((e) => e.matches('[data-tour]'));
     if (glance) {
-      const g = copy(glance);
-      add('glance', title, [g]);
-      mountGlance(g);
+      add('glance', title, [copy(glance)]);
     } else if (story && nodes.includes(story)) {
       story.querySelectorAll('[data-step]').forEach((_, k) => add('story', title, [h('div', 'hold')], k));
     } else if (tour) {
@@ -123,6 +122,9 @@ export function openDeck(start: number): void {
       flush();
     }
   }
+
+  // Boxes, results and drawings animate in when their slide is shown (counts up, draws in).
+  for (const el of host.querySelectorAll<HTMLElement>('[data-glance], [data-results], [data-lessons]')) mountGlance(el);
 
   let cur = -1;
   const go = (n: number) => {

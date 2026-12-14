@@ -94,6 +94,14 @@ const { title } = Astro.props;
     font-size: clamp(26px, 3.4vw, 50px); line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance;
   }
   .deck .s-quote blockquote p { max-width: none; margin: 0; }
+  .deck .s-quote cite { display: block; margin-top: 0.9em; font-style: normal; font-size: 0.42em; letter-spacing: 0; color: var(--mute); }
+  .deck .s-quote cite::before { content: '— '; }
+  /* Results bars and lesson drawings start empty until their slide is shown (unless reduced motion). */
+  @media (prefers-reduced-motion: no-preference) {
+    .deck [data-results]:not(.draw) i { width: 0; }
+    .deck [data-lessons]:not(.draw) svg * { stroke-dashoffset: 1; }
+    .deck [data-lessons]:not(.draw) svg :is(.thin, .fill) { opacity: 0; }
+  }
   .deck .s-story .body { display: block; }
   .deck .hold { height: 100%; }
 
