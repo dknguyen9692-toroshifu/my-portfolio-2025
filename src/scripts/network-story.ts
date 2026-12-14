@@ -160,20 +160,20 @@ export function mountNetworkStory(root: HTMLElement): void {
     const t4 = ease(clamp(P - 3));
     // the tangle forming on landing (present mode, first step): k runs 0 → 1
     const k = enterAt < 0 ? 1 : clamp((now - enterAt) / ENTER_MS);
-    const out = (v: number) => 1 - (1 - v) ** 3;
     /** A node's own entrance, staggered by its phase. */
-    const nodeIn = (n: Node) => out(clamp((k - (n.ph / 6.28) * 0.45) / 0.4));
+    const nodeIn = (n: Node) => ease(clamp((k - n.ph / 14) / 0.4));
     /** Connections draw in from one end once the nodes are mostly there. */
-    const edgeIn = out(clamp((k - 0.3) / 0.6));
+    const edgeIn = ease(clamp((k - 0.3) / 0.6));
     ctx.clearRect(0, 0, W, H);
     ctx.save();
-    // camera: drill into the Payments system on the last step
+    // camera: part of the way into the Payments system to read health, all the way to trace
     const pts = path.map(layout);
     const pcx = pts.reduce((a, q) => a + q[0], 0) / pts.length;
     const pcy = pts.reduce((a, q) => a + q[1], 0) / pts.length;
-    const s = 1 + 0.45 * t4;
-    const cx = lerp(W / 2, pcx, t4);
-    const cy = lerp(H / 2, pcy, t4);
+    const s = 1 + 0.2 * t3 + 0.25 * t4;
+    const zoom = 0.4 * t3 + 0.6 * t4;
+    const cx = lerp(W / 2, pcx, zoom);
+    const cy = lerp(H / 2, pcy, zoom);
     ctx.translate(W / 2, H * (0.48 - 0.04 * t4));
     ctx.scale(s, s);
     ctx.translate(-cx, -cy);
@@ -267,12 +267,14 @@ export function mountNetworkStory(root: HTMLElement): void {
       // health glyphs (step 3): healthy = thin ring, degraded = dashed ring, failing = orange ring that pulses
       if (t3 > 0) {
         ctx.globalAlpha = n.a * t3;
-        ctx.lineWidth = 1.4 / s;
+        ctx.lineWidth = 1.8 / s;
+        // the glyphs swell in, then settle
+        const sw = 1 + 0.6 * Math.sin(Math.PI * t3);
         if (fail) {
           const pr = reduce ? 0 : (t * 0.8) % 1;
           ctx.strokeStyle = C.acc;
           ctx.beginPath();
-          ctx.arc(n.x, n.y, 11 * g, 0, Math.PI * 2);
+          ctx.arc(n.x, n.y, 11 * g * sw, 0, Math.PI * 2);
           ctx.stroke();
           ctx.globalAlpha = n.a * t3 * (1 - pr);
           ctx.beginPath();
@@ -282,14 +284,14 @@ export function mountNetworkStory(root: HTMLElement): void {
           ctx.strokeStyle = C.ink;
           ctx.setLineDash([3, 3]);
           ctx.beginPath();
-          ctx.arc(n.x, n.y, 11 * g, 0, Math.PI * 2);
+          ctx.arc(n.x, n.y, 11 * g * sw, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
         } else {
           ctx.strokeStyle = C.ink;
-          ctx.globalAlpha = n.a * t3 * 0.35;
+          ctx.globalAlpha = n.a * t3 * 0.7;
           ctx.beginPath();
-          ctx.arc(n.x, n.y, 10 * g, 0, Math.PI * 2);
+          ctx.arc(n.x, n.y, 10 * g * sw, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
@@ -313,7 +315,7 @@ export function mountNetworkStory(root: HTMLElement): void {
       ctx.strokeStyle = C.acc;
       ctx.lineWidth = 1.6;
       for (let i = 0; i < 3; i++) {
-        const n = nodes[(slot * 7 + i * 11 + ((slot * 13) % 5)) % nodes.length];
+        const n = nodes[(slot * 7 + i * 11) % nodes.length];
         ctx.globalAlpha = (1 - f) * 0.85;
         ctx.beginPath();
         ctx.arc(n.x, n.y, (6 + f * 12) * g, 0, Math.PI * 2);
@@ -357,8 +359,7 @@ export function mountNetworkStory(root: HTMLElement): void {
     // landing on the first step in present mode: the tangle forms (skipped with reduced motion)
     if (e.isIntersecting && root.dataset.present === '0' && !reduce) {
       enterAt = performance.now();
-      tween = { from: 0, to: 0, t0: enterAt };
-      P = 0;
+      tween.to = -1; // progress() snaps to the step
     }
     cancelAnimationFrame(raf);
     raf = e.isIntersecting ? requestAnimationFrame(loop) : 0;
