@@ -4,10 +4,8 @@ import Base from '../../layouts/Base.astro';
 import Figure from '../../components/Figure.astro';
 import Stats from '../../components/Stats.astro';
 import ComingSoon from '../../components/ComingSoon.astro';
-import ReadingRail from '../../components/ReadingRail.astro';
 import { getStops, getWork } from '../../lib/content';
 import ZoomImage from '../../components/ZoomImage.astro';
-import Lightbox from '../../components/Lightbox.astro';
 import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import Glance from '../../components/Glance.astro';
 import ProductTour from '../../components/ProductTour.astro';
@@ -23,14 +21,17 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 // Share tags: own title and description; the site's share card (BUILD_BRIEF.md §10b).
+// A case study is shown as a slide deck (Deck.astro, brief §10f), built from the article
+// below. The article stays in the HTML for search, link previews and no-JS visitors; with
+// JavaScript it is hidden before first paint and the deck opens instead.
 ---
 <Base title={`${d.title} · Khiem Nguyen`} description={d.summary} type="article">
   <link slot="head" rel="preconnect" href="https://res.cloudinary.com" />
-  <ReadingRail />
+  <script is:inline slot="head">document.documentElement.classList.add('deck-on')</script>
   <main class="col case" data-case>
     <div class="case-top">
       <a class="btn" href="/">← Back to the line</a>
-      <div class="tools">{d.present && <button type="button" data-present-open aria-label="Present this case study as slides">▶ Present</button>}<ThemeSwitch /></div>
+      <ThemeSwitch />
     </div>
     <p class="meta" style="margin-top: 40px">{[d.role, d.focus, d.year].join(' · ')}</p>
     <h1>{d.title}</h1>
@@ -43,15 +44,13 @@ const d = entry.data;
     <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
-  <Lightbox />
-  {d.present && <Deck />}
+  <Deck title={d.title} />
 </Base>
 <style>
-  /* Clear the reading rail on narrow screens. */
-  .case { padding-left: max(56px, 20px); }
+  /* With JavaScript the deck replaces the article (which stays in the HTML as its source). */
+  :global(html.deck-on) .case { display: none; }
   .hook { font-size: 19px; }
   .case-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .tools { display: flex; align-items: center; gap: 8px; }
   .hero { margin-block: 32px 40px; }
   .case :global(h2) { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin: 48px 0 8px; }
   .case :global(blockquote) { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--ink); }

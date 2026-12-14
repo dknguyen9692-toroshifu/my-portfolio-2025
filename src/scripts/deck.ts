@@ -1,23 +1,29 @@
-// Present mode (Deck.astro): turns the rendered case study into slides, so copy stays in
-// the MDX. Loaded only when the deck opens; opened by a `deck:open` event (below).
-//   title     meta, title, hook and the hero image
+// Case studies are slide decks (Deck.astro, BUILD_BRIEF.md §10f). This turns the rendered
+// article into slides, so copy stays in the MDX:
+//   title     meta, title, hook, hero image (and anything else before the first ##)
 //   per ## section, by what it holds:
-//     At a glance box  → one slide (the box draws in each time it's shown)
+//     At a glance box  → one slide; it draws in and its numbers count up when shown
 //     NetworkStory     → one slide per step; the diagram itself moves into the deck and
 //                        animates from step to step (network-story.ts, data-present)
 //     ProductTour      → one slide per screen, with its move's heading and text
-//     a figure         → text beside the figure; further figures get slides of their own
-//     text             → one slide; each blockquote gets its own
-// Images are not links in the deck. The URL keeps ?present=N, so a slide can be shared.
-// Self-contained on purpose: importing the page's own modules would split them out of the
-// page's scripts and add Vite's preload helper to the loader, raising every visit's JS.
+//     figures          → each figure beside the text that comes before it (alone, full width,
+//                        when there is none)
+//     text             → one slide (text after the last figure gets its own)
+//     blockquote       → a slide of its own
+// Images are not links in the deck. ?slide=N links to a slide (the first has a clean URL).
+import { mountGlance } from './glance';
 
 /** A horizontal swipe at least this long (px) changes slide. */
 const SWIPE = 50;
-/** Callout labels stay at least this far inside their screenshot's edge (px), as on the page. */
+/** Callout labels stay at least this far inside their screenshot's edge (px). */
 const INSET = 6;
+/** On larger screens, text shrinks to fit its slide, down to this size (px). Phones scroll. */
+const MIN_TEXT = 14;
+const LARGE = '(min-width: 761px)';
 
-/** Nudge each callout label in a slide back inside its screenshot (as product-tour.ts). */
+interface Slide { el: HTMLElement; story?: number }
+
+/** Nudge each callout label in a slide back inside its screenshot. */
 function fitLabels(root: Element): void {
   for (const el of root.querySelectorAll<HTMLElement>('.label')) {
     el.style.marginLeft = '';
@@ -28,25 +34,30 @@ function fitLabels(root: Element): void {
   }
 }
 
-interface Slide { el: HTMLElement; story?: number }
-let api: { open: (n: number) => void } | null = null;
-
-function openDeck(n: number): void {
-  api ??= mount();
-  api?.open(n);
+/** Shrink a slide's text until the slide fits (larger screens only), then fit its callout labels. */
+function fit(el: HTMLElement): void {
+  const body = el.querySelector<HTMLElement>('.body')!;
+  body.style.fontSize = '';
+  if (matchMedia(LARGE).matches) {
+    let f = parseFloat(getComputedStyle(body).fontSize);
+    while (el.scrollHeight > el.clientHeight + 1 && f > MIN_TEXT) {
+      f = Math.max(MIN_TEXT, f * 0.94);
+      body.style.fontSize = `${f}px`;
+    }
+  }
+  fitLabels(el);
 }
-// Deck.astro loads this file as a standalone bundle (no exports survive), then asks for a
-// slide with a `deck:open` event whose detail is the slide index.
-addEventListener('deck:open', (e) => openDeck((e as CustomEvent<number>).detail));
 
-function mount(): { open: (n: number) => void } | null {
-  const dlg = document.querySelector<HTMLDialogElement>('[data-deck]');
+export function openDeck(start: number): void {
+  const deck = document.querySelector<HTMLElement>('[data-deck]');
   const main = document.querySelector<HTMLElement>('[data-case]');
-  if (!dlg || !main) return null;
-  const $ = <T extends Element>(sel: string) => dlg.querySelector<T>(sel)!;
+  if (!deck || !main) return;
+  const $ = <T extends Element>(sel: string) => deck.querySelector<T>(sel)!;
   const host = $<HTMLElement>('[data-deck-slides]');
   const count = $<HTMLElement>('[data-deck-count]');
   const prog = $<HTMLElement>('[data-deck-prog]');
+  const prev = $<HTMLButtonElement>('[data-deck-prev]');
+  const next = $<HTMLButtonElement>('[data-deck-next]');
   const story = main.querySelector<HTMLElement>('[data-story]');
   const slides: Slide[] = [];
 
@@ -63,41 +74,37 @@ function mount(): { open: (n: number) => void } | null {
     for (const img of c.querySelectorAll('img')) img.loading = 'eager';
     return c;
   };
-  const add = (kind: string, title: string | null, body: Node[], story?: number) => {
+  const add = (kind: string, title: string | null, body: Node[], step?: number) => {
     const el = h('section', `slide s-${kind}`);
     el.setAttribute('aria-roledescription', 'slide');
     if (title) el.append(h('h2', '', [document.createTextNode(title)]));
     el.append(h('div', 'body', body));
     host.append(el);
-    slides.push({ el, story });
+    slides.push({ el, story: step });
   };
   const text = (nodes: Element[]) => h('div', 'text', nodes.map(copy));
   const media = (fig: Element) => h('div', 'media', [copy(fig)]);
 
-  // Title slide
-  const top = ['.meta', 'h1', '.hook'].map((s) => main.querySelector(`:scope > ${s}`)).filter((e): e is Element => !!e);
-  const hero = main.querySelector(':scope > .hero');
-  add('title', null, [text(top), ...(hero ? [media(hero)] : [])]);
+  const kids = [...main.children].filter((e) => e.tagName !== 'SCRIPT' && !e.matches('.case-top, .end'));
+  let i = kids.findIndex((e) => e.tagName === 'H2');
+  if (i < 0) i = kids.length;
+
+  // Title slide: everything before the first section, the hero beside it.
+  const hero = kids.find((e) => e.matches('.hero'));
+  add('title', null, [text(kids.slice(0, i).filter((e) => e !== hero)), ...(hero ? [media(hero)] : [])]);
 
   // Sections
-  const kids = [...main.children].filter((e) => e.tagName !== 'SCRIPT' && !e.matches('.end'));
-  let i = kids.findIndex((e) => e.tagName === 'H2');
-  while (i >= 0 && i < kids.length) {
+  while (i < kids.length) {
     const title = kids[i].textContent ?? '';
     const nodes: Element[] = [];
     for (i++; i < kids.length && kids[i].tagName !== 'H2'; i++) nodes.push(kids[i]);
     const glance = nodes.find((e) => e.matches('[data-glance]'));
     const tour = nodes.find((e) => e.matches('[data-tour]'));
     if (glance) {
-      // Final numbers (the page may still be counting); the box draws in when shown.
       const g = copy(glance);
-      for (const b of g.querySelectorAll<HTMLElement>('b[data-to]')) {
-        const d = b.dataset;
-        b.textContent = `${d.pre ?? ''}${Number(d.to).toFixed(Number(d.dec ?? 0))}${d.suf ?? ''}`;
-      }
-      g.classList.add('draw');
       add('glance', title, [g]);
-    } else if (nodes.some((e) => e.matches('[data-story]')) && story) {
+      mountGlance(g);
+    } else if (story && nodes.includes(story)) {
       story.querySelectorAll('[data-step]').forEach((_, k) => add('story', title, [h('div', 'hold')], k));
     } else if (tour) {
       for (const g of tour.querySelectorAll('.group')) {
@@ -105,43 +112,42 @@ function mount(): { open: (n: number) => void } | null {
         for (const shot of g.querySelectorAll('[data-tshot]')) add('shot', title, [text(head), media(shot)]);
       }
     } else {
-      const figs = nodes.filter((e) => e.tagName === 'FIGURE');
-      const quotes = nodes.filter((e) => e.tagName === 'BLOCKQUOTE');
-      const prose = nodes.filter((e) => !figs.includes(e) && !quotes.includes(e));
-      if (figs.length) add('split', title, [text(prose), media(figs[0])]);
-      else if (prose.length) add('text', title, [text(prose)]);
-      for (const f of figs.slice(1)) add('split', title, [h('div'), media(f)]);
-      for (const q of quotes) add('quote', title, [copy(q)]);
+      // In order: each figure with the text before it; quotes alone; leftover text alone.
+      let buf: Element[] = [];
+      const flush = () => { if (buf.length) add('text', title, [text(buf)]); buf = []; };
+      for (const e of nodes) {
+        if (e.tagName === 'FIGURE') { add(buf.length ? 'split' : 'figure', title, buf.length ? [text(buf), media(e)] : [media(e)]); buf = []; }
+        else if (e.tagName === 'BLOCKQUOTE') { flush(); add('quote', title, [copy(e)]); }
+        else buf.push(e);
+      }
+      flush();
     }
   }
 
-  // The diagram lives in the page; while the deck is open it moves into the current story slide.
-  const home = document.createComment('story');
-  let cur = 0;
+  let cur = -1;
   const go = (n: number) => {
     const to = Math.max(0, Math.min(slides.length - 1, n));
     const s = slides[to];
     s.el.style.setProperty('--dir', to < cur ? '-1' : '1');
     slides.forEach((x, k) => x.el.classList.toggle('on', k === to));
     if (story && s.story !== undefined) {
-      if (!home.parentNode) story.before(home);
       s.el.querySelector('.hold')!.append(story);
       story.dataset.present = String(s.story);
     }
     cur = to;
     count.textContent = `${to + 1} / ${slides.length}`;
     prog.style.width = `${((to + 1) / slides.length) * 100}%`;
-    $<HTMLButtonElement>('[data-deck-prev]').disabled = to === 0;
-    $<HTMLButtonElement>('[data-deck-next]').disabled = to === slides.length - 1;
-    history.replaceState(history.state, '', `?present=${to + 1}${location.hash}`);
-    fitLabels(s.el);
+    prev.disabled = to === 0;
+    next.disabled = to === slides.length - 1;
+    history.replaceState(history.state, '', (to ? `?slide=${to + 1}` : location.pathname) + location.hash);
+    fit(s.el);
   };
-  new ResizeObserver(() => fitLabels(slides[cur].el)).observe(host);
+  new ResizeObserver(() => fit(slides[cur].el)).observe(host);
 
-  $('[data-deck-prev]').addEventListener('click', () => go(cur - 1));
-  $('[data-deck-next]').addEventListener('click', () => go(cur + 1));
-  $('[data-deck-close]').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('keydown', (e) => {
+  prev.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (['ArrowRight', 'PageDown', ' '].includes(k)) go(cur + 1);
     else if (['ArrowLeft', 'PageUp'].includes(k)) go(cur - 1);
@@ -158,20 +164,6 @@ function mount(): { open: (n: number) => void } | null {
     x0 = null;
     if (Math.abs(dx) >= SWIPE) go(cur + (dx < 0 ? 1 : -1));
   });
-  dlg.addEventListener('close', () => {
-    if (story && home.parentNode) {
-      home.replaceWith(story);
-      delete story.dataset.present;
-    }
-    history.replaceState(history.state, '', location.pathname + location.hash);
-    document.querySelector<HTMLElement>('[data-present-open]')?.focus();
-  });
 
-  return {
-    open: (n) => {
-      if (!dlg.open) dlg.showModal();
-      go(n);
-      dlg.focus();
-    },
-  };
+  go(start);
 }

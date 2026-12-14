@@ -1,8 +1,8 @@
 ---
 // "At a glance" box (reference/salesforce-network-prototype.html): label/value rows and
-// key numbers. The box draws itself in once as it enters view and the numbers count up
-// once (src/scripts/glance.ts). The final numbers are in the HTML, so without JavaScript
-// or with reduced motion they simply show.
+// key numbers. In the slide deck the box draws itself in and the numbers count up when its
+// slide is shown (deck.ts mounts src/scripts/glance.ts on its copy). The final numbers are
+// in the HTML, so without JavaScript or with reduced motion they simply show.
 interface Stat { to: number; from?: number; dec?: number; pre?: string; suf?: string; label: string }
 interface Props { rows: [string, string][]; stats: Stat[] }
 const { rows, stats } = Astro.props;
@@ -33,7 +33,3 @@ const show = (s: Stat) => `${s.pre ?? ''}${s.to.toFixed(s.dec ?? 0)}${s.suf ?? '
   span { font-size: 13px; color: var(--mute); }
   @media (max-width: 520px) { .nums { grid-template-columns: 1fr; } }
 </style>
-<script>
-  import { mountGlance } from '../scripts/glance.ts';
-  for (const el of document.querySelectorAll<HTMLElement>('[data-glance]')) mountGlance(el);
-</script>

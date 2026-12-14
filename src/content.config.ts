@@ -61,8 +61,6 @@ const work = defineCollection({
     // width/height: the image's real pixel size (prevents layout shift).
     hero: z.object({ src: z.url(), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() }).optional(),
     soon: z.boolean().optional(),
-    // Offer a Present button: the page as a slide deck (Deck.astro, src/scripts/deck.ts).
-    present: z.boolean().optional(),
     order: z.number().int(),
     // "At a glance" box (<Glance {...frontmatter.glance} />): label/value rows and count-up numbers.
     glance: z
