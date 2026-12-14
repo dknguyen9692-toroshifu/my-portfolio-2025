@@ -12,6 +12,7 @@ import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import Glance from '../../components/Glance.astro';
 import ProductTour from '../../components/ProductTour.astro';
 import NetworkStory from '../../components/NetworkStory.astro';
+import Deck from '../../components/Deck.astro';
 
 export async function getStaticPaths() {
   await getStops(); // fails the build if doors and case studies don't line up
@@ -27,7 +28,10 @@ const d = entry.data;
   <link slot="head" rel="preconnect" href="https://res.cloudinary.com" />
   <ReadingRail />
   <main class="col case" data-case>
-    <div class="case-top"><a class="btn" href="/">← Back to the line</a><ThemeSwitch /></div>
+    <div class="case-top">
+      <a class="btn" href="/">← Back to the line</a>
+      <div class="tools">{d.present && <button type="button" data-present-open aria-label="Present this case study as slides">▶ Present</button>}<ThemeSwitch /></div>
+    </div>
     <p class="meta" style="margin-top: 40px">{[d.role, d.focus, d.year].join(' · ')}</p>
     <h1>{d.title}</h1>
     <p class="hook">{d.summary}</p>
@@ -40,12 +44,14 @@ const d = entry.data;
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Lightbox />
+  {d.present && <Deck />}
 </Base>
 <style>
   /* Clear the reading rail on narrow screens. */
   .case { padding-left: max(56px, 20px); }
   .hook { font-size: 19px; }
   .case-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .tools { display: flex; align-items: center; gap: 8px; }
   .hero { margin-block: 32px 40px; }
   .case :global(h2) { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin: 48px 0 8px; }
   .case :global(blockquote) { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--ink); }

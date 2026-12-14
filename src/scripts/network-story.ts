@@ -6,11 +6,15 @@
 // first part of their step, so P runs 0 (the tangle) → 4 (the trace). Scrolling up reverses
 // everything. Reduced motion: no jitter or pulses; transitions still follow the scroll.
 // The product UI is not here: it has its own section ("In the product", ProductTour).
+// Present mode (deck.ts) moves the story into a slide and sets data-present to a step:
+// the diagram then animates to that step over STEP_MS instead of following the scroll.
 
 /** Where a step's local progress is measured: this fraction down the viewport. */
 const LINE = 0.6;
 /** Share of a move's step over which its transition plays. */
 const MOVE = 0.6;
+/** Present mode: time (ms) to animate from one step to the next. */
+const STEP_MS = 1100;
 /** Width (px) at which the diagram draws at full text size. */
 const FULL_W = 420;
 /** Diagram text and glyphs scale down on narrow screens, but not below this. */
@@ -92,7 +96,19 @@ export function mountNetworkStory(root: HTMLElement): void {
 
   // Scroll → prototype progress P (0 = tangle … 4 = trace) and the current step.
   let P = 0;
+  let tween = { from: 0, to: 0, t0: 0 };
   const progress = () => {
+    const at = root.dataset.present;
+    if (at !== undefined) {
+      const goal = Number(at);
+      const now = performance.now();
+      if (goal !== tween.to) tween = { from: P, to: goal, t0: now };
+      const k = reduce ? 1 : clamp((now - tween.t0) / STEP_MS);
+      P = tween.from + (tween.to - tween.from) * (1 - (1 - k) ** 3);
+      steps.forEach((s, i) => s.classList.toggle('on', i === goal));
+      return;
+    }
+    tween.to = -1;
     const line = innerHeight * LINE;
     let p = 0;
     let cur = 0;

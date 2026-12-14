@@ -66,6 +66,14 @@ const { steps } = Astro.props;
   .bar { height: 8px; border: 1.5px solid var(--ink); border-radius: 2px; }
   .span.bad .bar { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 18%, transparent); }
   .span.bad { color: var(--ink); }
+  /* Present mode (deck.ts): one step's card beside the diagram, filling the slide. */
+  .story[data-present] { width: auto; height: 100%; margin: 0; }
+  .story[data-present] .steps { padding: 0; display: flex; align-items: center; }
+  .story[data-present] .step { display: none; min-height: 0; padding: 0; }
+  .story[data-present] .step.on { display: flex; }
+  .story[data-present] .card { opacity: 1; font-size: clamp(17px, 1.45vw, 22px); }
+  .story[data-present] h3 { font-size: clamp(24px, 2.4vw, 36px); }
+  .story[data-present] .fig { position: relative; top: 0; height: 100%; }
   /* Phones: the figure pins to the top half; the text scrolls beneath it. */
   @media (max-width: 820px) {
     .story[data-live] { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -79,6 +87,9 @@ const { steps } = Astro.props;
     .pill { font-size: 12px; padding: 5px 11px; }
     .span { grid-template-columns: 104px minmax(0, 1fr); margin-top: 3px; }
     .spans { bottom: 2%; font-size: 11px; }
+    .story[data-present] { grid-template-rows: minmax(0, 1fr) auto; }
+    .story[data-present] .fig { box-shadow: none; clip-path: none; border: 0; height: 100%; }
+    .story[data-present] .steps { align-items: flex-start; padding-top: 12px; }
   }
 </style>
 <script>

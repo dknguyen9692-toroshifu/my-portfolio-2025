@@ -7,18 +7,19 @@ const SEEN = 0.45;
 /** Callout labels stay at least this far inside their screenshot's edge (px). */
 const INSET = 6;
 
+/** Nudge each callout label under `root` back inside its screenshot. */
+export function fitLabels(root: Element): void {
+  for (const el of root.querySelectorAll<HTMLElement>('[data-tshot] .label')) {
+    el.style.marginLeft = '';
+    const box = el.parentElement!.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const over = Math.max(0, r.right - (box.right - INSET)) - Math.max(0, box.left + INSET - r.left);
+    if (over) el.style.marginLeft = `${-over}px`;
+  }
+}
+
 export function mountProductTour(root: HTMLElement): void {
-  const labels = [...root.querySelectorAll<HTMLElement>('[data-tshot] .label')];
-  const fit = () => {
-    for (const el of labels) {
-      el.style.marginLeft = '';
-      const box = el.parentElement!.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      const over = Math.max(0, r.right - (box.right - INSET)) - Math.max(0, box.left + INSET - r.left);
-      if (over) el.style.marginLeft = `${-over}px`;
-    }
-  };
-  new ResizeObserver(fit).observe(root);
+  new ResizeObserver(() => fitLabels(root)).observe(root);
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   root.dataset.live = '';
