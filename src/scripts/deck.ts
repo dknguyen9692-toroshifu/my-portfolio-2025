@@ -3,7 +3,7 @@
 //   title     meta, title, hook, hero image (and anything else before the first ##)
 //   per ## section, by what it holds:
 //     At a glance box  → one slide; it draws in and its numbers count up when shown (so do
-//                        Results and Lessons wherever they sit)
+//                        Results wherever it sits)
 //     NetworkStory     → one slide per step; the diagram itself moves into the deck and
 //                        animates from step to step (network-story.ts, data-present)
 //     ProductTour      → one slide per screen, with its move's heading and text
@@ -123,8 +123,8 @@ export function openDeck(start: number): void {
     }
   }
 
-  // Boxes, results and drawings animate in when their slide is shown (counts up, draws in).
-  for (const el of host.querySelectorAll<HTMLElement>('[data-glance], [data-results], [data-lessons]')) mountGlance(el);
+  // The At a glance box and results animate in when their slide is shown (draw in, count up).
+  for (const el of host.querySelectorAll<HTMLElement>('[data-glance], [data-results]')) mountGlance(el);
 
   let cur = -1;
   const go = (n: number) => {

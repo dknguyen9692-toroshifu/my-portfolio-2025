@@ -82,8 +82,6 @@ const work = defineCollection({
       compare: z.array(z.tuple([z.string(), z.number().nonnegative()])).min(1),
       max: z.number().positive().optional(),
     })).optional(),
-    // "What I learned" lessons, each with one of Lessons.astro's line drawings.
-    lessons: z.array(z.object({ icon: z.enum(['sequence', 'prototype']), title: z.string(), text: z.string() })).optional(),
     // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
     // each with one to three product screenshots carrying one callout each.
     tour: z
