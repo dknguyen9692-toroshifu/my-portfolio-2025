@@ -41,7 +41,8 @@ const show = (r: Result) => `${r.pre ?? ''}${r.to.toFixed(r.dec ?? 0)}${r.suf ??
   .row { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13px; color: var(--mute); }
   .track { height: 12px; }
   i { display: block; height: 100%; width: var(--w); border-radius: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
-  i.now { background: var(--acc); }
+  /* After: green, so the change reads as an improvement (orange would read as an alert). */
+  i.now { background: light-dark(#1e9e5a, #3fcf83); }
   .results:global(.draw) i { animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.35s); }
   @keyframes grow { from { width: 0; } }
 </style>
