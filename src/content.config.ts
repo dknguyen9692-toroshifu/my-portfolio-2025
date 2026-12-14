@@ -72,6 +72,7 @@ const work = defineCollection({
     glance: z
       .object({
         rows: z.array(z.tuple([z.string(), z.string()])),
+        statsTitle: z.string().optional(),
         stats: z.array(z.object({
           to: z.number(), from: z.number().optional(), dec: z.number().int().min(0).optional(),
           pre: z.string().optional(), suf: z.string().optional(), label: z.string(),
