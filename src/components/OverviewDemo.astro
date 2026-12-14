@@ -1,13 +1,14 @@
 ---
 // "In the product", first screen (a tour shot with `demo: true`): the Entities overview as if
 // someone were using it, on a loop. Layers were rendered from the design files into
-// public/work/salesforce/. One 12 s cycle, pure CSS, run while the slide is shown:
+// public/work/salesforce/. One 14 s cycle, pure CSS, run while the slide is shown:
 //   0.3–1.2 s  the cursor goes to the filter bar and clicks; the bar focuses
 //   1.4–2.4 s  "AND AVG (api_response_time)" types itself; 2.6 s the operator list opens
 //   3.2–4.0 s  the cursor picks "greater than"; 4.3 s the query example pops
 //   4.8–5.7 s  the cursor clicks the example; the list closes and the query reads "> 100ms"
-//   hold on the finished query, then reset at 10.5 s
-// Without JavaScript or with reduced motion it shows the last frame. Layer boxes are in the
+//   7.4 s      submitted: the query becomes a chip, the metrics and the Entities list update
+//   hold on the result, then reset at 12.5 s
+// Without JavaScript or with reduced motion it shows the last frame (the result). Layer boxes are in the
 // screen's own 1440×900 coordinates.
 interface Props { alt: string }
 const { alt } = Astro.props;
@@ -30,6 +31,8 @@ const box = (x: number, y: number, w: number, h?: number) =>
       <i class="row" style="left:4.19%;top:17.67%;width:91.36%;height:7.07%"></i>
     </div>
     <img class="od-l tip" style={box(1094, 228, 290, 108)} src={`${DIR}/query-tooltip.webp`} alt="" width="580" height="216" aria-hidden="true" />
+    <img class="od-l res" src={`${DIR}/overview-result-1440.webp`} srcset={`${DIR}/overview-result-1440.webp 1440w, ${DIR}/overview-result-2880.webp 2880w`}
+      sizes="(min-width: 900px) 60vw, 100vw" width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
     <img class="od-l cur" src={`${DIR}/query-cursor.webp`} alt="" width="52" height="52" aria-hidden="true" />
   </div>
 </div>
@@ -41,6 +44,7 @@ const box = (x: number, y: number, w: number, h?: number) =>
   .od .od-l { position: absolute; display: block; margin: 0; }
   .od.od .od-l img, .od.od img.od-l { display: block; width: 100%; height: auto; max-height: none; border-radius: 0; }
   .od.od img.cur { width: 1.8%; left: 75%; top: 60%; opacity: 0; }
+  .od.od img.res { inset: 0; width: 100%; height: 100%; }
   .od .type { overflow: hidden; }
   .od .caret { background: #262728; translate: calc(55 / 1.2 * 100%) 0; }
   .od .drop { filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.16)); transform-origin: 50% 0; opacity: 0; }
@@ -48,9 +52,10 @@ const box = (x: number, y: number, w: number, h?: number) =>
   .od .tip { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.14)); transform-origin: 0 50%; opacity: 0; }
   .deck .media .od { width: min(100%, calc((100cqh - 40px) * 1.6)); margin-inline: auto; }
 
-  /* The loop: every layer on the same 12 s clock (percentages are of 12 s). */
+  /* The loop: every layer on the same 14 s clock (percentages are of 14 s). */
   @media (prefers-reduced-motion: no-preference) {
-    .deck .slide.on .od :is(.qbar, .type, .val, .caret, .drop, .row, .tip, .cur) { animation: 12s linear infinite both; }
+    .deck .slide.on .od :is(.qbar, .type, .val, .caret, .drop, .row, .tip, .cur, .res) { animation: 14s linear infinite both; }
+    .deck .slide.on .od .res { animation-name: od-res; }
     .deck .slide.on .od .qbar { animation-name: od-bar; }
     .deck .slide.on .od .type { animation-name: od-type; }
     .deck .slide.on .od .caret { animation-name: od-caret; }
@@ -60,52 +65,54 @@ const box = (x: number, y: number, w: number, h?: number) =>
     .deck .slide.on .od .val { animation-name: od-val; }
     .deck .slide.on .od .cur { animation-name: od-cur; }
   }
-  @keyframes od-bar { 0%, 10.8% { opacity: 0; } 11.5%, 87.5% { opacity: 1; } 91.7%, 100% { opacity: 0; } }
+  @keyframes od-bar { 0%, 9.26% { opacity: 0; } 9.86%, 89.29% { opacity: 1; } 92.86%, 100% { opacity: 0; } }
   @keyframes od-type {
     0% { opacity: 1; clip-path: inset(0 100% 0 0); }
-    11.7% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(27, end); }
-    20%, 87.5% { opacity: 1; clip-path: inset(0 0 0 0); }
-    91.7%, 100% { opacity: 0; clip-path: inset(0 0 0 0); }
+    10.03% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(27, end); }
+    17.14%, 89.29% { opacity: 1; clip-path: inset(0 0 0 0); }
+    92.86%, 100% { opacity: 0; clip-path: inset(0 0 0 0); }
   }
   /* The caret: hidden, then at the query's start (x 516), typed to its end (757), then after "> 100ms" (812). */
   @keyframes od-caret {
-    0%, 10.8% { opacity: 0; translate: calc(-241 / 1.2 * 100%) 0; }
-    11.5% { opacity: 1; translate: calc(-241 / 1.2 * 100%) 0; }
-    11.7% { translate: calc(-241 / 1.2 * 100%) 0; animation-timing-function: steps(27, end); }
-    20%, 49.2% { translate: 0 0; }
-    50%, 87.5% { opacity: 1; translate: calc(55 / 1.2 * 100%) 0; }
-    91.7%, 100% { opacity: 0; translate: calc(55 / 1.2 * 100%) 0; }
+    0%, 9.26% { opacity: 0; translate: calc(-241 / 1.2 * 100%) 0; }
+    9.86% { opacity: 1; translate: calc(-241 / 1.2 * 100%) 0; }
+    10.03% { translate: calc(-241 / 1.2 * 100%) 0; animation-timing-function: steps(27, end); }
+    17.14%, 42.17% { translate: 0 0; }
+    42.86%, 89.29% { opacity: 1; translate: calc(55 / 1.2 * 100%) 0; }
+    92.86%, 100% { opacity: 0; translate: calc(55 / 1.2 * 100%) 0; }
   }
   @keyframes od-drop {
-    0%, 21.7% { opacity: 0; transform: translateY(-8px) scaleY(0.6); }
-    24.5%, 49.2% { opacity: 1; transform: none; }
-    50.8%, 100% { opacity: 0; transform: none; }
+    0%, 18.6% { opacity: 0; transform: translateY(-8px) scaleY(0.6); }
+    21%, 42.17% { opacity: 1; transform: none; }
+    43.54%, 100% { opacity: 0; transform: none; }
   }
-  @keyframes od-row { 0%, 33.2% { opacity: 0; } 33.8%, 49.2% { opacity: 1; } 50.8%, 100% { opacity: 0; } }
+  @keyframes od-row { 0%, 28.46% { opacity: 0; } 28.97%, 42.17% { opacity: 1; } 43.54%, 100% { opacity: 0; } }
   @keyframes od-tip {
-    0%, 35.8% { opacity: 0; transform: scale(0.85); }
-    38%, 49.2% { opacity: 1; transform: none; }
-    50.8%, 100% { opacity: 0; transform: none; }
+    0%, 30.69% { opacity: 0; transform: scale(0.85); }
+    32.57%, 42.17% { opacity: 1; transform: none; }
+    43.54%, 100% { opacity: 0; transform: none; }
   }
   @keyframes od-val {
-    0%, 49.2% { opacity: 0; transform: scale(0.8); }
-    52%, 87.5% { opacity: 1; transform: none; }
-    91.7%, 100% { opacity: 0; transform: none; }
+    0%, 42.17% { opacity: 0; transform: scale(0.8); }
+    44.57%, 89.29% { opacity: 1; transform: none; }
+    92.86%, 100% { opacity: 0; transform: none; }
   }
   /* The cursor: in from the lower right, to the filter bar, "greater than", the example, then away. Each press is a quick dip. */
   @keyframes od-cur {
     0% { opacity: 0; left: 75%; top: 60%; scale: 1; }
-    2.5% { opacity: 1; left: 75%; top: 60%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-    10% { left: 46%; top: 17.5%; scale: 1; }
-    10.4% { scale: 0.8; } 11% { scale: 1; }
-    26.7% { left: 46%; top: 17.5%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-    32.5% { left: 63.2%; top: 30.6%; scale: 1; }
-    33% { scale: 0.8; } 33.6% { scale: 1; }
-    40% { left: 63.2%; top: 30.6%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-    46% { left: 84.8%; top: 32.4%; scale: 1; }
-    47% { scale: 0.8; } 47.6% { scale: 1; opacity: 1; }
-    52% { left: 84.8%; top: 32.4%; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-    58% { left: 78%; top: 72%; opacity: 0; }
+    2.14% { opacity: 1; left: 75%; top: 60%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    8.57% { left: 46%; top: 17.5%; scale: 1; }
+    8.91% { scale: 0.8; } 9.43% { scale: 1; }
+    22.89% { left: 46%; top: 17.5%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    27.86% { left: 63.2%; top: 30.6%; scale: 1; }
+    28.29% { scale: 0.8; } 28.8% { scale: 1; }
+    34.29% { left: 63.2%; top: 30.6%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    39.43% { left: 84.8%; top: 32.4%; scale: 1; }
+    40.29% { scale: 0.8; } 40.8% { scale: 1; opacity: 1; }
+    44.57% { left: 84.8%; top: 32.4%; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+    49.71% { left: 78%; top: 72%; opacity: 0; }
     100% { opacity: 0; left: 75%; top: 60%; }
   }
+  /* The result after submitting: the query becomes a chip, metrics and the list update (7.4 s). */
+  @keyframes od-res { 0%, 52.86% { opacity: 0; } 55%, 89.29% { opacity: 1; } 92.86%, 100% { opacity: 0; } }
 </style>
