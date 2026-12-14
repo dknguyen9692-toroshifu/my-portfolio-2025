@@ -104,9 +104,10 @@ const work = defineCollection({
             x: z.number().min(0).max(100), y: z.number().min(0).max(100), r: z.number().positive().max(50),
             label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
           }).optional(),
-          // demo: the Entities overview demo on a loop (OverviewDemo.astro) instead of the
-          // screenshot. A shot has a callout or a demo.
-          demo: z.literal(true).optional(),
+          // demo: a looping product demo instead of the screenshot: query (OverviewDemo.astro,
+          // building a filter query) or drill (DrillDemo.astro, from the network to one API's
+          // callers). A shot has a callout or a demo.
+          demo: z.enum(['query', 'drill']).optional(),
         }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
       }))
       .optional(),

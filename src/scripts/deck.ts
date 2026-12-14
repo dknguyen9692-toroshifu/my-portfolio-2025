@@ -68,11 +68,12 @@ export function openDeck(start: number): void {
     el.append(...kids);
     return el;
   };
-  /** A copy for the deck: images stay, their zoom links go. */
+  /** A copy for the deck: images stay, their zoom links go. Images load eagerly unless marked
+   *  data-lazy (product demo screens), which then load when their slide is shown. */
   const copy = (el: Element) => {
     const c = el.cloneNode(true) as HTMLElement;
     for (const a of c.querySelectorAll('a[data-zoom]')) a.replaceWith(...a.childNodes);
-    for (const img of c.querySelectorAll('img')) img.loading = 'eager';
+    for (const img of c.querySelectorAll('img')) if (!img.hasAttribute('data-lazy')) img.loading = 'eager';
     return c;
   };
   const add = (kind: string, title: string | null, body: Node[], step?: number) => {

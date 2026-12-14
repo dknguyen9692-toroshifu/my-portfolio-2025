@@ -72,19 +72,19 @@ tour:
     title: Start with the whole, then drill in
     text: "The Entities overview opens on the health of the whole network, and any API drills down to who is calling it and from where."
     shots:
-      # The looping demo (OverviewDemo.astro, layers in public/work/salesforce/).
+      # Looping demos (OverviewDemo.astro, DrillDemo.astro; screens in public/work/salesforce/).
       - src: /work/salesforce/overview-screen-2880.webp
         width: 2880
         height: 1800
         alt: "Anypoint Monitoring's Entities overview: network-wide metrics (982 active entities, 24% error rate, 109 ms p95 latency, 5.7K requests) above a list of every entity, with the filter query AVG(api_response_time) > 100ms."
         caption: Network-level dashboard
-        demo: true
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764373090/sfanypoint_6-2_f74yqg.png
-        width: 2160
-        height: 1350
-        alt: "An API's Client applications tab: top client IDs and client IPs by requests, a tooltip on the busiest client, and a world map of the top 10 locations by request volume."
+        demo: query
+      - src: /work/salesforce/api-clients-2880.webp
+        width: 2880
+        height: 1800
+        alt: "Drilling from the Entities overview into the apiTraffic API, through its Overview, Performance and Errors tabs, to Client applications: top client IDs and client IPs by requests, a tooltip on the busiest client, and a world map of the top 10 locations by request volume."
         caption: Client applications
-        callout: { x: 60.3, y: 84.5, r: 4, label: "Traffic by location", side: tl }
+        demo: drill
   - kicker: 2 · Ask precisely
     title: Ask precise questions
     text: "Filters are queries: type an expression and pick an operator, or compose a metric from chips, then pin it to a dashboard."
