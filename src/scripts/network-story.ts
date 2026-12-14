@@ -96,13 +96,17 @@ export function mountNetworkStory(root: HTMLElement): void {
 
   // Scroll → prototype progress P (0 = tangle … 4 = trace) and the current step.
   let P = 0;
-  let tween = { from: 0, to: 0, t0: 0 };
+  // tween.to is -1 while the scroll drives P (or before anything has).
+  let tween = { from: 0, to: -1, t0: 0 };
   const progress = () => {
     const at = root.dataset.present;
     if (at !== undefined) {
       const goal = Number(at);
       const now = performance.now();
-      if (goal !== tween.to) tween = { from: P, to: goal, t0: now };
+      // Entering present mode starts on the slide's step: P from the hidden article's scroll
+      // means nothing. Between story slides it animates.
+      if (tween.to === -1) tween = { from: goal, to: goal, t0: now };
+      else if (goal !== tween.to) tween = { from: P, to: goal, t0: now };
       const k = reduce ? 1 : clamp((now - tween.t0) / STEP_MS);
       P = tween.from + (tween.to - tween.from) * (1 - (1 - k) ** 3);
       steps.forEach((s, i) => s.classList.toggle('on', i === goal));
