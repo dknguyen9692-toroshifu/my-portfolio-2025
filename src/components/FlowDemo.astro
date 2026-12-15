@@ -156,20 +156,21 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // Search takes the product's input focus (white, 1px blue-violet outline) instead.
   shell: [
     { img: 'shell-base', at: [79, 92] },
-    // Recents and username light up (gray) as soon as the cursor is over them.
     // Lab is clicked again to close the product switcher, before the cursor heads down to Recents.
     { img: 'shell-switch', at: [79, 92] },
-    { img: 'shell-base', at: [84, 178], lit: [SHELL_RECENTS] },
-    // Moving to Search closes Recents' menu at once (no click); then Search is clicked.
-    { img: 'shell-recents', at: [110, 136], arrive: true },
+    // Recents and username open their menus on hover, no click: each lights up (gray) as the cursor
+    // comes in, its menu opens as it arrives, and closes as the cursor moves on.
+    { img: 'shell-base', at: [84, 178], lit: [SHELL_RECENTS], arrive: true },
+    // Moving to Search closes Recents' menu at once; then Search is clicked.
+    { img: 'shell-recents', wait: 0.7, at: [110, 136], arrive: true },
     { img: 'shell-base', at: [110, 136] },
-    { img: 'shell-search', at: [84, 738], lit: [SHELL_USER], type: [
+    { img: 'shell-search', at: [84, 738], lit: [SHELL_USER], arrive: true, type: [
       { x0: 71, x1: 140, y0: 126, y1: 146, right: 209, chars: 11, ph: 'shell-ph-search', bg: '#fff' },
       { x0: 230, x1: 502, y0: 0, y1: 856, right: 502, chars: 1, caret: false, bg: 'rgb(236 234 230)' },
     ] },
-    // username again closes its menu, then the nav collapses to its rail and expands again.
-    { img: 'shell-user', at: [84, 738] },
-    { img: 'shell-base', at: [202, 800] },
+    // Leaving username closes its menu; then the nav collapses to its rail and expands again.
+    { img: 'shell-user', wait: 0.9, at: [96, 763], arrive: true },
+    { img: 'shell-base', at: [202, 800], wait: -0.25 },
     { img: 'shell-compact', at: [52, 800], wait: 0.45, resize: { from: PANEL, to: RAIL, img: 'shell-base' } },
     { img: 'shell-base', at: [300, 560], wait: 0.45, resize: { from: RAIL, to: PANEL, img: 'shell-base' } },
   ],
