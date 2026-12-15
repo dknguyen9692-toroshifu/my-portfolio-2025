@@ -12,48 +12,133 @@ hero:
   height: 1875
   alt: Environments on the Domino AI platform
 order: 3
+glance:
+  rows:
+    - [Role, "Sole designer, leading research and design"]
+    - [Team, "1 PM and a small engineering team"]
+    - [Timeline, "About 3–4 months, from discovery to launch"]
+  statsTitle: Impact
+  stats:
+    - { to: 61, suf: "%", label: fewer accidental environments }
+    - { to: 35, suf: "%", label: more environment reuse }
+    - { to: 40, pre: "~", suf: "%", label: faster setup }
+# "The problem": the warning signs before the redesign (<Signals />).
+# PLACEHOLDER numbers, to replace with the real ones: "1 in 3" and "~25 min".
+signals:
+  - { group: Cost, value: "1 in 3", label: "New environments never used after their build", trend: up }
+  - { group: Admins, value: Manual, label: Cleanup of abandoned environments, trend: up }
+  - { group: Product, value: "~25 min", label: "From \"create\" to a working build", trend: up }
+  - { group: Product, value: Low, label: Reuse of existing environments, trend: down }
+# "What happened": bars are relative (before = 100), so they follow from the percentages.
+results:
+  - to: 61
+    suf: "%"
+    label: fewer accidental environments
+    detail: "Environments created but never used, before vs. after launch"
+    compare: [[Before, 100], [After, 39]]
+  - to: 35
+    suf: "%"
+    label: more reuse
+    detail: "New work started on an existing environment rather than a new one"
+    compare: [[Before, 100], [After, 135]]
+  - to: 40
+    pre: "~"
+    suf: "%"
+    label: faster setup
+    detail: "Time from starting \"create\" to a successful build"
+    compare: [[Before, 100], [After, 60]]
+# "Making reuse the easy path": the catalog diagram (<CatalogStory />). Concept only: no screenshots.
+story:
+  - kicker: Before
+    title: The catalog fed itself
+    text: Nobody could tell environments apart, so people made new ones. Every one triggered a build, cost compute and storage, and made the catalog harder to search for the next person.
+  - kicker: After · 1 · Find
+    title: Narrow it down
+    text: Real filters, by tag, owner, package or date, and richer rows cut the catalog down to the few environments that fit.
+  - kicker: After · 2 · Peek
+    title: Look before you open
+    text: A quick view shows what an environment is made of, its base image and packages, without leaving the list.
+  - kicker: After · 3 · Pick a path
+    title: Start from how people work
+    text: "Three clear ways to start: a requirements.txt or Conda file, the way most people worked; Python packages; and Dockerfile instructions, placed last for the experts who need them."
+  - kicker: After · 4 · Review, then build
+    title: Build on purpose
+    text: A review step comes before anything is built, so a new environment is a decision, not an accident.
+# "In the product": click-through demos rendered from the design files (FlowDemo.astro; public/work/domino/).
+tour:
+  - kicker: 1 · Find
+    title: Narrow it down
+    text: "The Environments page leads with what's already there. Filters combine, here a tag and a creation date, and stay visible as chips above the list."
+    shots:
+      - src: /work/domino/filter-environments-applied-2750.webp
+        width: 2750
+        height: 1600
+        alt: "Filtering the Environments catalog: opening Filters, choosing Tags equal to Training, adding a second filter for Created after December 1, then Apply, which narrows 21 custom environments to the 3 that match, shown as Tag: Training and Created: Custom chips above the list."
+        caption: Filters
+        demo: find
+  - kicker: 2 · Peek
+    title: Look before you open
+    text: "Clicking an environment opens a quick view beside the list: its base, version, registry and tags, and on the next tab, its packages."
+    shots:
+      - src: /work/domino/environment-quick-view-2-2750.webp
+        width: 2750
+        height: 1600
+        alt: "Opening python-sdk-v2:44 from the list in a quick view: its description, base environment, version, container registry, owner and tags, then the Packages tab with its requirements: tensorflow, numpy, pandas, matplotlib, scikit-learn, keras, pytorch and LightGBM."
+        caption: Quick view
+        demo: peek
+  - kicker: 3–4 · Pick a path, then review
+    title: A guided flow instead of a modal
+    text: "A multi-step drawer keeps people anchored: pick a base, modify files with syntax suggestions, tag it, choose who can find it, then review before anything builds. Built on the new Domino Design System."
+    shots:
+      - src: /work/domino/global-environment-details-2750.webp
+        width: 2750
+        height: 1600
+        alt: "Creating an environment in a five-step drawer: naming it and choosing an existing environment, 5.0 Domino Standard, as the base; on Modify files, a requirements.txt and Dockerfile instructions with an autocomplete suggestion; adding the tag EU: autoML; making it globally discoverable; reviewing every choice; then Create, which brings back the list with the new environment at the top, marked New, and a success message; opening it shows its details page."
+        caption: Create environment
+        demo: create
 ---
 
 ## At a glance
 
-- **Role:** Sole designer, leading research and design
-- **Team:** 1 PM and a small engineering team
-- **Timeline:** About 3–4 months, from discovery to launch
-- **Outcomes:** 61% fewer accidental environments · 35% more environment reuse · ~40% faster setup
+<Glance {...frontmatter.glance} />
 
 ## The problem
 
 Domino is an enterprise AI platform used by 20% of the Fortune 100, from pharma to banking. Every piece of work a data scientist runs on it, from a notebook to a deployed model, runs inside an **environment**: a versioned, shareable template built on a Docker image. Environments are the foundation of Domino's core promise, reproducible data science.
 
-But the experience around them assumed people already knew exactly which environment they needed. Most didn't. Creating one happened in a cramped modal that made accidental environments easy, and every accidental one triggered a build that cost compute and storage, cluttered the catalog, and left admins to clean up.
+But the experience around them assumed people already knew exactly which environment they needed. Most didn't. So they made new ones, in a cramped modal that made accidental environments easy, and every accidental one triggered a build.
+
+## The cost of a cluttered catalog
+
+It showed up everywhere: for customers, for admins and in the product.
+
+<Signals items={frontmatter.signals} />
 
 ## What we learned
 
-Over about a dozen interviews and contextual inquiries with data scientists, plus a review of support tickets, three insights shaped the work:
+Over about a dozen interviews and contextual inquiries with data scientists, plus a review of support tickets, three insights shaped the work, each into a decision:
 
-- **People need to explore before they commit.** They wanted to browse and compare environments, but the list showed almost no detail and couldn't be filtered.
-- **The "advanced" path was actually the common one.** Setting up from a `requirements.txt` or Conda file was how most people worked, yet the product treated it as advanced.
-- **Experts need power, not prominence.** Dockerfile editing mattered to a smaller group of power users, but it shouldn't dominate everyone else's path.
+- **People need to explore before they commit.** They wanted to browse and compare environments, but the list showed almost no detail and couldn't be filtered. *So discovery came first.*
+- **The "advanced" path was actually the common one.** Most people set up from a `requirements.txt` or Conda file, yet the product treated it as advanced. *So it became a first-class path.*
+- **Experts need power, not prominence.** Dockerfile editing mattered to a smaller group of power users. *So it's there, with syntax suggestions, but last.*
 
-## The design
+## Making reuse the easy path
 
-**Discovery: help people find the right environment before making a new one.** Real filters for configuration needs, richer details right in the list, and a quick-view panel to understand an environment without leaving the page. Reusing a good environment became easier than creating a new one.
+Every accidental environment started with someone who couldn't find the one they needed. The design goal was to make reuse easier than creation. Here is conceptually what that meant.
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238120/new-filter-environments-applied_dvzok0.png" alt={"Environments list with filters applied"} caption={"Environments list with filters applied"} width={2063} height={1200} />
+<CatalogStory steps={frontmatter.story} />
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238295/new-environment-quick-view-1_srdse4.png" alt={"Quick view: understand an environment before opening it"} caption={"Quick view: understand an environment before opening it"} width={2063} height={1200} />
+## In the product
 
-**Creation: a guided flow instead of a modal.** I replaced the modal with a multi-step drawer that keeps people anchored, with three clear paths: simple Python packages, a `requirements.txt` or Conda file, and Dockerfile editing, intentionally placed last. Syntax suggestions catch errors early, and a final review step means nothing gets built by accident.
+The same four moves, in Domino.
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764238585/new-create-environment-2_rnzcnn.png" alt={"Guided creation: choose a path, configure, review"} caption={"Guided creation: choose a path, configure, review"} width={2063} height={1200} />
-
-The work was built on the new Domino Design System, bringing consistency to one of the platform's most-used areas.
+<ProductTour groups={frontmatter.tour} />
 
 ## What happened
 
-- **61% fewer accidental environments:** environments created but never used, before vs. after launch
-- **35% more reuse:** the share of new work started on an existing environment rather than a new one
-- **~40% faster setup:** time from starting "create" to a successful build
+Reuse became the easy path, and the catalog stopped growing on its own.
+
+<Results items={frontmatter.results} />
 
 Fewer accidental environments meant less wasted build compute and storage for customers, less cleanup for admins, and a cleaner catalog, which is what made reuse possible.
 
@@ -62,3 +147,13 @@ Fewer accidental environments meant less wasted build compute and storage for cu
 **Reproducibility is a form of trust.** Data scientists need to know exactly what produced a result. I carried that straight into my AI work at TikTok, where every answer shows its sources.
 
 **Designing for ML meant learning the infrastructure under it.** Containers, compute and versioning stopped being abstractions. That fluency is what later let me work at the substrate level alongside AI engineers, right as AI was about to take off.
+
+<StackSketch label="The site's stick figure sets the top container onto a neat stack of three, its label in orange, while loose, unused copies fade behind him." />
+
+## Beyond the catalog: a new system
+
+Alongside this work, I partnered with another design lead and a brand agency to overhaul Domino's design system and brand. I helped design its global navigation: one shell shared across the platform's products, expanded or collapsed, specified state by state for engineering.
+
+**A design system ships in layers.** We restyled the components teams already used (new type, icons, color tokens) first and kept behavior changes as stretch goals, so teams could adopt the new brand without a rewrite.
+
+<ShellDemo label="The new Domino navigation shell in use: opening the product switcher (Lab, Launchpad, Control Center, Admin), then Recents with recent workspaces, jobs and projects, then searching, which opens a results panel of projects, files and runs, then the account menu with Account settings, Download CLI, Feedback and Logout, and finally collapsing the sidebar to a rail of icons and expanding it again." />

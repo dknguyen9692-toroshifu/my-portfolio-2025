@@ -1,0 +1,296 @@
+---
+// "In the product" for Domino (a tour shot with `demo: find`, `peek` or `create`): a click-through
+// of full screens, as if someone were using the product, on a loop. Each screen was rendered from
+// the design files into public/work/domino/ (1375×800). The cursor glides to each screen's `at`
+// point (via `hover` first, if given), clicks, and the next screen appears; the last screen holds,
+// then the loop starts over. Pure CSS, generated here from the timeline below, run while the
+// slide is shown. Without JavaScript or with reduced motion it shows the last screen. The deck
+// leaves these images lazy (data-lazy), so they load when the slide is first shown.
+// Points are in the screen's own 1375×800 coordinates.
+// Drawers slide: a frame with `open` brings its drawer (the screen right of x) in over the one
+// before, as the page behind dims; a frame with `close` slides the previous frame's drawer out.
+// The screens inside a drawer share one background (normalized when rendered: the first screen
+// dimmed with DIM below), so between them only the drawer's content changes.
+// Typing: a frame's `type` steps run before its `at` click. Each one optionally clicks into a
+// field, then reveals the text already in the screen character by character, from x0 to x1,
+// behind a white cover whose left edge is the caret (`caret: false` reveals all at once, for
+// suggestions that appear after typing). `right` is where the field's inside ends. `ph` is the
+// empty field's placeholder (a strip cut from the screen where it shows), kept until typing starts.
+// `bg` is the cover's colour where the field isn't white.
+// `shell` (the closing slide) is the design system's navigation shell on its own canvas (SIZE).
+// Resizing: a frame with `resize` moves the panel's right edge from x `from` to x `to`, with a
+// little spring, before its own screen comes in. `img` (the expanded screen, whose panel shares
+// the rail's left edge, top, bottom and icons) shows under a cover of the canvas that carries the
+// panel's rounded edge; only the cover moves (a transform), so the labels are cut away or revealed.
+interface Props { flow: 'find' | 'peek' | 'create' | 'shell'; alt: string }
+const { flow, alt } = Astro.props;
+
+type Pt = [number, number];
+interface Drawer { x: number; dim?: boolean }
+interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; right: number; chars: number; caret?: boolean; ph?: string; bg?: string }
+interface Resize { from: number; to: number; img: string }
+interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize }
+/** The last frame's `at` is where the cursor comes to rest. */
+/** The shell panel's right edge, expanded and as its rail, and its top and bottom (canvas px). */
+const PANEL = 226.5, RAIL = 82.5, PANEL_Y: Pt = [24.5, 823.5];
+/** The cover's white edge (canvas px): wide enough to hide the labels at the rail's width (they start
+ * 16px in from it), narrow enough to miss the icons (they end 18px in) and the rows' trailing icons. */
+const EDGE = 18;
+const FLOWS: Record<Props['flow'], Frame[]> = {
+  // Filters: Tags = Training, then Created after Dec 1, then Apply.
+  find: [
+    { img: 'global-environments', at: [1155, 380] },
+    { img: 'filter-environments-1', at: [797, 125], open: { x: 676, dim: true } },
+    { img: 'filter-environments-2', at: [726, 321] },
+    { img: 'filter-environments-3', at: [1179, 173] },
+    // The search typed in (its suggestions painted out), then the suggestions arrive.
+    // A frame with no `at` moves on without a click.
+    { img: 'filter-environments-4-0', type: [{ x0: 1115, x1: 1128, y0: 163, y1: 184, right: 1302, chars: 2 }] },
+    { img: 'filter-environments-4', at: [1126, 207] },
+    { img: 'filter-environments-5', at: [761, 169] },
+    { img: 'filter-environments-6', at: [738, 212] },
+    { img: 'filter-environments-7', at: [1004, 173] },
+    { img: 'filter-environments-8', at: [973, 243] },
+    { img: 'filter-environments-9', at: [1005, 283] },
+    { img: 'filter-environments-10', at: [1315, 773] },
+    { img: 'filter-environments-applied', at: [1004, 400], close: { x: 676, dim: true } },
+  ],
+  // Quick view: open an environment from the list, then its packages.
+  peek: [
+    { img: 'global-environments', at: [300, 531] },
+    { img: 'environment-quick-view-1', open: { x: 901 }, hover: [1180, 420], at: [1057, 83] },
+    { img: 'environment-quick-view-2', at: [1180, 500] },
+  ],
+  // Create: base from an existing environment, Dockerfile with suggestions, tags, visibility, review.
+  create: [
+    { img: 'global-environments', at: [342, 380] },
+    { img: 'create-environment-1', at: [960, 285], open: { x: 367, dim: true } },
+    { img: 'create-environment-2', at: [729, 356] },
+    { img: 'create-environment-3', at: [621, 589] },
+    { img: 'create-environment-4', at: [1304, 774], type: [
+      { at: [760, 114], x0: 609, x1: 820, y0: 103, y1: 126, right: 1345, chars: 29, ph: 'ph-name' },
+      { at: [900, 188], x0: 609, x1: 1302, y0: 177, y1: 199, right: 1345, chars: 84, ph: 'ph-description' },
+    ] },
+    { img: 'create-environment-5', at: [958, 152] },
+    // The Dockerfile before typing (the "U" and its suggestions painted out), then after.
+    { img: 'create-environment-7-0', at: [700, 530] },
+    { img: 'create-environment-7', hover: [730, 561], at: [1304, 774] },
+    { img: 'create-environment-9', at: [1320, 125], type: [
+      { at: [700, 125], x0: 610, x1: 627, y0: 115, y1: 137, right: 926, chars: 2, ph: 'ph-tag-name' },
+      { at: [1050, 125], x0: 952, x1: 1006, y0: 115, y1: 137, right: 1274, chars: 6, ph: 'ph-tag-value' },
+    ] },
+    { img: 'create-environment-10', at: [1304, 774] },
+    { img: 'create-environment-11-1', at: [606, 196] },
+    { img: 'create-environment-11', at: [1304, 774] },
+    { img: 'create-environment-13', at: [1312, 774] },
+    // After Create the drawer leaves, and the list has the new environment on top. This screen
+    // isn't in the design files: it's the list with its rows moved down one and a new first row
+    // (composed from the list and the success toast of the details screen).
+    { img: 'global-environments-created', close: { x: 367, dim: true }, at: [330, 479] },
+    // Opening it: the details screen, its success toast painted out (the list already showed it).
+    { img: 'global-environment-details', at: [720, 640], fade: 0.3 },
+  ],
+  // The new navigation shell: the product switcher, Recents, a search (results on Enter), the
+  // account menu, then collapsed to its compact rail and expanded again. Screens built from the
+  // design system's component sheets on one canvas (the compact rail's rows remapped to the
+  // expanded sidebar's, so only the width changes). The selected item (light purple) is the one
+  // last clicked: none at first, then Recents, then username; collapsing clears it.
+  // Search takes the product's input focus (white, 1px blue-violet outline) instead.
+  shell: [
+    { img: 'shell-base', at: [79, 92] },
+    { img: 'shell-switch', at: [84, 178] },
+    { img: 'shell-recents', at: [110, 136] },
+    { img: 'shell-search', at: [84, 738], type: [
+      { x0: 71, x1: 140, y0: 126, y1: 146, right: 209, chars: 11, ph: 'shell-ph-search', bg: '#fff' },
+      { x0: 230, x1: 502, y0: 0, y1: 856, right: 502, chars: 1, caret: false, bg: 'rgb(236 234 230)' },
+    ] },
+    // username again closes its menu, then the nav collapses to its rail and expands again.
+    { img: 'shell-user', at: [84, 738] },
+    { img: 'shell-base', at: [202, 800] },
+    { img: 'shell-compact', at: [52, 800], wait: 0.45, resize: { from: PANEL, to: RAIL, img: 'shell-base' } },
+    { img: 'shell-base', at: [300, 560], wait: 0.45, resize: { from: RAIL, to: PANEL, img: 'shell-base' } },
+  ],
+};
+/** Canvas size (px), image folder and the cursor's starting point, per flow. */
+const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number] }>> = {
+  shell: { w: 502, h: 856, start: [420, 640] },
+};
+
+const W = SIZE[flow]?.w ?? 1375, H = SIZE[flow]?.h ?? 800, DIR = '/work/domino';
+/** Seconds: a look at each new screen, cursor travel, pause before a click, the press, the time a hover lingers, the final hold. */
+const LOOK = 0.3, MOVE = 0.6, AIM = 0.15, PRESS = 0.3, LINGER = 0.6, HOLD = 3.4, FADE = 0.5;
+const START: Pt = SIZE[flow]?.start ?? [690, 760];
+/** Cursor hotspot inside its box (px at 1375 wide). */
+const HOT: Pt = [9.5, 2.9];
+
+const frames = FLOWS[flow];
+const id = `fd-${flow}`;
+// The timeline: when each frame appears, and the cursor's keyframes.
+const starts: number[] = [];
+const cur: { t: number; x: number; y: number; s?: number; ease?: boolean }[] = [];
+let t = 0.5, pos = START;
+cur.push({ t: 0, x: pos[0], y: pos[1] });
+/** Seconds per typed character, and the longest a field takes to type. */
+const CHAR = 0.045, MAX_TYPE = 1.4;
+const typed: { i: number; j: number; ty: Typing; t0: number; dur: number }[] = [];
+const press = () => {
+  cur.push({ t, x: pos[0], y: pos[1], s: 1 }, { t: t + PRESS / 2, x: pos[0], y: pos[1], s: 0.8 }, { t: t + PRESS, x: pos[0], y: pos[1], s: 1 });
+  t += PRESS;
+};
+const glide = (to: Pt) => { cur.push({ t, x: pos[0], y: pos[1], ease: true }); t += MOVE; pos = to; cur.push({ t, x: pos[0], y: pos[1] }); };
+frames.forEach((f, i) => {
+  starts.push(i === 0 ? 0 : t);
+  t += LOOK + (f.wait ?? 0);
+  (f.type ?? []).forEach((ty, j) => {
+    if (ty.at) { glide(ty.at); t += AIM; press(); }
+    const dur = ty.caret === false ? 0.05 : Math.min(MAX_TYPE, Math.max(0.2, ty.chars * CHAR));
+    typed.push({ i, j, ty, t0: t + 0.15, dur });
+    t += 0.15 + dur + (ty.caret === false ? 0.35 : 0.25);
+  });
+  if (f.hover) { glide(f.hover); t += LINGER; }
+  if (f.at) glide(f.at);
+  if (f.at && i < frames.length - 1) { t += AIM; press(); }
+});
+const T = +(t + HOLD + FADE).toFixed(2);
+const p = (s: number) => `${((s / T) * 100).toFixed(2)}%`;
+const lx = (x: number) => `${(((x - HOT[0]) / W) * 100).toFixed(2)}%`;
+const ty = (y: number) => `${(((y - HOT[1]) / H) * 100).toFixed(2)}%`;
+const end = T - FADE;
+const last = frames.length - 1;
+/** Seconds: a drawer sliding in, sliding out; the dim fading in. */
+const SLIDE_IN = 0.45, SLIDE_OUT = 0.45, DIM_IN = 0.3;
+/** The drawer's close: the mask fades on the same curve, so it clears as the drawer leaves. */
+const CLOSE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+/** Seconds a panel takes to resize, and how far (canvas px) it runs past its mark before settling. */
+const RESIZE = 0.5, OVERSHOOT = 5;
+/** How far a drawer starting at x travels to leave the screen (% of the image's width). */
+const off = (d: Drawer) => `translateX(${(((W - d.x) / W) * 100).toFixed(2)}%)`;
+const clip = (d: Drawer) => `clip-path: inset(0 0 0 ${((d.x / W) * 100).toFixed(2)}%)`;
+const px = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const rule = (name: string, cls: string, frames: string) =>
+  `@keyframes ${id}-${name} { ${frames} }\n  .deck .slide.on .${id} .${cls} { animation-name: ${id}-${name}; }`;
+const layers = frames.slice(1).flatMap((f, k) => {
+  const i = k + 1, s = starts[i];
+  // At the reset only the last screen fades back to the first; the ones under it, still
+  // covered, go at once, so none of them shows through the fade.
+  const out = i === last ? `${p(end)} { opacity: 1; } 100% { opacity: 0; }` : `${p(end)} { opacity: 1; } ${p(end + 0.01)}, 100% { opacity: 0; }`;
+  const css: string[] = [];
+  if (f.open) {
+    css.push(rule(`${i}`, `l${i}`, `0%, ${p(s)} { opacity: 0; transform: ${off(f.open)}; }
+      ${p(s + 0.01)} { opacity: 1; transform: ${off(f.open)}; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+      ${p(s + SLIDE_IN)} { transform: none; } ${out}`));
+    if (f.open.dim) css.push(rule(`${i}d`, `d${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + DIM_IN)} { opacity: 1; } ${out}`));
+  } else if (f.resize) {
+    // The expanded screen fades in under the cover, which comes in at once (together they match the
+    // screen before); the cover
+    // glides to the new edge (growing, a few px past it, then settling); then the frame's own screen.
+    // Shrinking doesn't overshoot: the edge would cut into the icons.
+    const r = f.resize, e = s + RESIZE, over = r.to > r.from ? OVERSHOOT : 0;
+    const at = (x: number) => `transform: translateX(${px(x - r.from, W)});`;
+    const gone = `${p(end)} { opacity: 1; } ${p(end + 0.01)}, 100% { opacity: 0; }`;
+    css.push(rule(`${i}c`, `c${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.1)} { opacity: 1; } ${gone}`));
+    css.push(rule(`${i}k`, `k${i}`, `0%, ${p(s)} { opacity: 0; ${at(r.from)} animation-timing-function: step-end; }
+      ${p(s + 0.01)} { opacity: 1; ${at(r.from)} animation-timing-function: ${over ? 'cubic-bezier(0.55, 0, 0.3, 1)' : 'cubic-bezier(0.6, 0, 0.15, 1)'}; }
+      ${over ? `${p(s + RESIZE * 0.7)} { ${at(r.to + over)} animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }` : ''}
+      ${p(e)} { opacity: 1; ${at(r.to)} } ${gone}`));
+    css.push(rule(`${i}`, `l${i}`, `0%, ${p(e - 0.12)} { opacity: 0; } ${p(e + 0.06)} { opacity: 1; } ${out}`));
+  } else {
+    css.push(rule(`${i}`, `l${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + (f.fade ?? 0.12))} { opacity: 1; } ${out}`));
+  }
+  if (f.close) {
+    css.push(rule(`${i}s`, `s${i}`, `0%, ${p(s)} { opacity: 0; transform: none; }
+      ${p(s + 0.01)} { opacity: 1; transform: none; animation-timing-function: ${CLOSE_EASE}; }
+      ${p(s + SLIDE_OUT)} { opacity: 1; transform: ${off(f.close)}; } ${p(s + SLIDE_OUT + 0.01)}, 100% { opacity: 0; transform: ${off(f.close)}; }`));
+    if (f.close.dim) css.push(rule(`${i}u`, `u${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.01)} { opacity: 1; animation-timing-function: ${CLOSE_EASE}; } ${p(s + SLIDE_OUT)}, 100% { opacity: 0; }`));
+  }
+  return css;
+}).join('\n');
+const CARET = 'inset 1.5px 0 0 #1f2328';
+/** A typing cover: hides the text, then gives it back a character at a time (steps). */
+const typing = typed.map(({ i, j, ty, t0, dur }) => {
+  const s = starts[i], wide = (x: number) => `left: ${px(x, W)}; width: ${px(ty.right - x, W)};`;
+  const gone = t0 + dur + (ty.caret === false ? 0 : 0.3);
+  // The caret shows only once its field is clicked into.
+  const off = ty.caret === false ? '' : 'box-shadow: none;', on = ty.caret === false ? '' : `box-shadow: ${CARET};`;
+  // The cover is whole the moment its screen starts to fade in (step-start), so the typed
+  // text never shows through the fade.
+  return rule(`t${i}-${j}`, `t${i}-${j}`, `0%, ${p(s)} { opacity: 0; ${wide(ty.x0)} ${off} animation-timing-function: step-start; } ${p(s + 0.12)} { opacity: 1; }
+    ${p(t0 - 0.12)} { ${off} } ${p(t0)} { opacity: 1; ${on} ${wide(ty.x0)} animation-timing-function: steps(${ty.chars}, end); } ${p(t0 + dur)} { opacity: 1; ${wide(ty.x1)} }
+    ${p(gone)}, 100% { opacity: 0; ${wide(ty.x1)} }`);
+}).join('\n');
+/** Placeholders: there from the moment their screen comes in until typing starts. */
+const placeholders = typed.filter(({ ty }) => ty.ph).map(({ i, j, t0 }) =>
+  rule(`p${i}-${j}`, `p${i}-${j}`, `0%, ${p(starts[i])} { opacity: 0; animation-timing-function: step-start; }
+    ${p(t0)} { opacity: 1; animation-timing-function: step-start; } ${p(t0 + 0.01)}, 100% { opacity: 0; }`)).join('\n');
+const cursorFrames = cur.map((c) =>
+  `${p(c.t)} { left: ${lx(c.x)}; top: ${ty(c.y)};${c.s ? ` scale: ${c.s};` : ''}${c.ease ? ' animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);' : ''} }`).join(' ');
+const css = `@media (prefers-reduced-motion: no-preference) {
+  .deck .slide.on .${id} :is(.fd-l, .fd-ph, .fd-cur) { animation: ${T}s linear infinite both; }
+  ${layers}
+  ${typing}
+  ${placeholders}
+  @keyframes ${id}-cur { 0% { opacity: 0; } ${p(0.4)}, ${p(end)} { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes ${id}-move { ${cursorFrames} 100% { left: ${lx(pos[0])}; top: ${ty(pos[1])}; } }
+  .deck .slide.on .${id} .fd-cur { animation-name: ${id}-cur, ${id}-move; }
+}`;
+const set = (n: string) => `${DIR}/${n}-${W}.webp ${W}w, ${DIR}/${n}-${W * 2}.webp ${W * 2}w`;
+const sizes = W < H ? '(min-width: 900px) 30vw, 70vw' : '(min-width: 900px) 60vw, 100vw';
+/** The cursor is 24.75px of the screen wide, whatever the canvas. */
+const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
+---
+<div class={`fd ${id}`}>
+  <div class="win" style={`aspect-ratio: ${W} / ${H}`}>
+    <img class="fd-base" src={`${DIR}/${frames[0].img}-${W}.webp`} srcset={set(frames[0].img)} sizes={sizes}
+      width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
+    {frames.slice(1).map((f, k) => (
+      <Fragment>
+        {f.open?.dim && <i class={`fd-l dim d${k + 1}`} aria-hidden="true"></i>}
+        {f.resize && (
+          <Fragment>
+            <img class={`fd-l c${k + 1}`} src={`${DIR}/${f.resize.img}-${W}.webp`} srcset={set(f.resize.img)} sizes={sizes}
+              width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+            <i class={`fd-l rz k${k + 1}`} aria-hidden="true"
+              style={`left:${px(f.resize.from, W)};--t:${px(PANEL_Y[0], H)};--b:${px(H - PANEL_Y[1], H)};--w:${px(EDGE, W)}`}></i>
+          </Fragment>
+        )}
+        <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} style={f.open && clip(f.open)} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
+          width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+        {(f.type ?? []).map((ty, j) => (
+          <i class={`fd-l tp t${k + 1}-${j}${ty.caret === false ? '' : ' caret'}`} aria-hidden="true"
+            style={`left:${px(ty.x0, W)};top:${px(ty.y0, H)};width:${px(ty.right - ty.x0, W)};height:${px(ty.y1 - ty.y0, H)}${ty.bg ? `;background:${ty.bg}` : ''}`}></i>
+        ))}
+        {(f.type ?? []).map((ty, j) => ty.ph && (
+          <img class={`fd-ph p${k + 1}-${j}`} src={`${DIR}/${ty.ph}.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async"
+            style={`left:${px(ty.x0, W)};top:${px(ty.y0, H)};width:${px(ty.right - ty.x0, W)};height:${px(ty.y1 - ty.y0, H)}`} />
+        ))}
+        {f.close?.dim && <i class={`fd-l dim u${k + 1}`} aria-hidden="true"></i>}
+        {f.close && (
+          <img class={`fd-l s${k + 1}`} style={clip(f.close)} src={`${DIR}/${frames[k].img}-${W}.webp`} srcset={set(frames[k].img)} sizes={sizes}
+            width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+        )}
+      </Fragment>
+    ))}
+    <img class="fd-cur" src={`${DIR}/cursor.webp`} alt="" width="52" height="52" loading="lazy" data-lazy aria-hidden="true"
+      style={`left:${lx(pos[0])};top:${ty(pos[1])};width:${cursorW}`} />
+  </div>
+</div>
+<style is:inline set:html={css}></style>
+<style is:global>
+  /* .fd.fd: beat the deck's generic `.deck .media img` sizing for the layers. */
+  .fd .win { position: relative; border-radius: 10px; overflow: hidden; background: #fff;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .fd.fd img.fd-base, .fd.fd img.fd-l { display: block; width: 100%; height: 100%; max-height: none; border-radius: 0; margin: 0; }
+  .fd.fd img.fd-l { position: absolute; inset: 0; opacity: 0; }
+  .fd.fd img.fd-l.last { opacity: 1; }
+  /* DIM: the page behind a modal drawer, as in the design files. */
+  .fd .dim { position: absolute; inset: 0; background: rgb(56 55 55 / 0.25); opacity: 0; }
+  /* Typing covers (white, as the fields); the caret is their left edge (CARET). */
+  .fd .tp { position: absolute; background: #fff; opacity: 0; }
+  /* A resize's cover: the canvas right of the panel, its left side the panel's rounded edge. */
+  .fd .rz { position: absolute; top: 0; bottom: 0; width: 100%; background: rgb(236 234 230); opacity: 0; will-change: transform; }
+  .fd .rz::before { content: ''; position: absolute; right: 100%; top: var(--t); bottom: var(--b); width: var(--w);
+    background: #fff; border-radius: 0 6px 6px 0; box-shadow: 3px 0 6px -3px rgb(40 30 20 / 0.14); }
+  .fd.fd img.fd-ph { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; opacity: 0; }
+  .fd.fd img.fd-cur { position: absolute; display: block; height: auto; max-height: none; border-radius: 0; margin: 0; opacity: 0; }
+  .deck .media .fd { width: min(100%, calc((100cqh - 40px) * 1.72)); margin-inline: auto; }
+</style>

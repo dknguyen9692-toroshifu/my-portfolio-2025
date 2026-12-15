@@ -1,0 +1,18 @@
+---
+// Domino's closing slide: the navigation shell from the design system and brand overhaul, as a
+// FlowDemo click-through (`flow="shell"`, a portrait canvas). A <figure>, so its slide shows it
+// beside the text before it.
+import FlowDemo from './FlowDemo.astro';
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<figure class="shell-demo">
+  <FlowDemo flow="shell" alt={label} />
+</figure>
+<style is:global>
+  .shell-demo { margin-block: 32px; }
+  .shell-demo .fd { width: min(100%, 400px); margin-inline: auto; }
+  /* In the deck: as tall as the slide allows, at the canvas's own proportions. */
+  .deck .media .shell-demo { margin: 0; }
+  .deck .media .shell-demo .fd { width: min(100%, calc((100cqh - 40px) * 502 / 856)); }
+</style>
