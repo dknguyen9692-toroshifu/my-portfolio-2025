@@ -59,12 +59,12 @@ const work = defineCollection({
     tenure: z.string(),
     summary: z.string(),
     // width/height: the image's real pixel size (prevents layout shift).
-    // hero.scene: an animated hero instead of the plain image (query: QueryHero.astro, whose layers
-    // live in public/, so src may also be a site path).
+    // hero.scene: an animated hero instead of the plain image (query: QueryHero.astro; flow:
+    // FlowDemo.astro's `hero` flow, TikTok's), whose layers live in public/, so src may also be a site path.
     hero: z.object({
       src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(),
       width: z.number().int().positive(), height: z.number().int().positive(),
-      scene: z.enum(['query']).optional(),
+      scene: z.enum(['query', 'flow']).optional(),
     }).optional(),
     soon: z.boolean().optional(),
     order: z.number().int(),

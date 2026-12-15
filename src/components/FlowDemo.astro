@@ -28,7 +28,10 @@
 // little spring, before its own screen comes in. `img` (the expanded screen, whose panel shares
 // the rail's left edge, top, bottom and icons) shows under a cover of the canvas that carries the
 // panel's rounded edge; only the cover moves (a transform), so the labels are cut away or revealed.
-interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize'; alt: string }
+// `hero` (TikTok's title slide) has no window: the mock's own page and panel on a transparent
+// canvas (`clear`). Its screens differ only inside the panel, so every layer after the first is
+// clipped to it (`clip`), or the shadows at the edges would darken as layers stack.
+interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -261,19 +264,49 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
         { y: [754, 818], x: [1440, 1820], t: 4.45, fx: 'rise' }],
       cam: [[2.2, [1251, 550, 1.6], 2.4]] },
   ],
+  // The title slide: the cursor comes over to SalesAlly, reads down its suggestions and asks for a
+  // summary of the quarter; SalesAlly types, and the answer streams in with follow-up prompts.
+  hero: [
+    { img: 'hero-1', hover: [[1640, 600], [1640, 648], [1640, 696]], at: [1640, 744], drift: [0.8, 0.5],
+      lit: [[1495, 582.2, 1803, 618.2, 18], [1495, 630.2, 1801, 666.2, 18], [1495, 678.2, 1797.3, 714.2, 18], [1495, 726.2, 1785, 762.2, 18]],
+      cam: [[0.3, [1560, 470, 1.6], 1.4]] },
+    { img: 'hero-q', base: 'hero-e', wait: 1.9,
+      bands: [{ y: [150, 194], x: [1560, 1838], t: 0.25, d: 0.4, fx: 'pop', dy: 12, origin: 'right bottom' },
+        { y: [210, 254], x: [1495, 1577], t: 0.8, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
+      dots: { cover: [1507, 222, 1565, 242], c: [[1521, 232], [1536, 232], [1551, 232]], r: 3, t: 1.05 } },
+    { img: 'hero-a', base: 'hero-b', wait: 4.4, hover: [1640, 558], at: [1640, 606],
+      lit: [[1495, 540.7, 1810, 576.7, 18], [1495, 588.7, 1816, 624.7, 18]],
+      bands: [
+        { y: [206, 492], x: [1491, 1839], t: 0.2, fx: 'unroll', src: 'hero-c', d: 0.25, track: [[0.2, 255], [0.7, 275], [1.05, 295], [1.4, 315], [1.75, 335], [2.1, 355], [2.5, 395], [2.85, 415], [3.2, 492]] },
+        { y: [472, 492], x: [1491, 1839], t: 0.2, fx: 'follow', src: 'hero-c', d: 0.25, track: [[0.2, 255], [0.7, 275], [1.05, 295], [1.4, 315], [1.75, 335], [2.1, 355], [2.5, 395], [2.85, 415], [3.2, 492]] },
+        { y: [220, 241], x: [1505, 1825], t: 0.3, fx: 'wipe', d: 0.35 },
+        { y: [248, 268], x: [1505, 1825], t: 0.7, fx: 'wipe', d: 0.42 },
+        { y: [268, 288], x: [1505, 1825], t: 1.05, fx: 'wipe', d: 0.42 },
+        { y: [288, 308], x: [1505, 1825], t: 1.4, fx: 'wipe', d: 0.42 },
+        { y: [308, 328], x: [1505, 1825], t: 1.75, fx: 'wipe', d: 0.42 },
+        { y: [328, 348], x: [1505, 1825], t: 2.1, fx: 'wipe', d: 0.25 },
+        { y: [368, 388], x: [1505, 1825], t: 2.5, fx: 'wipe', d: 0.42 },
+        { y: [388, 408], x: [1505, 1825], t: 2.85, fx: 'wipe', d: 0.2 },
+        { y: [416, 488], x: [1495, 1835], t: 3.2, fx: 'rise' },
+        { y: [494, 539], x: [1485, 1845], t: 3.6, fx: 'rise' },
+        { y: [540, 578], x: [1485, 1845], t: 3.75, fx: 'rise' },
+        { y: [588, 626], x: [1485, 1845], t: 3.9, fx: 'rise' }] },
+  ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
 /** `pace` stretches the cursor's timing (looks, moves, presses, lingers, the final hold) and the camera's moves. */
-const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number }>> = {
+const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number; clear?: boolean; clip?: [number, number, number, number] }>> = {
   shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
   context: { ...CHROME, start: [760, 300], pace: 1.4 },
   summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
+  hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },
 };
 
 const W = SIZE[flow]?.w ?? 1375, H = SIZE[flow]?.h ?? 800, DIR = SIZE[flow]?.dir ?? '/work/domino';
 /** Seconds: a look at each new screen, cursor travel, pause before a click, the press, the time a hover lingers, the final hold. */
 const PACE = SIZE[flow]?.pace ?? 1;
+const CLIP = SIZE[flow]?.clip;
 const LOOK = 0.3 * PACE, MOVE = 0.6 * PACE, AIM = 0.15 * PACE, PRESS = 0.3, LINGER = 0.6 * PACE, HOLD = 3.4 * PACE, FADE = 0.5;
 const START: Pt = SIZE[flow]?.start ?? [690, 760];
 /** Cursor hotspot inside its box (px at 1375 wide). */
@@ -350,6 +383,8 @@ const RESIZE = 0.5, OVERSHOOT = 5;
 const off = (d: Drawer) => `translateX(${(((W - d.x) / W) * 100).toFixed(2)}%)`;
 const clip = (d: Drawer) => `clip-path: inset(${(((d.reflow?.top ?? 0) / H) * 100).toFixed(2)}% 0 0 ${((d.x / W) * 100).toFixed(2)}%)`;
 const px = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+/** Clips a full-screen layer to the part that changes (see `hero`). */
+const only = CLIP ? `clip-path: inset(${px(CLIP[1], H)} ${px(W - CLIP[2], W)} ${px(H - CLIP[3], H)} ${px(CLIP[0], W)})` : undefined;
 const rect = (x0: number, y0: number, x1: number, y1: number) => `left:${px(x0, W)};top:${px(y0, H)};width:${px(x1 - x0, W)};height:${px(y1 - y0, H)}`;
 /** A reflow's slices and seams: where each starts in the wide layout (`from`, also where its pixels
  * are in the previous screen) and in the narrow one (`to`), and its width in each. */
@@ -554,7 +589,7 @@ const sizes = W < H ? '(min-width: 900px) 30vw, 70vw' : frames.some((f) => f.cam
 /** The cursor is 24.75px of the screen wide, whatever the canvas. */
 const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
 ---
-<div class={`fd ${id}`} style={`--ar: ${(W / H).toFixed(3)}`}>
+<div class={`fd ${id}${SIZE[flow]?.clear ? ' clear' : ''}`} style={`--ar: ${(W / H).toFixed(3)}`}>
   <div class="win" style={`aspect-ratio: ${W} / ${H}`}><div class="cam">
     <img class="fd-base" src={`${DIR}/${frames[0].img}-${W}.webp`} srcset={set(frames[0].img)} sizes={sizes}
       width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
@@ -592,7 +627,7 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
           </Fragment>
         )}
         {f.base && (
-          <img class={`fd-l b${k + 1}`} src={`${DIR}/${f.base}-${W}.webp`} srcset={set(f.base)} sizes={sizes}
+          <img class={`fd-l b${k + 1}`} style={only} src={`${DIR}/${f.base}-${W}.webp`} srcset={set(f.base)} sizes={sizes}
             width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
         )}
         {(f.bands ?? []).map((b, j) => (
@@ -602,7 +637,7 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
               style={`left:${(-(b.x[0] / W) * 100).toFixed(3)}cqw;top:${(-((b.sy ?? b.y[0]) / W) * 100).toFixed(3)}cqw`} />
           </div>
         ))}
-        <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} style={f.open && clip(f.open)} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
+        <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} style={(f.open && clip(f.open)) || only} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
           width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
         {(f.type ?? []).map((ty, j) => (
           <i class={`fd-l tp t${k + 1}-${j}${ty.caret === false ? '' : ' caret'}`} aria-hidden="true"
@@ -653,6 +688,7 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
   /* .fd.fd: beat the deck's generic `.deck .media img` sizing for the layers. */
   .fd .win { container-type: inline-size; position: relative; border-radius: 10px; overflow: hidden; background: #fff;
     box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .fd.clear .win { background: none; box-shadow: none; border-radius: 0; }
   .fd.fd img.fd-base, .fd.fd img.fd-l { display: block; width: 100%; height: 100%; max-height: none; border-radius: 0; margin: 0; }
   .fd.fd img.fd-l { position: absolute; inset: 0; opacity: 0; }
   .fd.fd img.fd-l.last { opacity: 1; }

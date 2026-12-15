@@ -19,6 +19,7 @@ import ShellDemo from '../../components/ShellDemo.astro';
 import CatalogStory from '../../components/CatalogStory.astro';
 import TrustStory from '../../components/TrustStory.astro';
 import ReasonSketch from '../../components/ReasonSketch.astro';
+import FlowDemo from '../../components/FlowDemo.astro';
 import QueryHero from '../../components/QueryHero.astro';
 
 export async function getStaticPaths() {
@@ -49,6 +50,8 @@ const d = entry.data;
       <div class="hero wide">
         {d.hero.scene === 'query'
           ? <QueryHero alt={d.hero.alt} />
+          : d.hero.scene === 'flow'
+          ? <FlowDemo flow="hero" alt={d.hero.alt} />
           : <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />}
       </div>
     )}
