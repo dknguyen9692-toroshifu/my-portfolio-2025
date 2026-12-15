@@ -74,6 +74,7 @@ interface Frame { base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit
 const ASK_AI: Lit = [1209, 211, 1416, 248, 4, 'btn'];
 /** SalesAlly's send button (a circle round the icon). */
 const SEND: Lit = [1761, 923, 1791, 953, 15, 'btn'];
+const HERO_SEND: Lit = [1796, 1204, 1826, 1234, 15, 'btn'];
 const SUGGESTIONS: Lit[] = [[1460, 336, 1800, 392, 12], [1460, 405, 1800, 460, 12], [1460, 473, 1800, 548, 12]];
 const PANEL = 226.5, RAIL = 82.5, PANEL_Y: Pt = [24.5, 823.5];
 /** The cover's white edge (canvas px): wide enough to hide the labels at the rail's width (they start
@@ -267,11 +268,17 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // The title slide: the cursor comes over to SalesAlly, reads down its suggestions and asks for a
   // summary of the quarter; SalesAlly types, and the answer streams in with follow-up prompts.
   hero: [
-    { img: 'hero-1', hover: [[1640, 600], [1640, 648], [1640, 696]], at: [1640, 744], drift: [0.8, 0.5],
-      lit: [[1495, 582.2, 1803, 618.2, 18], [1495, 630.2, 1801, 666.2, 18], [1495, 678.2, 1797.3, 714.2, 18], [1495, 726.2, 1785, 762.2, 18]],
-      // The view opens on the top of the panel (the greeting), then moves down with the cursor.
-      cam: [[0.2, [1660, 289, 2.2], 1.2], [1.4, [1660, 500, 2.2], 1.2], [3.0, [1660, 640, 2.2], 1.6]] },
-    { img: 'hero-q', base: 'hero-e', wait: 1.9,
+    // SalesAlly's opening state, as on slide 15: the cursor reads down its suggestions, then types
+    // a question about the page into the chat box and sends it.
+    // The view opens on the top of the panel (the greeting), then moves down with the cursor.
+    { img: 'hero-1', wait: 1.0, hover: [[1635, 450], [1655, 518], [1645, 586]], drift: [0.8, 0.5],
+      lit: [[1495, 422, 1835, 478, 14], [1495, 490, 1835, 546, 14], [1495, 558, 1835, 614, 14]],
+      cam: [[0.2, [1660, 289, 2.2], 1.2], [2.2, [1660, 500, 2.2], 1.4]] },
+    // (The same screen again: a typed field needs a frame after the first.)
+    { img: 'hero-1', at: [1811, 1219], lit: [HERO_SEND],
+      field: { at: [1595, 1219], box: [1511, 1205, 1791, 1233], ring: [1495, 1197, 1835, 1241, 22], text: 'Summarize my revenue this quarter', size: 14 },
+      cam: [[0.1, [1660, 982, 2.2], 1.0]] },
+    { img: 'hero-q', base: 'hero-e', wait: 1.9, lit: [HERO_SEND],
       bands: [{ y: [150, 194], x: [1560, 1838], t: 0.25, d: 0.4, fx: 'pop', dy: 12, origin: 'right bottom' },
         { y: [210, 254], x: [1495, 1577], t: 0.8, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
       dots: { cover: [1507, 222, 1565, 242], c: [[1521, 232], [1536, 232], [1551, 232]], r: 3, t: 1.05 },
