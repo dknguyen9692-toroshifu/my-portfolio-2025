@@ -42,6 +42,16 @@ signals:
   - { group: Sellers, value: Low, label: Strategic context in the insights they could find, trend: down }
   - { group: Leaders, value: Low, label: "Visibility into their team's accounts", trend: down }
 # "Designing trust": one answer, its surface and the substrate beneath it (<TrustMap />), on one slide.
+# "Fast first, then unified": the two phases on one timeline (<PhaseLine />).
+phases:
+  milestone: 1.0 shipped, Sep 2025
+  items:
+    - when: May to Sep 2025
+      title: Fast first
+      text: The copilot and its entry points, on TikTok's existing AI design system.
+    - when: Next
+      title: Then unified
+      text: One assistant with specialized tools.
 trust:
   surface: "Suggested prompts, visible reasoning steps, a citation on every claim and one-tap actions."
   layers:
@@ -150,6 +160,8 @@ Our vision mapped six places AI could help across a seller's journey, from outre
 ## Fast first, then unified
 
 Phase 1 (May to September 2025) shipped the copilot and its entry points on TikTok's existing AI design system, so effort went into the reasoning, not new UI. Phase 2 converges on one assistant with specialized tools.
+
+<PhaseLine phases={frontmatter.phases} label="Timeline: phase 1, May to September 2025, the copilot and its entry points, up to 1.0 shipping in September 2025; then phase 2, one assistant with specialized tools" />
 
 ## Three principles
 
