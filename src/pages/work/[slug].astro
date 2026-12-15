@@ -22,6 +22,7 @@ import JourneyMap from '../../components/JourneyMap.astro';
 import Principles from '../../components/Principles.astro';
 import PhaseLine from '../../components/PhaseLine.astro';
 import OneCopilot from '../../components/OneCopilot.astro';
+import ScreenStack from '../../components/ScreenStack.astro';
 import ReasonSketch from '../../components/ReasonSketch.astro';
 import FlowDemo from '../../components/FlowDemo.astro';
 import QueryHero from '../../components/QueryHero.astro';
@@ -56,6 +57,8 @@ const d = entry.data;
           ? <QueryHero alt={d.hero.alt} />
           : d.hero.scene === 'flow'
           ? <FlowDemo flow="hero" alt={d.hero.alt} />
+          : d.hero.scene === 'screens' && d.hero.screens && d.hero.screensDir
+          ? <ScreenStack screens={d.hero.screens} dir={d.hero.screensDir} alt={d.hero.alt} />
           : <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />}
       </div>
     )}

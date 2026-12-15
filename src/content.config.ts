@@ -60,11 +60,13 @@ const work = defineCollection({
     summary: z.string(),
     // width/height: the image's real pixel size (prevents layout shift).
     // hero.scene: an animated hero instead of the plain image (query: QueryHero.astro; flow:
-    // FlowDemo.astro's `hero` flow, TikTok's), whose layers live in public/, so src may also be a site path.
+    // FlowDemo.astro's `hero` flow, TikTok's; screens: ScreenStack.astro, Domino's), whose layers live in public/, so src may also be a site path.
     hero: z.object({
       src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(),
       width: z.number().int().positive(), height: z.number().int().positive(),
-      scene: z.enum(['query', 'flow']).optional(),
+      scene: z.enum(['query', 'flow', 'screens']).optional(),
+      // scene screens (ScreenStack.astro, Domino's): the screens' names, back to front, in screensDir.
+      screens: z.array(z.string()).optional(), screensDir: z.string().startsWith('/').optional(),
     }).optional(),
     soon: z.boolean().optional(),
     order: z.number().int(),
