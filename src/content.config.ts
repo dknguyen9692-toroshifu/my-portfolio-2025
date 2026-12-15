@@ -82,6 +82,8 @@ const work = defineCollection({
     // Signature story, five steps, text only (the diagram is drawn by the component): Salesforce's
     // <NetworkStory steps={frontmatter.story} /> (BUILD_BRIEF.md §10e) or Domino's <CatalogStory />.
     story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
+    // The places AI could help across a seller's journey (<JourneyMap places={frontmatter.places} />).
+    places: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
     // "The problem" warning signals before the redesign (<Signals groups={frontmatter.signals} />).
     signals: z.array(z.object({
       group: z.string(), value: z.string(), of: z.string().optional(), label: z.string(), trend: z.enum(['up', 'down']),

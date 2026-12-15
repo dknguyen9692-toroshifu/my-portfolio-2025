@@ -24,6 +24,19 @@ glance:
     - { to: 89, pre: "~", suf: "%", label: retention }
     - { to: 52, pre: "~", suf: "%", label: time saved on critical sales workflows }
 # "The problem": the warning signs before SalesAlly (<Signals />), all from the research.
+places:
+  - title: Outreach
+    text: Personalized emails, cold-call scripts and follow-ups.
+  - title: Client meetings
+    text: A brief before, nudges during, a summary and next steps after.
+  - title: Support & on-call
+    text: An always-on helpdesk for tools, workflows and policy.
+  - title: Performance management
+    text: Team visibility, forecast diagnostics and drill-downs for leaders.
+  - title: Sales coach
+    text: Coaching from top performers' patterns and each seller's own history.
+  - title: Data reporting
+    text: Revenue, pipeline and account health, asked in plain language.
 signals:
   - { group: Sellers, value: "5", of: dashboards, label: "To piece together the full picture of one account", trend: up }
   - { group: Sellers, value: Low, label: Strategic context in the insights they could find, trend: down }
@@ -130,7 +143,7 @@ It showed up for sellers, for their leaders, and for us.
 
 Our vision mapped six places AI could help across a seller's journey, from outreach to coaching to reporting. That's a two-year story. For a first AI product, my strategy was a much narrower bet.
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1786660537/slide-012_bdzixv.png" alt={"The 2026 vision: an AI partner that amplifies every seller's relationship-building strengths"} caption={"The 2026 vision: an AI partner that amplifies every seller's relationship-building strengths"} width={1580} height={947} />
+<JourneyMap places={frontmatter.places} label="Six places AI could help across a seller's journey" />
 
 **One copilot, not six features.** A single conversational copilot, SalesAlly, where sellers could ask anything about their book of business, plus AI entry points inside the 3M pages they already used. One trusted product in three months would earn the credibility for everything after it.
 
