@@ -42,23 +42,18 @@ signals:
   - { group: Sellers, value: Low, label: Strategic context in the insights they could find, trend: down }
   - { group: Leaders, value: Low, label: "Visibility into their team's accounts", trend: down }
   - { group: Our team, value: None, label: Experience shipping an AI product, trend: down }
-# "Designing trust": one answer, its surface and the substrate beneath it (<TrustStory />).
-story:
-  - kicker: The surface
-    title: What sellers see
-    text: "Suggested prompts to start from. Streamed \"analyzing → reading references → generating\" states, so the reasoning is visible. A citation on every claim. And one-tap actions to refine an answer or turn it into a report, email or meeting doc."
-  - kicker: The substrate · 1 · Intent matrix
-    title: Know what's being asked
-    text: Every job a seller might bring, and which capability answers it, so a question lands on the right tools.
-  - kicker: The substrate · 2 · Schema and template
-    title: Shape a good answer
-    text: "A JSON schema is the contract between model and UI, so responses render predictably. A response template sets the shape of a good answer: title, sections, sources."
-  - kicker: The substrate · 3 · Prompt spec
-    title: Set the voice and the limits
-    text: "Tone, guardrails, and how to handle ambiguous asks: cite a source or say so, and ask when a question is unclear."
-  - kicker: The substrate · 4 · Eval rubric
-    title: Grade every answer
-    text: "Every response is graded for accuracy, clarity, actionability and trust, so \"good\" means the same thing to design, PM and AI engineering."
+# "Designing trust": one answer, its surface and the substrate beneath it (<TrustMap />), on one slide.
+trust:
+  surface: "Suggested prompts, visible reasoning steps, a citation on every claim and one-tap actions."
+  layers:
+    - title: Intent matrix
+      text: Routes each question to the capability that answers it.
+    - title: Schema + template
+      text: The contract between model and UI, and the shape of a good answer.
+    - title: Prompt spec
+      text: "The voice and the limits: cite a source or say so."
+    - title: Eval rubric
+      text: Grades every answer for accuracy, clarity, actionability and trust.
 # "In the product": click-through demos (FlowDemo.astro) of SalesAlly, a Chrome extension, in its
 # side panel beside 3M; frames composed from the design files into public/work/tiktok/.
 tour:
@@ -159,7 +154,7 @@ Our vision mapped six places AI could help across a seller's journey, from outre
 
 Trust had to be designed at two layers: the surface, what sellers see, and the substrate, the reasoning beneath the UI. Borrowing a concept from Suff Syed, we designed the substrate as deliberately as the pixels. For every capability I led or co-authored its artifacts: I led the response template and the user-feedback side of the eval rubric, and partnered on the rest.
 
-<TrustStory steps={frontmatter.story} />
+<TrustMap {...frontmatter.trust} label="Designing trust: the surface sellers see, above the substrate beneath it: intent matrix, schema and template, prompt spec, eval rubric" />
 
 ## One language for "good"
 
