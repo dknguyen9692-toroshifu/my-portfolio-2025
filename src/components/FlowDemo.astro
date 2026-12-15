@@ -66,8 +66,10 @@ interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t:
  * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row), with 'icon' the light teal of an icon button.
  * A click inside one also shows it pressed. */
 type Lit = [number, number, number, number, number, ('btn' | 'row' | 'icon')?];
-interface Frame { base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit?: Lit[]; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; drift?: [move: number, linger: number]; cam?: Cam | [number, Cam, number?, string?][] }
-/** The last frame's `at` is where the cursor comes to rest. `drift` slows the cursor through a frame's
+interface Frame { arrive?: boolean; base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit?: Lit[]; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; drift?: [move: number, linger: number]; cam?: Cam | [number, Cam, number?, string?][] }
+/** `arrive`: the next screen appears the moment the cursor reaches `at`, with no click (a menu
+ * closing as the cursor leaves it); the next frame's click then starts where the cursor already is.
+ * The last frame's `at` is where the cursor comes to rest. `drift` slows the cursor through a frame's
  * `hover` points: seconds per move and per stop. */
 /** The shell panel's right edge, expanded and as its rail, and its top and bottom (canvas px). */
 /** TikTok's Ask AI about this account button, and the account's three suggested prompts. */
@@ -147,13 +149,15 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // The new navigation shell: the product switcher, Recents, a search (results on Enter), the
   // account menu, then collapsed to its compact rail and expanded again. Screens built from the
   // design system's component sheets on one canvas (the compact rail's rows remapped to the
-  // expanded sidebar's, so only the width changes). The selected item (light purple) is the one
-  // last clicked: none at first, then Recents, then username; collapsing clears it.
+  // expanded sidebar's, so only the width changes). Environments stays the selected item (light
+  // purple) throughout; Recents and username show a light gray hover while their menus are open.
   // Search takes the product's input focus (white, 1px blue-violet outline) instead.
   shell: [
     { img: 'shell-base', at: [79, 92] },
     { img: 'shell-switch', at: [84, 178] },
-    { img: 'shell-recents', at: [110, 136] },
+    // Moving to Search closes Recents' menu at once (no click); then Search is clicked.
+    { img: 'shell-recents', at: [110, 136], arrive: true },
+    { img: 'shell-base', at: [110, 136] },
     { img: 'shell-search', at: [84, 738], type: [
       { x0: 71, x1: 140, y0: 126, y1: 146, right: 209, chars: 11, ph: 'shell-ph-search', bg: '#fff' },
       { x0: 230, x1: 502, y0: 0, y1: 856, right: 502, chars: 1, caret: false, bg: 'rgb(236 234 230)' },
@@ -356,8 +360,9 @@ frames.forEach((f, i) => {
     fields.push({ i, t0: t + 0.1 });
     t += 0.1 + f.field.text.length * FCHAR + 0.4;
   }
-  if (f.at) glide(f.at);
-  if (f.at && i < frames.length - 1) { t += AIM; press(); }
+  const stay = frames[i - 1]?.arrive && f.at && f.at[0] === pos[0] && f.at[1] === pos[1];
+  if (f.at && !stay) glide(f.at);
+  if (f.at && i < frames.length - 1 && !f.arrive) { t += AIM; press(); }
 });
 const T = +(t + HOLD + FADE).toFixed(2);
 const p = (s: number) => `${((s / T) * 100).toFixed(2)}%`;
