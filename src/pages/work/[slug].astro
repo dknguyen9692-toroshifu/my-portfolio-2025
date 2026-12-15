@@ -19,6 +19,7 @@ import ShellDemo from '../../components/ShellDemo.astro';
 import CatalogStory from '../../components/CatalogStory.astro';
 import TrustStory from '../../components/TrustStory.astro';
 import JourneyMap from '../../components/JourneyMap.astro';
+import Principles from '../../components/Principles.astro';
 import ReasonSketch from '../../components/ReasonSketch.astro';
 import FlowDemo from '../../components/FlowDemo.astro';
 import QueryHero from '../../components/QueryHero.astro';
@@ -56,7 +57,7 @@ const d = entry.data;
           : <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />}
       </div>
     )}
-    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustStory, ReasonSketch, JourneyMap }} />
+    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustStory, ReasonSketch, JourneyMap, Principles }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Deck title={d.title} />
