@@ -8,7 +8,8 @@
 // leaves these images lazy (data-lazy), so they load when the slide is first shown.
 // Points are in the screen's own 1375×800 coordinates.
 // Drawers slide: a frame with `open` brings its drawer (the screen right of x) in over the one
-// before, as the page behind dims; a frame with `close` slides the previous frame's drawer out.
+// before, as the page behind dims (or, with `reflow`, as the page left of x settles into its new
+// layout when the drawer lands: Chrome's side panel narrowing the page); a frame with `close` slides the previous frame's drawer out.
 // The screens inside a drawer share one background (normalized when rendered: the first screen
 // dimmed with DIM below), so between them only the drawer's content changes.
 // Typing: a frame's `type` steps run before its `at` click. Each one optionally clicks into a
@@ -26,7 +27,7 @@ interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context'
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
-interface Drawer { x: number; dim?: boolean }
+interface Drawer { x: number; dim?: boolean; reflow?: boolean }
 interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; right: number; chars: number; caret?: boolean; ph?: string; bg?: string }
 interface Resize { from: number; to: number; img: string }
 interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize }
@@ -114,10 +115,12 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'shell-compact', at: [52, 800], wait: 0.45, resize: { from: PANEL, to: RAIL, img: 'shell-base' } },
     { img: 'shell-base', at: [300, 560], wait: 0.45, resize: { from: RAIL, to: PANEL, img: 'shell-base' } },
   ],
-  // SalesAlly answers: a suggested prompt, the reply loading, its thinking (analyzing the
+  // SalesAlly answers: 3M alone, then the toolbar's SalesAlly icon slides the side panel in (the
+  // page, widened from the design for the full window, narrows beside it); a suggested prompt, the reply loading, its thinking (analyzing the
   // question, reading references), the answer with its sources, then Retry's options.
   ask: [
-    { img: 'ask-1', at: [1620, 660] },
+    { img: 'ask-0', at: [1698, 60] },
+    { img: 'ask-1', open: { x: 1440, reflow: true }, at: [1620, 660] },
     { img: 'ask-2', wait: 0.5 },
     { img: 'ask-3', wait: 1.4 },
     { img: 'ask-4', hover: [1560, 560], at: [1750, 748] },
@@ -140,7 +143,7 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
 const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string }>> = {
   shell: { w: 502, h: 856, start: [420, 640] },
-  ask: { ...CHROME, start: [1300, 700] },
+  ask: { ...CHROME, start: [1250, 560] },
   context: { ...CHROME, start: [1000, 600] },
   summarize: { ...CHROME, start: [700, 700] },
 };
@@ -209,6 +212,7 @@ const layers = frames.slice(1).flatMap((f, k) => {
       ${p(s + 0.01)} { opacity: 1; transform: ${off(f.open)}; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
       ${p(s + SLIDE_IN)} { transform: none; } ${out}`));
     if (f.open.dim) css.push(rule(`${i}d`, `d${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + DIM_IN)} { opacity: 1; } ${out}`));
+    if (f.open.reflow) css.push(rule(`${i}r`, `r${i}`, `0%, ${p(s + SLIDE_IN * 0.5)} { opacity: 0; } ${p(s + SLIDE_IN)} { opacity: 1; } ${out}`));
   } else if (f.resize) {
     // The expanded screen fades in under the cover, which comes in at once (together they match the
     // screen before); the cover
@@ -274,6 +278,10 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
     {frames.slice(1).map((f, k) => (
       <Fragment>
         {f.open?.dim && <i class={`fd-l dim d${k + 1}`} aria-hidden="true"></i>}
+        {f.open?.reflow && (
+          <img class={`fd-l r${k + 1}`} style={`clip-path: inset(0 ${(((W - f.open.x) / W) * 100).toFixed(2)}% 0 0)`} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
+            width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+        )}
         {f.resize && (
           <Fragment>
             <img class={`fd-l c${k + 1}`} src={`${DIR}/${f.resize.img}-${W}.webp`} srcset={set(f.resize.img)} sizes={sizes}
