@@ -2,53 +2,62 @@
 // completes the family), a house about the figure's height, then two knee-high corgis that bark at the walker.
 import { near, SW, type Drawer, type Scene } from './kit.ts';
 
-/** Corgis bark at the walker within NEAR px: two quick barks, then a breath (CYCLE s). */
-const BARK = { NEAR: 60, CYCLE: 1.1, ONE: 0.16, GAP: 0.3 };
+/** Corgis bark at the walker within NEAR px (so they start as he comes up, not once he's on
+ * top of them): two barks, then a breath (CYCLE s). Each bark is ONE s long. */
+const BARK = { NEAR: 150, CYCLE: 1.0, ONE: 0.26, GAP: 0.34 };
 
-/** 0..1: how far a bark is open at time t (two barks per cycle); held open with reduced motion. */
-function barkAt(t: number, reduce: boolean): number {
-  if (reduce) return 1;
+/** How far a bark is open (0..1) and how far through it we are (0..1), at time t;
+ * held open with reduced motion. */
+function barkAt(t: number, reduce: boolean): { open: number; k: number } {
+  if (reduce) return { open: 1, k: 0.5 };
   const c = t % BARK.CYCLE;
   for (const at of [0, BARK.GAP]) {
     const k = (c - at) / BARK.ONE;
-    if (k >= 0 && k <= 1) return Math.sin(k * Math.PI);
+    if (k >= 0 && k <= 1) return { open: Math.sin(Math.min(1, k * 2) * Math.PI / 2) * (1 - Math.max(0, k - 0.6) / 0.4), k };
   }
-  return 0;
+  return { open: 0, k: 0 };
 }
 
-function corgi({ ctx, C }: Scene, x: number, gy: number, f: number, ms: number, bark: number): void {
-  // Long low body, short legs, big ears, wagging tail; barking opens the mouth and throws lines.
-  const wag = Math.sin(ms / (bark > 0 ? 60 : 120)) * 3;
-  const hop = Math.max(0, Math.sin(ms / 380)) * 1.5 + bark * 1.5;
+function corgi({ ctx, C }: Scene, x: number, gy: number, f: number, ms: number, b: { open: number; k: number }): void {
+  // Long low body, short legs, big ears, wagging tail. Barking: the dog rears up on its back
+  // legs, the head tips up, the jaw opens wide and orange sound arcs ripple out of the mouth.
+  const bark = b.open;
+  const wag = Math.sin(ms / (bark > 0 ? 50 : 120)) * 3;
+  const hop = Math.max(0, Math.sin(ms / 380)) * 1.5 + bark * 2.5;
   ctx.save();
   ctx.translate(x, gy - hop);
   ctx.scale(f * 1.1, 1.1);
+  ctx.translate(-7, 0); ctx.rotate(-0.12 * bark); ctx.translate(7, 0); // rear up, pivoting on the back legs
   ctx.strokeStyle = C.ink;
   ctx.lineWidth = SW / 1.1;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(-10, -12); ctx.lineTo(7, -12); ctx.lineTo(9, -17); ctx.lineTo(11, -13); ctx.lineTo(13, -18);
-  if (bark > 0) {
-    // open jaw: upper snout tilts up, lower jaw drops
-    ctx.lineTo(14, -12.5); ctx.lineTo(18, -10.5 - bark); ctx.lineTo(12, -8.5); ctx.lineTo(17, -5.5 + bark); ctx.lineTo(9, -7);
+  if (bark > 0.02) {
+    // open jaw: the snout tips up, the lower jaw drops
+    ctx.lineTo(14, -12.5); ctx.lineTo(19, -11 - bark * 3); ctx.lineTo(12, -8.5); ctx.lineTo(18, -5 + bark * 2.5); ctx.lineTo(9, -7);
   } else {
     ctx.lineTo(14, -12); ctx.lineTo(18, -9); ctx.lineTo(9, -8);
   }
   ctx.lineTo(8, -5); ctx.lineTo(-10, -5); ctx.closePath();
-  ctx.moveTo(-7, -5); ctx.lineTo(-7, 0); ctx.moveTo(5, -5); ctx.lineTo(5, 0);
+  ctx.moveTo(-7, -5); ctx.lineTo(-7, 0);
+  ctx.moveTo(5, -5); ctx.lineTo(5 + bark * 2, -bark * 2); // front paws lift
   ctx.moveTo(-10, -11); ctx.lineTo(-14, -15 + wag);
   ctx.stroke();
-  if (bark > 0.05) {
-    // bark lines fanning out from the mouth
-    ctx.lineWidth = SW / 1.4;
-    ctx.globalAlpha *= bark;
+  if (bark > 0.02) {
+    // sound arcs rippling out of the mouth: each bark sends two out, fading as they go
+    ctx.strokeStyle = C.acc;
+    ctx.lineWidth = SW / 1.2;
     ctx.beginPath();
-    for (const a of [-0.7, -0.05, 0.6]) {
-      const r0 = 4 + bark * 2, r1 = 10 + bark * 4;
-      ctx.moveTo(19 + Math.cos(a) * r0, -8 + Math.sin(a) * r0);
-      ctx.lineTo(19 + Math.cos(a) * r1, -8 + Math.sin(a) * r1);
+    for (const lag of [0, 0.3]) {
+      const q = Math.max(0, Math.min(1, (b.k - lag) / 0.7));
+      if (q <= 0 || q >= 1) continue;
+      const r = 5 + q * 12;
+      ctx.moveTo(19 + Math.cos(-0.7) * r, -9 + Math.sin(-0.7) * r);
+      ctx.arc(19, -9, r, -0.7, 0.7);
     }
+    ctx.globalAlpha *= Math.min(1, bark * 1.6);
     ctx.stroke();
   }
   ctx.restore();
@@ -124,7 +133,7 @@ export const drawHome: Drawer = (s, o, p) => {
     const toFig = s.sim.fig.x - (o.x + dx);
     const close = Math.abs(toFig) < BARK.NEAR;
     const f = close && Math.abs(toFig) > 4 ? Math.sign(toFig) : face;
-    corgi(s, p.sx + dx, p.gy, f, ms + lag * 1000, close ? barkAt(s.t + lag, s.sim.reduce) : 0);
+    corgi(s, p.sx + dx, p.gy, f, ms + lag * 1000, close ? barkAt(s.t + lag, s.sim.reduce) : { open: 0, k: 0 });
   }
   p.below(o.title, o.meta);
   p.story(68, near(s.sim, o, 40), o.story, o.story2);
