@@ -6,7 +6,7 @@ import type { World } from './world.ts';
 import type { Palette } from './colors.ts';
 
 export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World, C: Palette, by: number, now: number): void {
-  const { fig, ink } = sim;
+  const { fig } = sim;
   const t = now / 1000;
   const sx = fig.x - sim.camX;
   const gy = by + dip(sim, fig.x) - fig.y;
@@ -29,11 +29,11 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
 
   ctx.save();
   ctx.strokeStyle = C.ink;
-  ctx.lineWidth = 1.6 + 0.9 * ink;
+  // The figure stays solid at full ink in every era; only the line beneath him turns dashed
+  // past the archway (sim.ink still drives the line, draw/line.ts).
+  ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.globalAlpha = 0.55 + 0.45 * ink;
-  if (ink < 0.97) ctx.setLineDash([4, 4 * (1 - ink) + 0.01]);
   ctx.beginPath();
   if (fig.ground) {
     for (const s of [1, -1]) {
@@ -100,7 +100,7 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
   ctx.stroke();
   // a tiny nose tick shows which way he's looking; it disappears mid-turn (front view)
   if (Math.abs(fs) > 0.4 || look !== fs) {
-    ctx.lineWidth = 1.4 + 0.6 * ink;
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(hx + look * 8, hy + 1 + tilt * 0.3);
     ctx.lineTo(hx + look * 11, hy + 2.5 + tilt * 0.3);
