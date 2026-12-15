@@ -8,8 +8,10 @@
 // leaves these images lazy (data-lazy), so they load when the slide is first shown.
 // Points are in the screen's own 1375×800 coordinates.
 // Drawers slide: a frame with `open` brings its drawer (the screen right of x) in over the one
-// before, as the page behind dims (or, with `reflow`, as the page left of x settles into its new
-// layout when the drawer lands: Chrome's side panel narrowing the page); a frame with `close` slides the previous frame's drawer out.
+// before, as the page behind dims. With `reflow` (Chrome's side panel) the drawer pushes the page
+// instead: the previous screen (the page laid out wider) is cut into bands of fixed slices and
+// stretchable seams (blank columns), and as the drawer comes in the seams close in step with it,
+// so the page narrows into the new screen's layout. Only the page below `top` moves; a frame with `close` slides the previous frame's drawer out.
 // The screens inside a drawer share one background (normalized when rendered: the first screen
 // dimmed with DIM below), so between them only the drawer's content changes.
 // Typing: a frame's `type` steps run before its `at` click. Each one optionally clicks into a
@@ -27,7 +29,9 @@ interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context'
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
-interface Drawer { x: number; dim?: boolean; reflow?: boolean }
+/** Bands: [top, bottom, seams]; a seam is [x in the narrow layout, px it is wider by in the wide one]. */
+interface Reflow { top: number; bands: [number, number, [number, number][]][] }
+interface Drawer { x: number; dim?: boolean; reflow?: Reflow }
 interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; right: number; chars: number; caret?: boolean; ph?: string; bg?: string }
 interface Resize { from: number; to: number; img: string }
 interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize }
@@ -41,6 +45,12 @@ const EDGE = 18;
  * 80px) holding 3M (1440×900) and SalesAlly in the side panel (380×900), composed from the design
  * files into public/work/tiktok/. */
 const CHROME = { w: 1820, h: 980, dir: '/work/tiktok' };
+/** The 3M home page, widened from the design's 1440 to the window's 1820 at blank columns: its
+ * header, banner and filters once, each card by a third, the trend card twice (canvas px). */
+const HOME_WIDE: Reflow = { top: 80, bands: [
+  [80, 144, [[1000, 380]]], [144, 174, [[1200, 380]]], [174, 273, [[850, 380]]], [273, 338, [[1300, 380]]],
+  [338, 632, [[235, 126.5], [760, 126.5], [1250, 127]]], [632, 648, [[1000, 380]]], [648, 980, [[450, 190], [710, 190]]],
+] };
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
   find: [
@@ -120,7 +130,7 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // question, reading references), the answer with its sources, then Retry's options.
   ask: [
     { img: 'ask-0', at: [1698, 60] },
-    { img: 'ask-1', open: { x: 1440, reflow: true }, at: [1620, 660] },
+    { img: 'ask-1', open: { x: 1440, reflow: HOME_WIDE }, at: [1620, 660] },
     { img: 'ask-2', wait: 0.5 },
     { img: 'ask-3', wait: 1.4 },
     { img: 'ask-4', hover: [1560, 560], at: [1750, 748] },
@@ -197,8 +207,20 @@ const CLOSE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
 const RESIZE = 0.5, OVERSHOOT = 5;
 /** How far a drawer starting at x travels to leave the screen (% of the image's width). */
 const off = (d: Drawer) => `translateX(${(((W - d.x) / W) * 100).toFixed(2)}%)`;
-const clip = (d: Drawer) => `clip-path: inset(0 0 0 ${((d.x / W) * 100).toFixed(2)}%)`;
+const clip = (d: Drawer) => `clip-path: inset(${(((d.reflow?.top ?? 0) / H) * 100).toFixed(2)}% 0 0 ${((d.x / W) * 100).toFixed(2)}%)`;
 const px = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+/** A reflow's slices and seams: where each starts in the wide layout (`from`, also where its pixels
+ * are in the previous screen) and in the narrow one (`to`), and its width in each. */
+const pieces = (d: Drawer) => d.reflow!.bands.flatMap(([y0, y1, seams]) => {
+  const out: { y0: number; y1: number; src: number; from: number; to: number; w0: number; w1: number }[] = [];
+  let x = 0, before = 0;
+  for (const [sx, n] of [...seams, [d.x, 0] as [number, number]]) {
+    out.push({ y0, y1, src: x + before, from: x + before, to: x, w0: sx - x, w1: sx - x });
+    if (n) out.push({ y0, y1, src: sx + before, from: sx + before, to: sx, w0: n, w1: 0 });
+    before += n; x = sx;
+  }
+  return out;
+});
 const rule = (name: string, cls: string, frames: string) =>
   `@keyframes ${id}-${name} { ${frames} }\n  .deck .slide.on .${id} .${cls} { animation-name: ${id}-${name}; }`;
 const layers = frames.slice(1).flatMap((f, k) => {
@@ -212,7 +234,15 @@ const layers = frames.slice(1).flatMap((f, k) => {
       ${p(s + 0.01)} { opacity: 1; transform: ${off(f.open)}; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
       ${p(s + SLIDE_IN)} { transform: none; } ${out}`));
     if (f.open.dim) css.push(rule(`${i}d`, `d${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + DIM_IN)} { opacity: 1; } ${out}`));
-    if (f.open.reflow) css.push(rule(`${i}r`, `r${i}`, `0%, ${p(s + SLIDE_IN * 0.5)} { opacity: 0; } ${p(s + SLIDE_IN)} { opacity: 1; } ${out}`));
+    if (f.open.reflow) {
+      // The new screen's top (the toolbar, its icon now on) comes in at once; the page's slices and seams move
+      // on the drawer's own clock and curve, so the page's edge stays on the drawer's.
+      css.push(rule(`${i}r`, `r${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.05)} { opacity: 1; } ${out}`));
+      css.push(rule(`${i}w`, `w${i}`, `0%, ${p(s)} { opacity: 0; animation-timing-function: step-end; } ${p(s + 0.01)} { opacity: 1; } ${out}`));
+      pieces(f.open).forEach((pc, j) => css.push(rule(`${i}w${j}`, `w${i}-${j}`,
+        `0%, ${p(s + 0.01)} { left: ${px(pc.from, W)}; width: ${px(pc.w0, W)}; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+        ${p(s + SLIDE_IN)}, 100% { left: ${px(pc.to, W)}; width: ${px(pc.w1, W)}; }`)));
+    }
   } else if (f.resize) {
     // The expanded screen fades in under the cover, which comes in at once (together they match the
     // screen before); the cover
@@ -279,8 +309,18 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
       <Fragment>
         {f.open?.dim && <i class={`fd-l dim d${k + 1}`} aria-hidden="true"></i>}
         {f.open?.reflow && (
-          <img class={`fd-l r${k + 1}`} style={`clip-path: inset(0 ${(((W - f.open.x) / W) * 100).toFixed(2)}% 0 0)`} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
-            width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+          <Fragment>
+            <div class={`fd-l rf w${k + 1}`} aria-hidden="true">
+              {pieces(f.open).map((pc, j) => (
+                <div class={`fd-l pc w${k + 1}-${j}`} style={`top:${px(pc.y0, H)};height:${px(pc.y1 - pc.y0, H)};left:${px(pc.from, W)};width:${px(pc.w0, W)}`}>
+                  <img src={`${DIR}/${frames[k].img}-${W}.webp`} srcset={set(frames[k].img)} sizes={sizes} width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy
+                    style={`left:${(-(pc.src / W) * 100).toFixed(3)}cqw;top:${(-(pc.y0 / W) * 100).toFixed(3)}cqw`} />
+                </div>
+              ))}
+            </div>
+            <img class={`fd-l r${k + 1}`} style={`clip-path: inset(0 0 ${(((H - f.open.reflow.top) / H) * 100).toFixed(2)}% 0)`} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
+              width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+          </Fragment>
         )}
         {f.resize && (
           <Fragment>
@@ -314,12 +354,16 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
 <style is:inline set:html={css}></style>
 <style is:global>
   /* .fd.fd: beat the deck's generic `.deck .media img` sizing for the layers. */
-  .fd .win { position: relative; border-radius: 10px; overflow: hidden; background: #fff;
+  .fd .win { container-type: inline-size; position: relative; border-radius: 10px; overflow: hidden; background: #fff;
     box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
   .fd.fd img.fd-base, .fd.fd img.fd-l { display: block; width: 100%; height: 100%; max-height: none; border-radius: 0; margin: 0; }
   .fd.fd img.fd-l { position: absolute; inset: 0; opacity: 0; }
   .fd.fd img.fd-l.last { opacity: 1; }
   /* DIM: the page behind a modal drawer, as in the design files. */
+  /* A reflow: the page in slices (each showing its part of the wider screen), over the screen before. */
+  .fd .rf { position: absolute; inset: 0; opacity: 0; }
+  .fd .rf .pc { position: absolute; overflow: hidden; }
+  .fd.fd .rf img { position: absolute; display: block; width: 100cqw; max-width: none; height: auto; max-height: none; margin: 0; border-radius: 0; }
   .fd .dim { position: absolute; inset: 0; background: rgb(56 55 55 / 0.25); opacity: 0; }
   /* Typing covers (white, as the fields); the caret is their left edge (CARET). */
   .fd .tp { position: absolute; background: #fff; opacity: 0; }
