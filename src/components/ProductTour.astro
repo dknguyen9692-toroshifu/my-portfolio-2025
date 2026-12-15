@@ -12,11 +12,13 @@ import PreviewDemo from './PreviewDemo.astro';
 import SpikeDemo from './SpikeDemo.astro';
 import TraceDemo from './TraceDemo.astro';
 import FlowDemo from './FlowDemo.astro';
+import AskDemo from './AskDemo.astro';
 import { cld } from '../lib/cloudinary';
 
 /** A shot with `demo` shows a looping product demo instead of the screenshot: Salesforce's
- *  OverviewDemo, DrillDemo, PreviewDemo, SpikeDemo or TraceDemo, or a Domino click-through (FlowDemo). */
-type TourShot = Omit<ShotData, 'callout'> & { callout?: ShotData['callout']; demo?: 'query' | 'drill' | 'preview' | 'spike' | 'trace' | 'find' | 'peek' | 'create' };
+ *  OverviewDemo, DrillDemo, PreviewDemo, SpikeDemo or TraceDemo, a Domino click-through (FlowDemo)
+ *  or TikTok's SalesAlly answering a question (AskDemo). */
+type TourShot = Omit<ShotData, 'callout'> & { callout?: ShotData['callout']; demo?: 'query' | 'drill' | 'preview' | 'spike' | 'trace' | 'find' | 'peek' | 'create' | 'ask' };
 interface Group { kicker: string; title: string; text: string; shots: TourShot[] }
 interface Props { groups: Group[] }
 const { groups } = Astro.props;
@@ -31,7 +33,7 @@ const FULL = 2880;
       <p class="text">{g.text}</p>
       {g.shots.map((s) => (
         <figure class="tshot wide" data-tshot>
-          {s.demo === 'query' ? <OverviewDemo alt={s.alt} /> : s.demo === 'drill' ? <DrillDemo alt={s.alt} /> : s.demo === 'preview' ? <PreviewDemo alt={s.alt} /> : s.demo === 'spike' ? <SpikeDemo alt={s.alt} /> : s.demo === 'trace' ? <TraceDemo alt={s.alt} /> : s.demo === 'find' || s.demo === 'peek' || s.demo === 'create' ? <FlowDemo flow={s.demo} alt={s.alt} /> : s.callout && (
+          {s.demo === 'query' ? <OverviewDemo alt={s.alt} /> : s.demo === 'drill' ? <DrillDemo alt={s.alt} /> : s.demo === 'preview' ? <PreviewDemo alt={s.alt} /> : s.demo === 'spike' ? <SpikeDemo alt={s.alt} /> : s.demo === 'trace' ? <TraceDemo alt={s.alt} /> : s.demo === 'find' || s.demo === 'peek' || s.demo === 'create' ? <FlowDemo flow={s.demo} alt={s.alt} /> : s.demo === 'ask' ? <AskDemo alt={s.alt} /> : s.callout && (
             <a href={cld(s.src, { width: Math.min(s.width, FULL) })} data-zoom data-caption={s.caption} aria-label={`Enlarge image: ${s.alt}`}>
               <Shot shot={{ ...s, callout: s.callout }} sizes="(min-width: 900px) min(1100px, 100vw - 144px), 100vw" />
             </a>

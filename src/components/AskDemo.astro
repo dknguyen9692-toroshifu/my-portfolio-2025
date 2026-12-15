@@ -1,0 +1,252 @@
+---
+// TikTok's "In the product" demo (a tour shot with `demo: ask`): SalesAlly answering a question,
+// on a loop. The panel is drawn as SVG after the design (the hero's panel: same layout, colours
+// and copy), so it stays sharp at any size: the welcome state with suggested prompts; a click on
+// one; its reasoning streamed step by step (analyzing, reading references, generating); the cited
+// answer written in line by line, its source, the one-tap actions and new suggestions; then the
+// cursor rests on "Turn into a report". Pure CSS, generated here from the timeline below, run
+// while the slide is shown. Without JavaScript or with reduced motion it shows the answer.
+// Coordinates are the panel's own (380 × 760).
+interface Props { alt: string }
+const { alt } = Astro.props;
+
+const W = 380, H = 760;
+/** Seconds: the loop, and when each beat happens. */
+const T = 15;
+const CLICK = 1.75, Q = 2.25, THINK = 2.6, STEPS = [2.7, 3.5, 4.4], CHECKS = [3.4, 4.3, 4.9];
+const ANSWER = 5.05, LINE0 = 5.35, LINE = 0.36, REF = 7.25, ACTS = 7.5, MORE = 7.8, TIP = [9, 11.6], RESET = [13.6, 14.2];
+const LINES = [
+  "Blueviz's creative is led by in-house and W+K",
+  'teams, with ad hoc agency support. The brand',
+  'demands high standards and innovation, but is',
+  'slow to adopt TikTok-first styles. Creative',
+  'workshops are improving TikTok best practices.',
+];
+const STEP_TEXT = [
+  ['Analyzing question', "Looking for Blueviz's creative approach"],
+  ['Reading references', '3M Client Info Hub · Account notes'],
+  ['Generating response', 'Writing an answer with its sources'],
+];
+const SUGGEST = [
+  ['Describe my best upsell opportunities for', 'Blueviz'],
+  ["Which of Blueviz's ad accounts need", 'immediate attention?'],
+  ["What is Blueviz's current creative approach?"],
+];
+const MORE_SUGGEST = [["Which of Blueviz's ad accounts need", 'immediate attention?'], ['Find campaigns from Blueviz with budget', 'increases this quarter']];
+
+/** The cursor: where it is when (panel px, its hotspot), and the presses. */
+const CUR: [number, number, number][] = [
+  [0, 300, 610], [1.0, 300, 610], [1.6, 190, 312], [2.3, 190, 312], [2.9, 320, 640],
+  [8.2, 320, 640], [8.8, 103, 421], [11.8, 103, 421], [12.6, 300, 610],
+];
+const HOT: [number, number] = [7.7, 2.3], CUR_W = 20;
+
+const p = (s: number) => `${((s / T) * 100).toFixed(2)}%`;
+const rules: string[] = [];
+/** One element's timeline: [seconds, declarations] pairs, held between stops. */
+const tl = (cls: string, stops: [number, string][]) => {
+  rules.push(`@keyframes ask-${cls} { ${stops.map(([s, d]) => `${p(s)} { ${d} }`).join(' ')} }
+  .deck .slide.on .ask .a-${cls} { animation-name: ask-${cls}; }`);
+};
+const show = (cls: string, on: number, off = RESET[0], fade = 0.2) =>
+  tl(cls, [[0, 'opacity: 0;'], [on, 'opacity: 0;'], [on + fade, 'opacity: 1;'], [off, 'opacity: 1;'], [off + 0.4, 'opacity: 0;'], [T, 'opacity: 0;']]);
+// The welcome state: there at the start, gone once a suggestion is clicked, back at the reset.
+tl('wel', [[0, 'opacity: 1;'], [Q - 0.15, 'opacity: 1;'], [Q + 0.05, 'opacity: 0;'], [RESET[1] - 0.2, 'opacity: 0;'], [RESET[1] + 0.3, 'opacity: 1;'], [T, 'opacity: 1;']]);
+tl('press', [[0, 'opacity: 0;'], [CLICK, 'opacity: 0;'], [CLICK + 0.08, 'opacity: 1;'], [Q - 0.15, 'opacity: 1;'], [Q + 0.05, 'opacity: 0;'], [T, 'opacity: 0;']]);
+tl('q', [[0, 'opacity: 0; transform: translateY(10px);'], [Q, 'opacity: 0; transform: translateY(10px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);'], [Q + 0.3, 'opacity: 1; transform: none;'], [RESET[0], 'opacity: 1; transform: none;'], [RESET[0] + 0.4, 'opacity: 0; transform: none;'], [T, 'opacity: 0;']]);
+// Thinking: the header, then each step with a spinner until its check.
+tl('thinking', [[0, 'opacity: 0;'], [THINK, 'opacity: 0;'], [THINK + 0.15, 'opacity: 1;'], [ANSWER - 0.1, 'opacity: 1;'], [ANSWER, 'opacity: 0;'], [T, 'opacity: 0;']]);
+show('thought', ANSWER, RESET[0], 0.1);
+tl('steps', [[0, 'opacity: 1;'], [ANSWER - 0.15, 'opacity: 1;'], [ANSWER, 'opacity: 0;'], [T, 'opacity: 0;']]);
+STEPS.forEach((s, k) => {
+  tl(`st${k}`, [[0, 'opacity: 0; transform: translateY(4px);'], [s, 'opacity: 0; transform: translateY(4px);'], [s + 0.2, 'opacity: 1; transform: none;'], [T, 'opacity: 1; transform: none;']]);
+  tl(`sp${k}`, [[0, 'opacity: 1;'], [CHECKS[k] - 0.05, 'opacity: 1;'], [CHECKS[k], 'opacity: 0;'], [T, 'opacity: 0;']]);
+  tl(`ck${k}`, [[0, 'opacity: 0;'], [CHECKS[k] - 0.05, 'opacity: 0;'], [CHECKS[k] + 0.1, 'opacity: 1;'], [T, 'opacity: 1;']]);
+});
+// The answer: its card and title, then each line streams in, then its source and actions.
+show('card', ANSWER);
+LINES.forEach((_, k) => {
+  const s = LINE0 + k * LINE;
+  tl(`ln${k}`, [[0, 'clip-path: inset(0 100% 0 0);'], [s, 'clip-path: inset(0 100% 0 0); animation-timing-function: steps(14, end);'], [s + LINE - 0.02, 'clip-path: inset(0 0 0 0);'], [T, 'clip-path: inset(0 0 0 0);']]);
+});
+show('ref', REF);
+show('acts', ACTS);
+tl('more', [[0, 'opacity: 0; transform: translateY(10px);'], [MORE, 'opacity: 0; transform: translateY(10px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);'], [MORE + 0.35, 'opacity: 1; transform: none;'], [RESET[0], 'opacity: 1; transform: none;'], [RESET[0] + 0.4, 'opacity: 0; transform: none;'], [T, 'opacity: 0;']]);
+tl('tip', [[0, 'opacity: 0;'], [TIP[0], 'opacity: 0;'], [TIP[0] + 0.15, 'opacity: 1;'], [TIP[1], 'opacity: 1;'], [TIP[1] + 0.15, 'opacity: 0;'], [T, 'opacity: 0;']]);
+// The cursor glides between its points (eased), and shrinks a little on the press.
+const at = (x: number, y: number) => `transform: translate(${x - HOT[0]}px, ${y - HOT[1]}px);`;
+tl('cur', CUR.map(([s, x, y], k) => [s, `${at(x, y)}${CUR[k + 1] && (CUR[k + 1][1] !== x || CUR[k + 1][2] !== y) ? ' animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);' : ''}`] as [number, string]).concat([[T, at(CUR[0][1], CUR[0][2])]]));
+tl('click', [[0, 'transform: none;'], [CLICK, 'transform: none;'], [CLICK + 0.15, 'transform: scale(0.8);'], [CLICK + 0.3, 'transform: none;'], [T, 'transform: none;']]);
+const css = `@media (prefers-reduced-motion: no-preference) {
+  .deck .slide.on .ask .a-an { animation: ${T}s linear infinite both; }
+  .deck .slide.on .ask .a-spin { animation: ask-spin 0.8s linear infinite; }
+  @keyframes ask-spin { to { transform: rotate(360deg); } }
+  ${rules.join('\n  ')}
+}`;
+/** The step icons' centres. */
+const SY = (k: number) => 212 + k * 44;
+const LY = (k: number) => 252 + k * 20;
+---
+<div class="ask" role="img" aria-label={alt}>
+  <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+    
+
+    <!-- Header and greeting -->
+    <g class="a-hd">
+      <circle cx="30" cy="33" r="13" fill="#4cb4e4" />
+      <circle cx="25.5" cy="31" r="1.7" class="a-face" /><circle cx="34.5" cy="31" r="1.7" class="a-face" />
+      <path d="M24.5 36.5 q5.5 5 11 0" class="a-smile" />
+      <path d="M41 17 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z" class="a-spark" />
+      <text x="50" y="40" class="a-brand">SalesAlly</text>
+      <path d="M236 31 v-1.5 a6 6 0 0 1 12 0 v1.5 M236 31 v3 h2.4 v-4 h-2.4 M248 31 v3 h-2.4 v-4 h2.4" class="a-ic a-dark" />
+      <text x="253" y="35" class="a-help">Sales helpdesk</text>
+      <path d="M353 28 l10 10 M363 28 l-10 10" class="a-ic a-dark" />
+      <text x="16" y="84" class="a-greet">Hi, Jane Doe, I’m your SalesAlly.</text>
+      <text x="16" y="108" class="a-greet">How can I assist you today?</text>
+    </g>
+
+    <!-- The welcome state: suggested prompts -->
+    <g class="a-wel a-an">
+      <text x="16" y="146" class="a-small">You can ask things like:</text>
+      <path d="M250 141.5 a4.5 4.5 0 1 1 1.3 3.2 M250 137.5 v4 h4" class="a-ic a-teal" />
+      <text x="364" y="146" class="a-small a-teal a-end">New suggestions</text>
+      {SUGGEST.map((lines, k) => (
+        <g>
+          <rect x="16" y={160 + k * 62} width="348" height="52" rx="12" class="a-sug" />
+          {k === 2 && <rect x="16" y={160 + k * 62} width="348" height="52" rx="12" class="a-sug-press a-press a-an" />}
+          {lines.map((l, j) => <text x="30" y={lines.length === 1 ? 160 + k * 62 + 31 : 160 + k * 62 + 22 + j * 17} class="a-body">{l}</text>)}
+          <path d={`M346 ${160 + k * 62 + 19} v14 M341 ${160 + k * 62 + 28} l5 5 5 -5`} class="a-ic a-teal" />
+        </g>
+      ))}
+    </g>
+
+    <!-- The question -->
+    <g class="a-q a-an">
+      <rect x="44" y="126" width="320" height="38" rx="10" class="a-bubble" />
+      <text x="204" y="150" class="a-ask-q">What is Blueviz’s current creative approach?</text>
+    </g>
+
+    <!-- Its reasoning, streamed -->
+    <g class="a-thinking a-an">
+      <text x="16" y="186" class="a-small a-mute">Thinking</text>
+      <path d="M72 184 l3.5 -3.5 3.5 3.5" class="a-ic a-mute" />
+    </g>
+    <g class="a-thought a-an">
+      <text x="16" y="186" class="a-small a-mute">Thought for 3 seconds</text>
+      <path d="M152 181 l3.5 3.5 3.5 -3.5" class="a-ic a-mute" />
+    </g>
+    <g class="a-steps a-an">
+      {STEP_TEXT.map(([t, s], k) => (
+        <g class={`a-st${k} a-an`}>
+          <g class={`a-sp${k} a-an`}><circle cx="22" cy={SY(k) - 4} r="6" class="a-track" /><path d={`M22 ${SY(k) - 10} a6 6 0 0 1 6 6`} class="a-spin a-arc" style={`transform-origin: 22px ${SY(k) - 4}px`} /></g>
+          <g class={`a-ck${k} a-an`}><circle cx="22" cy={SY(k) - 4} r="6.5" class="a-done" /><path d={`M19 ${SY(k) - 4} l2.2 2.2 4 -4.4`} class="a-tick" /></g>
+          <text x="36" y={SY(k)} class="a-step">{t}</text>
+          <text x="36" y={SY(k) + 17} class="a-small a-mute">{s}</text>
+        </g>
+      ))}
+    </g>
+
+    <!-- The answer -->
+    <g class="a-card a-an">
+      <rect x="16" y="196" width="348" height="278" rx="14" class="a-sheet" />
+      <text x="30" y="226" class="a-title">Blueviz’s Creative Approach</text>
+      {LINES.map((l, k) => <text x="30" y={LY(k)} class={`a-body a-ln${k} a-an`}>{l}</text>)}
+      <g class="a-ref a-an">
+        <text x="30" y="356" class="a-small a-mute">Reference from 1 source</text>
+        <path d="M172 354 l3.5 -3.5 3.5 3.5" class="a-ic a-mute" />
+        <text x="30" y="381" class="a-link">1. 3M Client Info Hub</text>
+      </g>
+      <g class="a-acts a-an">
+        <path d="M30 396 H350" class="a-rule" />
+        <g class="a-ic a-mute" transform="translate(30 414) scale(0.6)"><path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" /></g>
+        <g class="a-ic a-mute" transform="translate(52 414) scale(0.6) rotate(180 12 12)"><path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" /></g>
+        <g class="a-ic a-mute" transform="translate(74 414) scale(0.6)"><rect x="8" y="8" width="14" height="14" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></g>
+        <g class="a-ic a-mute" transform="translate(96 414) scale(0.6)"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M16 13H8 M16 17H8 M10 9H8" /></g>
+        <text x="334" y="426" class="a-small a-mute a-end">Try again</text>
+        <path d="M340 421 l3.5 3.5 3.5 -3.5" class="a-ic a-mute" />
+        <text x="30" y="450" class="a-small a-mute">Always make sure to review carefully before</text>
+        <text x="30" y="465" class="a-small a-mute">proceeding.</text>
+      </g>
+    </g>
+
+    <!-- New suggestions under the answer -->
+    <g class="a-more a-an">
+      <text x="16" y="500" class="a-small">You can ask things like:</text>
+      <path d="M250 495.5 a4.5 4.5 0 1 1 1.3 3.2 M250 491.5 v4 h4" class="a-ic a-teal" />
+      <text x="364" y="500" class="a-small a-teal a-end">New suggestions</text>
+      {MORE_SUGGEST.map((lines, k) => (
+        <g>
+          <rect x="16" y={514 + k * 62} width="348" height="52" rx="12" class="a-sug" />
+          {lines.map((l, j) => <text x="30" y={514 + k * 62 + 22 + j * 17} class="a-body">{l}</text>)}
+          <path d={`M346 ${514 + k * 62 + 19} v14 M341 ${514 + k * 62 + 28} l5 5 5 -5`} class="a-ic a-teal" />
+        </g>
+      ))}
+    </g>
+
+    <!-- "Turn into a report", on hover -->
+    <g class="a-tip a-an">
+      <path d="M103 432 l5 6 h-10z" class="a-tipbg" />
+      <rect x="54" y="437" width="112" height="26" rx="6" class="a-tipbg" />
+      <text x="110" y="454" class="a-tiptx">Turn into a report</text>
+    </g>
+
+    <!-- Footer: tools and the input -->
+    <g class="a-ft">
+      <path d="M22 692 h10 a2 2 0 0 1 2 2 v6 a2 2 0 0 1 -2 2 h-6 l-4 3 z M25.5 697 h5" class="a-ic a-dark" />
+      <text x="40" y="702" class="a-small">New chat</text>
+      <path d="M104 693 h12 M104 698 h12 M104 703 h12" class="a-ic a-dark" />
+      <text x="122" y="702" class="a-small">Tools</text>
+      <circle cx="168" cy="698" r="6" class="a-ic a-dark" /><path d="M168 694.5 v3.5 l2.5 1.5" class="a-ic a-dark" />
+      <rect x="16" y="714" width="348" height="38" rx="12" class="a-input" />
+      <text x="30" y="738" class="a-ph">Ask any questions</text>
+      <g class="a-ic a-mute" transform="translate(338 724) scale(0.75)"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /><path d="m21.854 2.147-10.94 10.939" /></g>
+    </g>
+
+    <!-- The cursor -->
+    <g class="a-cur a-an" style={`transform: translate(${CUR[CUR.length - 1][1] - HOT[0]}px, ${CUR[CUR.length - 1][2] - HOT[1]}px)`}>
+      <g class="a-click a-an" style={`transform-origin: ${HOT[0]}px ${HOT[1]}px`}>
+        <image href="/work/tiktok/cursor.webp" width={CUR_W} height={CUR_W} />
+      </g>
+    </g>
+  </svg>
+</div>
+<style is:inline set:html={css}></style>
+<style>
+  .ask { border-radius: 10px; overflow: hidden; background: linear-gradient(#f4f6ff, #ebf9fa); width: min(100%, 420px); margin-inline: auto;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+  :global(.deck .media) .ask { width: min(100%, calc((100cqh - 44px) * 380 / 760)); }
+  svg { display: block; width: 100%; height: auto; font-family: Inter, system-ui, sans-serif; }
+  text { fill: #262627; font-size: 12px; }
+  .a-brand { font-size: 19px; font-weight: 500; fill: #3abbbf; }
+  .a-face { fill: #fff; }
+  .a-smile { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+  .a-spark { fill: #3abbbf; }
+  .a-help { font-size: 12px; font-weight: 500; }
+  .a-greet { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  .a-small { font-size: 12px; }
+  .a-mute { fill: #6d6e70; }
+  .a-teal { fill: #009995; }
+  .a-end { text-anchor: end; }
+  .a-body { font-size: 13px; }
+  .a-title { font-size: 15px; font-weight: 600; }
+  .a-step { font-size: 12px; font-weight: 600; fill: #3d3e40; }
+  .a-link { font-size: 13px; fill: #009995; }
+  .a-ask-q { font-size: 13px; fill: #fff; text-anchor: middle; }
+  .a-sug, .a-sheet, .a-input { fill: #fff; }
+  .a-sug-press { fill: #e5f4f3; opacity: 0; }
+  .a-bubble { fill: #009995; }
+  .a-ic { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .a-ic.a-teal { stroke: #009995; }
+  .a-ic.a-dark { stroke: #262627; }
+  .a-ic.a-mute { stroke: #6d6e70; }
+  .a-rule { stroke: #e6e6e8; stroke-width: 1; }
+  .a-track { fill: none; stroke: #d5d6d8; stroke-width: 1.6; }
+  .a-arc { fill: none; stroke: #009995; stroke-width: 1.6; stroke-linecap: round; }
+  .a-done { fill: #6d6e70; }
+  .a-tick { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .a-ph { font-size: 13px; fill: #a6a7a9; }
+  .a-tipbg { fill: #262627; }
+  .a-tiptx { font-size: 11px; fill: #fff; text-anchor: middle; }
+  /* The end state (no JavaScript, reduced motion): the answer, its reasoning folded away. */
+  .a-wel, .a-thinking, .a-steps, .a-tip, .a-sp0, .a-sp1, .a-sp2 { opacity: 0; }
+</style>

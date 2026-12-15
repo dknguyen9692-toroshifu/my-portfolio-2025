@@ -1,0 +1,57 @@
+---
+// TikTok's What I learned: the site's stick figure (same strokes as on the Line, PathSketch and
+// StackSketch) on the line, pencilling in an answer in a speech bubble, ending in an orange
+// citation; beneath the line, under the answer, the layers it stands on (the substrate): "designing
+// AI is designing the reasoning, not just the screens". In the slide deck the layers stack up from
+// below, the answer's lines draw, then the citation pops in once; the finished drawing is the
+// default (no JavaScript, reduced motion).
+interface Props { label: string }
+const { label } = Astro.props;
+/** The answer's lines: y and end x. */
+const LINES: [number, number][] = [[78, 404], [100, 384], [122, 300]];
+---
+<figure class="reason-sketch">
+  <svg viewBox="0 0 480 300" role="img" aria-label={label}>
+    <g class="bubble">
+      <path class="sheet" d="M160 40 H424 a14 14 0 0 1 14 14 V136 a14 14 0 0 1 -14 14 H196 L170 172 L176 150 H160 a14 14 0 0 1 -14 -14 V54 a14 14 0 0 1 14 -14 Z" />
+      {LINES.map(([y, x], k) => (
+        <path class={`ln l${k}`} d={`M168 ${y} H${x}`} pathLength="1" />
+      ))}
+      <g class="cite"><rect x="310" y="113" width="22" height="18" rx="4" /><path d="M321 117.5 V126.5 M318.5 119.5 L321 117.5" /></g>
+    </g>
+    <path class="line" d="M16 200 H464" />
+    {[0, 1, 2, 3].map((k) => (
+      <rect class={`layer y${k}`} x={150 + k * 4} y={212 + k * 20} width={292 - k * 8} height="14" rx="3" style={`--k:${3 - k}`} />
+    ))}
+    <g class="who" transform="translate(116 200) scale(1.6)">
+      <circle cx="0" cy="-46" r="7" />
+      <path d="M7 -45.5 L9.5 -44.2" />
+      <path d="M0 -39 V-18 M0 -32 L-9 -24 M0 -32 L10 -38 M0 -18 L-8 0 M0 -18 L8 0" />
+      <path class="pen" d="M10 -38 L16 -50" />
+    </g>
+  </svg>
+</figure>
+<style>
+  .reason-sketch { margin: 0; }
+  svg { display: block; width: 100%; height: auto; max-height: calc(100cqh - 20px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .sheet { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; }
+  .ln { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 4; stroke-dasharray: 1; }
+  .cite rect { fill: color-mix(in srgb, var(--acc) 14%, transparent); stroke: var(--acc); stroke-width: 2.2; }
+  .cite path { stroke: var(--acc-text); stroke-width: 2.2; }
+  .line { stroke: var(--ink); stroke-width: 2.5; }
+  .layer { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 1.8; }
+  .who { stroke: var(--ink); stroke-width: 2.5; }
+  .who circle { fill: var(--bg); }
+  .pen { stroke: var(--acc); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .layer { animation: rs-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.3s + var(--k) * 0.18s); }
+    :global(.deck .slide.on) .ln { animation: rs-draw 0.55s cubic-bezier(0.45, 0, 0.25, 1) both; }
+    :global(.deck .slide.on) .l0 { animation-delay: 1.2s; }
+    :global(.deck .slide.on) .l1 { animation-delay: 1.75s; }
+    :global(.deck .slide.on) .l2 { animation-delay: 2.3s; }
+    :global(.deck .slide.on) .cite { transform-box: fill-box; transform-origin: center; animation: rs-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 2.85s both; }
+  }
+  @keyframes rs-up { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes rs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes rs-pop { from { opacity: 0; transform: scale(0.3); } }
+</style>
