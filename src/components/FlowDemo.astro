@@ -59,11 +59,15 @@ interface Band {
 interface Field { at: Pt; box: [number, number, number, number]; ring: [number, number, number, number, number]; text: string; size: number }
 /** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s. */
 interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number }
-/** Hover states: boxes (x0, y0, x1, y1, radius; canvas px) that light up while the cursor rests in them. */
-type Lit = [number, number, number, number, number];
+/** Hover states: boxes (x0, y0, x1, y1, radius; canvas px) that light up while the cursor rests in
+ * them, a tint and outline (a card) or, with 'btn', a darker fill (a button). */
+type Lit = [number, number, number, number, number, 'btn'?];
 interface Frame { base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit?: Lit[]; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; cam?: Cam | [number, Cam, number?, string?][] }
 /** The last frame's `at` is where the cursor comes to rest. */
 /** The shell panel's right edge, expanded and as its rail, and its top and bottom (canvas px). */
+/** TikTok's Ask AI about this account button, and the account's three suggested prompts. */
+const ASK_AI: Lit = [1209, 211, 1416, 248, 4, 'btn'];
+const SUGGESTIONS: Lit[] = [[1460, 336, 1800, 392, 12], [1460, 405, 1800, 460, 12], [1460, 473, 1800, 548, 12]];
 const PANEL = 226.5, RAIL = 82.5, PANEL_Y: Pt = [24.5, 823.5];
 /** The cover's white edge (canvas px): wide enough to hide the labels at the rail's width (they start
  * 16px in from it), narrow enough to miss the icons (they end 18px in) and the rows' trailing icons. */
@@ -197,10 +201,20 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // the account's header and its Ask AI button, then over to the panel's new question.
   context: [
     { img: 'ctx-1', at: [440, 23], cam: [[0.2, [480, 120, 2.4]]] },
-    { img: 'ctx-2', at: [1312, 230], cam: [[0.1, [1080, 260, 2.2]]] },
-    // The account's suggestions: the cursor reads down them, each lighting up as it passes.
-    { img: 'ctx-3', hover: [[1622, 364], [1640, 432]], at: [1640, 510],
-      lit: [[1460, 336, 1800, 392, 12], [1460, 405, 1800, 460, 12], [1460, 473, 1800, 548, 12]], cam: [[0.15, [1640, 330, 2.2]]] },
+    { img: 'ctx-2', at: [1312, 230], cam: [[0.1, [1080, 260, 2.2]]], lit: [ASK_AI] },
+    // Clicked: the panel's old prompts clear and SalesAlly is typing...
+    { img: 'ctx-d', base: 'ctx-g', wait: 1.1, lit: [ASK_AI], cam: [[0.1, [1640, 330, 2.2]]],
+      bands: [{ y: [221, 277], x: [1456, 1538], t: 0.25, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
+      dots: { cover: [1470, 239, 1524, 261], c: [[1482.5, 249], [1497.5, 249], [1511.5, 249]], r: 3, t: 0.5 } },
+    // ...then asks about the account, and the prompts for it come in one by one. The cursor reads
+    // down them, each lighting up as it passes.
+    { img: 'ctx-3', base: 'ctx-g', hover: [[1622, 364], [1640, 432]], at: [1640, 510], lit: [ASK_AI, ...SUGGESTIONS],
+      bands: [
+        { y: [218, 294], x: [1456, 1804], t: 0.05, d: 0.35, fx: 'pop', dy: 8, origin: 'left top' },
+        { y: [304, 326], x: [1456, 1804], t: 0.5, fx: 'rise' },
+        { y: [332, 396], x: [1456, 1804], t: 0.62, fx: 'rise' },
+        { y: [401, 464], x: [1456, 1804], t: 0.74, fx: 'rise' },
+        { y: [469, 552], x: [1456, 1804], t: 0.86, fx: 'rise' }] },
   ],
   // Summarize: the Revenue card's menu, Summarize, and the summary in the panel.
   summarize: [
@@ -404,14 +418,17 @@ const layers = frames.slice(1).flatMap((f, k) => {
     [...f.field.text].forEach((_, n) => css.push(rule(`${i}c${n}`, `c${i}-${n}`,
       `0%, ${p(fd.t0 + n * FCHAR)} { max-width: 0; } ${p(fd.t0 + n * FCHAR + 0.01)}, 100% { max-width: 2em; }`)));
   }
-  // A hover state: on as the cursor arrives in its box, off as it leaves.
+  // A hover state: on as the cursor arrives in its box (or as the screen comes in, if it's already
+  // there), off as it leaves (or as the next screen covers it).
   (f.lit ?? []).forEach(([x0, y0, x1, y1], j) => {
     const keys = cur.flatMap((c, k) => {
       const to = cur[k + 1];
-      if (!c.ease || !to || to.t < s || to.t > next || to.x < x0 || to.x > x1 || to.y < y0 || to.y > y1) return [];
+      if (!c.ease || !to || to.x < x0 || to.x > x1 || to.y < y0 || to.y > y1) return [];
       const leave = cur.find((n) => n.ease && n.t >= to.t)?.t;
-      const on = to.t - MOVE * 0.2, off = leave === undefined ? null : leave + MOVE * 0.2;
-      return [`${p(on)} { opacity: 0; } ${p(on + 0.12)} { opacity: 1; }`, off === null ? `${p(next + 0.35)} { opacity: 1; } ${p(next + 0.36)} { opacity: 0; }` : `${p(off)} { opacity: 1; } ${p(off + 0.15)} { opacity: 0; }`];
+      const on = to.t - MOVE * 0.2, off = Math.min(leave === undefined ? Infinity : leave + MOVE * 0.2, next + 0.35);
+      if (on > next || off < s) return [];
+      const a = Math.max(on, s), b = off - 0.15;
+      return [`${p(a)} { opacity: 0; } ${p(a + (on < s ? 0.01 : 0.12))} { opacity: 1; }`, `${p(b)} { opacity: 1; } ${p(off)} { opacity: 0; }`];
     });
     if (keys.length) css.push(rule(`${i}h${j}`, `h${i}-${j}`, `0% { opacity: 0; } ${keys.join(' ')} 100% { opacity: 0; }`));
   });
@@ -524,8 +541,8 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
             </div>
           </Fragment>
         )}
-        {(f.lit ?? []).map(([x0, y0, x1, y1, r], j) => (
-          <i class={`fd-l lit h${k + 1}-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
+        {(f.lit ?? []).map(([x0, y0, x1, y1, r, btn], j) => (
+          <i class={`fd-l lit${btn ? ' lb' : ''} h${k + 1}-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
         ))}
         {f.dots && (
           <div class={`fd-l dt dt${k + 1}`} aria-hidden="true" style={rect(...f.dots.cover)}>
@@ -573,6 +590,7 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
   .fd .fx b { display: inline-block; width: 0.09cqw; height: 1.15em; margin-left: 0.04cqw; background: #1c1d1f; }
   /* A hover state: a teal tint and outline over a white bubble (multiplied, so its text stays). */
   .fd .lit { position: absolute; background: rgb(0 153 149 / 0.07); box-shadow: inset 0 0 0 0.06cqw rgb(0 153 149 / 0.55); mix-blend-mode: multiply; opacity: 0; }
+  .fd .lit.lb { background: rgb(0 153 149 / 0.16); box-shadow: none; }
   /* The typing indicator: three dots taking turns, over the screen's still ones. */
   .fd .dt { position: absolute; background: #fff; opacity: 0; }
   .fd .dt i { position: absolute; aspect-ratio: 1; border-radius: 50%; background: #9aa0a6; transform: translate(-50%, -50%); }
