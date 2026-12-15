@@ -40,7 +40,17 @@ interface Resize { from: number; to: number; img: string }
 /** Camera: zoom (1 = the whole canvas) and the point (canvas px) it centres on, kept inside the canvas. */
 type Cam = [x: number, y: number, z: number];
 /** A frame's `cam` is one shot, or several: [seconds after the frame comes in (after its drawer lands), shot]. */
-interface Frame { img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; cam?: Cam | [number, Cam][] }
+/** A band of a frame (canvas px) that comes in on its own, `t` seconds after the frame does, over `d`:
+ * rise (fades up into place), wipe (left to right, as text streams in), grow (opens down from its top),
+ * pop (scales up from `origin`), fly (travels up from `dy` px below) or fade. `src` takes the band
+ * from another screen. */
+interface Band { y: [number, number]; x: [number, number]; t: number; d?: number; fx: 'rise' | 'wipe' | 'grow' | 'pop' | 'fly' | 'fade'; src?: string; dy?: number; origin?: string }
+/** A text field typed into: click `at`, the field (`box`, canvas px) takes focus (`ring`: its outline
+ * and radius) and `text` is typed into it at `size` px, scrolling left once it runs past the field. */
+interface Field { at: Pt; box: [number, number, number, number]; ring: [number, number, number, number, number]; text: string; size: number }
+/** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s. */
+interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number }
+interface Frame { base?: string; bands?: Band[]; field?: Field; dots?: Dots; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; cam?: Cam | [number, Cam][] }
 /** The last frame's `at` is where the cursor comes to rest. */
 /** The shell panel's right edge, expanded and as its rail, and its top and bottom (canvas px). */
 const PANEL = 226.5, RAIL = 82.5, PANEL_Y: Pt = [24.5, 823.5];
@@ -136,17 +146,54 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // question, reading references), the answer with its sources, then Retry's options.
   ask: [
     { img: 'ask-0', at: [1698, 60] },
-    // Once the panel is in, the camera is the seller's eye: it starts at the top of SalesAlly (the
-    // greeting), reads down what it can do to the suggestions, and the cursor drifts over them before
-    // picking one. Then it follows the reply as it would be read: the question and the loading dots,
-    // the thinking from top to bottom, the answer from its title down to its sources, then Retry.
-    { img: 'ask-1', open: { x: 1440, reflow: HOME_WIDE }, wait: 4.2, hover: [[1600, 524], [1600, 592]], at: [1620, 660],
-      cam: [[0.3, [1630, 210, 2.4]], [2.1, [1630, 420, 2.4]], [3.7, [1630, 620, 2.4]]] },
-    { img: 'ask-2', wait: 1.4, cam: [1630, 260, 2.4] },
-    { img: 'ask-3', wait: 3.4, cam: [[0, [1630, 340, 2.4]], [1.4, [1630, 620, 2.4]]] },
-    { img: 'ask-4', wait: 3.6, hover: [1600, 653], at: [1750, 748],
-      cam: [[0, [1630, 330, 2.4]], [1.6, [1630, 560, 2.4]], [3.2, [1630, 720, 2.4]]] },
-    { img: 'ask-5', at: [1640, 672], cam: [1630, 700, 2.5] },
+    // The seller reads SalesAlly's greeting and suggestions, then types their own question and sends it.
+    { img: 'ask-1', open: { x: 1440, reflow: HOME_WIDE }, wait: 3.6, at: [1776, 938],
+      field: { at: [1560, 938], box: [1476, 924, 1756, 952], ring: [1460, 916, 1800, 960, 22], text: 'Suggest the best next step for my inactive accounts', size: 14 },
+      cam: [[0.3, [1630, 210, 2.4]], [2.0, [1630, 470, 2.4]], [3.6, [1630, 800, 2.4]]] },
+    // The question flies up from the field into its bubble; the greeting's intro clears away.
+    { img: 'ask-q', base: 'ask-g', wait: 0.5, bands: [{ y: [214, 298], x: [1496, 1804], t: 0, d: 0.85, fx: 'fly', dy: 650 }],
+      cam: [[0, [1630, 330, 2.4]]] },
+    // SalesAlly is typing...
+    { img: 'ask-2', wait: 1.5, bands: [{ y: [300, 356], x: [1456, 1538], t: 0.05, d: 0.35, fx: 'pop', origin: 'left top' }],
+      dots: { cover: [1470, 318, 1524, 340], c: [[1482.5, 328], [1497.5, 328], [1511.5, 328]], r: 3, t: 0.3 } },
+    // ...and thinks out loud: each step of its reasoning arrives in turn.
+    { img: 'ask-3', base: 'ask-q', wait: 6.40, bands: [
+        { y: [309, 321], x: [1440, 1820], t: 0.50, fx: 'fade' },
+        { y: [329, 343], x: [1440, 1820], t: 0.95, fx: 'rise' },
+        { y: [352, 368], x: [1440, 1820], t: 1.40, fx: 'rise' },
+        { y: [373, 387], x: [1440, 1820], t: 1.85, fx: 'rise' },
+        { y: [396, 492], x: [1440, 1820], t: 2.30, fx: 'rise' },
+        { y: [497, 511], x: [1440, 1820], t: 3.05, fx: 'rise' },
+        { y: [520, 616], x: [1440, 1820], t: 3.50, fx: 'rise' },
+        { y: [621, 635], x: [1440, 1820], t: 4.25, fx: 'rise' },
+        { y: [644, 740], x: [1440, 1820], t: 4.70, fx: 'rise' },
+        { y: [745, 759], x: [1440, 1820], t: 5.45, fx: 'rise' },
+        { y: [762, 896], x: [1456, 1804], t: 5.90, d: 0.5, fx: 'grow' }],
+      cam: [[0, [1630, 400, 2.4]], [2.2, [1630, 560, 2.4]], [4.2, [1630, 760, 2.4]]] },
+    // The reasoning folds away and the answer streams into its card, line by line, then its sources.
+    { img: 'ask-4', base: 'ask-q', wait: 7.26, hover: [1600, 653], at: [1750, 748], bands: [
+        { y: [300, 825], x: [1456, 1804], t: 0, d: 0.5, fx: 'grow', src: 'ask-c' },
+        { y: [321, 338], x: [1462, 1800], t: 0.55, d: 0.32, fx: 'wipe' },
+        { y: [363, 377], x: [1462, 1800], t: 1.16, d: 0.32, fx: 'wipe' },
+        { y: [383, 397], x: [1462, 1800], t: 1.42, d: 0.32, fx: 'wipe' },
+        { y: [403, 417], x: [1462, 1800], t: 1.68, d: 0.32, fx: 'wipe' },
+        { y: [423, 437], x: [1462, 1800], t: 1.94, d: 0.32, fx: 'wipe' },
+        { y: [463, 477], x: [1462, 1800], t: 2.55, d: 0.32, fx: 'wipe' },
+        { y: [483, 497], x: [1462, 1800], t: 2.81, d: 0.32, fx: 'wipe' },
+        { y: [503, 517], x: [1462, 1800], t: 3.07, d: 0.32, fx: 'wipe' },
+        { y: [523, 537], x: [1462, 1800], t: 3.33, d: 0.32, fx: 'wipe' },
+        { y: [543, 557], x: [1462, 1800], t: 3.59, d: 0.32, fx: 'wipe' },
+        { y: [563, 577], x: [1462, 1800], t: 3.85, d: 0.32, fx: 'wipe' },
+        { y: [583, 597], x: [1462, 1800], t: 4.11, d: 0.32, fx: 'wipe' },
+        { y: [614, 627], x: [1462, 1800], t: 4.72, d: 0.32, fx: 'wipe' },
+        { y: [645, 662], x: [1462, 1800], t: 4.98, d: 0.32, fx: 'wipe' },
+        { y: [666, 682], x: [1462, 1800], t: 5.24, d: 0.32, fx: 'wipe' },
+        { y: [693, 716], x: [1462, 1800], t: 5.50, d: 0.32, fx: 'wipe' },
+        { y: [722, 760], x: [1456, 1804], t: 5.96, fx: 'rise' },
+        { y: [773, 808], x: [1456, 1804], t: 6.26, fx: 'rise' },
+        { y: [836, 856], x: [1440, 1820], t: 6.56, fx: 'rise' }],
+      cam: [[0, [1630, 360, 2.4]], [2.0, [1630, 480, 2.4]], [3.6, [1630, 620, 2.4]], [5.0, [1630, 740, 2.4]]] },
+    { img: 'ask-5', at: [1700, 672], bands: [{ y: [560, 766], x: [1544, 1788], t: 0, d: 0.3, fx: 'pop', origin: '85% 100%' }], cam: [1630, 700, 2.5] },
   ],
   // Context: the panel stays open across tabs; on an account's page, Ask AI about this account
   // brings that account into the conversation.
@@ -189,6 +236,9 @@ cur.push({ t: 0, x: pos[0], y: pos[1] });
 /** Seconds per typed character, and the longest a field takes to type. */
 const CHAR = 0.045, MAX_TYPE = 1.4;
 const typed: { i: number; j: number; ty: Typing; t0: number; dur: number }[] = [];
+/** Seconds per character typed into a Field. */
+const FCHAR = 0.05;
+const fields: { i: number; t0: number }[] = [];
 const press = () => {
   cur.push({ t, x: pos[0], y: pos[1], s: 1 }, { t: t + PRESS / 2, x: pos[0], y: pos[1], s: 0.8 }, { t: t + PRESS, x: pos[0], y: pos[1], s: 1 });
   t += PRESS;
@@ -204,6 +254,11 @@ frames.forEach((f, i) => {
     t += 0.15 + dur + (ty.caret === false ? 0.35 : 0.25);
   });
   for (const h of f.hover ? (typeof f.hover[0] === 'number' ? [f.hover as Pt] : (f.hover as Pt[])) : []) { glide(h); t += LINGER; }
+  if (f.field) {
+    glide(f.field.at); t += AIM; press();
+    fields.push({ i, t0: t + 0.1 });
+    t += 0.1 + f.field.text.length * FCHAR + 0.4;
+  }
   if (f.at) glide(f.at);
   if (f.at && i < frames.length - 1) { t += AIM; press(); }
 });
@@ -241,6 +296,7 @@ const RESIZE = 0.5, OVERSHOOT = 5;
 const off = (d: Drawer) => `translateX(${(((W - d.x) / W) * 100).toFixed(2)}%)`;
 const clip = (d: Drawer) => `clip-path: inset(${(((d.reflow?.top ?? 0) / H) * 100).toFixed(2)}% 0 0 ${((d.x / W) * 100).toFixed(2)}%)`;
 const px = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const rect = (x0: number, y0: number, x1: number, y1: number) => `left:${px(x0, W)};top:${px(y0, H)};width:${px(x1 - x0, W)};height:${px(y1 - y0, H)}`;
 /** A reflow's slices and seams: where each starts in the wide layout (`from`, also where its pixels
  * are in the previous screen) and in the narrow one (`to`), and its width in each. */
 const pieces = (d: Drawer) => d.reflow!.bands.flatMap(([y0, y1, seams]) => {
@@ -255,6 +311,23 @@ const pieces = (d: Drawer) => d.reflow!.bands.flatMap(([y0, y1, seams]) => {
 });
 const rule = (name: string, cls: string, frames: string) =>
   `@keyframes ${id}-${name} { ${frames} }\n  .deck .slide.on .${id} .${cls} { animation-name: ${id}-${name}; }`;
+/** Seconds a band takes to come in, unless it says otherwise; the curve bands settle on. */
+const BAND = 0.4, SETTLE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const bandFrames = (b: Band, t0: number, t1: number, out: string) => {
+  const before = `0%, ${p(t0)}`, ease = `animation-timing-function: ${SETTLE};`;
+  const cw = (v: number) => `${((v / W) * 100).toFixed(3)}cqw`;
+  switch (b.fx) {
+    case 'wipe': return `${before} { opacity: 0; clip-path: inset(0 100% 0 0); animation-timing-function: step-end; }
+      ${p(t0 + 0.01)} { opacity: 1; clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(0.35, 0.1, 0.35, 1); }
+      ${p(t1)} { opacity: 1; clip-path: inset(0 0 0 0); } ${out}`;
+    case 'fly': return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 0)}) scale(0.94); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.04); }
+      ${p(t0 + 0.15)} { opacity: 1; } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+    case 'grow': return `${before} { opacity: 0; transform: scaleY(0.9); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+    case 'pop': return `${before} { opacity: 0; transform: scale(0.94); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+    case 'fade': return `${before} { opacity: 0; } ${p(t1)} { opacity: 1; } ${out}`;
+    default: return `${before} { opacity: 0; transform: translateY(${cw(8)}); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+  }
+};
 const layers = frames.slice(1).flatMap((f, k) => {
   const i = k + 1, s = starts[i];
   // At the reset only the last screen fades back to the first; the ones under it, still
@@ -289,9 +362,28 @@ const layers = frames.slice(1).flatMap((f, k) => {
       ${over ? `${p(s + RESIZE * 0.7)} { ${at(r.to + over)} animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }` : ''}
       ${p(e)} { opacity: 1; ${at(r.to)} } ${gone}`));
     css.push(rule(`${i}`, `l${i}`, `0%, ${p(e - 0.12)} { opacity: 0; } ${p(e + 0.06)} { opacity: 1; } ${out}`));
+  } else if (f.bands) {
+    // The screen comes in as its base, then band by band; the whole screen settles in once they're all in.
+    if (f.base) css.push(rule(`${i}b`, `b${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.3)} { opacity: 1; } ${out}`));
+    f.bands.forEach((b, j) => css.push(rule(`${i}n${j}`, `n${i}-${j}`, bandFrames(b, s + b.t, s + b.t + (b.d ?? BAND), out))));
+    const done = s + Math.max(...f.bands.map((b) => b.t + (b.d ?? BAND)));
+    css.push(rule(`${i}`, `l${i}`, `0%, ${p(done)} { opacity: 0; } ${p(done + 0.01)} { opacity: 1; } ${out}`));
   } else {
     css.push(rule(`${i}`, `l${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + (f.fade ?? 0.12))} { opacity: 1; } ${out}`));
   }
+  // A field and a typing indicator last until the next screen comes in.
+  const next = i < last ? starts[i + 1] : end;
+  const until = `${p(next + 0.35)} { opacity: 1; } ${p(next + 0.36)}, 100% { opacity: 0; }`;
+  // Sending clears the field at once.
+  const sent = `${p(next)} { opacity: 1; } ${p(next + 0.01)}, 100% { opacity: 0; }`;
+  const fd = fields.find((x) => x.i === i);
+  if (f.field && fd) {
+    css.push(rule(`${i}fr`, `fr${i}`, `0%, ${p(fd.t0 - 0.1)} { opacity: 0; } ${p(fd.t0 + 0.1)} { opacity: 1; } ${sent}`));
+    css.push(rule(`${i}fx`, `fx${i}`, `0%, ${p(fd.t0 - 0.05)} { opacity: 0; } ${p(fd.t0 - 0.04)} { opacity: 1; } ${sent}`));
+    [...f.field.text].forEach((_, n) => css.push(rule(`${i}c${n}`, `c${i}-${n}`,
+      `0%, ${p(fd.t0 + n * FCHAR)} { max-width: 0; } ${p(fd.t0 + n * FCHAR + 0.01)}, 100% { max-width: 2em; }`)));
+  }
+  if (f.dots) css.push(rule(`${i}dt`, `dt${i}`, `0%, ${p(s + f.dots.t)} { opacity: 0; } ${p(s + f.dots.t + 0.15)} { opacity: 1; } ${until}`));
   if (f.close) {
     css.push(rule(`${i}s`, `s${i}`, `0%, ${p(s)} { opacity: 0; transform: none; }
       ${p(s + 0.01)} { opacity: 1; transform: none; animation-timing-function: ${CLOSE_EASE}; }
@@ -324,6 +416,10 @@ const css = `@media (prefers-reduced-motion: no-preference) {
   ${layers}
   ${typing}
   ${placeholders}
+  .deck .slide.on .${id} .fx b { animation: fd-blink 1s steps(1) infinite; }
+  .deck .slide.on .${id} .dt i { animation: fd-dot 1.1s ease-in-out infinite; }
+  @keyframes fd-blink { 50% { opacity: 0; } }
+  @keyframes fd-dot { 0%, 60%, 100% { transform: translate(-50%, -50%); opacity: 0.45; } 30% { transform: translate(-50%, -95%); opacity: 1; } }
   @keyframes ${id}-cur { 0% { opacity: 0; } ${p(0.4)}, ${p(end)} { opacity: 1; } 100% { opacity: 0; } }
   @keyframes ${id}-move { ${cursorFrames} 100% { left: ${lx(pos[0])}; top: ${ty(pos[1])}; } }
   .deck .slide.on .${id} .fd-cur { animation-name: ${id}-cur, ${id}-move; }
@@ -365,6 +461,17 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
               style={`left:${px(f.resize.from, W)};--t:${px(PANEL_Y[0], H)};--b:${px(H - PANEL_Y[1], H)};--w:${px(EDGE, W)}`}></i>
           </Fragment>
         )}
+        {f.base && (
+          <img class={`fd-l b${k + 1}`} src={`${DIR}/${f.base}-${W}.webp`} srcset={set(f.base)} sizes={sizes}
+            width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+        )}
+        {(f.bands ?? []).map((b, j) => (
+          <div class={`fd-l bd n${k + 1}-${j}`} aria-hidden="true"
+            style={`${rect(b.x[0], b.y[0], b.x[1], b.y[1])}${b.origin ? `;transform-origin:${b.origin}` : ''}${b.fx === 'grow' ? ';transform-origin:top' : ''}`}>
+            <img src={`${DIR}/${b.src ?? f.img}-${W}.webp`} srcset={set(b.src ?? f.img)} sizes={sizes} width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy
+              style={`left:${(-(b.x[0] / W) * 100).toFixed(3)}cqw;top:${(-(b.y[0] / W) * 100).toFixed(3)}cqw`} />
+          </div>
+        ))}
         <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} style={f.open && clip(f.open)} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
           width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
         {(f.type ?? []).map((ty, j) => (
@@ -375,6 +482,23 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
           <img class={`fd-ph p${k + 1}-${j}`} src={`${DIR}/${ty.ph}.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async"
             style={`left:${px(ty.x0, W)};top:${px(ty.y0, H)};width:${px(ty.right - ty.x0, W)};height:${px(ty.y1 - ty.y0, H)}`} />
         ))}
+        {f.field && (
+          <Fragment>
+            <i class={`fd-l fr fr${k + 1}`} aria-hidden="true"
+              style={`${rect(f.field.ring[0], f.field.ring[1], f.field.ring[2], f.field.ring[3])};border-radius:${((f.field.ring[4] / W) * 100).toFixed(3)}cqw`}></i>
+            <div class={`fd-l fx fx${k + 1}`} aria-hidden="true"
+              style={`${rect(...f.field.box)};font-size:${((f.field.size / W) * 100).toFixed(3)}cqw`}>
+              <span>{[...f.field.text].map((ch, n) => <i class={`fd-l c${k + 1}-${n}`}>{ch}</i>)}<b></b></span>
+            </div>
+          </Fragment>
+        )}
+        {f.dots && (
+          <div class={`fd-l dt dt${k + 1}`} aria-hidden="true" style={rect(...f.dots.cover)}>
+            {f.dots.c.map(([x, y], n) => (
+              <i style={`left:${(((x - f.dots!.cover[0]) / (f.dots!.cover[2] - f.dots!.cover[0])) * 100).toFixed(2)}%;top:${(((y - f.dots!.cover[1]) / (f.dots!.cover[3] - f.dots!.cover[1])) * 100).toFixed(2)}%;width:${((2 * f.dots!.r / W) * 100).toFixed(3)}cqw;animation-delay:${n * 0.16}s`}></i>
+            ))}
+          </div>
+        )}
         {f.close?.dim && <i class={`fd-l dim u${k + 1}`} aria-hidden="true"></i>}
         {f.close && (
           <img class={`fd-l s${k + 1}`} style={clip(f.close)} src={`${DIR}/${frames[k].img}-${W}.webp`} srcset={set(frames[k].img)} sizes={sizes}
@@ -401,6 +525,19 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
   .fd.fd .rf img { position: absolute; display: block; width: 100cqw; max-width: none; height: auto; max-height: none; margin: 0; border-radius: 0; }
   /* The camera: everything in the window, scaled from its top left corner. */
   .fd .cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+  /* Bands: a part of a screen coming in on its own (showing that part of the full screen). */
+  .fd .bd { position: absolute; overflow: hidden; opacity: 0; }
+  .fd.fd .bd img { position: absolute; display: block; width: 100cqw; max-width: none; height: auto; max-height: none; margin: 0; border-radius: 0; }
+  /* A field being typed into: its focus outline, then the text (scrolling left past its end) and a caret. */
+  .fd .fr { position: absolute; box-shadow: 0 0 0 0.11cqw #009995, 0 0 0 0.4cqw rgb(0 153 149 / 0.14); opacity: 0; }
+  .fd .fx { position: absolute; display: flex; justify-content: flex-end; align-items: center; overflow: hidden; background: #fff;
+    font-family: Inter, system-ui, sans-serif; color: #1c1d1f; opacity: 0; }
+  .fd .fx > span { flex: none; min-width: 100%; display: flex; align-items: center; white-space: pre; }
+  .fd .fx i { display: inline-block; overflow: hidden; max-width: 0; font-style: normal; }
+  .fd .fx b { display: inline-block; width: 0.09cqw; height: 1.15em; margin-left: 0.04cqw; background: #1c1d1f; }
+  /* The typing indicator: three dots taking turns, over the screen's still ones. */
+  .fd .dt { position: absolute; background: #fff; opacity: 0; }
+  .fd .dt i { position: absolute; aspect-ratio: 1; border-radius: 50%; background: #9aa0a6; transform: translate(-50%, -50%); }
   .fd .dim { position: absolute; inset: 0; background: rgb(56 55 55 / 0.25); opacity: 0; }
   /* Typing covers (white, as the fields); the caret is their left edge (CARET). */
   .fd .tp { position: absolute; background: #fff; opacity: 0; }
