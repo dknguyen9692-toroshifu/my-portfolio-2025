@@ -78,6 +78,8 @@ const ASK_AI: Lit = [1209, 211, 1416, 248, 4, 'btn'];
 const SEND: Lit = [1761, 923, 1791, 953, 15, 'btn'];
 const HERO_SEND: Lit = [1796, 1204, 1826, 1234, 15, 'btn'];
 const SUGGESTIONS: Lit[] = [[1460, 336, 1800, 392, 12], [1460, 405, 1800, 460, 12], [1460, 473, 1800, 548, 12]];
+/** The shell's Recents and username rows, for their gray hover (canvas px). */
+const SHELL_RECENTS: Lit = [43, 159.5, 209, 194, 4, 'row'], SHELL_USER: Lit = [43, 719, 204, 754, 4, 'row'];
 const PANEL = 226.5, RAIL = 82.5, PANEL_Y: Pt = [24.5, 823.5];
 /** The cover's white edge (canvas px): wide enough to hide the labels at the rail's width (they start
  * 16px in from it), narrow enough to miss the icons (they end 18px in) and the rows' trailing icons. */
@@ -154,11 +156,12 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // Search takes the product's input focus (white, 1px blue-violet outline) instead.
   shell: [
     { img: 'shell-base', at: [79, 92] },
-    { img: 'shell-switch', at: [84, 178] },
+    // Recents and username light up (gray) as soon as the cursor is over them.
+    { img: 'shell-switch', at: [84, 178], lit: [SHELL_RECENTS] },
     // Moving to Search closes Recents' menu at once (no click); then Search is clicked.
     { img: 'shell-recents', at: [110, 136], arrive: true },
     { img: 'shell-base', at: [110, 136] },
-    { img: 'shell-search', at: [84, 738], type: [
+    { img: 'shell-search', at: [84, 738], lit: [SHELL_USER], type: [
       { x0: 71, x1: 140, y0: 126, y1: 146, right: 209, chars: 11, ph: 'shell-ph-search', bg: '#fff' },
       { x0: 230, x1: 502, y0: 0, y1: 856, right: 502, chars: 1, caret: false, bg: 'rgb(236 234 230)' },
     ] },
