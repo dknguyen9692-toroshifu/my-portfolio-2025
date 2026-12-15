@@ -39,7 +39,8 @@ interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; righ
 interface Resize { from: number; to: number; img: string }
 /** Camera: zoom (1 = the whole canvas) and the point (canvas px) it centres on, kept inside the canvas. */
 type Cam = [x: number, y: number, z: number];
-interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; cam?: Cam }
+/** A frame's `cam` is one shot, or several: [seconds after the frame comes in (after its drawer lands), shot]. */
+interface Frame { img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; cam?: Cam | [number, Cam][] }
 /** The last frame's `at` is where the cursor comes to rest. */
 /** The shell panel's right edge, expanded and as its rail, and its top and bottom (canvas px). */
 const PANEL = 226.5, RAIL = 82.5, PANEL_Y: Pt = [24.5, 823.5];
@@ -135,12 +136,17 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // question, reading references), the answer with its sources, then Retry's options.
   ask: [
     { img: 'ask-0', at: [1698, 60] },
-    // Once the panel is in, the camera closes in on it and follows the conversation.
-    { img: 'ask-1', open: { x: 1440, reflow: HOME_WIDE }, wait: 0.6, at: [1620, 660], cam: [1600, 560, 2.3] },
-    { img: 'ask-2', wait: 0.7, cam: [1600, 300, 2.4] },
-    { img: 'ask-3', wait: 1.6, cam: [1600, 460, 2.2] },
-    { img: 'ask-4', hover: [1560, 560], at: [1750, 748], cam: [1600, 600, 2.2] },
-    { img: 'ask-5', at: [1640, 672], cam: [1600, 650, 2.5] },
+    // Once the panel is in, the camera is the seller's eye: it starts at the top of SalesAlly (the
+    // greeting), reads down what it can do to the suggestions, and the cursor drifts over them before
+    // picking one. Then it follows the reply as it would be read: the question and the loading dots,
+    // the thinking from top to bottom, the answer from its title down to its sources, then Retry.
+    { img: 'ask-1', open: { x: 1440, reflow: HOME_WIDE }, wait: 4.2, hover: [[1600, 524], [1600, 592]], at: [1620, 660],
+      cam: [[0.3, [1630, 210, 2.4]], [2.1, [1630, 420, 2.4]], [3.7, [1630, 620, 2.4]]] },
+    { img: 'ask-2', wait: 1.4, cam: [1630, 260, 2.4] },
+    { img: 'ask-3', wait: 3.4, cam: [[0, [1630, 340, 2.4]], [1.4, [1630, 620, 2.4]]] },
+    { img: 'ask-4', wait: 3.6, hover: [1600, 653], at: [1750, 748],
+      cam: [[0, [1630, 330, 2.4]], [1.6, [1630, 560, 2.4]], [3.2, [1630, 720, 2.4]]] },
+    { img: 'ask-5', at: [1640, 672], cam: [1630, 700, 2.5] },
   ],
   // Context: the panel stays open across tabs; on an account's page, Ask AI about this account
   // brings that account into the conversation.
@@ -157,16 +163,18 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
-const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string }>> = {
+/** `pace` stretches the cursor's timing (looks, moves, presses, lingers, the final hold) and the camera's moves. */
+const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number }>> = {
   shell: { w: 502, h: 856, start: [420, 640] },
-  ask: { ...CHROME, start: [1250, 560] },
+  ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
   context: { ...CHROME, start: [1000, 600] },
   summarize: { ...CHROME, start: [700, 700] },
 };
 
 const W = SIZE[flow]?.w ?? 1375, H = SIZE[flow]?.h ?? 800, DIR = SIZE[flow]?.dir ?? '/work/domino';
 /** Seconds: a look at each new screen, cursor travel, pause before a click, the press, the time a hover lingers, the final hold. */
-const LOOK = 0.3, MOVE = 0.6, AIM = 0.15, PRESS = 0.3, LINGER = 0.6, HOLD = 3.4, FADE = 0.5;
+const PACE = SIZE[flow]?.pace ?? 1;
+const LOOK = 0.3 * PACE, MOVE = 0.6 * PACE, AIM = 0.15 * PACE, PRESS = 0.3, LINGER = 0.6 * PACE, HOLD = 3.4 * PACE, FADE = 0.5;
 const START: Pt = SIZE[flow]?.start ?? [690, 760];
 /** Cursor hotspot inside its box (px at 1375 wide). */
 const HOT: Pt = [9.5, 2.9];
@@ -195,7 +203,7 @@ frames.forEach((f, i) => {
     typed.push({ i, j, ty, t0: t + 0.15, dur });
     t += 0.15 + dur + (ty.caret === false ? 0.35 : 0.25);
   });
-  if (f.hover) { glide(f.hover); t += LINGER; }
+  for (const h of f.hover ? (typeof f.hover[0] === 'number' ? [f.hover as Pt] : (f.hover as Pt[])) : []) { glide(h); t += LINGER; }
   if (f.at) glide(f.at);
   if (f.at && i < frames.length - 1) { t += AIM; press(); }
 });
@@ -205,13 +213,17 @@ const lx = (x: number) => `${(((x - HOT[0]) / W) * 100).toFixed(2)}%`;
 const ty = (y: number) => `${(((y - HOT[1]) / H) * 100).toFixed(2)}%`;
 const end = T - FADE;
 /** Seconds the camera takes to move, and to pull back out before the loop ends. */
-const CAM = 0.8;
+const CAM = 0.8 * PACE;
 const camAt = ([x, y, z]: Cam) => {
   const cx = Math.min(Math.max(x, W / (2 * z)), W - W / (2 * z)), cy = Math.min(Math.max(y, H / (2 * z)), H - H / (2 * z));
   return `transform: translate(${(-((cx * z - W / 2) / W) * 100).toFixed(3)}%, ${(-((cy * z - H / 2) / H) * 100).toFixed(3)}%) scale(${z});`;
 };
 const WHOLE: Cam = [W / 2, H / 2, 1];
-const shots = frames.flatMap((f, i) => (f.cam ? [{ t: starts[i] + (f.open ? 0.45 : 0), cam: f.cam }] : []));
+const shots = frames.flatMap((f, i) => {
+  if (!f.cam) return [];
+  const t0 = starts[i] + (f.open ? 0.45 : 0);
+  return typeof f.cam[0] === 'number' ? [{ t: t0, cam: f.cam as Cam }] : (f.cam as [number, Cam][]).map(([dt, cam]) => ({ t: t0 + dt, cam }));
+});
 const camEase = 'animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1);';
 const camFrames = shots.length
   ? [`0% { ${camAt(WHOLE)} ${camEase} }`,
