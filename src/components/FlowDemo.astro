@@ -191,11 +191,12 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'ask-5', at: [1700, 672], bands: [{ y: [560, 766], x: [1544, 1788], t: 0, d: 0.25, fx: 'pop', dy: 6, origin: '85% 100%' }], cam: [[0, [1630, 690, 2.5], 0.8]] },
   ],
   // Context: the panel stays open across tabs; on an account's page, Ask AI about this account
-  // brings that account into the conversation.
+  // brings that account into the conversation. The view follows the cursor: up to the tabs, onto
+  // the account's header and its Ask AI button, then over to the panel's new question.
   context: [
-    { img: 'ctx-1', at: [440, 23] },
-    { img: 'ctx-2', at: [1312, 230] },
-    { img: 'ctx-3', at: [1622, 364] },
+    { img: 'ctx-1', at: [440, 23], cam: [[0.2, [480, 120, 2.4]]] },
+    { img: 'ctx-2', at: [1312, 230], cam: [[0.1, [1080, 260, 2.2]]] },
+    { img: 'ctx-3', at: [1622, 364], cam: [[0.15, [1640, 330, 2.2]]] },
   ],
   // Summarize: the Revenue card's menu, Summarize, and the summary in the panel.
   summarize: [
@@ -209,7 +210,7 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
 const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number }>> = {
   shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
-  context: { ...CHROME, start: [1000, 600] },
+  context: { ...CHROME, start: [760, 300], pace: 1.4 },
   summarize: { ...CHROME, start: [700, 700] },
 };
 
