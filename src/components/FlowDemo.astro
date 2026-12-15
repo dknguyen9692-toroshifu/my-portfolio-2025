@@ -309,8 +309,8 @@ const rule = (name: string, cls: string, frames: string) =>
   `@keyframes ${id}-${name} { ${frames} }\n  .deck .slide.on .${id} .${cls} { animation-name: ${id}-${name}; }`;
 /** Seconds a band takes to come in, unless it says otherwise; the curve bands settle on. */
 const BAND = 0.4, SETTLE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
-/** Seconds a tracked edge takes to move to its next step. */
-const STEP = 0.28;
+/** A tracked edge jumps to its next step at once, as a chat's reply grows a line at a time. */
+const STEP = 0.01;
 const bandEnd = (b: Band) => Math.max(b.t + (b.d ?? BAND), ...(b.track ?? []).map(([ts]) => ts + STEP));
 const bandFrames = (b: Band, s: number, out: string) => {
   const t0 = s + b.t, t1 = t0 + (b.d ?? BAND);
