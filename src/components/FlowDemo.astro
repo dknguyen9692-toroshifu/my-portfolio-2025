@@ -60,9 +60,9 @@ interface Field { at: Pt; box: [number, number, number, number]; ring: [number, 
 /** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s. */
 interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number }
 /** Hover states: boxes (x0, y0, x1, y1, radius; canvas px) lit while the cursor is in them: a tint
- * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row).
+ * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row), with 'icon' the light teal of an icon button.
  * A click inside one also shows it pressed. */
-type Lit = [number, number, number, number, number, ('btn' | 'row')?];
+type Lit = [number, number, number, number, number, ('btn' | 'row' | 'icon')?];
 interface Frame { base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit?: Lit[]; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; drift?: [move: number, linger: number]; cam?: Cam | [number, Cam, number?, string?][] }
 /** The last frame's `at` is where the cursor comes to rest. `drift` slows the cursor through a frame's
  * `hover` points: seconds per move and per stop. */
@@ -227,12 +227,12 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // the card is selected as SalesAlly's input: the request goes up as a message, SalesAlly types,
   // and the summary of that card streams in with follow-up prompts about it.
   summarize: [
-    { img: 'ctx-1', at: [1391, 372], cam: [[0.2, [1180, 420, 2.0]]] },
-    // The menu opens under the card's ⋮; the cursor runs down its rows to Summarize.
-    { img: 'sum-2', at: [1338, 537], hover: [[1342, 417], [1346, 453], [1342, 500]], drift: [0.5, 0.3],
+    { img: 'ctx-1', at: [1391, 372], lit: [[1373, 354, 1409, 390, 4, 'icon']], cam: [[0.2, [1180, 420, 2.0]]] },
+    // The menu opens under the card's ⋮; the cursor runs down its rows to Summarize (Ask AI is the
+    // header of the AI actions, not a row).
+    { img: 'sum-2', at: [1338, 537], hover: [[1342, 417], [1346, 453]], drift: [0.5, 0.3],
       bands: [{ y: [352, 396], x: [1369, 1411], t: 0, d: 0.12, fx: 'fade' }, { y: [396, 622], x: [1276, 1422], t: 0.03, d: 0.22, fx: 'pop', dy: -6, origin: 'right top' }],
-      lit: [[1293, 399, 1405, 435, 4, 'row'], [1293, 435, 1405, 471, 4, 'row'], [1293, 482, 1405, 518, 4, 'row'], [1293, 519, 1405, 555, 4, 'row'], [1293, 557, 1405, 594, 4, 'row']],
-      cam: [[0, [1250, 460, 2.2], 0.6]] },
+      lit: [[1293, 399, 1405, 435, 4, 'row'], [1293, 435, 1405, 471, 4, 'row'], [1293, 519, 1405, 555, 4, 'row'], [1293, 557, 1405, 594, 4, 'row']] },
     // Clicked: the menu closes, the card is selected, the panel's prompts clear, the request goes
     // up as a message and SalesAlly is typing...
     { img: 'sum-q', base: 'sum-e', wait: 1.9, cam: [[0.1, [1251, 450, 1.6], 1.1]],
@@ -423,6 +423,31 @@ const pressesIn = (i: number, [x0, y0, x1, y1]: number[]) => {
   const from = starts[i], to = i < last ? starts[i + 1] + 0.35 : end;
   return cur.filter((c) => c.s === 0.8 && c.t >= from && c.t <= to && c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1).map((c) => c.t);
 };
+/** Hover and pressed states for frame `i` (shown from `s`, covered at `next`). */
+const litRules = (f: Frame, i: number, s: number, next: number) => {
+  const css: string[] = [];
+  // A hover state: on the moment the cursor crosses into its box, off the moment it leaves (or as
+  // the next screen covers it). Sampled along the cursor's own path and easing.
+  (f.lit ?? []).forEach(([x0, y0, x1, y1], j) => {
+    const keys: string[] = [];
+    let inside = false, from = 0;
+    const stop = Math.min(next + 0.35, end);
+    for (let tt = s; tt <= stop + 0.005; tt += 0.01) {
+      const [x, y] = cursorAt(tt), now = tt <= stop && x >= x0 && x <= x1 && y >= y0 && y <= y1;
+      if (now && !inside) { from = tt; keys.push(`${p(tt)} { opacity: 0; } ${p(tt + (tt <= s + 0.005 ? 0.01 : HOVER_IN))} { opacity: 1; }`); }
+      if (!now && inside) keys.push(`${p(Math.max(from + HOVER_IN, tt - 0.01))} { opacity: 1; } ${p(Math.max(from + HOVER_IN, tt - 0.01) + HOVER_OUT)} { opacity: 0; }`);
+      inside = now;
+    }
+    // Still in at the end: gone with its screen (fading with the last one).
+    if (inside) keys.push(i === last ? `${p(end)} { opacity: 1; }` : `${p(stop)} { opacity: 1; } ${p(stop + 0.01)} { opacity: 0; }`);
+    if (keys.length) css.push(rule(`${i}h${j}`, `h${i}-${j}`, `0% { opacity: 0; } ${keys.join(' ')} 100% { opacity: 0; }`));
+    // Pressed: darker, and a touch smaller, while the click goes down and comes back up.
+    const pr = pressesIn(i, [x0, y0, x1, y1]);
+    if (pr.length) css.push(rule(`${i}k${j}`, `k${i}-${j}`, `0% { opacity: 0; transform: none; } ${pr.map((m) =>
+      `${p(m - PRESS / 2)} { opacity: 0; transform: none; } ${p(m - PRESS / 2 + 0.05)} { opacity: 1; transform: scale(0.94); } ${p(m + PRESS / 2)} { opacity: 1; transform: none; } ${p(m + PRESS / 2 + 0.15)} { opacity: 0; transform: none; }`).join(' ')} 100% { opacity: 0; }`));
+  });
+  return css;
+};
 const layers = frames.slice(1).flatMap((f, k) => {
   const i = k + 1, s = starts[i];
   // At the reset only the last screen fades back to the first; the ones under it, still
@@ -478,26 +503,7 @@ const layers = frames.slice(1).flatMap((f, k) => {
     [...f.field.text].forEach((_, n) => css.push(rule(`${i}c${n}`, `c${i}-${n}`,
       `0%, ${p(fd.t0 + n * FCHAR)} { max-width: 0; } ${p(fd.t0 + n * FCHAR + 0.01)}, 100% { max-width: 2em; }`)));
   }
-  // A hover state: on the moment the cursor crosses into its box, off the moment it leaves (or as
-  // the next screen covers it). Sampled along the cursor's own path and easing.
-  (f.lit ?? []).forEach(([x0, y0, x1, y1], j) => {
-    const keys: string[] = [];
-    let inside = false, from = 0;
-    const stop = Math.min(next + 0.35, end);
-    for (let tt = s; tt <= stop + 0.005; tt += 0.01) {
-      const [x, y] = cursorAt(tt), now = tt <= stop && x >= x0 && x <= x1 && y >= y0 && y <= y1;
-      if (now && !inside) { from = tt; keys.push(`${p(tt)} { opacity: 0; } ${p(tt + (tt <= s + 0.005 ? 0.01 : HOVER_IN))} { opacity: 1; }`); }
-      if (!now && inside) keys.push(`${p(Math.max(from + HOVER_IN, tt - 0.01))} { opacity: 1; } ${p(Math.max(from + HOVER_IN, tt - 0.01) + HOVER_OUT)} { opacity: 0; }`);
-      inside = now;
-    }
-    // Still in at the end: gone with its screen (fading with the last one).
-    if (inside) keys.push(i === last ? `${p(end)} { opacity: 1; }` : `${p(stop)} { opacity: 1; } ${p(stop + 0.01)} { opacity: 0; }`);
-    if (keys.length) css.push(rule(`${i}h${j}`, `h${i}-${j}`, `0% { opacity: 0; } ${keys.join(' ')} 100% { opacity: 0; }`));
-    // Pressed: darker, and a touch smaller, while the click goes down and comes back up.
-    const pr = pressesIn(i, [x0, y0, x1, y1]);
-    if (pr.length) css.push(rule(`${i}k${j}`, `k${i}-${j}`, `0% { opacity: 0; transform: none; } ${pr.map((m) =>
-      `${p(m - PRESS / 2)} { opacity: 0; transform: none; } ${p(m - PRESS / 2 + 0.05)} { opacity: 1; transform: scale(0.94); } ${p(m + PRESS / 2)} { opacity: 1; transform: none; } ${p(m + PRESS / 2 + 0.15)} { opacity: 0; transform: none; }`).join(' ')} 100% { opacity: 0; }`));
-  });
+  css.push(...litRules(f, i, s, next));
   if (f.dots) css.push(rule(`${i}dt`, `dt${i}`, `0%, ${p(s + f.dots.t)} { opacity: 0; } ${p(s + f.dots.t + 0.15)} { opacity: 1; } ${until}`));
   if (f.close) {
     css.push(rule(`${i}s`, `s${i}`, `0%, ${p(s)} { opacity: 0; transform: none; }
@@ -529,6 +535,7 @@ const cursorFrames = cur.map((c) =>
 const css = `@media (prefers-reduced-motion: no-preference) {
   .deck .slide.on .${id} :is(.fd-l, .fd-ph, .fd-cur) { animation: ${T}s linear infinite both; }
   ${layers}
+  ${litRules(frames[0], 0, 0, starts[1] ?? end).join('\n')}
   ${typing}
   ${placeholders}
   .deck .slide.on .${id} .fx b { animation: fd-blink 1s steps(1) infinite; }
@@ -551,6 +558,14 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
   <div class="win" style={`aspect-ratio: ${W} / ${H}`}><div class="cam">
     <img class="fd-base" src={`${DIR}/${frames[0].img}-${W}.webp`} srcset={set(frames[0].img)} sizes={sizes}
       width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
+    {(frames[0].lit ?? []).map(([x0, y0, x1, y1, r, btn], j) => (
+      <Fragment>
+        <i class={`fd-l lit${btn ? ` l-${btn}` : ''} h0-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
+        {pressesIn(0, [x0, y0, x1, y1]).length > 0 && (
+          <i class={`fd-l lit lk${btn ? ` l-${btn}` : ''} k0-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
+        )}
+      </Fragment>
+    ))}
     {frames.slice(1).map((f, k) => (
       <Fragment>
         {f.open?.dim && <i class={`fd-l dim d${k + 1}`} aria-hidden="true"></i>}
@@ -663,6 +678,7 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
   .fd .lit { position: absolute; background: rgb(0 153 149 / 0.07); box-shadow: inset 0 0 0 0.06cqw rgb(0 153 149 / 0.55); mix-blend-mode: multiply; opacity: 0; }
   .fd .lit.l-btn { background: rgb(0 153 149 / 0.16); box-shadow: none; }
   .fd .lit.l-row { background: rgb(0 0 0 / 0.055); box-shadow: none; }
+  .fd .lit.l-icon { background: rgb(237 244 244); box-shadow: none; }
   /* Pressed: over the hover state, darker still. */
   .fd .lit.lk { background: rgb(0 153 149 / 0.22); box-shadow: none; }
   .fd .lit.lk.l-row { background: rgb(0 0 0 / 0.1); }
