@@ -22,7 +22,7 @@
 // little spring, before its own screen comes in. `img` (the expanded screen, whose panel shares
 // the rail's left edge, top, bottom and icons) shows under a cover of the canvas that carries the
 // panel's rounded edge; only the cover moves (a transform), so the labels are cut away or revealed.
-interface Props { flow: 'find' | 'peek' | 'create' | 'shell'; alt: string }
+interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -36,6 +36,10 @@ const PANEL = 226.5, RAIL = 82.5, PANEL_Y: Pt = [24.5, 823.5];
 /** The cover's white edge (canvas px): wide enough to hide the labels at the rail's width (they start
  * 16px in from it), narrow enough to miss the icons (they end 18px in) and the rows' trailing icons. */
 const EDGE = 18;
+/** TikTok's SalesAlly is a Chrome extension: its screens are a Chrome window (tab strip and toolbar,
+ * 80px) holding 3M (1440×900) and SalesAlly in the side panel (380×900), composed from the design
+ * files into public/work/tiktok/. */
+const CHROME = { w: 1820, h: 980, dir: '/work/tiktok' };
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
   find: [
@@ -110,13 +114,38 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'shell-compact', at: [52, 800], wait: 0.45, resize: { from: PANEL, to: RAIL, img: 'shell-base' } },
     { img: 'shell-base', at: [300, 560], wait: 0.45, resize: { from: RAIL, to: PANEL, img: 'shell-base' } },
   ],
+  // SalesAlly answers: a suggested prompt, the reply loading, its thinking (analyzing the
+  // question, reading references), the answer with its sources, then Retry's options.
+  ask: [
+    { img: 'ask-1', at: [1620, 660] },
+    { img: 'ask-2', wait: 0.5 },
+    { img: 'ask-3', wait: 1.4 },
+    { img: 'ask-4', hover: [1560, 560], at: [1750, 748] },
+    { img: 'ask-5', at: [1640, 672] },
+  ],
+  // Context: the panel stays open across tabs; on an account's page, Ask AI about this account
+  // brings that account into the conversation.
+  context: [
+    { img: 'ctx-1', at: [440, 23] },
+    { img: 'ctx-2', at: [1312, 230] },
+    { img: 'ctx-3', at: [1622, 364] },
+  ],
+  // Summarize: the Revenue card's menu, Summarize, and the summary in the panel.
+  summarize: [
+    { img: 'ctx-1', at: [440, 372] },
+    { img: 'sum-2', at: [383, 537] },
+    { img: 'sum-3', at: [1620, 330] },
+  ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
-const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number] }>> = {
+const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string }>> = {
   shell: { w: 502, h: 856, start: [420, 640] },
+  ask: { ...CHROME, start: [1300, 700] },
+  context: { ...CHROME, start: [1000, 600] },
+  summarize: { ...CHROME, start: [700, 700] },
 };
 
-const W = SIZE[flow]?.w ?? 1375, H = SIZE[flow]?.h ?? 800, DIR = '/work/domino';
+const W = SIZE[flow]?.w ?? 1375, H = SIZE[flow]?.h ?? 800, DIR = SIZE[flow]?.dir ?? '/work/domino';
 /** Seconds: a look at each new screen, cursor travel, pause before a click, the press, the time a hover lingers, the final hold. */
 const LOOK = 0.3, MOVE = 0.6, AIM = 0.15, PRESS = 0.3, LINGER = 0.6, HOLD = 3.4, FADE = 0.5;
 const START: Pt = SIZE[flow]?.start ?? [690, 760];
@@ -238,7 +267,7 @@ const sizes = W < H ? '(min-width: 900px) 30vw, 70vw' : '(min-width: 900px) 60vw
 /** The cursor is 24.75px of the screen wide, whatever the canvas. */
 const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
 ---
-<div class={`fd ${id}`}>
+<div class={`fd ${id}`} style={`--ar: ${(W / H).toFixed(3)}`}>
   <div class="win" style={`aspect-ratio: ${W} / ${H}`}>
     <img class="fd-base" src={`${DIR}/${frames[0].img}-${W}.webp`} srcset={set(frames[0].img)} sizes={sizes}
       width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
@@ -292,5 +321,5 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
     background: #fff; border-radius: 0 6px 6px 0; box-shadow: 3px 0 6px -3px rgb(40 30 20 / 0.14); }
   .fd.fd img.fd-ph { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; opacity: 0; }
   .fd.fd img.fd-cur { position: absolute; display: block; height: auto; max-height: none; border-radius: 0; margin: 0; opacity: 0; }
-  .deck .media .fd { width: min(100%, calc((100cqh - 40px) * 1.72)); margin-inline: auto; }
+  .deck .media .fd { width: min(100%, calc((100cqh - 40px) * var(--ar, 1.72))); margin-inline: auto; }
 </style>

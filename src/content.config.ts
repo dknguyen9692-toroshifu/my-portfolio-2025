@@ -113,9 +113,9 @@ const work = defineCollection({
           // callers), preview (PreviewDemo.astro, a chart opened in Metric preview) or spike
           // (SpikeDemo.astro, hovering a latency spike) or trace (TraceDemo.astro, from a failing trace
           // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
-          // the catalog, a quick view, creating an environment); for TikTok, ask (AskDemo.astro,
-          // SalesAlly answering a question). A shot has a callout or a demo.
-          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask']).optional(),
+          // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
+          // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card). A shot has a callout or a demo.
+          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize']).optional(),
         }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
       }))
       .optional(),
