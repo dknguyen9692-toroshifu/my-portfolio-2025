@@ -148,7 +148,7 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     // Opening it: the details screen, its success toast painted out (the list already showed it).
     { img: 'global-environment-details', at: [720, 640], fade: 0.3 },
   ],
-  // The new navigation shell: the product switcher, Recents, a search (results on Enter), the
+  // The new navigation shell: the product switcher (opened, then closed), Recents, a search (results on Enter), the
   // account menu, then collapsed to its compact rail and expanded again. Screens built from the
   // design system's component sheets on one canvas (the compact rail's rows remapped to the
   // expanded sidebar's, so only the width changes). Environments stays the selected item (light
@@ -157,7 +157,9 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   shell: [
     { img: 'shell-base', at: [79, 92] },
     // Recents and username light up (gray) as soon as the cursor is over them.
-    { img: 'shell-switch', at: [84, 178], lit: [SHELL_RECENTS] },
+    // Lab is clicked again to close the product switcher, before the cursor heads down to Recents.
+    { img: 'shell-switch', at: [79, 92] },
+    { img: 'shell-base', at: [84, 178], lit: [SHELL_RECENTS] },
     // Moving to Search closes Recents' menu at once (no click); then Search is clicked.
     { img: 'shell-recents', at: [110, 136], arrive: true },
     { img: 'shell-base', at: [110, 136] },
