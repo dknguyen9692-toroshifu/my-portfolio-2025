@@ -76,6 +76,19 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
 
   const hx = neck.x + look * 1.2;
   const hy = neck.y - 10 + tilt;
+  const face = headSprite(C.ink);
+  if (face) {
+    // Khiem's own head (a cutout of his photo), chin on the neck, leaning with the body and
+    // nodding with the door tilt; ringed in ink so the dark hair holds on a dark background.
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.translate(neck.x + look * 0.6, neck.y - 0.5);
+    ctx.rotate(lean * 0.6 + tilt * 0.02 * look);
+    ctx.drawImage(face, -HEAD.W / 2 - HEAD.PAD, -HEAD.H - HEAD.PAD, HEAD.W + 2 * HEAD.PAD, HEAD.H + 2 * HEAD.PAD);
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
   ctx.beginPath();
   ctx.arc(hx, hy, 8, 0, Math.PI * 2);
   ctx.stroke();
@@ -88,6 +101,36 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
     ctx.stroke();
   }
   ctx.restore();
+}
+
+/** The photo head's size on the figure (world px; the drawn head it replaces was 16 across) and
+ * the image: a cutout of Khiem's photo, 242×360, in public/line/. PAD is the ink ring's room. */
+const HEAD = { H: 30, W: 30 * (242 / 360), PAD: 1.2, SRC: '/line/head.webp', RING: 1.1 };
+let headImg: HTMLImageElement | null = null;
+const sprites = new Map<string, HTMLCanvasElement>();
+
+/** The head, ringed in `ink`, rendered once per ink colour at a size that stays sharp when the
+ * camera zooms into a door; null until the image has loaded (the drawn head shows till then). */
+function headSprite(ink: string): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  if (!headImg) { headImg = new Image(); headImg.decoding = 'async'; headImg.src = HEAD.SRC; }
+  if (!headImg.complete || !headImg.naturalWidth) return null;
+  let s = sprites.get(ink);
+  if (s) return s;
+  const k = headImg.naturalHeight / HEAD.H; // sprite px per world px
+  const pad = Math.round(HEAD.PAD * k), ring = HEAD.RING * k;
+  s = document.createElement('canvas');
+  s.width = headImg.naturalWidth + 2 * pad; s.height = headImg.naturalHeight + 2 * pad;
+  const g = s.getContext('2d')!;
+  // the ring: the silhouette stamped round a circle, then filled with ink
+  for (let a = 0; a < 16; a++) g.drawImage(headImg, pad + Math.cos((a / 16) * Math.PI * 2) * ring, pad + Math.sin((a / 16) * Math.PI * 2) * ring);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = ink;
+  g.fillRect(0, 0, s.width, s.height);
+  g.globalCompositeOperation = 'source-over';
+  g.drawImage(headImg, pad, pad);
+  sprites.set(ink, s);
+  return s;
 }
 
 /** The tuxedo is fully on within FULL px of a wedding stop and gone FADE px further out. */
