@@ -9,7 +9,7 @@ import { drawLine } from './draw/line.ts';
 import { drawDust } from './draw/dust.ts';
 import { drawObjects } from './draw/objects.ts';
 import type { Scene, UiCopy } from './draw/kit.ts';
-import { drawFigure } from './figure.ts';
+import { drawFigure, hoverHead, overHead } from './figure.ts';
 import { createAnnouncer, createContactLink, createHint, createMap } from './hud.ts';
 import { applyZoom, enterDoor, saveReturn, standAtDoor, stepDoor, takeReturn } from './doors.ts';
 
@@ -184,6 +184,7 @@ export function mountLine(root: HTMLElement): void {
     const hovered = pointer && sim.mode === 'walk' && !index.open ? doorUnder(pointer.x, pointer.y) : undefined;
     scene.hover = hovered?.id ?? null;
     stage.style.cursor = hovered ? 'pointer' : '';
+    hoverHead(!!pointer && sim.mode === 'walk' && !index.open && overHead(pointer.x / S, pointer.y / S - sim.camY));
     hint.update(dt, sim);
     map.update(sim);
     announcer.update(sim);

@@ -80,10 +80,16 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
   if (face) {
     // Khiem's own head (a cutout of his photo), chin on the neck, leaning with the body and
     // nodding with the door tilt; ringed in ink so the dark hair holds on a dark background.
+    // hovering the head eases it up to HEAD.GROW× its size, growing from the chin
+    const dt = now && lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 1;
+    lastNow = now;
+    grow += ((headHover ? HEAD.GROW : 1) - grow) * Math.min(1, dt * HEAD.EASE);
+    head = { x: neck.x + look * 0.6, y: neck.y - 0.5 - (HEAD.H * grow) / 2, w: HEAD.W * grow, h: HEAD.H * grow };
     ctx.save();
     ctx.setLineDash([]);
     ctx.translate(neck.x + look * 0.6, neck.y - 0.5);
     ctx.rotate(lean * 0.6 + tilt * 0.02 * look);
+    ctx.scale(grow, grow);
     ctx.drawImage(face, -HEAD.W / 2 - HEAD.PAD, -HEAD.H - HEAD.PAD, HEAD.W + 2 * HEAD.PAD, HEAD.H + 2 * HEAD.PAD);
     ctx.restore();
     ctx.restore();
@@ -105,7 +111,19 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
 
 /** The photo head's size on the figure (world px; the drawn head it replaces was 16 across) and
  * the image: a cutout of Khiem's photo, 242×360, in public/line/. PAD is the ink ring's room. */
-const HEAD = { H: 30, W: 30 * (242 / 360), PAD: 1.2, SRC: '/line/head.webp', RING: 1.1 };
+const HEAD = { H: 30, W: 30 * (242 / 360), PAD: 1.2, SRC: '/line/head.webp', RING: 1.1, GROW: 1.9, EASE: 12 };
+let headHover = false;
+let grow = 1;
+let lastNow = 0;
+/** Where the photo head was last drawn (centre, size; world px, before the camera's y offset). */
+let head: { x: number; y: number; w: number; h: number } | null = null;
+
+/** Is the point (world px, same frame as drawing) over the photo head? */
+export function overHead(x: number, y: number): boolean {
+  return !!head && Math.abs(x - head.x) < head.w / 2 + 2 && Math.abs(y - head.y) < head.h / 2 + 2;
+}
+/** Grow the head while the pointer is over it. */
+export function hoverHead(on: boolean): void { headHover = on; }
 let headImg: HTMLImageElement | null = null;
 const sprites = new Map<string, HTMLCanvasElement>();
 
