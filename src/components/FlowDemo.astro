@@ -59,9 +59,10 @@ interface Band {
 interface Field { at: Pt; box: [number, number, number, number]; ring: [number, number, number, number, number]; text: string; size: number }
 /** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s. */
 interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number }
-/** Hover states: boxes (x0, y0, x1, y1, radius; canvas px) that light up while the cursor rests in
- * them, a tint and outline (a card) or, with 'btn', a darker fill (a button). */
-type Lit = [number, number, number, number, number, 'btn'?];
+/** Hover states: boxes (x0, y0, x1, y1, radius; canvas px) lit while the cursor is in them: a tint
+ * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row).
+ * A click inside one also shows it pressed. */
+type Lit = [number, number, number, number, number, ('btn' | 'row')?];
 interface Frame { base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit?: Lit[]; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; drift?: [move: number, linger: number]; cam?: Cam | [number, Cam, number?, string?][] }
 /** The last frame's `at` is where the cursor comes to rest. `drift` slows the cursor through a frame's
  * `hover` points: seconds per move and per stop. */
@@ -222,11 +223,43 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
         { y: [401, 464], x: [1456, 1804], t: 0.74, fx: 'rise' },
         { y: [469, 552], x: [1456, 1804], t: 0.86, fx: 'rise' }] },
   ],
-  // Summarize: the Revenue card's menu, Summarize, and the summary in the panel.
+  // Summarize: the Forecast card's menu (next to the panel, so both stay in view), Summarize, then
+  // the card is selected as SalesAlly's input: the request goes up as a message, SalesAlly types,
+  // and the summary of that card streams in with follow-up prompts about it.
   summarize: [
-    { img: 'ctx-1', at: [440, 372] },
-    { img: 'sum-2', at: [383, 537] },
-    { img: 'sum-3', at: [1620, 330] },
+    { img: 'ctx-1', at: [1391, 372], cam: [[0.2, [1180, 420, 2.0]]] },
+    // The menu opens under the card's ⋮; the cursor runs down its rows to Summarize.
+    { img: 'sum-2', at: [1338, 537], hover: [[1342, 417], [1346, 453], [1342, 500]], drift: [0.5, 0.3],
+      bands: [{ y: [352, 396], x: [1369, 1411], t: 0, d: 0.12, fx: 'fade' }, { y: [396, 622], x: [1276, 1422], t: 0.03, d: 0.22, fx: 'pop', dy: -6, origin: 'right top' }],
+      lit: [[1293, 399, 1405, 435, 4, 'row'], [1293, 435, 1405, 471, 4, 'row'], [1293, 482, 1405, 518, 4, 'row'], [1293, 519, 1405, 555, 4, 'row'], [1293, 557, 1405, 594, 4, 'row']],
+      cam: [[0, [1250, 460, 2.2], 0.6]] },
+    // Clicked: the menu closes, the card is selected, the panel's prompts clear, the request goes
+    // up as a message and SalesAlly is typing...
+    { img: 'sum-q', base: 'sum-e', wait: 1.9, cam: [[0.1, [1251, 450, 1.6], 1.1]],
+      bands: [{ y: [220, 272], x: [1568, 1806], t: 0.25, d: 0.4, fx: 'pop', dy: 12, origin: 'right bottom' },
+        { y: [280, 336], x: [1456, 1538], t: 0.8, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
+      dots: { cover: [1470, 299, 1524, 321], c: [[1482.5, 309], [1497.5, 309], [1511.5, 309]], r: 3, t: 1.05 } },
+    // ...then the summary of the card streams in, its sources and actions, and prompts about it.
+    { img: 'sum-3', base: 'sum-b', wait: 4.9, at: [1640, 718],
+      lit: [[1460, 690, 1800, 746, 14], [1460, 758, 1800, 814, 14]],
+      bands: [
+        { y: [284, 641], x: [1456, 1804], t: 0.2, fx: 'unroll', src: 'sum-c', d: 0.25, track: [[0.2, 331], [0.7, 359], [1.05, 379], [1.4, 399], [1.75, 419], [2.1, 439], [2.45, 459], [2.9, 499], [3.25, 519], [3.6, 641]] },
+        { y: [621, 641], x: [1456, 1804], t: 0.2, fx: 'follow', src: 'sum-c', d: 0.25, track: [[0.2, 331], [0.7, 359], [1.05, 379], [1.4, 399], [1.75, 419], [2.1, 439], [2.45, 459], [2.9, 499], [3.25, 519], [3.6, 641]] },
+        { y: [296, 317], x: [1462, 1800], t: 0.3, fx: 'wipe', d: 0.35 },
+        { y: [324, 344], x: [1462, 1800], t: 0.7, fx: 'wipe', d: 0.42 },
+        { y: [344, 364], x: [1462, 1800], t: 1.05, fx: 'wipe', d: 0.42 },
+        { y: [364, 384], x: [1462, 1800], t: 1.4, fx: 'wipe', d: 0.42 },
+        { y: [384, 404], x: [1462, 1800], t: 1.75, fx: 'wipe', d: 0.42 },
+        { y: [404, 424], x: [1462, 1800], t: 2.1, fx: 'wipe', d: 0.42 },
+        { y: [424, 444], x: [1462, 1800], t: 2.45, fx: 'wipe', d: 0.2 },
+        { y: [464, 484], x: [1462, 1800], t: 2.9, fx: 'wipe', d: 0.42 },
+        { y: [484, 504], x: [1462, 1800], t: 3.25, fx: 'wipe', d: 0.3 },
+        { y: [512, 538], x: [1462, 1800], t: 3.6, fx: 'rise' },
+        { y: [540, 636], x: [1462, 1800], t: 3.75, fx: 'rise' },
+        { y: [648, 684], x: [1440, 1820], t: 4.15, fx: 'rise' },
+        { y: [686, 750], x: [1440, 1820], t: 4.3, fx: 'rise' },
+        { y: [754, 818], x: [1440, 1820], t: 4.45, fx: 'rise' }],
+      cam: [[2.2, [1251, 550, 1.6], 2.4]] },
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
@@ -235,7 +268,7 @@ const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number
   shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
   context: { ...CHROME, start: [760, 300], pace: 1.4 },
-  summarize: { ...CHROME, start: [700, 700] },
+  summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
 };
 
 const W = SIZE[flow]?.w ?? 1375, H = SIZE[flow]?.h ?? 800, DIR = SIZE[flow]?.dir ?? '/work/domino';
@@ -576,9 +609,9 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
         )}
         {(f.lit ?? []).map(([x0, y0, x1, y1, r, btn], j) => (
           <Fragment>
-            <i class={`fd-l lit${btn ? ' lb' : ''} h${k + 1}-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
+            <i class={`fd-l lit${btn ? ` l-${btn}` : ''} h${k + 1}-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
             {pressesIn(k + 1, [x0, y0, x1, y1]).length > 0 && (
-              <i class={`fd-l lit lk k${k + 1}-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
+              <i class={`fd-l lit lk${btn ? ` l-${btn}` : ''} k${k + 1}-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
             )}
           </Fragment>
         ))}
@@ -628,9 +661,11 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
   .fd .fx b { display: inline-block; width: 0.09cqw; height: 1.15em; margin-left: 0.04cqw; background: #1c1d1f; }
   /* A hover state: a teal tint and outline over a white bubble (multiplied, so its text stays). */
   .fd .lit { position: absolute; background: rgb(0 153 149 / 0.07); box-shadow: inset 0 0 0 0.06cqw rgb(0 153 149 / 0.55); mix-blend-mode: multiply; opacity: 0; }
-  .fd .lit.lb { background: rgb(0 153 149 / 0.16); box-shadow: none; }
+  .fd .lit.l-btn { background: rgb(0 153 149 / 0.16); box-shadow: none; }
+  .fd .lit.l-row { background: rgb(0 0 0 / 0.055); box-shadow: none; }
   /* Pressed: over the hover state, darker still. */
   .fd .lit.lk { background: rgb(0 153 149 / 0.22); box-shadow: none; }
+  .fd .lit.lk.l-row { background: rgb(0 0 0 / 0.1); }
   /* The typing indicator: three dots taking turns, over the screen's still ones. */
   .fd .dt { position: absolute; background: #fff; opacity: 0; }
   .fd .dt i { position: absolute; aspect-ratio: 1; border-radius: 50%; background: #9aa0a6; transform: translate(-50%, -50%); }
