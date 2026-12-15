@@ -367,6 +367,22 @@ const bandFrames = (b: Band, s: number, out: string) => {
     default: return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 8)}); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
   }
 };
+/** The cursor's easing between points, and where it is at a time (canvas px), for hover states. */
+const CURSOR_EASE: [number, number, number, number] = [0.45, 0, 0.2, 1];
+const bezier = ([x1, y1, x2, y2]: [number, number, number, number], u: number) => {
+  const at = (a: number, b: number, v: number) => 3 * a * v * (1 - v) ** 2 + 3 * b * v * v * (1 - v) + v ** 3;
+  let lo = 0, hi = 1;
+  for (let n = 0; n < 30; n++) { const m = (lo + hi) / 2; if (at(x1, x2, m) < u) lo = m; else hi = m; }
+  return at(y1, y2, (lo + hi) / 2);
+};
+const cursorAt = (tt: number): Pt => {
+  const k = cur.findIndex((c, n) => cur[n + 1] && tt >= c.t && tt < cur[n + 1].t);
+  if (k < 0) { const c = cur[cur.length - 1]; return [c.x, c.y]; }
+  const a = cur[k], b = cur[k + 1], u = (tt - a.t) / (b.t - a.t), v = a.ease ? bezier(CURSOR_EASE, u) : u;
+  return [a.x + (b.x - a.x) * v, a.y + (b.y - a.y) * v];
+};
+/** Seconds a hover state takes to come on and to go off. */
+const HOVER_IN = 0.06, HOVER_OUT = 0.1;
 const layers = frames.slice(1).flatMap((f, k) => {
   const i = k + 1, s = starts[i];
   // At the reset only the last screen fades back to the first; the ones under it, still
@@ -422,18 +438,20 @@ const layers = frames.slice(1).flatMap((f, k) => {
     [...f.field.text].forEach((_, n) => css.push(rule(`${i}c${n}`, `c${i}-${n}`,
       `0%, ${p(fd.t0 + n * FCHAR)} { max-width: 0; } ${p(fd.t0 + n * FCHAR + 0.01)}, 100% { max-width: 2em; }`)));
   }
-  // A hover state: on as the cursor arrives in its box (or as the screen comes in, if it's already
-  // there), off as it leaves (or as the next screen covers it).
+  // A hover state: on the moment the cursor crosses into its box, off the moment it leaves (or as
+  // the next screen covers it). Sampled along the cursor's own path and easing.
   (f.lit ?? []).forEach(([x0, y0, x1, y1], j) => {
-    const keys = cur.flatMap((c, k) => {
-      const to = cur[k + 1];
-      if (!c.ease || !to || to.x < x0 || to.x > x1 || to.y < y0 || to.y > y1) return [];
-      const leave = cur.find((n) => n.ease && n.t >= to.t)?.t;
-      const on = to.t - MOVE * 0.2, off = Math.min(leave === undefined ? Infinity : leave + MOVE * 0.2, next + 0.35);
-      if (on > next || off < s) return [];
-      const a = Math.max(on, s), b = off - 0.15;
-      return [`${p(a)} { opacity: 0; } ${p(a + (on < s ? 0.01 : 0.12))} { opacity: 1; }`, `${p(b)} { opacity: 1; } ${p(off)} { opacity: 0; }`];
-    });
+    const keys: string[] = [];
+    let inside = false, from = 0;
+    const stop = Math.min(next + 0.35, end);
+    for (let tt = s; tt <= stop + 0.005; tt += 0.01) {
+      const [x, y] = cursorAt(tt), now = tt <= stop && x >= x0 && x <= x1 && y >= y0 && y <= y1;
+      if (now && !inside) { from = tt; keys.push(`${p(tt)} { opacity: 0; } ${p(tt + (tt <= s + 0.005 ? 0.01 : HOVER_IN))} { opacity: 1; }`); }
+      if (!now && inside) keys.push(`${p(Math.max(from + HOVER_IN, tt - 0.01))} { opacity: 1; } ${p(Math.max(from + HOVER_IN, tt - 0.01) + HOVER_OUT)} { opacity: 0; }`);
+      inside = now;
+    }
+    // Still in at the end: gone with its screen (fading with the last one).
+    if (inside) keys.push(i === last ? `${p(end)} { opacity: 1; }` : `${p(stop)} { opacity: 1; } ${p(stop + 0.01)} { opacity: 0; }`);
     if (keys.length) css.push(rule(`${i}h${j}`, `h${i}-${j}`, `0% { opacity: 0; } ${keys.join(' ')} 100% { opacity: 0; }`));
   });
   if (f.dots) css.push(rule(`${i}dt`, `dt${i}`, `0%, ${p(s + f.dots.t)} { opacity: 0; } ${p(s + f.dots.t + 0.15)} { opacity: 1; } ${until}`));
@@ -463,7 +481,7 @@ const placeholders = typed.filter(({ ty }) => ty.ph).map(({ i, j, t0 }) =>
   rule(`p${i}-${j}`, `p${i}-${j}`, `0%, ${p(starts[i])} { opacity: 0; animation-timing-function: step-start; }
     ${p(t0)} { opacity: 1; animation-timing-function: step-start; } ${p(t0 + 0.01)}, 100% { opacity: 0; }`)).join('\n');
 const cursorFrames = cur.map((c) =>
-  `${p(c.t)} { left: ${lx(c.x)}; top: ${ty(c.y)};${c.s ? ` scale: ${c.s};` : ''}${c.ease ? ' animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);' : ''} }`).join(' ');
+  `${p(c.t)} { left: ${lx(c.x)}; top: ${ty(c.y)};${c.s ? ` scale: ${c.s};` : ''}${c.ease ? ` animation-timing-function: cubic-bezier(${CURSOR_EASE.join(', ')});` : ''} }`).join(' ');
 const css = `@media (prefers-reduced-motion: no-preference) {
   .deck .slide.on .${id} :is(.fd-l, .fd-ph, .fd-cur) { animation: ${T}s linear infinite both; }
   ${layers}
