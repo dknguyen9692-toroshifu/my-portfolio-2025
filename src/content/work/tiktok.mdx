@@ -12,20 +12,107 @@ hero:
   height: 1875
   alt: SalesAlly, TikTok's CRM AI copilot
 order: 2
+glance:
+  rows:
+    - [Role, "Lead designer for the vision, strategy and MVP of SalesAlly, TikTok's first CRM AI copilot"]
+    - [Team, "2 PMs, 2 PMMs, 3 AI engineers and 8 software engineers"]
+    - [Timeline, "About three months to 1.0, shipped September 2025"]
+  statsTitle: Impact
+  stats:
+    - { to: 80, pre: "~", suf: "%", label: global adoption in one quarter }
+    - { to: 89, pre: "~", suf: "%", label: retention }
+    - { to: 52, pre: "~", suf: "%", label: time saved on critical sales workflows }
+# "The problem": the warning signs before SalesAlly (<Signals />), all from the research.
+signals:
+  - { group: Sellers, value: "5", of: dashboards, label: "To piece together the full picture of one account", trend: up }
+  - { group: Sellers, value: Low, label: Strategic context in the insights they could find, trend: down }
+  - { group: Leaders, value: Low, label: "Visibility into their team's accounts", trend: down }
+  - { group: Our team, value: None, label: Experience shipping an AI product, trend: down }
+# "Designing trust": one answer, its surface and the substrate beneath it (<TrustStory />).
+story:
+  - kicker: The surface
+    title: What sellers see
+    text: "Suggested prompts to start from. Streamed \"analyzing → reading references → generating\" states, so the reasoning is visible. A citation on every claim. And one-tap actions to refine an answer or turn it into a report, email or meeting doc."
+  - kicker: The substrate · 1 · Intent matrix
+    title: Know what's being asked
+    text: Every job a seller might bring, and which capability answers it, so a question lands on the right tools.
+  - kicker: The substrate · 2 · Schema and template
+    title: Shape a good answer
+    text: "A JSON schema is the contract between model and UI, so responses render predictably. A response template sets the shape of a good answer: title, sections, sources."
+  - kicker: The substrate · 3 · Prompt spec
+    title: Set the voice and the limits
+    text: "Tone, guardrails, and how to handle ambiguous asks: cite a source or say so, and ask when a question is unclear."
+  - kicker: The substrate · 4 · Eval rubric
+    title: Grade every answer
+    text: "Every response is graded for accuracy, clarity, actionability and trust, so \"good\" means the same thing to design, PM and AI engineering."
+# "In the product": SalesAlly answering a question (AskDemo.astro), then its entry point in 3M.
+tour:
+  - kicker: 1 · Ask anything
+    title: One copilot, its reasoning in view
+    text: "A seller picks a suggested prompt, watches SalesAlly analyze the question and read its references, and gets an answer with its source, plus one-tap actions to refine it or turn it into a report."
+    shots:
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1786660537/slide-023_uvs67g.png
+        width: 1580
+        height: 864
+        alt: "SalesAlly answering a question: from the welcome state's suggested prompts, a seller clicks What is Blueviz's current creative approach?; SalesAlly shows its reasoning step by step (analyzing the question, reading references from the 3M Client Info Hub, generating a response), then writes the answer line by line with its source, the actions to rate, copy or turn it into a report, and new suggestions."
+        caption: Asking SalesAlly
+        demo: ask
+  - kicker: 2 · In context
+    title: AI where sellers already work
+    text: "Entry points inside the 3M pages sellers already used: on an account's Client 360 header, Ask AI opens SalesAlly with that account in context and prompts about it."
+    shots:
+      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1786660537/slide-022_yvnmhy.png
+        width: 1580
+        height: 864
+        alt: "The Client 360 page for Stellar Media in 3M, with an Ask AI about this account button in its header; clicking it opens SalesAlly beside the page, asking What would you like to ask about Stellar Media? with suggested prompts about its ad accounts' costs, revenue potential and budgets."
+        caption: Ask AI about this account
+        callout: { x: 69.9, y: 21.3, r: 5.6, label: Ask AI, side: bl }
+# "What happened": bars are to scale (adoption against its target, time against before = 100).
+results:
+  - to: 80
+    pre: "~"
+    suf: "%"
+    label: global adoption
+    detail: "Sellers using SalesAlly in its first quarter, against a 75% target"
+    compare: [[Target, 75], [Actual, 80]]
+    max: 100
+  - to: 89
+    pre: "~"
+    suf: "%"
+    label: retention
+    detail: "About 4 active days per user per week"
+    compare: [[Users, 89]]
+    max: 100
+  - to: 52
+    pre: "~"
+    suf: "%"
+    label: time saved
+    detail: "On critical sales workflows like pitch prep and account review, timed before and after"
+    compare: [[Before, 100], [After, 48]]
+  - to: 4.8
+    dec: 1
+    suf: " / 5"
+    label: average CSAT
+    detail: "With a 4.6 / 5 trust rating, and only ~16% of answers regenerated"
+    compare: [[Trust, 4.6], [CSAT, 4.8]]
+    max: 5
 ---
 
 ## At a glance
 
-- **Role:** Lead designer for the vision, strategy and MVP of SalesAlly, TikTok's first CRM AI copilot
-- **Team:** 2 PMs, 2 PMMs, 3 AI engineers, 8 software engineers
-- **Timeline:** About three months to 1.0, shipped September 2025
-- **Outcomes:** ~80% global adoption in one quarter · ~89% retention · ~52% time saved on critical sales workflows
+<Glance {...frontmatter.glance} />
 
 ## The problem
 
 TikTok's internal CRM, 3M ("Make More Money"), is where about 3,000 sellers and sales leaders manage accounts, track campaign performance and plan the next quarter. But the insights they needed were scattered across tools, missing strategic context, and hard for leaders to see at team level. One seller put it bluntly: *"3M is a data graveyard."*
 
 The harder part of the problem was our own. This was the first AI product our team had ever built. None of us had shipped an AI feature before, so we had to learn how to build one while building it.
+
+## The cost of a data graveyard
+
+It showed up for sellers, for their leaders, and for us.
+
+<Signals items={frontmatter.signals} />
 
 ## The bet
 
@@ -41,37 +128,29 @@ We also reused TikTok's existing AI design system, so engineering effort went in
 
 ## Designing trust
 
-Trust had to be designed at two layers.
+Trust had to be designed at two layers: the surface, what sellers see, and the substrate, the reasoning beneath the UI. Borrowing a concept from Suff Syed, we designed the substrate as deliberately as the pixels. For every capability, I owned or co-authored its artifacts.
 
-**The surface: what sellers see.** A welcome state with suggested prompts. Streamed "analyzing → reading references → generating" states, so the reasoning is visible. A citation on every claim. And one-tap actions to refine a response or turn it into a report, email or meeting doc.
+<TrustStory steps={frontmatter.story} />
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1786660537/slide-023_uvs67g.png" alt={"Response states: suggested prompts, visible reasoning, cited answer, one-tap hand-off"} caption={"Response states: suggested prompts, visible reasoning, cited answer, one-tap hand-off"} width={1580} height={864} />
-
-**The substrate: the reasoning beneath the UI.** Borrowing a concept from Suff Syed, we designed it as deliberately as the pixels. For every capability, I owned or co-authored five artifacts:
-
-- **Intent matrix:** every job a seller might bring, and which capability answers it
-- **JSON schema:** the contract between model and UI, so responses render predictably
-- **Response template:** the shape of a good answer
-- **Prompt spec:** tone, guardrails, and how to handle ambiguous asks
-- **Eval rubric:** how every response is graded for accuracy, clarity, actionability and trust
-
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1786660537/slide-031_r2eqwe.png" alt={"Surface vs. substrate: what users see, and the reasoning layer designers now shape"} caption={"Surface vs. substrate: what users see, and the reasoning layer designers now shape"} width={1580} height={968} />
+## One language for "good"
 
 For a team new to AI, these artifacts became our shared playbook. They gave design, PM and AI engineering one language for what "good" meant, and they put design at the same table as the people tuning the model.
 
 {/* TODO: add redacted substrate artifacts (intent matrix, eval rubric) when ready */}
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1786660537/slide-022_yvnmhy.png" alt={"In context: \"Ask AI about this account\" on the Client 360 header"} caption={"In context: \"Ask AI about this account\" on the Client 360 header"} width={1580} height={864} />
+## In the product
+
+The surface, in SalesAlly.
+
+<ProductTour groups={frontmatter.tour} />
 
 ## What happened
 
 SalesAlly 1.0 shipped on time in September 2025 to every global sales region.
 
-- **~80%** global adoption in the first quarter (target: 75%)
-- **~89%** retention, with about 4 active days per user per week
-- **~52%** time saved on critical sales workflows, measured with timed task studies (like pitch prep and account review) before and after SalesAlly, backed up by seller surveys
-- **4.8 / 5** average CSAT, **4.6 / 5** trust rating
-- **~16%** regeneration rate: most answers were usable on the first try
+<Results items={frontmatter.results} />
+
+Time saved was measured with timed task studies before and after SalesAlly, and backed up by seller surveys. A low regeneration rate meant most answers were usable on the first try.
 
 > "Instead of switching between five dashboards, I can just ask SalesAlly a question and get the full picture instantly."
 
@@ -79,6 +158,8 @@ One miss: time-to-value averaged about 160 seconds against a 90-second target. T
 
 ## What I learned
 
-Designing AI is designing the reasoning, not just the screens. The intent matrix, the prompt spec and the eval rubric are where trust is engineered, and that's where designers now sit alongside PMs and AI engineers.
+**Designing AI is designing the reasoning, not just the screens.** The intent matrix, the prompt spec and the eval rubric are where trust is engineered, and that's where designers now sit alongside PMs and AI engineers.
 
-And a well-scoped first release is a strategy, not a compromise. Shipping something useful and trusted in three months earned our team the right to go after the harder, agentic problems next.
+**A well-scoped first release is a strategy, not a compromise.** Shipping something useful and trusted in three months earned our team the right to go after the harder, agentic problems next.
+
+<ReasonSketch label="The site's stick figure stands on the line, pencilling an answer into a speech bubble that ends in an orange citation, while beneath the line, under the answer, four layers stack up: the reasoning it stands on." />
