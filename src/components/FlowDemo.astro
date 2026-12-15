@@ -8,7 +8,10 @@
 // leaves these images lazy (data-lazy), so they load when the slide is first shown.
 // Points are in the screen's own 1375×800 coordinates.
 // Drawers slide: a frame with `open` brings its drawer (the screen right of x) in over the one
-// before, as the page behind dims; a frame with `close` slides the previous frame's drawer out.
+// before, as the page behind dims. With `reflow` (Chrome's side panel) the drawer pushes the page
+// instead: the previous screen (the page laid out wider) is cut into bands of fixed slices and
+// stretchable seams (blank columns), and as the drawer comes in the seams close in step with it,
+// so the page narrows into the new screen's layout. Only the page below `top` moves; a frame with `close` slides the previous frame's drawer out.
 // The screens inside a drawer share one background (normalized when rendered: the first screen
 // dimmed with DIM below), so between them only the drawer's content changes.
 // Typing: a frame's `type` steps run before its `at` click. Each one optionally clicks into a
@@ -18,24 +21,79 @@
 // empty field's placeholder (a strip cut from the screen where it shows), kept until typing starts.
 // `bg` is the cover's colour where the field isn't white.
 // `shell` (the closing slide) is the design system's navigation shell on its own canvas (SIZE).
+// Camera: a frame with `cam` moves the view there as it comes in (after its drawer lands), as in a
+// product clip: zoomed into where the cursor works, following it step by step; the view pulls
+// back to the whole canvas before the loop starts over. The cursor is inside the camera.
 // Resizing: a frame with `resize` moves the panel's right edge from x `from` to x `to`, with a
 // little spring, before its own screen comes in. `img` (the expanded screen, whose panel shares
 // the rail's left edge, top, bottom and icons) shows under a cover of the canvas that carries the
 // panel's rounded edge; only the cover moves (a transform), so the labels are cut away or revealed.
-interface Props { flow: 'find' | 'peek' | 'create' | 'shell'; alt: string }
+// `hero` (TikTok's title slide) has no window: the mock's own page and panel on a transparent
+// canvas (`clear`). Its screens differ only inside the panel, so every layer after the first is
+// clipped to it (`clip`), or the shadows at the edges would darken as layers stack.
+interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
-interface Drawer { x: number; dim?: boolean }
+/** Bands: [top, bottom, seams]; a seam is [x in the narrow layout, px it is wider by in the wide one]. */
+interface Reflow { top: number; bands: [number, number, [number, number][]][] }
+interface Drawer { x: number; dim?: boolean; reflow?: Reflow }
 interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; right: number; chars: number; caret?: boolean; ph?: string; bg?: string }
 interface Resize { from: number; to: number; img: string }
-interface Frame { img: string; at?: Pt; hover?: Pt; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize }
-/** The last frame's `at` is where the cursor comes to rest. */
+/** Camera: zoom (1 = the whole canvas) and the point (canvas px) it centres on, kept inside the canvas. */
+type Cam = [x: number, y: number, z: number];
+/** A frame's `cam` is one shot, or several: [seconds after the frame comes in (after its drawer lands), shot]. */
+/** A band of a frame (canvas px) that comes in on its own, `t` seconds after the frame does, over `d`:
+ * rise (fades up into place), wipe (left to right, as text streams in), grow (opens down from its top),
+ * pop (scales up from `origin`), fly (travels up from `dy` px below) or fade. `src` takes the band
+ * from another screen. */
+interface Band {
+  y: [number, number]; x: [number, number]; t: number; d?: number;
+  fx: 'rise' | 'wipe' | 'grow' | 'pop' | 'fly' | 'fade' | 'slide' | 'unroll' | 'follow';
+  src?: string; dy?: number; origin?: string;
+  /** Where the band's picture starts in `src`, when not at the band's own y. */
+  sy?: number;
+  /** For unroll (a box whose bottom edge moves down as its content arrives) and follow (the box's
+   * bottom edge, riding along): [seconds into the frame, bottom edge y] steps, after it slides in by `dy`. */
+  track?: [number, number][];
+}
+/** A text field typed into: click `at`, the field (`box`, canvas px) takes focus (`ring`: its outline
+ * and radius) and `text` is typed into it at `size` px, scrolling left once it runs past the field. */
+interface Field { at: Pt; box: [number, number, number, number]; ring: [number, number, number, number, number]; text: string; size: number }
+/** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s. */
+interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number }
+/** Hover states: boxes (x0, y0, x1, y1, radius; canvas px) lit while the cursor is in them: a tint
+ * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row), with 'icon' the light teal of an icon button.
+ * A click inside one also shows it pressed. */
+type Lit = [number, number, number, number, number, ('btn' | 'row' | 'icon')?];
+interface Frame { arrive?: boolean; base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit?: Lit[]; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; drift?: [move: number, linger: number]; cam?: Cam | [number, Cam, number?, string?][] }
+/** `arrive`: the next screen appears the moment the cursor reaches `at`, with no click (a menu
+ * closing as the cursor leaves it); the next frame's click then starts where the cursor already is.
+ * The last frame's `at` is where the cursor comes to rest. `drift` slows the cursor through a frame's
+ * `hover` points: seconds per move and per stop. */
 /** The shell panel's right edge, expanded and as its rail, and its top and bottom (canvas px). */
+/** TikTok's Ask AI about this account button, and the account's three suggested prompts. */
+const ASK_AI: Lit = [1209, 211, 1416, 248, 4, 'btn'];
+/** SalesAlly's send button (a circle round the icon). */
+const SEND: Lit = [1761, 923, 1791, 953, 15, 'btn'];
+const HERO_SEND: Lit = [1796, 1204, 1826, 1234, 15, 'btn'];
+const SUGGESTIONS: Lit[] = [[1460, 336, 1800, 392, 12], [1460, 405, 1800, 460, 12], [1460, 473, 1800, 548, 12]];
+/** The shell's Recents and username rows, for their gray hover (canvas px). */
+const SHELL_RECENTS: Lit = [43, 159.5, 209, 194, 4, 'row'], SHELL_USER: Lit = [43, 719, 204, 754, 4, 'row'];
 const PANEL = 226.5, RAIL = 82.5, PANEL_Y: Pt = [24.5, 823.5];
 /** The cover's white edge (canvas px): wide enough to hide the labels at the rail's width (they start
  * 16px in from it), narrow enough to miss the icons (they end 18px in) and the rows' trailing icons. */
 const EDGE = 18;
+/** TikTok's SalesAlly is a Chrome extension: its screens are a Chrome window (tab strip and toolbar,
+ * 80px) holding 3M (1440×900) and SalesAlly in the side panel (380×900), composed from the design
+ * files into public/work/tiktok/. */
+const CHROME = { w: 1820, h: 980, dir: '/work/tiktok' };
+/** The 3M home page, widened from the design's 1440 to the window's 1820 at blank columns: its
+ * header, banner and filters once, each card by a third, the trend card twice (canvas px). */
+const HOME_WIDE: Reflow = { top: 80, bands: [
+  [80, 144, [[1000, 380]]], [144, 174, [[1200, 380]]], [174, 273, [[850, 380]]], [273, 338, [[1300, 380]]],
+  [338, 632, [[235, 126.5], [760, 126.5], [1250, 127]]], [632, 648, [[1000, 380]]], [648, 980, [[450, 190], [710, 190]]],
+] };
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
   find: [
@@ -90,35 +148,187 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     // Opening it: the details screen, its success toast painted out (the list already showed it).
     { img: 'global-environment-details', at: [720, 640], fade: 0.3 },
   ],
-  // The new navigation shell: the product switcher, Recents, a search (results on Enter), the
+  // The new navigation shell: the product switcher (opened, then closed), Recents, a search (results on Enter), the
   // account menu, then collapsed to its compact rail and expanded again. Screens built from the
   // design system's component sheets on one canvas (the compact rail's rows remapped to the
-  // expanded sidebar's, so only the width changes). The selected item (light purple) is the one
-  // last clicked: none at first, then Recents, then username; collapsing clears it.
+  // expanded sidebar's, so only the width changes). Environments stays the selected item (light
+  // purple) throughout; Recents and username show a light gray hover while their menus are open.
   // Search takes the product's input focus (white, 1px blue-violet outline) instead.
   shell: [
     { img: 'shell-base', at: [79, 92] },
-    { img: 'shell-switch', at: [84, 178] },
-    { img: 'shell-recents', at: [110, 136] },
-    { img: 'shell-search', at: [84, 738], type: [
+    // Lab is clicked again to close the product switcher, before the cursor heads down to Recents.
+    { img: 'shell-switch', at: [79, 92] },
+    // Recents and username open their menus on hover, no click: each lights up (gray) as the cursor
+    // comes in, its menu opens as it arrives, and closes as the cursor moves on.
+    { img: 'shell-base', at: [84, 178], lit: [SHELL_RECENTS], arrive: true },
+    // Moving to Search closes Recents' menu at once; then Search is clicked.
+    { img: 'shell-recents', wait: 0.7, at: [110, 136], arrive: true },
+    { img: 'shell-base', at: [110, 136] },
+    { img: 'shell-search', at: [84, 738], lit: [SHELL_USER], arrive: true, type: [
       { x0: 71, x1: 140, y0: 126, y1: 146, right: 209, chars: 11, ph: 'shell-ph-search', bg: '#fff' },
       { x0: 230, x1: 502, y0: 0, y1: 856, right: 502, chars: 1, caret: false, bg: 'rgb(236 234 230)' },
     ] },
-    // username again closes its menu, then the nav collapses to its rail and expands again.
-    { img: 'shell-user', at: [84, 738] },
-    { img: 'shell-base', at: [202, 800] },
+    // Leaving username closes its menu; then the nav collapses to its rail and expands again.
+    { img: 'shell-user', wait: 0.9, at: [96, 763], arrive: true },
+    { img: 'shell-base', at: [202, 800], wait: -0.25 },
     { img: 'shell-compact', at: [52, 800], wait: 0.45, resize: { from: PANEL, to: RAIL, img: 'shell-base' } },
     { img: 'shell-base', at: [300, 560], wait: 0.45, resize: { from: RAIL, to: PANEL, img: 'shell-base' } },
   ],
+  // SalesAlly answers: 3M alone, then the toolbar's SalesAlly icon slides the side panel in (the
+  // page, widened from the design for the full window, narrows beside it); the seller types a question, the reply
+  // loading, the answer streaming in with its sources, then Retry's options.
+  ask: [
+    { img: 'ask-0', at: [1698, 60] },
+    // The seller reads SalesAlly's greeting, runs the cursor down its suggestions (each lights up),
+    // then types their own question and sends it.
+    { img: 'ask-1', open: { x: 1440, reflow: HOME_WIDE }, wait: 1.4, at: [1776, 938],
+      hover: [[1600, 524], [1620, 592], [1610, 660]], drift: [1.1, 1.0],
+      lit: [[1460, 496, 1800, 552, 14], [1460, 564, 1800, 620, 14], [1460, 632, 1800, 688, 14], SEND],
+      field: { at: [1560, 938], box: [1476, 924, 1756, 952], ring: [1460, 916, 1800, 960, 22], text: 'Suggest the best next step for my inactive accounts', size: 14 },
+      cam: [[0.3, [1630, 210, 2.4]], [1.2, [1630, 560, 2.4], 1.3], [7.6, [1630, 800, 2.4]]] },
+    // Sent: the intro clears and the question settles into its bubble as the view moves up to it.
+    { img: 'ask-q', base: 'ask-g', wait: 0.9, lit: [SEND], bands: [{ y: [218, 294], x: [1474, 1806], t: 0.3, d: 0.5, fx: 'pop', dy: 24, origin: 'right bottom' }],
+      cam: [[0, [1630, 330, 2.4], 0.95]] },
+    // SalesAlly is typing...
+    { img: 'ask-2', wait: 1.6, lit: [SEND], bands: [{ y: [300, 356], x: [1456, 1538], t: 0.1, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
+      dots: { cover: [1470, 318, 1524, 340], c: [[1482.5, 328], [1497.5, 328], [1511.5, 328]], r: 3, t: 0.25 } },
+    { img: 'ask-4', base: 'ask-q', wait: 8.89, hover: [1600, 653], at: [1750, 748], bands: [
+        { y: [300, 826], x: [1456, 1804], t: 0.20, fx: 'unroll', src: 'ask-c', d: 0.25, track: [[0.2, 352], [0.75, 385], [1.1, 420], [1.56, 437], [2.02, 457], [2.83, 497], [3.17, 517], [3.63, 537], [4.09, 557], [4.55, 577], [4.89, 597], [5.23, 617], [5.92, 647], [6.26, 682], [6.72, 702], [7.18, 736], [7.79, 780], [8.09, 826]] },
+        { y: [805, 826], x: [1456, 1804], t: 0.20, fx: 'follow', src: 'ask-c', d: 0.25, track: [[0.2, 352], [0.75, 385], [1.1, 420], [1.56, 437], [2.02, 457], [2.83, 497], [3.17, 517], [3.63, 537], [4.09, 557], [4.55, 577], [4.89, 597], [5.23, 617], [5.92, 647], [6.26, 682], [6.72, 702], [7.18, 736], [7.79, 780], [8.09, 826]] },
+        { y: [321, 338], x: [1462, 1800], t: 0.35, fx: 'wipe', d: 0.4 },
+        { y: [363, 377], x: [1462, 1800], t: 0.75, fx: 'wipe', d: 0.3 },
+        { y: [383, 397], x: [1462, 1800], t: 1.10, fx: 'wipe', d: 0.42 },
+        { y: [403, 417], x: [1462, 1800], t: 1.56, fx: 'wipe', d: 0.42 },
+        { y: [423, 437], x: [1462, 1800], t: 2.02, fx: 'wipe', d: 0.42 },
+        { y: [463, 477], x: [1462, 1800], t: 2.83, fx: 'wipe', d: 0.3 },
+        { y: [483, 497], x: [1462, 1800], t: 3.17, fx: 'wipe', d: 0.42 },
+        { y: [503, 517], x: [1462, 1800], t: 3.63, fx: 'wipe', d: 0.42 },
+        { y: [523, 537], x: [1462, 1800], t: 4.09, fx: 'wipe', d: 0.42 },
+        { y: [543, 557], x: [1462, 1800], t: 4.55, fx: 'wipe', d: 0.3 },
+        { y: [563, 577], x: [1462, 1800], t: 4.89, fx: 'wipe', d: 0.3 },
+        { y: [583, 597], x: [1462, 1800], t: 5.23, fx: 'wipe', d: 0.3 },
+        { y: [614, 627], x: [1462, 1800], t: 5.92, fx: 'wipe', d: 0.3 },
+        { y: [645, 662], x: [1462, 1800], t: 6.26, fx: 'wipe', d: 0.42 },
+        { y: [666, 682], x: [1462, 1800], t: 6.72, fx: 'wipe', d: 0.42 },
+        { y: [693, 716], x: [1462, 1800], t: 7.18, fx: 'wipe', d: 0.42 },
+        { y: [722, 760], x: [1462, 1800], t: 7.79, fx: 'rise' },
+        { y: [773, 808], x: [1462, 1800], t: 8.09, fx: 'rise' },
+        { y: [836, 856], x: [1440, 1820], t: 8.49, fx: 'rise' }],
+      cam: [[1.9, [1630, 720, 2.4], 6.63]] },
+    { img: 'ask-5', at: [1700, 672], bands: [{ y: [560, 766], x: [1544, 1788], t: 0, d: 0.25, fx: 'pop', dy: 6, origin: '85% 100%' }], cam: [[0, [1630, 690, 2.5], 0.8]] },
+  ],
+  // Context: the panel stays open across tabs; on an account's page, Ask AI about this account
+  // brings that account into the conversation. The view follows the cursor: up to the tabs, onto
+  // the account's header and its Ask AI button, then over to the panel's new question.
+  context: [
+    { img: 'ctx-1', at: [440, 23], cam: [[0.2, [480, 120, 2.4]]] },
+    { img: 'ctx-2', at: [1312, 230], cam: [[0.1, [1080, 260, 2.2]]], lit: [ASK_AI] },
+    // Clicked: the panel's old prompts clear and SalesAlly is typing...
+    { img: 'ctx-d', base: 'ctx-g', wait: 1.1, lit: [ASK_AI], cam: [[0.1, [1640, 330, 2.2]]],
+      bands: [{ y: [221, 277], x: [1456, 1538], t: 0.25, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
+      dots: { cover: [1470, 239, 1524, 261], c: [[1482.5, 249], [1497.5, 249], [1511.5, 249]], r: 3, t: 0.5 } },
+    // ...then asks about the account, and the prompts for it come in one by one. The cursor reads
+    // down them, each lighting up as it passes.
+    { img: 'ctx-3', base: 'ctx-g', hover: [[1622, 364], [1640, 432]], at: [1640, 510], lit: [ASK_AI, ...SUGGESTIONS],
+      bands: [
+        { y: [218, 294], x: [1456, 1804], t: 0.05, d: 0.35, fx: 'pop', dy: 8, origin: 'left top' },
+        { y: [304, 326], x: [1456, 1804], t: 0.5, fx: 'rise' },
+        { y: [332, 396], x: [1456, 1804], t: 0.62, fx: 'rise' },
+        { y: [401, 464], x: [1456, 1804], t: 0.74, fx: 'rise' },
+        { y: [469, 552], x: [1456, 1804], t: 0.86, fx: 'rise' }] },
+  ],
+  // Summarize: the Forecast card's menu (next to the panel, so both stay in view), Summarize, then
+  // the card is selected as SalesAlly's input: the request goes up as a message, SalesAlly types,
+  // and the summary of that card streams in with follow-up prompts about it.
+  summarize: [
+    { img: 'ctx-1', at: [1391, 372], lit: [[1373, 354, 1409, 390, 4, 'icon']], cam: [[0.2, [1180, 420, 2.0]]] },
+    // The menu opens under the card's ⋮; the cursor runs down its rows to Summarize (Ask AI is the
+    // header of the AI actions, not a row).
+    { img: 'sum-2', at: [1338, 537], hover: [[1342, 417], [1346, 453]], drift: [0.5, 0.3],
+      bands: [{ y: [352, 396], x: [1369, 1411], t: 0, d: 0.12, fx: 'fade' }, { y: [396, 622], x: [1276, 1422], t: 0.03, d: 0.22, fx: 'pop', dy: -6, origin: 'right top' }],
+      lit: [[1293, 399, 1405, 435, 4, 'row'], [1293, 435, 1405, 471, 4, 'row'], [1293, 519, 1405, 555, 4, 'row'], [1293, 557, 1405, 594, 4, 'row']] },
+    // Clicked: the menu closes, the card is selected, the panel's prompts clear, the request goes
+    // up as a message and SalesAlly is typing...
+    { img: 'sum-q', base: 'sum-e', wait: 1.9, cam: [[0.1, [1251, 450, 1.6], 1.1]],
+      bands: [{ y: [220, 272], x: [1568, 1806], t: 0.25, d: 0.4, fx: 'pop', dy: 12, origin: 'right bottom' },
+        { y: [280, 336], x: [1456, 1538], t: 0.8, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
+      dots: { cover: [1470, 299, 1524, 321], c: [[1482.5, 309], [1497.5, 309], [1511.5, 309]], r: 3, t: 1.05 } },
+    // ...then the summary of the card streams in, its sources and actions, and prompts about it.
+    { img: 'sum-3', base: 'sum-b', wait: 4.9, at: [1640, 718],
+      lit: [[1460, 690, 1800, 746, 14], [1460, 758, 1800, 814, 14]],
+      bands: [
+        { y: [284, 641], x: [1456, 1804], t: 0.2, fx: 'unroll', src: 'sum-c', d: 0.25, track: [[0.2, 331], [0.7, 359], [1.05, 379], [1.4, 399], [1.75, 419], [2.1, 439], [2.45, 459], [2.9, 499], [3.25, 519], [3.6, 641]] },
+        { y: [621, 641], x: [1456, 1804], t: 0.2, fx: 'follow', src: 'sum-c', d: 0.25, track: [[0.2, 331], [0.7, 359], [1.05, 379], [1.4, 399], [1.75, 419], [2.1, 439], [2.45, 459], [2.9, 499], [3.25, 519], [3.6, 641]] },
+        { y: [296, 317], x: [1462, 1800], t: 0.3, fx: 'wipe', d: 0.35 },
+        { y: [324, 344], x: [1462, 1800], t: 0.7, fx: 'wipe', d: 0.42 },
+        { y: [344, 364], x: [1462, 1800], t: 1.05, fx: 'wipe', d: 0.42 },
+        { y: [364, 384], x: [1462, 1800], t: 1.4, fx: 'wipe', d: 0.42 },
+        { y: [384, 404], x: [1462, 1800], t: 1.75, fx: 'wipe', d: 0.42 },
+        { y: [404, 424], x: [1462, 1800], t: 2.1, fx: 'wipe', d: 0.42 },
+        { y: [424, 444], x: [1462, 1800], t: 2.45, fx: 'wipe', d: 0.2 },
+        { y: [464, 484], x: [1462, 1800], t: 2.9, fx: 'wipe', d: 0.42 },
+        { y: [484, 504], x: [1462, 1800], t: 3.25, fx: 'wipe', d: 0.3 },
+        { y: [512, 538], x: [1462, 1800], t: 3.6, fx: 'rise' },
+        { y: [540, 636], x: [1462, 1800], t: 3.75, fx: 'rise' },
+        { y: [648, 684], x: [1440, 1820], t: 4.15, fx: 'rise' },
+        { y: [686, 750], x: [1440, 1820], t: 4.3, fx: 'rise' },
+        { y: [754, 818], x: [1440, 1820], t: 4.45, fx: 'rise' }],
+      cam: [[2.2, [1251, 550, 1.6], 2.4]] },
+  ],
+  // The title slide: the cursor comes over to SalesAlly, reads down its suggestions and asks for a
+  // summary of the quarter; SalesAlly types, and the answer streams in with follow-up prompts.
+  hero: [
+    // SalesAlly's opening state, as on slide 15: the cursor reads down its suggestions, then types
+    // a question about the page into the chat box and sends it.
+    // The view opens on the top of the panel (the greeting), then moves down with the cursor.
+    { img: 'hero-1', wait: 1.0, hover: [[1635, 450], [1655, 518], [1645, 586]], drift: [0.8, 0.5],
+      lit: [[1495, 422, 1835, 478, 14], [1495, 490, 1835, 546, 14], [1495, 558, 1835, 614, 14]],
+      cam: [[0.2, [1660, 289, 2.2], 1.2], [2.2, [1660, 500, 2.2], 1.4]] },
+    // (The same screen again: a typed field needs a frame after the first.)
+    { img: 'hero-1', at: [1811, 1219], lit: [HERO_SEND],
+      field: { at: [1595, 1219], box: [1511, 1205, 1791, 1233], ring: [1495, 1197, 1835, 1241, 22], text: 'Summarize my revenue this quarter', size: 14 },
+      cam: [[0.1, [1660, 982, 2.2], 1.0]] },
+    { img: 'hero-q', base: 'hero-e', wait: 1.9, lit: [HERO_SEND],
+      bands: [{ y: [150, 194], x: [1560, 1838], t: 0.25, d: 0.4, fx: 'pop', dy: 12, origin: 'right bottom' },
+        { y: [210, 254], x: [1495, 1577], t: 0.8, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
+      dots: { cover: [1507, 222, 1565, 242], c: [[1521, 232], [1536, 232], [1551, 232]], r: 3, t: 1.05 },
+      cam: [[0, [1660, 289, 2.2], 0.9]] },
+    { img: 'hero-a', base: 'hero-b', wait: 4.4, hover: [1640, 558], at: [1640, 606],
+      lit: [[1495, 540.7, 1810, 576.7, 18], [1495, 588.7, 1816, 624.7, 18]],
+      bands: [
+        { y: [206, 492], x: [1491, 1839], t: 0.2, fx: 'unroll', src: 'hero-c', d: 0.25, track: [[0.2, 255], [0.7, 275], [1.05, 295], [1.4, 315], [1.75, 335], [2.1, 355], [2.5, 395], [2.85, 415], [3.2, 492]] },
+        { y: [472, 492], x: [1491, 1839], t: 0.2, fx: 'follow', src: 'hero-c', d: 0.25, track: [[0.2, 255], [0.7, 275], [1.05, 295], [1.4, 315], [1.75, 335], [2.1, 355], [2.5, 395], [2.85, 415], [3.2, 492]] },
+        { y: [220, 241], x: [1505, 1825], t: 0.3, fx: 'wipe', d: 0.35 },
+        { y: [248, 268], x: [1505, 1825], t: 0.7, fx: 'wipe', d: 0.42 },
+        { y: [268, 288], x: [1505, 1825], t: 1.05, fx: 'wipe', d: 0.42 },
+        { y: [288, 308], x: [1505, 1825], t: 1.4, fx: 'wipe', d: 0.42 },
+        { y: [308, 328], x: [1505, 1825], t: 1.75, fx: 'wipe', d: 0.42 },
+        { y: [328, 348], x: [1505, 1825], t: 2.1, fx: 'wipe', d: 0.25 },
+        { y: [368, 388], x: [1505, 1825], t: 2.5, fx: 'wipe', d: 0.42 },
+        { y: [388, 408], x: [1505, 1825], t: 2.85, fx: 'wipe', d: 0.2 },
+        { y: [416, 488], x: [1495, 1835], t: 3.2, fx: 'rise' },
+        { y: [494, 539], x: [1485, 1845], t: 3.6, fx: 'rise' },
+        { y: [540, 578], x: [1485, 1845], t: 3.75, fx: 'rise' },
+        { y: [588, 626], x: [1485, 1845], t: 3.9, fx: 'rise' }],
+      // ...and down again as the answer streams in, to its follow-up prompts.
+      cam: [[1.0, [1660, 400, 2.2], 2.4], [3.4, [1660, 500, 2.2], 1.0]] },
+  ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
-const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number] }>> = {
+/** `pace` stretches the cursor's timing (looks, moves, presses, lingers, the final hold) and the camera's moves. */
+const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number; clear?: boolean; clip?: [number, number, number, number] }>> = {
   shell: { w: 502, h: 856, start: [420, 640] },
+  ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
+  context: { ...CHROME, start: [760, 300], pace: 1.4 },
+  summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
+  hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },
 };
 
-const W = SIZE[flow]?.w ?? 1375, H = SIZE[flow]?.h ?? 800, DIR = '/work/domino';
+const W = SIZE[flow]?.w ?? 1375, H = SIZE[flow]?.h ?? 800, DIR = SIZE[flow]?.dir ?? '/work/domino';
 /** Seconds: a look at each new screen, cursor travel, pause before a click, the press, the time a hover lingers, the final hold. */
-const LOOK = 0.3, MOVE = 0.6, AIM = 0.15, PRESS = 0.3, LINGER = 0.6, HOLD = 3.4, FADE = 0.5;
+const PACE = SIZE[flow]?.pace ?? 1;
+const CLIP = SIZE[flow]?.clip;
+const LOOK = 0.3 * PACE, MOVE = 0.6 * PACE, AIM = 0.15 * PACE, PRESS = 0.3, LINGER = 0.6 * PACE, HOLD = 3.4 * PACE, FADE = 0.5;
 const START: Pt = SIZE[flow]?.start ?? [690, 760];
 /** Cursor hotspot inside its box (px at 1375 wide). */
 const HOT: Pt = [9.5, 2.9];
@@ -133,11 +343,14 @@ cur.push({ t: 0, x: pos[0], y: pos[1] });
 /** Seconds per typed character, and the longest a field takes to type. */
 const CHAR = 0.045, MAX_TYPE = 1.4;
 const typed: { i: number; j: number; ty: Typing; t0: number; dur: number }[] = [];
+/** Seconds per character typed into a Field. */
+const FCHAR = 0.05;
+const fields: { i: number; t0: number }[] = [];
 const press = () => {
   cur.push({ t, x: pos[0], y: pos[1], s: 1 }, { t: t + PRESS / 2, x: pos[0], y: pos[1], s: 0.8 }, { t: t + PRESS, x: pos[0], y: pos[1], s: 1 });
   t += PRESS;
 };
-const glide = (to: Pt) => { cur.push({ t, x: pos[0], y: pos[1], ease: true }); t += MOVE; pos = to; cur.push({ t, x: pos[0], y: pos[1] }); };
+const glide = (to: Pt, d = MOVE) => { cur.push({ t, x: pos[0], y: pos[1], ease: true }); t += d; pos = to; cur.push({ t, x: pos[0], y: pos[1] }); };
 frames.forEach((f, i) => {
   starts.push(i === 0 ? 0 : t);
   t += LOOK + (f.wait ?? 0);
@@ -147,15 +360,40 @@ frames.forEach((f, i) => {
     typed.push({ i, j, ty, t0: t + 0.15, dur });
     t += 0.15 + dur + (ty.caret === false ? 0.35 : 0.25);
   });
-  if (f.hover) { glide(f.hover); t += LINGER; }
-  if (f.at) glide(f.at);
-  if (f.at && i < frames.length - 1) { t += AIM; press(); }
+  for (const h of f.hover ? (typeof f.hover[0] === 'number' ? [f.hover as Pt] : (f.hover as Pt[])) : []) { glide(h, f.drift?.[0]); t += f.drift?.[1] ?? LINGER; }
+  if (f.field) {
+    glide(f.field.at); t += AIM; press();
+    fields.push({ i, t0: t + 0.1 });
+    t += 0.1 + f.field.text.length * FCHAR + 0.4;
+  }
+  const stay = frames[i - 1]?.arrive && f.at && f.at[0] === pos[0] && f.at[1] === pos[1];
+  if (f.at && !stay) glide(f.at);
+  if (f.at && i < frames.length - 1 && !f.arrive) { t += AIM; press(); }
 });
 const T = +(t + HOLD + FADE).toFixed(2);
 const p = (s: number) => `${((s / T) * 100).toFixed(2)}%`;
 const lx = (x: number) => `${(((x - HOT[0]) / W) * 100).toFixed(2)}%`;
 const ty = (y: number) => `${(((y - HOT[1]) / H) * 100).toFixed(2)}%`;
 const end = T - FADE;
+/** Seconds the camera takes to move, and to pull back out before the loop ends. */
+const CAM = 0.8 * PACE;
+const camAt = ([x, y, z]: Cam) => {
+  const cx = Math.min(Math.max(x, W / (2 * z)), W - W / (2 * z)), cy = Math.min(Math.max(y, H / (2 * z)), H - H / (2 * z));
+  return `transform: translate(${(-((cx * z - W / 2) / W) * 100).toFixed(3)}%, ${(-((cy * z - H / 2) / H) * 100).toFixed(3)}%) scale(${z});`;
+};
+const WHOLE: Cam = [W / 2, H / 2, 1];
+const shots = frames.flatMap((f, i) => {
+  if (!f.cam) return [];
+  const t0 = starts[i] + (f.open ? 0.45 : 0);
+  return typeof f.cam[0] === 'number' ? [{ t: t0, cam: f.cam as Cam, d: CAM, ease: undefined as string | undefined }] : (f.cam as [number, Cam, number?, string?][]).map(([dt, cam, d, ease]) => ({ t: t0 + dt, cam, d: d ?? CAM, ease }));
+});
+const camEase = 'animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1);';
+const camFrames = shots.length
+  ? [`0% { ${camAt(WHOLE)} ${camEase} }`,
+     // A long glide (following text as it arrives) eases gently, like scrolling.
+     ...shots.map((sh, k) => `${p(sh.t)} { ${camAt(k ? shots[k - 1].cam : WHOLE)} ${sh.ease ? `animation-timing-function: ${sh.ease};` : sh.d > 2 ? 'animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);' : camEase} } ${p(sh.t + sh.d)} { ${camAt(sh.cam)} }`),
+     `${p(end - CAM)} { ${camAt(shots[shots.length - 1].cam)} ${camEase} } ${p(end)}, 100% { ${camAt(WHOLE)} }`].join(' ')
+  : '';
 const last = frames.length - 1;
 /** Seconds: a drawer sliding in, sliding out; the dim fading in. */
 const SLIDE_IN = 0.45, SLIDE_OUT = 0.45, DIM_IN = 0.3;
@@ -165,10 +403,108 @@ const CLOSE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
 const RESIZE = 0.5, OVERSHOOT = 5;
 /** How far a drawer starting at x travels to leave the screen (% of the image's width). */
 const off = (d: Drawer) => `translateX(${(((W - d.x) / W) * 100).toFixed(2)}%)`;
-const clip = (d: Drawer) => `clip-path: inset(0 0 0 ${((d.x / W) * 100).toFixed(2)}%)`;
+const clip = (d: Drawer) => `clip-path: inset(${(((d.reflow?.top ?? 0) / H) * 100).toFixed(2)}% 0 0 ${((d.x / W) * 100).toFixed(2)}%)`;
 const px = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+/** Clips a full-screen layer to the part that changes (see `hero`). */
+const only = CLIP ? `clip-path: inset(${px(CLIP[1], H)} ${px(W - CLIP[2], W)} ${px(H - CLIP[3], H)} ${px(CLIP[0], W)})` : undefined;
+const rect = (x0: number, y0: number, x1: number, y1: number) => `left:${px(x0, W)};top:${px(y0, H)};width:${px(x1 - x0, W)};height:${px(y1 - y0, H)}`;
+/** A reflow's slices and seams: where each starts in the wide layout (`from`, also where its pixels
+ * are in the previous screen) and in the narrow one (`to`), and its width in each. */
+const pieces = (d: Drawer) => d.reflow!.bands.flatMap(([y0, y1, seams]) => {
+  const out: { y0: number; y1: number; src: number; from: number; to: number; w0: number; w1: number }[] = [];
+  let x = 0, before = 0;
+  for (const [sx, n] of [...seams, [d.x, 0] as [number, number]]) {
+    out.push({ y0, y1, src: x + before, from: x + before, to: x, w0: sx - x, w1: sx - x });
+    if (n) out.push({ y0, y1, src: sx + before, from: sx + before, to: sx, w0: n, w1: 0 });
+    before += n; x = sx;
+  }
+  return out;
+});
 const rule = (name: string, cls: string, frames: string) =>
   `@keyframes ${id}-${name} { ${frames} }\n  .deck .slide.on .${id} .${cls} { animation-name: ${id}-${name}; }`;
+/** Seconds a band takes to come in, unless it says otherwise; the curve bands settle on. */
+const BAND = 0.4, SETTLE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+/** A tracked edge jumps to its next step at once, as a chat's reply grows a line at a time. */
+const STEP = 0.01;
+const bandEnd = (b: Band) => Math.max(b.t + (b.d ?? BAND), ...(b.track ?? []).map(([ts]) => ts + STEP));
+const bandFrames = (b: Band, s: number, out: string) => {
+  const t0 = s + b.t, t1 = t0 + (b.d ?? BAND);
+  const before = `0%, ${p(t0)}`, ease = `animation-timing-function: ${SETTLE};`;
+  const cw = (v: number) => `${((v / W) * 100).toFixed(3)}cqw`;
+  const h = b.y[1] - b.y[0];
+  // unroll: clip the box at its edge; follow: move the edge piece to it.
+  const edge = (y: number) => b.fx === 'unroll'
+    ? `clip-path: inset(0 0 ${Math.max(0, ((b.y[1] - y) / h) * 100).toFixed(2)}% 0);`
+    : '';
+  switch (b.fx) {
+    case 'unroll': case 'follow': {
+      const tr = b.track ?? [[b.t, b.y[1]]];
+      const tx = (y: number) => b.fx === 'follow' ? `translateY(${cw(y - b.y[1])})` : 'none';
+      const steps = tr.slice(1).map(([ts, y], k) => `${p(s + ts)} { ${edge(tr[k][1])} transform: ${tx(tr[k][1])}; ${ease} } ${p(s + ts + STEP)} { ${edge(y)} transform: ${tx(y)}; }`);
+      return `${before} { opacity: 0; ${edge(tr[0][1])} transform: translateY(${cw((b.dy ?? 0) + (b.fx === 'follow' ? tr[0][1] - b.y[1] : 0))}); ${ease} }
+        ${p(t1)} { opacity: 1; ${edge(tr[0][1])} transform: ${tx(tr[0][1])}; }
+        ${steps.join(' ')} ${out}`;
+    }
+    case 'slide': return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 0)}); ${ease} }
+      ${p(t0 + 0.01)} { opacity: 1; } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+    // Text streaming in: a soft-edged mask sweeps left to right.
+    case 'wipe': return `${before} { opacity: 0; -webkit-mask-position: 100% 0; mask-position: 100% 0; animation-timing-function: step-end; }
+      ${p(t0 + 0.01)} { opacity: 1; -webkit-mask-position: 100% 0; mask-position: 100% 0; animation-timing-function: cubic-bezier(0.3, 0.1, 0.6, 1); }
+      ${p(t1)} { opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0; } ${out}`;
+    case 'fly': return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 0)}) scale(0.94); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.04); }
+      ${p(t0 + 0.15)} { opacity: 1; } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+    case 'grow': return `${before} { opacity: 0; transform: scaleY(0.9); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+    case 'pop': return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 0)}) scale(0.94); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+    case 'fade': return `${before} { opacity: 0; } ${p(t1)} { opacity: 1; } ${out}`;
+    default: return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 8)}); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+  }
+};
+/** The cursor's easing between points, and where it is at a time (canvas px), for hover states. */
+const CURSOR_EASE: [number, number, number, number] = [0.45, 0, 0.2, 1];
+const bezier = ([x1, y1, x2, y2]: [number, number, number, number], u: number) => {
+  const at = (a: number, b: number, v: number) => 3 * a * v * (1 - v) ** 2 + 3 * b * v * v * (1 - v) + v ** 3;
+  let lo = 0, hi = 1;
+  for (let n = 0; n < 30; n++) { const m = (lo + hi) / 2; if (at(x1, x2, m) < u) lo = m; else hi = m; }
+  return at(y1, y2, (lo + hi) / 2);
+};
+const cursorAt = (tt: number): Pt => {
+  const k = cur.findIndex((c, n) => cur[n + 1] && tt >= c.t && tt < cur[n + 1].t);
+  if (k < 0) { const c = cur[cur.length - 1]; return [c.x, c.y]; }
+  const a = cur[k], b = cur[k + 1], u = (tt - a.t) / (b.t - a.t), v = a.ease ? bezier(CURSOR_EASE, u) : u;
+  return [a.x + (b.x - a.x) * v, a.y + (b.y - a.y) * v];
+};
+/** Seconds a hover state takes to come on and to go off. */
+const HOVER_IN = 0.06, HOVER_OUT = 0.1;
+/** The middles of the clicks (deepest point) made inside a box while frame `i` shows. */
+const pressesIn = (i: number, [x0, y0, x1, y1]: number[]) => {
+  const from = starts[i], to = i < last ? starts[i + 1] + 0.35 : end;
+  return cur.filter((c) => c.s === 0.8 && c.t >= from && c.t <= to && c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1).map((c) => c.t);
+};
+/** Hover and pressed states for frame `i` (shown from `s`, covered at `next`). */
+const litRules = (f: Frame, i: number, s: number, next: number) => {
+  const css: string[] = [];
+  // A hover state: on the moment the cursor crosses into its box, off the moment it leaves (or as
+  // the next screen covers it). Sampled along the cursor's own path and easing.
+  (f.lit ?? []).forEach(([x0, y0, x1, y1], j) => {
+    const keys: string[] = [];
+    let inside = false, from = 0;
+    const stop = Math.min(next + 0.35, end);
+    for (let tt = s; tt <= stop + 0.005; tt += 0.01) {
+      const [x, y] = cursorAt(tt), now = tt <= stop && x >= x0 && x <= x1 && y >= y0 && y <= y1;
+      if (now && !inside) { from = tt; keys.push(`${p(tt)} { opacity: 0; } ${p(tt + (tt <= s + 0.005 ? 0.01 : HOVER_IN))} { opacity: 1; }`); }
+      if (!now && inside) keys.push(`${p(Math.max(from + HOVER_IN, tt - 0.01))} { opacity: 1; } ${p(Math.max(from + HOVER_IN, tt - 0.01) + HOVER_OUT)} { opacity: 0; }`);
+      inside = now;
+    }
+    // Still in at the end: gone with its screen (fading with the last one).
+    if (inside) keys.push(i === last ? `${p(end)} { opacity: 1; }` : `${p(stop)} { opacity: 1; } ${p(stop + 0.01)} { opacity: 0; }`);
+    if (keys.length) css.push(rule(`${i}h${j}`, `h${i}-${j}`, `0% { opacity: 0; } ${keys.join(' ')} 100% { opacity: 0; }`));
+    // Pressed: darker, and a touch smaller, while the click goes down and comes back up.
+    const pr = pressesIn(i, [x0, y0, x1, y1]);
+    if (pr.length) css.push(rule(`${i}k${j}`, `k${i}-${j}`, `0% { opacity: 0; transform: none; } ${pr.map((m) =>
+      `${p(m - PRESS / 2)} { opacity: 0; transform: none; } ${p(m - PRESS / 2 + 0.05)} { opacity: 1; transform: scale(0.94); } ${p(m + PRESS / 2)} { opacity: 1; transform: none; } ${p(m + PRESS / 2 + 0.15)} { opacity: 0; transform: none; }`).join(' ')} 100% { opacity: 0; }`));
+  });
+  return css;
+};
 const layers = frames.slice(1).flatMap((f, k) => {
   const i = k + 1, s = starts[i];
   // At the reset only the last screen fades back to the first; the ones under it, still
@@ -180,6 +516,15 @@ const layers = frames.slice(1).flatMap((f, k) => {
       ${p(s + 0.01)} { opacity: 1; transform: ${off(f.open)}; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
       ${p(s + SLIDE_IN)} { transform: none; } ${out}`));
     if (f.open.dim) css.push(rule(`${i}d`, `d${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + DIM_IN)} { opacity: 1; } ${out}`));
+    if (f.open.reflow) {
+      // The new screen's top (the toolbar, its icon now on) comes in at once; the page's slices and seams move
+      // on the drawer's own clock and curve, so the page's edge stays on the drawer's.
+      css.push(rule(`${i}r`, `r${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.05)} { opacity: 1; } ${out}`));
+      css.push(rule(`${i}w`, `w${i}`, `0%, ${p(s)} { opacity: 0; animation-timing-function: step-end; } ${p(s + 0.01)} { opacity: 1; } ${out}`));
+      pieces(f.open).forEach((pc, j) => css.push(rule(`${i}w${j}`, `w${i}-${j}`,
+        `0%, ${p(s + 0.01)} { left: ${px(pc.from, W)}; width: ${px(pc.w0, W)}; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+        ${p(s + SLIDE_IN)}, 100% { left: ${px(pc.to, W)}; width: ${px(pc.w1, W)}; }`)));
+    }
   } else if (f.resize) {
     // The expanded screen fades in under the cover, which comes in at once (together they match the
     // screen before); the cover
@@ -194,9 +539,29 @@ const layers = frames.slice(1).flatMap((f, k) => {
       ${over ? `${p(s + RESIZE * 0.7)} { ${at(r.to + over)} animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }` : ''}
       ${p(e)} { opacity: 1; ${at(r.to)} } ${gone}`));
     css.push(rule(`${i}`, `l${i}`, `0%, ${p(e - 0.12)} { opacity: 0; } ${p(e + 0.06)} { opacity: 1; } ${out}`));
+  } else if (f.bands) {
+    // The screen comes in as its base, then band by band; the whole screen settles in once they're all in.
+    if (f.base) css.push(rule(`${i}b`, `b${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.3)} { opacity: 1; } ${out}`));
+    f.bands.forEach((b, j) => css.push(rule(`${i}n${j}`, `n${i}-${j}`, bandFrames(b, s, out))));
+    const done = s + Math.max(...f.bands.map(bandEnd));
+    css.push(rule(`${i}`, `l${i}`, `0%, ${p(done)} { opacity: 0; } ${p(done + 0.01)} { opacity: 1; } ${out}`));
   } else {
     css.push(rule(`${i}`, `l${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + (f.fade ?? 0.12))} { opacity: 1; } ${out}`));
   }
+  // A field and a typing indicator last until the next screen comes in.
+  const next = i < last ? starts[i + 1] : end;
+  const until = `${p(next + 0.35)} { opacity: 1; } ${p(next + 0.36)}, 100% { opacity: 0; }`;
+  // Sending clears the field at once.
+  const sent = `${p(next)} { opacity: 1; } ${p(next + 0.01)}, 100% { opacity: 0; }`;
+  const fd = fields.find((x) => x.i === i);
+  if (f.field && fd) {
+    css.push(rule(`${i}fr`, `fr${i}`, `0%, ${p(fd.t0 - 0.1)} { opacity: 0; } ${p(fd.t0 + 0.1)} { opacity: 1; } ${sent}`));
+    css.push(rule(`${i}fx`, `fx${i}`, `0%, ${p(fd.t0 - 0.05)} { opacity: 0; } ${p(fd.t0 - 0.04)} { opacity: 1; } ${sent}`));
+    [...f.field.text].forEach((_, n) => css.push(rule(`${i}c${n}`, `c${i}-${n}`,
+      `0%, ${p(fd.t0 + n * FCHAR)} { max-width: 0; } ${p(fd.t0 + n * FCHAR + 0.01)}, 100% { max-width: 2em; }`)));
+  }
+  css.push(...litRules(f, i, s, next));
+  if (f.dots) css.push(rule(`${i}dt`, `dt${i}`, `0%, ${p(s + f.dots.t)} { opacity: 0; } ${p(s + f.dots.t + 0.15)} { opacity: 1; } ${until}`));
   if (f.close) {
     css.push(rule(`${i}s`, `s${i}`, `0%, ${p(s)} { opacity: 0; transform: none; }
       ${p(s + 0.01)} { opacity: 1; transform: none; animation-timing-function: ${CLOSE_EASE}; }
@@ -223,28 +588,58 @@ const placeholders = typed.filter(({ ty }) => ty.ph).map(({ i, j, t0 }) =>
   rule(`p${i}-${j}`, `p${i}-${j}`, `0%, ${p(starts[i])} { opacity: 0; animation-timing-function: step-start; }
     ${p(t0)} { opacity: 1; animation-timing-function: step-start; } ${p(t0 + 0.01)}, 100% { opacity: 0; }`)).join('\n');
 const cursorFrames = cur.map((c) =>
-  `${p(c.t)} { left: ${lx(c.x)}; top: ${ty(c.y)};${c.s ? ` scale: ${c.s};` : ''}${c.ease ? ' animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);' : ''} }`).join(' ');
+  `${p(c.t)} { left: ${lx(c.x)}; top: ${ty(c.y)};${c.s ? ` scale: ${c.s};` : ''}${c.ease ? ` animation-timing-function: cubic-bezier(${CURSOR_EASE.join(', ')});` : ''} }`).join(' ');
 const css = `@media (prefers-reduced-motion: no-preference) {
   .deck .slide.on .${id} :is(.fd-l, .fd-ph, .fd-cur) { animation: ${T}s linear infinite both; }
   ${layers}
+  ${litRules(frames[0], 0, 0, starts[1] ?? end).join('\n')}
   ${typing}
   ${placeholders}
+  .deck .slide.on .${id} .fx b { animation: fd-blink 1s steps(1) infinite; }
+  .deck .slide.on .${id} .dt i { animation: fd-dot 1.1s ease-in-out infinite; }
+  @keyframes fd-blink { 50% { opacity: 0; } }
+  @keyframes fd-dot { 0%, 60%, 100% { transform: translate(-50%, -50%); opacity: 0.45; } 30% { transform: translate(-50%, -95%); opacity: 1; } }
   @keyframes ${id}-cur { 0% { opacity: 0; } ${p(0.4)}, ${p(end)} { opacity: 1; } 100% { opacity: 0; } }
   @keyframes ${id}-move { ${cursorFrames} 100% { left: ${lx(pos[0])}; top: ${ty(pos[1])}; } }
   .deck .slide.on .${id} .fd-cur { animation-name: ${id}-cur, ${id}-move; }
+  ${camFrames ? `@keyframes ${id}-cam { ${camFrames} }
+  .deck .slide.on .${id} .cam { animation: ${id}-cam ${T}s linear infinite both; }` : ''}
 }`;
 const set = (n: string) => `${DIR}/${n}-${W}.webp ${W}w, ${DIR}/${n}-${W * 2}.webp ${W * 2}w`;
-const sizes = W < H ? '(min-width: 900px) 30vw, 70vw' : '(min-width: 900px) 60vw, 100vw';
+// A flow the camera zooms into asks for the large images from the start.
+const sizes = W < H ? '(min-width: 900px) 30vw, 70vw' : frames.some((f) => f.cam) ? '(min-width: 900px) 120vw, 200vw' : '(min-width: 900px) 60vw, 100vw';
 /** The cursor is 24.75px of the screen wide, whatever the canvas. */
 const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
 ---
-<div class={`fd ${id}`}>
-  <div class="win" style={`aspect-ratio: ${W} / ${H}`}>
+<div class={`fd ${id}${SIZE[flow]?.clear ? ' clear' : ''}`} style={`--ar: ${(W / H).toFixed(3)}`}>
+  <div class="win" style={`aspect-ratio: ${W} / ${H}`}><div class="cam">
     <img class="fd-base" src={`${DIR}/${frames[0].img}-${W}.webp`} srcset={set(frames[0].img)} sizes={sizes}
       width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
+    {(frames[0].lit ?? []).map(([x0, y0, x1, y1, r, btn], j) => (
+      <Fragment>
+        <i class={`fd-l lit${btn ? ` l-${btn}` : ''} h0-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
+        {pressesIn(0, [x0, y0, x1, y1]).length > 0 && (
+          <i class={`fd-l lit lk${btn ? ` l-${btn}` : ''} k0-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
+        )}
+      </Fragment>
+    ))}
     {frames.slice(1).map((f, k) => (
       <Fragment>
         {f.open?.dim && <i class={`fd-l dim d${k + 1}`} aria-hidden="true"></i>}
+        {f.open?.reflow && (
+          <Fragment>
+            <div class={`fd-l rf w${k + 1}`} aria-hidden="true">
+              {pieces(f.open).map((pc, j) => (
+                <div class={`fd-l pc w${k + 1}-${j}`} style={`top:${px(pc.y0, H)};height:${px(pc.y1 - pc.y0, H)};left:${px(pc.from, W)};width:${px(pc.w0, W)}`}>
+                  <img src={`${DIR}/${frames[k].img}-${W}.webp`} srcset={set(frames[k].img)} sizes={sizes} width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy
+                    style={`left:${(-(pc.src / W) * 100).toFixed(3)}cqw;top:${(-(pc.y0 / W) * 100).toFixed(3)}cqw`} />
+                </div>
+              ))}
+            </div>
+            <img class={`fd-l r${k + 1}`} style={`clip-path: inset(0 0 ${(((H - f.open.reflow.top) / H) * 100).toFixed(2)}% 0)`} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
+              width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+          </Fragment>
+        )}
         {f.resize && (
           <Fragment>
             <img class={`fd-l c${k + 1}`} src={`${DIR}/${f.resize.img}-${W}.webp`} srcset={set(f.resize.img)} sizes={sizes}
@@ -253,7 +648,18 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
               style={`left:${px(f.resize.from, W)};--t:${px(PANEL_Y[0], H)};--b:${px(H - PANEL_Y[1], H)};--w:${px(EDGE, W)}`}></i>
           </Fragment>
         )}
-        <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} style={f.open && clip(f.open)} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
+        {f.base && (
+          <img class={`fd-l b${k + 1}`} style={only} src={`${DIR}/${f.base}-${W}.webp`} srcset={set(f.base)} sizes={sizes}
+            width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
+        )}
+        {(f.bands ?? []).map((b, j) => (
+          <div class={`fd-l bd${b.fx === 'wipe' ? ' wp' : ''} n${k + 1}-${j}`} aria-hidden="true"
+            style={`${rect(b.x[0], b.y[0], b.x[1], b.y[1])}${b.origin ? `;transform-origin:${b.origin}` : ''}${b.fx === 'grow' ? ';transform-origin:top' : ''}`}>
+            <img src={`${DIR}/${b.src ?? f.img}-${W}.webp`} srcset={set(b.src ?? f.img)} sizes={sizes} width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy
+              style={`left:${(-(b.x[0] / W) * 100).toFixed(3)}cqw;top:${(-((b.sy ?? b.y[0]) / W) * 100).toFixed(3)}cqw`} />
+          </div>
+        ))}
+        <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} style={(f.open && clip(f.open)) || only} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
           width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
         {(f.type ?? []).map((ty, j) => (
           <i class={`fd-l tp t${k + 1}-${j}${ty.caret === false ? '' : ' caret'}`} aria-hidden="true"
@@ -263,6 +669,31 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
           <img class={`fd-ph p${k + 1}-${j}`} src={`${DIR}/${ty.ph}.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async"
             style={`left:${px(ty.x0, W)};top:${px(ty.y0, H)};width:${px(ty.right - ty.x0, W)};height:${px(ty.y1 - ty.y0, H)}`} />
         ))}
+        {f.field && (
+          <Fragment>
+            <i class={`fd-l fr fr${k + 1}`} aria-hidden="true"
+              style={`${rect(f.field.ring[0], f.field.ring[1], f.field.ring[2], f.field.ring[3])};border-radius:${((f.field.ring[4] / W) * 100).toFixed(3)}cqw`}></i>
+            <div class={`fd-l fx fx${k + 1}`} aria-hidden="true"
+              style={`${rect(...f.field.box)};font-size:${((f.field.size / W) * 100).toFixed(3)}cqw`}>
+              <span>{[...f.field.text].map((ch, n) => <i class={`fd-l c${k + 1}-${n}`}>{ch}</i>)}<b></b></span>
+            </div>
+          </Fragment>
+        )}
+        {(f.lit ?? []).map(([x0, y0, x1, y1, r, btn], j) => (
+          <Fragment>
+            <i class={`fd-l lit${btn ? ` l-${btn}` : ''} h${k + 1}-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
+            {pressesIn(k + 1, [x0, y0, x1, y1]).length > 0 && (
+              <i class={`fd-l lit lk${btn ? ` l-${btn}` : ''} k${k + 1}-${j}`} aria-hidden="true" style={`${rect(x0, y0, x1, y1)};border-radius:${((r / W) * 100).toFixed(3)}cqw`}></i>
+            )}
+          </Fragment>
+        ))}
+        {f.dots && (
+          <div class={`fd-l dt dt${k + 1}`} aria-hidden="true" style={rect(...f.dots.cover)}>
+            {f.dots.c.map(([x, y], n) => (
+              <i style={`left:${(((x - f.dots!.cover[0]) / (f.dots!.cover[2] - f.dots!.cover[0])) * 100).toFixed(2)}%;top:${(((y - f.dots!.cover[1]) / (f.dots!.cover[3] - f.dots!.cover[1])) * 100).toFixed(2)}%;width:${((2 * f.dots!.r / W) * 100).toFixed(3)}cqw;animation-delay:${n * 0.16}s`}></i>
+            ))}
+          </div>
+        )}
         {f.close?.dim && <i class={`fd-l dim u${k + 1}`} aria-hidden="true"></i>}
         {f.close && (
           <img class={`fd-l s${k + 1}`} style={clip(f.close)} src={`${DIR}/${frames[k].img}-${W}.webp`} srcset={set(frames[k].img)} sizes={sizes}
@@ -272,17 +703,46 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
     ))}
     <img class="fd-cur" src={`${DIR}/cursor.webp`} alt="" width="52" height="52" loading="lazy" data-lazy aria-hidden="true"
       style={`left:${lx(pos[0])};top:${ty(pos[1])};width:${cursorW}`} />
-  </div>
+  </div></div>
 </div>
 <style is:inline set:html={css}></style>
 <style is:global>
   /* .fd.fd: beat the deck's generic `.deck .media img` sizing for the layers. */
-  .fd .win { position: relative; border-radius: 10px; overflow: hidden; background: #fff;
+  .fd .win { container-type: inline-size; position: relative; border-radius: 10px; overflow: hidden; background: #fff;
     box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .fd.clear .win { background: none; box-shadow: none; border-radius: 0; }
   .fd.fd img.fd-base, .fd.fd img.fd-l { display: block; width: 100%; height: 100%; max-height: none; border-radius: 0; margin: 0; }
   .fd.fd img.fd-l { position: absolute; inset: 0; opacity: 0; }
   .fd.fd img.fd-l.last { opacity: 1; }
   /* DIM: the page behind a modal drawer, as in the design files. */
+  /* A reflow: the page in slices (each showing its part of the wider screen), over the screen before. */
+  .fd .rf { position: absolute; inset: 0; opacity: 0; }
+  .fd .rf .pc { position: absolute; overflow: hidden; }
+  .fd.fd .rf img { position: absolute; display: block; width: 100cqw; max-width: none; height: auto; max-height: none; margin: 0; border-radius: 0; }
+  /* The camera: everything in the window, scaled from its top left corner. */
+  .fd .cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+  /* Bands: a part of a screen coming in on its own (showing that part of the full screen). */
+  .fd .bd { position: absolute; overflow: hidden; opacity: 0; }
+  .fd .bd.wp { -webkit-mask: linear-gradient(90deg, #000 50%, transparent 60%) 100% 0 / 220% 100% no-repeat; mask: linear-gradient(90deg, #000 50%, transparent 60%) 100% 0 / 220% 100% no-repeat; }
+  .fd.fd .bd img { position: absolute; display: block; width: 100cqw; max-width: none; height: auto; max-height: none; margin: 0; border-radius: 0; }
+  /* A field being typed into: its focus outline, then the text (scrolling left past its end) and a caret. */
+  .fd .fr { position: absolute; box-shadow: 0 0 0 0.11cqw #009995, 0 0 0 0.4cqw rgb(0 153 149 / 0.14); opacity: 0; }
+  .fd .fx { position: absolute; display: flex; justify-content: flex-end; align-items: center; overflow: hidden; background: #fff;
+    font-family: Inter, system-ui, sans-serif; color: #1c1d1f; opacity: 0; }
+  .fd .fx > span { flex: none; min-width: 100%; display: flex; align-items: center; white-space: pre; }
+  .fd .fx i { display: inline-block; overflow: hidden; max-width: 0; font-style: normal; }
+  .fd .fx b { display: inline-block; width: 0.09cqw; height: 1.15em; margin-left: 0.04cqw; background: #1c1d1f; }
+  /* A hover state: a teal tint and outline over a white bubble (multiplied, so its text stays). */
+  .fd .lit { position: absolute; background: rgb(0 153 149 / 0.07); box-shadow: inset 0 0 0 0.06cqw rgb(0 153 149 / 0.55); mix-blend-mode: multiply; opacity: 0; }
+  .fd .lit.l-btn { background: rgb(0 153 149 / 0.16); box-shadow: none; }
+  .fd .lit.l-row { background: rgb(0 0 0 / 0.055); box-shadow: none; }
+  .fd .lit.l-icon { background: rgb(237 244 244); box-shadow: none; }
+  /* Pressed: over the hover state, darker still. */
+  .fd .lit.lk { background: rgb(0 153 149 / 0.22); box-shadow: none; }
+  .fd .lit.lk.l-row { background: rgb(0 0 0 / 0.1); }
+  /* The typing indicator: three dots taking turns, over the screen's still ones. */
+  .fd .dt { position: absolute; background: #fff; opacity: 0; }
+  .fd .dt i { position: absolute; aspect-ratio: 1; border-radius: 50%; background: #9aa0a6; transform: translate(-50%, -50%); }
   .fd .dim { position: absolute; inset: 0; background: rgb(56 55 55 / 0.25); opacity: 0; }
   /* Typing covers (white, as the fields); the caret is their left edge (CARET). */
   .fd .tp { position: absolute; background: #fff; opacity: 0; }
@@ -292,5 +752,5 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
     background: #fff; border-radius: 0 6px 6px 0; box-shadow: 3px 0 6px -3px rgb(40 30 20 / 0.14); }
   .fd.fd img.fd-ph { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; opacity: 0; }
   .fd.fd img.fd-cur { position: absolute; display: block; height: auto; max-height: none; border-radius: 0; margin: 0; opacity: 0; }
-  .deck .media .fd { width: min(100%, calc((100cqh - 40px) * 1.72)); margin-inline: auto; }
+  .deck .media .fd { width: min(100%, calc((100cqh - 40px) * var(--ar, 1.72))); margin-inline: auto; }
 </style>

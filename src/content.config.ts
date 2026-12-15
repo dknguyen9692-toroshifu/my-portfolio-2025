@@ -59,12 +59,14 @@ const work = defineCollection({
     tenure: z.string(),
     summary: z.string(),
     // width/height: the image's real pixel size (prevents layout shift).
-    // hero.scene: an animated hero instead of the plain image (query: QueryHero.astro, whose layers
-    // live in public/, so src may also be a site path).
+    // hero.scene: an animated hero instead of the plain image (query: QueryHero.astro; flow:
+    // FlowDemo.astro's `hero` flow, TikTok's; screens: ScreenStack.astro, Domino's), whose layers live in public/, so src may also be a site path.
     hero: z.object({
       src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(),
       width: z.number().int().positive(), height: z.number().int().positive(),
-      scene: z.enum(['query']).optional(),
+      scene: z.enum(['query', 'flow', 'screens']).optional(),
+      // scene screens (ScreenStack.astro, Domino's): the screens' names, back to front, in screensDir.
+      screens: z.array(z.string()).optional(), screensDir: z.string().startsWith('/').optional(),
     }).optional(),
     soon: z.boolean().optional(),
     order: z.number().int(),
@@ -82,6 +84,12 @@ const work = defineCollection({
     // Signature story, five steps, text only (the diagram is drawn by the component): Salesforce's
     // <NetworkStory steps={frontmatter.story} /> (BUILD_BRIEF.md §10e) or Domino's <CatalogStory />.
     story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
+    // TikTok's Designing trust (<TrustMap {...frontmatter.trust} />): the surface, and the substrate's layers.
+    trust: z.object({ surface: z.string(), layers: z.array(z.object({ title: z.string(), text: z.string() })) }).optional(),
+    // TikTok's Fast first, then unified (<PhaseLine phases={frontmatter.phases} />): two phases and the milestone between them.
+    phases: z.object({ milestone: z.string(), items: z.array(z.object({ when: z.string(), title: z.string(), text: z.string() })).length(2) }).optional(),
+    // The places AI could help across a seller's journey (<JourneyMap places={frontmatter.places} />).
+    places: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
     // "The problem" warning signals before the redesign (<Signals groups={frontmatter.signals} />).
     signals: z.array(z.object({
       group: z.string(), value: z.string(), of: z.string().optional(), label: z.string(), trend: z.enum(['up', 'down']),
@@ -113,9 +121,9 @@ const work = defineCollection({
           // callers), preview (PreviewDemo.astro, a chart opened in Metric preview) or spike
           // (SpikeDemo.astro, hovering a latency spike) or trace (TraceDemo.astro, from a failing trace
           // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
-          // the catalog, a quick view, creating an environment); for TikTok, ask (AskDemo.astro,
-          // SalesAlly answering a question). A shot has a callout or a demo.
-          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask']).optional(),
+          // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
+          // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card). A shot has a callout or a demo.
+          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize']).optional(),
         }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
       }))
       .optional(),

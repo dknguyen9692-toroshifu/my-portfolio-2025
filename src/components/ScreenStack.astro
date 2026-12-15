@@ -1,0 +1,35 @@
+---
+// A title-slide hero of several product screens (frontmatter `hero.screens`, back to front),
+// overlapping on a diagonal: Domino's environment catalog, an environment's details, then creating
+// one. Screens are WebP files in `dir` named `<name>-1375.webp` and `<name>-2750.webp` (1375×800).
+// In the slide deck each screen rises in after the one behind it (CSS only); the finished stack is
+// the default (no JavaScript, reduced motion).
+interface Props { screens: string[]; dir: string; alt: string }
+const { screens, dir, alt } = Astro.props;
+const n = screens.length;
+const STEP_X = n > 1 ? 36 / (n - 1) : 0; // % of the stack's width
+const STEP_Y = n > 1 ? 40 / (n - 1) : 0; // % of its height
+---
+<div class="stack" role="img" aria-label={alt}>
+  {screens.map((s, k) => (
+    <img
+      src={`${dir}/${s}-1375.webp`}
+      srcset={`${dir}/${s}-1375.webp 1375w, ${dir}/${s}-2750.webp 2750w`}
+      sizes="(min-width: 900px) 42vw, 90vw"
+      width="1375" height="800" alt="" decoding="async" loading={k ? 'lazy' : 'eager'}
+      style={`--k: ${k}; left: ${k * STEP_X}%; top: ${k * STEP_Y}%`}
+    />
+  ))}
+</div>
+<style>
+  /* Each screen is 64% of the stack's width; 1375×800 screens make the stack 0.62 as tall as wide. */
+  .stack { position: relative; width: 100%; aspect-ratio: 1 / 0.62; }
+  /* .stack img outranks the deck's .media img (width: auto, max-height). */
+  .stack img { position: absolute; width: 64%; height: auto; max-width: none; max-height: none; margin: 0; display: block; border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 12px 32px -8px rgb(0 0 0 / 0.28); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .stack img { animation: ss-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.35s); }
+  }
+  @keyframes ss-in { from { opacity: 0; translate: 0 24px; } }
+</style>

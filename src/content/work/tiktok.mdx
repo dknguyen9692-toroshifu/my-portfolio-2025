@@ -7,10 +7,11 @@ year: "2025"
 tenure: 2024–26
 summary: Designing trust for a team's first AI product.
 hero:
-  src: https://res.cloudinary.com/dcc0zasye/image/upload/v1764132458/tiktok_qjyhje.png
-  width: 3840
-  height: 1875
-  alt: SalesAlly, TikTok's CRM AI copilot
+  src: /work/tiktok/hero-a-1863.webp
+  width: 1863
+  height: 1271
+  scene: flow
+  alt: "SalesAlly, TikTok's CRM AI copilot, in the side panel beside the 3M home page. Asked to summarize revenue this quarter, it answers from the page's cards: 1.45M USD quarter-to-date, up 21.08%, 49.25% of a 2.00M goal, with follow-up questions"
 order: 2
 glance:
   rows:
@@ -23,50 +24,78 @@ glance:
     - { to: 89, pre: "~", suf: "%", label: retention }
     - { to: 52, pre: "~", suf: "%", label: time saved on critical sales workflows }
 # "The problem": the warning signs before SalesAlly (<Signals />), all from the research.
+places:
+  - title: Outreach
+    text: Personalized emails, cold-call scripts and follow-ups.
+  - title: Client meetings
+    text: A brief before, nudges during, a summary and next steps after.
+  - title: Support & on-call
+    text: An always-on helpdesk for tools, workflows and policy.
+  - title: Performance management
+    text: Team visibility, forecast diagnostics and drill-downs for leaders.
+  - title: Sales coach
+    text: Coaching from top performers' patterns and each seller's own history.
+  - title: Data reporting
+    text: Revenue, pipeline and account health, asked in plain language.
 signals:
   - { group: Sellers, value: "5", of: dashboards, label: "To piece together the full picture of one account", trend: up }
   - { group: Sellers, value: Low, label: Strategic context in the insights they could find, trend: down }
   - { group: Leaders, value: Low, label: "Visibility into their team's accounts", trend: down }
-  - { group: Our team, value: None, label: Experience shipping an AI product, trend: down }
-# "Designing trust": one answer, its surface and the substrate beneath it (<TrustStory />).
-story:
-  - kicker: The surface
-    title: What sellers see
-    text: "Suggested prompts to start from. Streamed \"analyzing → reading references → generating\" states, so the reasoning is visible. A citation on every claim. And one-tap actions to refine an answer or turn it into a report, email or meeting doc."
-  - kicker: The substrate · 1 · Intent matrix
-    title: Know what's being asked
-    text: Every job a seller might bring, and which capability answers it, so a question lands on the right tools.
-  - kicker: The substrate · 2 · Schema and template
-    title: Shape a good answer
-    text: "A JSON schema is the contract between model and UI, so responses render predictably. A response template sets the shape of a good answer: title, sections, sources."
-  - kicker: The substrate · 3 · Prompt spec
-    title: Set the voice and the limits
-    text: "Tone, guardrails, and how to handle ambiguous asks: cite a source or say so, and ask when a question is unclear."
-  - kicker: The substrate · 4 · Eval rubric
-    title: Grade every answer
-    text: "Every response is graded for accuracy, clarity, actionability and trust, so \"good\" means the same thing to design, PM and AI engineering."
-# "In the product": SalesAlly answering a question (AskDemo.astro), then its entry point in 3M.
+# "Designing trust": one answer, its surface and the substrate beneath it (<TrustMap />), on one slide.
+# "Fast first, then unified": the two phases on one timeline (<PhaseLine />).
+phases:
+  milestone: 1.0 shipped, Sep 2025
+  items:
+    - when: May to Sep 2025
+      title: Fast first
+      text: The copilot and its entry points, on TikTok's existing AI design system.
+    - when: Next
+      title: Then unified
+      text: One assistant with specialized tools.
+trust:
+  surface: "Suggested prompts, visible reasoning steps, a citation on every claim and one-tap actions."
+  layers:
+    - title: Intent matrix
+      text: Routes each question to the capability that answers it.
+    - title: Schema + template
+      text: The contract between model and UI, and the shape of a good answer.
+    - title: Prompt spec
+      text: "The voice and the limits: cite a source or say so."
+    - title: Eval rubric
+      text: Grades every answer for accuracy, clarity, actionability and trust.
+# "In the product": click-through demos (FlowDemo.astro) of SalesAlly, a Chrome extension, in its
+# side panel beside 3M; frames composed from the design files into public/work/tiktok/.
 tour:
   - kicker: 1 · Ask anything
-    title: One copilot, its reasoning in view
-    text: "A seller picks a suggested prompt, watches SalesAlly analyze the question and read its references, and gets an answer with its source, plus one-tap actions to refine it or turn it into a report."
+    title: One copilot, its sources in view
+    text: "SalesAlly is a Chrome extension: one click on its icon slides it into the browser's side panel, beside 3M. A seller types a question and watches the answer stream in, with numbered sources, then refines it with Retry."
     shots:
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1786660537/slide-023_uvs67g.png
-        width: 1580
-        height: 864
-        alt: "SalesAlly answering a question: from the welcome state's suggested prompts, a seller clicks What is Blueviz's current creative approach?; SalesAlly shows its reasoning step by step (analyzing the question, reading references from the 3M Client Info Hub, generating a response), then writes the answer line by line with its source, the actions to rate, copy or turn it into a report, and new suggestions."
+      - src: /work/tiktok/ask-5-3640.webp
+        width: 3640
+        height: 1960
+        alt: "The 3M home overview in Chrome; clicking the SalesAlly extension icon in the toolbar slides SalesAlly into the side panel, and the seller types Suggest the best next step for my inactive accounts and sends it; SalesAlly shows it is typing, then the answer streams in (re-engage three accounts that went quiet when their Q3 budgets ran out, starting with the biggest spender) with numbered citations and its sources tagged External and Internal; opening Retry offers Try again, Add details and More concise."
         caption: Asking SalesAlly
         demo: ask
   - kicker: 2 · In context
     title: AI where sellers already work
-    text: "Entry points inside the 3M pages sellers already used: on an account's Client 360 header, Ask AI opens SalesAlly with that account in context and prompts about it."
+    text: "The side panel stays open as sellers move between tabs. On an account's Client 360 page, Ask AI about this account brings that account into the conversation, with prompts about it."
     shots:
-      - src: https://res.cloudinary.com/dcc0zasye/image/upload/v1786660537/slide-022_yvnmhy.png
-        width: 1580
-        height: 864
-        alt: "The Client 360 page for Stellar Media in 3M, with an Ask AI about this account button in its header; clicking it opens SalesAlly beside the page, asking What would you like to ask about Stellar Media? with suggested prompts about its ad accounts' costs, revenue potential and budgets."
+      - src: /work/tiktok/ctx-3-3640.webp
+        width: 3640
+        height: 1960
+        alt: "With SalesAlly open in Chrome's side panel, a seller switches from the 3M home tab to the Stellar Media Client 360 tab, then clicks Ask AI about this account; the panel's general prompts clear, SalesAlly types, then asks What would you like to ask about Stellar Media?, with prompts about its ad accounts' costs, revenue potential and budgets."
         caption: Ask AI about this account
-        callout: { x: 69.9, y: 21.3, r: 5.6, label: Ask AI, side: bl }
+        demo: context
+  - kicker: 3 · On the data
+    title: Answers where the question comes up
+    text: "Summarize, in a card's menu, sends the data on screen to SalesAlly, which answers in the side panel with a short summary, its sources and follow-up prompts."
+    shots:
+      - src: /work/tiktok/sum-3-3640.webp
+        width: 3640
+        height: 1960
+        alt: "On the 3M home overview, a seller opens the Forecast card's menu and clicks Summarize; the card is selected, the request appears in SalesAlly's side panel, and SalesAlly streams in a forecast summary (48.08% of target, 7.26M of 15.10M, a 7.84M gap) with its sources and follow-up prompts about closing the gap."
+        caption: Summarize a card
+        demo: summarize
 # "What happened": bars are to scale (adoption against its target, time against before = 100).
 results:
   - to: 80
@@ -80,8 +109,8 @@ results:
     pre: "~"
     suf: "%"
     label: retention
-    detail: "About 4 active days per user per week"
-    compare: [[Users, 89]]
+    detail: "Against an 85% target, with about 4 active days and 8 questions per user per week"
+    compare: [[Target, 85], [Actual, 89]]
     max: 100
   - to: 52
     pre: "~"
@@ -93,8 +122,8 @@ results:
     dec: 1
     suf: " / 5"
     label: average CSAT
-    detail: "With a 4.6 / 5 trust rating, and only ~16% of answers regenerated"
-    compare: [[Trust, 4.6], [CSAT, 4.8]]
+    detail: "Against a 4.6 target, with a 4.6 / 5 trust rating and only ~16% of answers regenerated"
+    compare: [[Target, 4.6], [Actual, 4.8]]
     max: 5
 ---
 
@@ -104,13 +133,17 @@ results:
 
 ## The problem
 
-TikTok's internal CRM, 3M ("Make More Money"), is where about 3,000 sellers and sales leaders manage accounts, track campaign performance and plan the next quarter. But the insights they needed were scattered across tools, missing strategic context, and hard for leaders to see at team level. One seller put it bluntly: *"3M is a data graveyard."*
+TikTok's internal CRM, 3M ("Make More Money"), is where about 3,000 sellers and sales leaders manage accounts, track campaign performance and plan the next quarter. But the insights they needed were scattered across tools, missing strategic context, and hard for leaders to see at team level.
 
-The harder part of the problem was our own. This was the first AI product our team had ever built. None of us had shipped an AI feature before, so we had to learn how to build one while building it.
+## One seller put it bluntly
+
+> "3M is a data graveyard."
+>
+> <cite>A TikTok seller</cite>
 
 ## The cost of a data graveyard
 
-It showed up for sellers, for their leaders, and for us.
+It showed up for sellers and for their leaders.
 
 <Signals items={frontmatter.signals} />
 
@@ -118,19 +151,29 @@ It showed up for sellers, for their leaders, and for us.
 
 Our vision mapped six places AI could help across a seller's journey, from outreach to coaching to reporting. That's a two-year story. For a first AI product, my strategy was a much narrower bet.
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1786660537/slide-012_bdzixv.png" alt={"The 2026 vision: an AI partner that amplifies every seller's relationship-building strengths"} caption={"The 2026 vision: an AI partner that amplifies every seller's relationship-building strengths"} width={1580} height={947} />
+<JourneyMap places={frontmatter.places} label="Six places AI could help across a seller's journey" />
 
 **One copilot, not six features.** A single conversational copilot, SalesAlly, where sellers could ask anything about their book of business, plus AI entry points inside the 3M pages they already used. One trusted product in three months would earn the credibility for everything after it.
 
 **Agentic in its reasoning, human in its actions.** SalesAlly chooses which tools to call and reasons across multiple steps to answer a question, but it doesn't act on a seller's behalf. The AI suggests; the seller decides. In client relationships a wrong action costs more than a slow one, so we chose to earn trust before automating.
 
-We also reused TikTok's existing AI design system, so engineering effort went into the quality of the reasoning rather than new UI.
+<OneCopilot places={frontmatter.places} name="SalesAlly" note="All six, one place" label="One copilot, not six features: the six places fold into one copilot, SalesAlly" />
+
+## Fast first, then unified
+
+Phase 1 (May to September 2025) shipped the copilot and its entry points on TikTok's existing AI design system, so effort went into the reasoning, not new UI. Phase 2 converges on one assistant with specialized tools.
+
+<PhaseLine phases={frontmatter.phases} label="Timeline: phase 1, May to September 2025, the copilot and its entry points, up to 1.0 shipping in September 2025; then phase 2, one assistant with specialized tools" />
+
+## Three principles
+
+<Principles lead="Every design decision went back to three principles." items={["Adaptability and awareness", "Collaboration and control", "Transparency and trust"]} label="The three principles: adaptability and awareness, collaboration and control, transparency and trust" />
 
 ## Designing trust
 
-Trust had to be designed at two layers: the surface, what sellers see, and the substrate, the reasoning beneath the UI. Borrowing a concept from Suff Syed, we designed the substrate as deliberately as the pixels. For every capability, I owned or co-authored its artifacts.
+Trust had to be designed at two layers: the surface, what sellers see, and the substrate, the reasoning beneath the UI. Borrowing a concept from Suff Syed, we designed the substrate as deliberately as the pixels. For every capability I led or co-authored its artifacts: I led the response template and the user-feedback side of the eval rubric, and partnered on the rest.
 
-<TrustStory steps={frontmatter.story} />
+<TrustMap {...frontmatter.trust} label="Designing trust: the surface sellers see, above the substrate beneath it: intent matrix, schema and template, prompt spec, eval rubric" />
 
 ## One language for "good"
 
@@ -150,11 +193,17 @@ SalesAlly 1.0 shipped on time in September 2025 to every global sales region.
 
 <Results items={frontmatter.results} />
 
-Time saved was measured with timed task studies before and after SalesAlly, and backed up by seller surveys. A low regeneration rate meant most answers were usable on the first try.
+Time saved was measured with timed task studies before and after SalesAlly, and backed up by seller surveys. A low regeneration rate meant most answers were usable on the first try. Sellers rated answers 4.8 / 5 for clarity and for actionability, and copied or exported about 62% and 54% of them, against a 50% target. The other AI features in 3M reached about 79% adoption.
 
 > "Instead of switching between five dashboards, I can just ask SalesAlly a question and get the full picture instantly."
+>
+> <cite>A TikTok seller, after launch</cite>
 
-One miss: time-to-value averaged about 160 seconds against a 90-second target. That was partly the price of transparency, since showing the reasoning and checking sources takes time. Faster tool calls and streaming became the next investments, alongside a roadmap from AI-assisted toward AI-led.
+> "What used to take half a day of analysis now takes minutes. SalesAlly helps me focus on strategy and relationships instead of spreadsheets."
+>
+> <cite>A TikTok seller, after launch</cite>
+
+One miss: time-to-value averaged about 160 seconds against a 90-second target. That was partly the price of transparency, since showing the reasoning and checking sources takes time. Faster tool calls and streaming became the next investments, alongside a roadmap in three steps: AI-assisted today (sellers ask, AI answers), then AI-assisted+ (AI drafts, sellers refine), then AI-led (AI executes, sellers monitor).
 
 ## What I learned
 

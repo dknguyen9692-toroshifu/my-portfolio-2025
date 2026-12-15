@@ -1,0 +1,52 @@
+---
+// TikTok's Fast first, then unified: the two phases on one timeline (frontmatter `phases`). Phase 1 is
+// a solid line up to the orange milestone (1.0 shipping); phase 2 carries on dashed, toward an arrow.
+// A <figure>, so its slide shows it beside the text. In the slide deck the solid line draws, the
+// milestone pops, then the dashed line draws on and the phases' text comes in (CSS only); the
+// finished timeline is the default (no JavaScript, reduced motion).
+interface Phase { when: string; title: string; text: string }
+interface Props { phases: { milestone: string; items: Phase[] }; label: string }
+const { phases, label } = Astro.props;
+---
+<figure class="phase-line">
+  <ol>
+    {phases.items.map((p, k) => (
+      <li style={`--k: ${k}`}>
+        <span class="track" aria-hidden="true"></span>
+        {k === 1 && <span class="mile" aria-hidden="true"><i></i><em>{phases.milestone}</em></span>}
+        <span class="when">{p.when}</span>
+        <b>{p.title}</b>
+        <span class="txt">{p.text}</span>
+      </li>
+    ))}
+  </ol>
+  <figcaption class="sr-only">{label}</figcaption>
+</figure>
+<style>
+  .phase-line { margin: 24px 0; width: 100%; max-width: 620px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; max-width: none; }
+  .phase-line li { position: relative; display: grid; align-content: start; gap: 6px; margin: 0; padding: 64px 24px 0 0; max-width: none; }
+  .phase-line li + li { padding-left: 24px; }
+  /* The timeline: solid through phase 1, from a start dot; dashed through phase 2, to an arrow. */
+  .track { position: absolute; left: 0; right: 0; top: 36px; height: 0; border-top: 2.5px solid var(--ink); transform-origin: left; }
+  li:first-child .track::before { content: ''; position: absolute; left: 0; top: -7.5px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 2.5px solid var(--ink); }
+  li + li .track { border-top-style: dashed; border-top-color: color-mix(in srgb, var(--ink) 55%, transparent); }
+  li + li .track::after { content: ''; position: absolute; right: -2px; top: -7.5px; width: 10px; height: 10px; border-top: 2.5px solid color-mix(in srgb, var(--ink) 55%, transparent); border-right: 2.5px solid color-mix(in srgb, var(--ink) 55%, transparent); rotate: 45deg; }
+  /* The milestone, where phase 1 ends. */
+  .mile { position: absolute; left: 0; top: 0; }
+  .mile i { position: absolute; left: -9px; top: 27px; width: 18px; height: 18px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
+  .mile em { position: absolute; left: 0; top: 0; translate: -50% 0; white-space: nowrap; font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--acc-text); }
+  .when { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  b { font-size: clamp(17px, 1.5vw, 21px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .txt { font-size: clamp(14px, 1.1vw, 16px); line-height: 1.45; color: var(--mute); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .phase-line li:first-child .track { animation: pl-draw 0.9s cubic-bezier(0.45, 0, 0.25, 1) 0.3s both; }
+    :global(.deck .slide.on) .phase-line .mile { animation: pl-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 1.2s both; }
+    :global(.deck .slide.on) .phase-line li + li .track { animation: pl-draw 0.9s cubic-bezier(0.45, 0, 0.25, 1) 1.6s both; }
+    :global(.deck .slide.on) .phase-line li > :is(.when, b, .txt) { animation: pl-in 0.45s ease-out both; animation-delay: calc(0.7s + var(--k) * 1.3s); }
+  }
+  @keyframes pl-draw { from { transform: scaleX(0); } }
+  @keyframes pl-pop { from { opacity: 0; scale: 0.3; } }
+  @keyframes pl-in { from { opacity: 0; translate: 0 8px; } }
+</style>

@@ -1,0 +1,65 @@
+---
+// TikTok's Designing trust, on one slide (frontmatter `trust`): one SalesAlly answer above a
+// waterline, the surface (what sellers see), and beneath it the substrate, the four artifacts that
+// shape the answer, each with its name and what it does. A <figure>, so its slide shows it beside
+// the section's text. In the slide deck the answer comes in, the waterline draws, and the layers
+// come in one by one (CSS only); the finished map is the default (no JavaScript, reduced motion).
+interface Layer { title: string; text: string }
+interface Props { surface: string; layers: Layer[]; label: string }
+const { surface, layers, label } = Astro.props;
+---
+<figure class="trust-map">
+  <div class="surface">
+    <p class="tag">Surface <span>what sellers see</span></p>
+    <svg class="answer" viewBox="0 0 240 108" aria-hidden="true">
+      <rect class="card" x="2" y="2" width="236" height="104" rx="10" />
+      <path class="ln" d="M18 24 H120" />
+      <path class="ln soft" d="M18 46 H214 M18 62 H196 M18 78 H150" />
+      <g class="cite"><rect x="156" y="70" width="20" height="16" rx="4" /><path d="M166 74 V82 M163.8 75.8 L166 74" /></g>
+      {[0, 1, 2].map((k) => <circle class="act" cx={22 + k * 16} cy="94" r="4.5" />)}
+    </svg>
+    <p class="txt">{surface}</p>
+  </div>
+  <div class="water" aria-hidden="true"></div>
+  <p class="tag">Substrate <span>the reasoning beneath</span></p>
+  <ol>
+    {layers.map((l, k) => (
+      <li style={`--k: ${k}`}><b>{l.title}</b><span>{l.text}</span></li>
+    ))}
+  </ol>
+  <figcaption class="sr-only">{label}</figcaption>
+</figure>
+<style>
+  .trust-map { margin: 24px 0; width: 100%; max-width: 560px; display: grid; gap: 14px; }
+  .tag { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+  .tag span { margin-left: 6px; font-weight: 400; letter-spacing: 0.02em; text-transform: none; color: var(--mute); }
+  .surface { display: grid; grid-template-columns: minmax(120px, 0.9fr) minmax(0, 1.1fr); gap: 10px 20px; align-items: center; }
+  .surface .tag { grid-column: 1 / -1; }
+  .answer { display: block; width: 100%; height: auto; fill: none; stroke-linecap: round; }
+  .card { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+  .ln { stroke: var(--ink); stroke-width: 5; }
+  .ln.soft { stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: 4; }
+  .cite rect { fill: color-mix(in srgb, var(--acc) 14%, transparent); stroke: var(--acc); stroke-width: 2; }
+  .cite path { stroke: var(--acc-text); stroke-width: 2; }
+  .act { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 1.6; }
+  .txt { margin: 0; font-size: clamp(14px, 1.1vw, 15px); line-height: 1.45; color: var(--mute); max-width: none; }
+  .water { height: 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); margin: 6px 0 4px; transform-origin: left; }
+  .trust-map ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: none; }
+  .trust-map ol { gap: 0; }
+  li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 11px 0; max-width: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+  li:last-child { border-bottom: 0; }
+  b { font-size: clamp(14px, 1.15vw, 16px); font-weight: 600; }
+  li span { font-size: clamp(13px, 1.05vw, 15px); line-height: 1.4; color: var(--mute); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .trust-map .surface { animation: tm-in 0.5s ease-out 0.2s both; }
+    :global(.deck .slide.on) .trust-map .cite { transform-box: fill-box; transform-origin: center; animation: tm-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 0.7s both; }
+    :global(.deck .slide.on) .trust-map .water { animation: tm-draw 0.6s cubic-bezier(0.45, 0, 0.25, 1) 0.9s both; }
+    :global(.deck .slide.on) .trust-map li { animation: tm-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(1.3s + var(--k) * 0.22s); }
+  }
+  @keyframes tm-in { from { opacity: 0; translate: 0 -8px; } }
+  @keyframes tm-up { from { opacity: 0; translate: 0 10px; } }
+  @keyframes tm-pop { from { opacity: 0; transform: scale(0.3); } }
+  @keyframes tm-draw { from { transform: scaleX(0); } }
+</style>

@@ -17,8 +17,15 @@ import PathSketch from '../../components/PathSketch.astro';
 import StackSketch from '../../components/StackSketch.astro';
 import ShellDemo from '../../components/ShellDemo.astro';
 import CatalogStory from '../../components/CatalogStory.astro';
-import TrustStory from '../../components/TrustStory.astro';
+import TrustMap from '../../components/TrustMap.astro';
+import JourneyMap from '../../components/JourneyMap.astro';
+import Principles from '../../components/Principles.astro';
+import PhaseLine from '../../components/PhaseLine.astro';
+import OneCopilot from '../../components/OneCopilot.astro';
+import ScreenStack from '../../components/ScreenStack.astro';
+import WorkSketch from '../../components/WorkSketch.astro';
 import ReasonSketch from '../../components/ReasonSketch.astro';
+import FlowDemo from '../../components/FlowDemo.astro';
 import QueryHero from '../../components/QueryHero.astro';
 
 export async function getStaticPaths() {
@@ -49,10 +56,14 @@ const d = entry.data;
       <div class="hero wide">
         {d.hero.scene === 'query'
           ? <QueryHero alt={d.hero.alt} />
+          : d.hero.scene === 'flow'
+          ? <FlowDemo flow="hero" alt={d.hero.alt} />
+          : d.hero.scene === 'screens' && d.hero.screens && d.hero.screensDir
+          ? <ScreenStack screens={d.hero.screens} dir={d.hero.screensDir} alt={d.hero.alt} />
           : <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />}
       </div>
     )}
-    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustStory, ReasonSketch }} />
+    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustMap, ReasonSketch, JourneyMap, Principles, PhaseLine, OneCopilot, WorkSketch }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Deck title={d.title} />
