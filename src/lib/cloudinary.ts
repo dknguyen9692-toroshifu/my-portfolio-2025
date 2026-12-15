@@ -7,6 +7,8 @@ export function cld(src: string, opts: { width?: number } = {}): string {
   return src.replace(UPLOAD, `${UPLOAD}${t}/`);
 }
 
-export function cldSrcset(src: string, widths: number[]): string {
+/** Images served from the site itself (public/) have one size: no srcset. */
+export function cldSrcset(src: string, widths: number[]): string | undefined {
+  if (!src.includes(UPLOAD)) return undefined;
   return widths.map((w) => `${cld(src, { width: w })} ${w}w`).join(', ');
 }
