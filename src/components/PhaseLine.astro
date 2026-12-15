@@ -25,8 +25,8 @@ const { phases, label } = Astro.props;
 <style>
   .phase-line { margin: 24px 0; width: 100%; max-width: 620px; }
   ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; max-width: none; }
-  li { position: relative; display: grid; align-content: start; gap: 6px; padding: 64px 24px 0 0; max-width: none; }
-  li + li { padding-left: 24px; }
+  .phase-line li { position: relative; display: grid; align-content: start; gap: 6px; margin: 0; padding: 64px 24px 0 0; max-width: none; }
+  .phase-line li + li { padding-left: 24px; }
   /* The timeline: solid through phase 1, from a start dot; dashed through phase 2, to an arrow. */
   .track { position: absolute; left: 0; right: 0; top: 36px; height: 0; border-top: 2.5px solid var(--ink); transform-origin: left; }
   li:first-child .track::before { content: ''; position: absolute; left: 0; top: -7.5px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 2.5px solid var(--ink); }
