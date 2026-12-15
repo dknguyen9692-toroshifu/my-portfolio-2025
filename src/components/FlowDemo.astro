@@ -269,11 +269,13 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   hero: [
     { img: 'hero-1', hover: [[1640, 600], [1640, 648], [1640, 696]], at: [1640, 744], drift: [0.8, 0.5],
       lit: [[1495, 582.2, 1803, 618.2, 18], [1495, 630.2, 1801, 666.2, 18], [1495, 678.2, 1797.3, 714.2, 18], [1495, 726.2, 1785, 762.2, 18]],
-      cam: [[0.3, [1560, 470, 1.6], 1.4]] },
+      // The view opens on the top of the panel (the greeting), then moves down with the cursor.
+      cam: [[0.2, [1660, 289, 2.2], 1.2], [1.4, [1660, 500, 2.2], 1.2], [3.0, [1660, 640, 2.2], 1.6]] },
     { img: 'hero-q', base: 'hero-e', wait: 1.9,
       bands: [{ y: [150, 194], x: [1560, 1838], t: 0.25, d: 0.4, fx: 'pop', dy: 12, origin: 'right bottom' },
         { y: [210, 254], x: [1495, 1577], t: 0.8, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
-      dots: { cover: [1507, 222, 1565, 242], c: [[1521, 232], [1536, 232], [1551, 232]], r: 3, t: 1.05 } },
+      dots: { cover: [1507, 222, 1565, 242], c: [[1521, 232], [1536, 232], [1551, 232]], r: 3, t: 1.05 },
+      cam: [[0, [1660, 289, 2.2], 0.9]] },
     { img: 'hero-a', base: 'hero-b', wait: 4.4, hover: [1640, 558], at: [1640, 606],
       lit: [[1495, 540.7, 1810, 576.7, 18], [1495, 588.7, 1816, 624.7, 18]],
       bands: [
@@ -290,7 +292,9 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
         { y: [416, 488], x: [1495, 1835], t: 3.2, fx: 'rise' },
         { y: [494, 539], x: [1485, 1845], t: 3.6, fx: 'rise' },
         { y: [540, 578], x: [1485, 1845], t: 3.75, fx: 'rise' },
-        { y: [588, 626], x: [1485, 1845], t: 3.9, fx: 'rise' }] },
+        { y: [588, 626], x: [1485, 1845], t: 3.9, fx: 'rise' }],
+      // ...and down again as the answer streams in, to its follow-up prompts.
+      cam: [[1.0, [1660, 400, 2.2], 2.4], [3.4, [1660, 500, 2.2], 1.0]] },
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
