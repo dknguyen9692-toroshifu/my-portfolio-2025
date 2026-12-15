@@ -6,8 +6,9 @@
 // A <figure>, so its slide shows it beside the text. In the slide deck each drawing draws in, one
 // after another, and its orange mark pops in last; the finished drawings are the default (no
 // JavaScript, reduced motion).
-interface Props { items: [string, string, string]; label: string }
-const { items, label } = Astro.props;
+/** `lead`: the line above the drawings (inside the figure, so the slide keeps them full width). */
+interface Props { items: [string, string, string]; label: string; lead?: string }
+const { items, label, lead } = Astro.props;
 /** A four-point spark centred on (x, y). */
 const spark = (x: number, y: number, s: number) =>
   `M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z`;
@@ -15,6 +16,7 @@ const spark = (x: number, y: number, s: number) =>
 const seller = (x: number, y: number) => `M${x - 13} ${y + 22} a13 11 0 0 1 26 0`;
 ---
 <figure class="principles">
+  {lead && <p class="lead">{lead}</p>}
   <ul>
     <li style="--k: 0">
       <svg viewBox="0 0 220 180" aria-hidden="true">
@@ -59,6 +61,7 @@ const seller = (x: number, y: number) => `M${x - 13} ${y + 22} a13 11 0 0 1 26 0
 </figure>
 <style>
   .principles { margin: 24px 0; width: 100%; }
+  .principles .lead { margin: 0 0 clamp(24px, 5cqh, 56px); max-width: 46ch; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.45; }
   .principles ul { list-style: none; margin: 0 auto; max-width: 1080px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.5vw, 36px); }
   li { display: grid; justify-items: center; gap: 14px; text-align: center; max-width: none; }
   svg { display: block; width: 100%; height: auto; max-width: 320px; max-height: calc(100cqh - 90px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -83,6 +86,7 @@ const seller = (x: number, y: number) => `M${x - 13} ${y + 22} a13 11 0 0 1 26 0
     :global(.deck .slide.on) .principles .ring { transform-box: fill-box; transform-origin: center; animation: pr-ring 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--t) + 0.15s); }
     :global(.deck .slide.on) .principles .r2 { animation-delay: calc(var(--t) + 0.35s); }
     :global(.deck .slide.on) .principles .mark { transform-box: fill-box; transform-origin: center; animation: pr-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(var(--t) + 0.7s); }
+    :global(.deck .slide.on) .principles .lead { animation: pr-in 0.5s ease-out 0.1s both; }
     :global(.deck .slide.on) .principles b { animation: pr-in 0.5s ease-out both; animation-delay: calc(var(--t) + 0.2s); }
   }
   @keyframes pr-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
