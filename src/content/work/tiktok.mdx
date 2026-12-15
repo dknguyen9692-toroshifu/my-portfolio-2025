@@ -80,8 +80,8 @@ results:
     pre: "~"
     suf: "%"
     label: retention
-    detail: "About 4 active days per user per week"
-    compare: [[Users, 89]]
+    detail: "Against an 85% target, with about 4 active days and 8 questions per user per week"
+    compare: [[Target, 85], [Actual, 89]]
     max: 100
   - to: 52
     pre: "~"
@@ -93,8 +93,8 @@ results:
     dec: 1
     suf: " / 5"
     label: average CSAT
-    detail: "With a 4.6 / 5 trust rating, and only ~16% of answers regenerated"
-    compare: [[Trust, 4.6], [CSAT, 4.8]]
+    detail: "Against a 4.6 target, with a 4.6 / 5 trust rating and only ~16% of answers regenerated"
+    compare: [[Target, 4.6], [Actual, 4.8]]
     max: 5
 ---
 
@@ -124,11 +124,21 @@ Our vision mapped six places AI could help across a seller's journey, from outre
 
 **Agentic in its reasoning, human in its actions.** SalesAlly chooses which tools to call and reasons across multiple steps to answer a question, but it doesn't act on a seller's behalf. The AI suggests; the seller decides. In client relationships a wrong action costs more than a slow one, so we chose to earn trust before automating.
 
-We also reused TikTok's existing AI design system, so engineering effort went into the quality of the reasoning rather than new UI.
+**Fast first, then unified.** Phase 1 (May to September 2025) shipped the copilot and its entry points on TikTok's existing AI design system, so effort went into the reasoning, not new UI. Phase 2 converges on one assistant with specialized tools.
+
+## Three principles
+
+Every design decision went back to three principles.
+
+**Adaptability and awareness.** AI tailors its insights and actions to each seller's role, client context and timing, and keeps learning from feedback. No one-size-fits-all answers.
+
+**Collaboration and control.** AI acts as a proactive teammate that drafts and automates, while sellers make the final decisions.
+
+**Transparency and trust.** AI shows its reasoning and its limits, so sellers can verify what it says and build trust over time.
 
 ## Designing trust
 
-Trust had to be designed at two layers: the surface, what sellers see, and the substrate, the reasoning beneath the UI. Borrowing a concept from Suff Syed, we designed the substrate as deliberately as the pixels. For every capability, I owned or co-authored its artifacts.
+Trust had to be designed at two layers: the surface, what sellers see, and the substrate, the reasoning beneath the UI. Borrowing a concept from Suff Syed, we designed the substrate as deliberately as the pixels. For every capability I led or co-authored its artifacts: I led the response template and the user-feedback side of the eval rubric, and partnered on the rest.
 
 <TrustStory steps={frontmatter.story} />
 
@@ -150,11 +160,17 @@ SalesAlly 1.0 shipped on time in September 2025 to every global sales region.
 
 <Results items={frontmatter.results} />
 
-Time saved was measured with timed task studies before and after SalesAlly, and backed up by seller surveys. A low regeneration rate meant most answers were usable on the first try.
+Time saved was measured with timed task studies before and after SalesAlly, and backed up by seller surveys. A low regeneration rate meant most answers were usable on the first try. Sellers rated answers 4.8 / 5 for clarity and for actionability, and copied or exported about 62% and 54% of them, against a 50% target. The other AI features in 3M reached about 79% adoption.
 
 > "Instead of switching between five dashboards, I can just ask SalesAlly a question and get the full picture instantly."
+>
+> <cite>A TikTok seller, after launch</cite>
 
-One miss: time-to-value averaged about 160 seconds against a 90-second target. That was partly the price of transparency, since showing the reasoning and checking sources takes time. Faster tool calls and streaming became the next investments, alongside a roadmap from AI-assisted toward AI-led.
+> "What used to take half a day of analysis now takes minutes. SalesAlly helps me focus on strategy and relationships instead of spreadsheets."
+>
+> <cite>A TikTok seller, after launch</cite>
+
+One miss: time-to-value averaged about 160 seconds against a 90-second target. That was partly the price of transparency, since showing the reasoning and checking sources takes time. Faster tool calls and streaming became the next investments, alongside a roadmap in three steps: AI-assisted today (sellers ask, AI answers), then AI-assisted+ (AI drafts, sellers refine), then AI-led (AI executes, sellers monitor).
 
 ## What I learned
 
