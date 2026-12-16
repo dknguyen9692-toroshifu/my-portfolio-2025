@@ -17,8 +17,25 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
   const bob = fig.ground ? -Math.abs(Math.sin(fig.phase)) * 2.2 * walk : 0;
   const breath = fig.ground && walk < 0.1 && !sim.reduce ? Math.sin(t * 2.2) * 0.8 : 0;
   const lean = (fig.vx / 750) * 0.22;
-  const hip = { x: sx, y: gy - 25 + c + bob };
-  const neck = { x: sx + Math.sin(lean) * 26, y: hip.y - 26 + breath };
+  // Sitting: after SIT.AFTER s standing still he sits on the line, leaning back on his hands,
+  // knees up, feet swinging; any move stands him straight back up.
+  const dt = pose.last && now ? Math.min(0.1, (now - pose.last) / 1000) : 0;
+  pose.last = now;
+  const sitTarget = fig.ground && fig.idle > SIT.AFTER ? 1 : 0;
+  pose.sit = sim.reduce ? sitTarget : pose.sit + (sitTarget - pose.sit) * Math.min(1, dt * (sitTarget ? SIT.DOWN : SIT.UP));
+  const sit = ease(pose.sit);
+  // The goodbye: stopping at the end of the line, he waves once (WAVE.DUR s); again after he leaves and comes back.
+  const atEnd = Math.abs(fig.x - world.contactX) < WAVE.NEAR;
+  if (!atEnd && Math.abs(fig.x - world.contactX) > WAVE.RESET) pose.waved = false;
+  if (atEnd && fig.ground && fig.idle > WAVE.AFTER && !pose.waved) { pose.waved = true; pose.waveAt = t; }
+  const w = sim.reduce ? (atEnd ? 0.5 : -1) : pose.waveAt >= 0 ? (t - pose.waveAt) / WAVE.DUR : -1;
+  const raise = w <= 0 || w >= 1 ? 0 : ease(Math.min(1, w / 0.15, (1 - w) / 0.15));
+  if (w >= 1) pose.waveAt = -1;
+
+  const standHip = { x: sx, y: gy - 25 + c + bob };
+  const hip = { x: sx - 2 * fsx * sit, y: standHip.y + (gy - 3 - standHip.y) * sit };
+  const neck = { x: sx + Math.sin(lean) * 26 * (1 - sit) - 3 * fsx * sit, y: hip.y - 26 + breath };
+  const mixP = (a: number[], b: number[], q: number) => a.map((v, k) => v + (b[k] - v) * q);
 
   // where the head looks: travel direction, a nearby door, or idle glances
   let look = fs;
@@ -35,26 +52,28 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
-  if (fig.ground) {
-    for (const s of [1, -1]) {
+  for (const s of [1, -1]) {
+    // knee and foot, absolute: walking/standing, tucked in the air, or seated
+    let leg: number[];
+    if (fig.ground) {
       const p = fig.phase + (s === 1 ? 0 : Math.PI);
       const th = Math.sin(p) * 0.55 * walk + s * 0.3 * (1 - walk);
       const bend = Math.max(0, Math.cos(p)) * 0.8 * walk + c * 0.05;
       const kx = Math.sin(th) * 13;
       const ky = Math.cos(th) * 13;
       const fx = kx + Math.sin(th - bend) * 13;
-      const fy = Math.min(ky + Math.cos(th - bend) * 13, gy - hip.y);
-      ctx.moveTo(hip.x, hip.y);
-      ctx.lineTo(hip.x + kx * fsx, hip.y + ky);
-      ctx.lineTo(hip.x + fx * fsx, hip.y + fy);
+      const fy = Math.min(ky + Math.cos(th - bend) * 13, gy - standHip.y);
+      leg = [hip.x + kx * fsx, hip.y + ky, hip.x + fx * fsx, hip.y + fy];
+    } else {
+      leg = [hip.x + (9 + s * 2) * fsx, hip.y + 8, hip.x + (s * 4 - 1) * fsx, hip.y + 19];
     }
-  } else {
-    // tucked knees in the air
-    for (const s of [1, -1]) {
-      ctx.moveTo(hip.x, hip.y);
-      ctx.lineTo(hip.x + (9 + s * 2) * fsx, hip.y + 8);
-      ctx.lineTo(hip.x + (s * 4 - 1) * fsx, hip.y + 19);
+    if (sit > 0) {
+      const swing = sim.reduce ? 0 : Math.sin(t * 2.6 + s * 1.7);
+      leg = mixP(leg, [hip.x + (9 + s * 1.5) * fsx, gy - 12 + swing * 0.8, hip.x + (17 + s * 2 + swing * 2) * fsx, gy - 0.5], sit);
     }
+    ctx.moveTo(hip.x, hip.y);
+    ctx.lineTo(leg[0], leg[1]);
+    ctx.lineTo(leg[2], leg[3]);
   }
   ctx.moveTo(hip.x, hip.y);
   ctx.lineTo(neck.x, neck.y);
@@ -67,9 +86,18 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
     const hx = ex + Math.sin(al + bendA) * 9;
     const hy = ey + Math.cos(al + bendA) * 9;
     const flip = fig.ground ? fsx : 1;
+    let arm = [neck.x + ex * flip, neck.y + 4 + ey, neck.x + hx * flip, neck.y + 4 + hy];
+    // seated: hands planted on the line behind him
+    if (sit > 0) arm = mixP(arm, [neck.x - (5 + s) * fsx, neck.y + 13, hip.x - (9 + s * 1.5) * fsx, gy - 1], sit);
+    // the wave: this arm up, the hand swinging side to side
+    if (s === 1 && raise > 0) {
+      const sway = Math.sin(w * Math.PI * 2 * WAVE.SWINGS) * 5;
+      // out to the side and up, so the hand waves clear of the photo head
+      arm = mixP(arm, [neck.x + 12, neck.y - 4, neck.x + 20 + sway, neck.y - 22], raise);
+    }
     ctx.moveTo(neck.x, neck.y + 4);
-    ctx.lineTo(neck.x + ex * flip, neck.y + 4 + ey);
-    ctx.lineTo(neck.x + hx * flip, neck.y + 4 + hy);
+    ctx.lineTo(arm[0], arm[1]);
+    ctx.lineTo(arm[2], arm[3]);
   }
   ctx.stroke();
   drawTuxedo(ctx, sim, world, neck, hip, fsx);
@@ -108,6 +136,14 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
   }
   ctx.restore();
 }
+
+/** Sitting down after AFTER s standing still: DOWN and UP are the ease rates (per s). */
+const SIT = { AFTER: 8, DOWN: 3, UP: 14 };
+/** The goodbye wave at the end of the line: within NEAR px of the closing flag, after standing
+ * AFTER s; DUR s long with SWINGS hand swings; once per arrival (re-armed past RESET px). */
+const WAVE = { NEAR: 120, RESET: 240, AFTER: 0.35, DUR: 2, SWINGS: 3 };
+const pose = { sit: 0, last: 0, waved: false, waveAt: -1 };
+const ease = (q: number) => (q <= 0 ? 0 : q >= 1 ? 1 : q * q * (3 - 2 * q));
 
 /** The photo head's size on the figure (world px; the drawn head it replaces was 16 across) and
  * the image: a cutout of Khiem's photo, 242×360, in public/line/. PAD is the ink ring's room. */

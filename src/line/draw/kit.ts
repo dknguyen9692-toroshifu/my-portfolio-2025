@@ -43,6 +43,15 @@ export interface Scene {
   hover: string | null;
 }
 
+/** A small filled heart centred at (x, y), r about half its width, in the current fill. */
+export function heart(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 0.95);
+  ctx.bezierCurveTo(x - r * 1.7, y - r * 0.15, x - r * 0.75, y - r * 1.45, x, y - r * 0.45);
+  ctx.bezierCurveTo(x + r * 0.75, y - r * 1.45, x + r * 1.7, y - r * 0.15, x, y + r * 0.95);
+  ctx.fill();
+}
+
 /** 0..1 closeness of the figure to o: 1 within r px, fading to 0 over the next 140 px. */
 export function near(sim: Sim, o: LineStop, r: number): number {
   return Math.max(0, Math.min(1, 1 - (Math.abs(o.x - sim.fig.x) - r) / 140));
