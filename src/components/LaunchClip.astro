@@ -356,7 +356,8 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
   .lc .drawer { position: absolute; left: 880px; top: 0; width: 560px; height: 900px; background: #fff; box-shadow: -12px 0 32px rgb(16 24 40 / 0.14); translate: 100% 0; }
   .lc .filled { clip-path: inset(0 0 100% 0); }
   .lc .hov { opacity: 0; }
-  .lc .toast { position: absolute; left: 50%; top: 800px; margin-left: -230px; width: 460px; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 18px;
+  /* Centred in the view the camera has when it shows (NAV2, centred on x 980), not on the page. */
+  .lc .toast { position: absolute; left: 750px; top: 800px; width: 460px; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 18px;
     box-sizing: border-box; border-radius: 12px; background: #1F2A30; color: #fff; font-size: 15px; box-shadow: 0 12px 30px rgb(0 0 0 / 0.25); opacity: 0; }
   .lc .toast span { color: #B7C4CA; }
   .lc .ok { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #2E8B57; position: relative; }
