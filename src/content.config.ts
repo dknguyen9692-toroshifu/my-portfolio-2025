@@ -106,6 +106,8 @@ const work = defineCollection({
     results: results.optional(),
     // A second set of results on a slide of its own (TikTok's answer quality), same shape.
     quality: results.optional(),
+    // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
+    insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
     next: z.object({
       kicker: z.string(),

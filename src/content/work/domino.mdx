@@ -32,6 +32,17 @@ signals:
   - { group: Admins, value: Manual, label: Cleanup of abandoned environments, trend: up }
   - { group: Product, value: "~25 min", label: "From \"create\" to a working build", trend: up }
   - { group: Product, value: Low, label: Reuse of existing environments, trend: down }
+# "What we learned": three research insights, each with the decision it led to (<Insights />).
+insights:
+  - title: People need to explore before they commit.
+    text: "They wanted to browse and compare environments, but the list showed almost no detail and couldn’t be filtered."
+    decision: Discovery came first.
+  - title: "The “advanced” path was actually the common one."
+    text: "Most people set up from a `requirements.txt` or Conda file, yet the product treated it as advanced."
+    decision: It became a first-class path.
+  - title: Experts need power, not prominence.
+    text: Dockerfile editing mattered to a smaller group of power users.
+    decision: "It’s there, with syntax suggestions, but last."
 # "What happened": bars are relative (before = 100), so they follow from the percentages.
 results:
   - to: 61
@@ -121,11 +132,9 @@ It showed up everywhere: for customers, for admins and in the product.
 
 ## What we learned
 
-Over about a dozen interviews and contextual inquiries with data scientists, plus a review of support tickets, three insights shaped the work, each into a decision:
+Over about a dozen interviews and contextual inquiries with data scientists, plus a review of support tickets, three insights shaped the work, each into a decision.
 
-- **People need to explore before they commit.** They wanted to browse and compare environments, but the list showed almost no detail and couldn't be filtered. *So discovery came first.*
-- **The "advanced" path was actually the common one.** Most people set up from a `requirements.txt` or Conda file, yet the product treated it as advanced. *So it became a first-class path.*
-- **Experts need power, not prominence.** Dockerfile editing mattered to a smaller group of power users. *So it's there, with syntax suggestions, but last.*
+<Insights items={frontmatter.insights} decisionLabel="Decision" />
 
 ## Making reuse the easy path
 

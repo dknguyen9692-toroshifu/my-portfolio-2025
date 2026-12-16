@@ -1,0 +1,44 @@
+---
+// Research insights, each turned into a design decision (frontmatter `insights`): one numbered
+// card per insight, side by side, with the finding on top and the decision it led to beneath a
+// rule, marked with an orange arrow. `text` may wrap a file name in `backticks` for code. In the
+// slide deck the cards rise in one by one, then each decision slides in (CSS only); the finished
+// cards are the default (no JavaScript, reduced motion).
+interface Insight { title: string; text: string; decision: string }
+interface Props { items: Insight[]; decisionLabel: string }
+const { items, decisionLabel } = Astro.props;
+/** Plain text with `code` spans. */
+const parts = (t: string) => t.split('`').map((s, i) => ({ s, code: i % 2 === 1 }));
+---
+<ol class="insights" data-insights>
+  {items.map((it, k) => (
+    <li style={`--k: ${k}`}>
+      <span class="n" aria-hidden="true">{String(k + 1).padStart(2, '0')}</span>
+      <b>{it.title}</b>
+      <p>{parts(it.text).map((p) => (p.code ? <code>{p.s}</code> : p.s))}</p>
+      <div class="dec">
+        <span class="lbl">{decisionLabel}</span>
+        <span class="what"><span class="arrow" aria-hidden="true">→</span>{it.decision}</span>
+      </div>
+    </li>
+  ))}
+</ol>
+<style>
+  .insights { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; max-width: none; }
+  /* Each card spans four shared rows (number, insight, finding, decision), so the decision rules line up across cards. */
+  li { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 10px; margin: 0; padding: 22px 24px 24px; border: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--ink) 3%, var(--bg)); max-width: none; }
+  .n { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--mute); font-variant-numeric: tabular-nums; }
+  b { font-size: clamp(18px, 1.55vw, 22px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  p { margin: 0; max-width: none; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.5; color: var(--mute); }
+  code { font-size: 0.92em; padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+  .dec { align-self: start; margin-top: 6px; padding-top: 14px; border-top: 1.5px solid color-mix(in srgb, var(--ink) 12%, transparent); display: grid; gap: 6px; }
+  .lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
+  .what { display: flex; gap: 8px; font-size: clamp(15px, 1.3vw, 18px); font-weight: 600; line-height: 1.35; }
+  .arrow { color: var(--acc); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .insights li { animation: in-up 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.18s); }
+    :global(.deck .slide.on) .insights .what { animation: in-side 0.45s ease-out both; animation-delay: calc(1s + var(--k) * 0.25s); }
+  }
+  @keyframes in-up { from { opacity: 0; translate: 0 16px; } }
+  @keyframes in-side { from { opacity: 0; translate: -8px 0; } }
+</style>
