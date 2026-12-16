@@ -201,7 +201,7 @@ A('.exp', [[0, 'opacity:0;clip-path:inset(0 0 100% 0)'], [40.45, 'opacity:1;clip
 // The cursor enters Connected TV test's row (the prototype's row hover, page-d45-exp-row.webp), then rests on
 // its name, which underlines, and clicks
 A('.exph', [[0, 'opacity:0'], [41.12, 'opacity:0'], [41.24, 'opacity:1']]);
-A('.unl', [[0, 'transform:scaleX(0)'], [42.3, 'transform:scaleX(0)', OUT], [42.45, 'transform:scaleX(1)']]);
+A('.unl', [[0, 'opacity:0'], [42.18, 'opacity:0', 'steps(1,end)'], [42.19, 'opacity:1']]);
 A('.oppd', fadeIn(42.7, 0.4));
 
 const kf = (name: string, fr: F[]) => {
@@ -392,7 +392,7 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
   .lc .drawer { position: absolute; left: 880px; top: 0; width: 560px; height: 900px; background: #fff; box-shadow: -12px 0 32px rgb(16 24 40 / 0.14); translate: 100% 0; }
   .lc .filled { clip-path: inset(0 0 100% 0); }
   .lc :is(.exp, .exph, .oppd) { opacity: 0; }
-  .lc .unl { position: absolute; background: #141819; transform: scaleX(0); transform-origin: left; }
+  .lc .unl { position: absolute; background: #141819; opacity: 0; }
   .lc .dscroll { position: absolute; overflow: hidden; background: #fff; opacity: 0; }
   .lc.lc.lc img.dsc { left: 0; top: 0; width: 560px; height: auto; }
   .lc .hov { opacity: 0; }
