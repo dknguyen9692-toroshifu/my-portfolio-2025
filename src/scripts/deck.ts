@@ -105,9 +105,12 @@ export function openDeck(start: number): void {
     if (glance) {
       add('glance', title, [copy(glance)]);
     } else if (story && nodes.includes(story)) {
-      // The section's intro, if any, leads into the story on its own slide.
+      // The section's intro, if any, leads into the story on its own slide, beside its figure if it has one.
       const lead = nodes.filter((e) => e !== story);
-      if (lead.length) add('text', title, [text(lead)]);
+      const fig = lead.find((e) => e.tagName === 'FIGURE');
+      const words = lead.filter((e) => e !== fig);
+      if (fig) add(words.length ? 'split' : 'figure', title, words.length ? [text(words), media(fig)] : [media(fig)]);
+      else if (lead.length) add('text', title, [text(lead)]);
       story.querySelectorAll('[data-step]').forEach((_, k) => add('story', title, [h('div', 'hold')], k));
     } else if (tour) {
       for (const g of tour.querySelectorAll('.group')) {
