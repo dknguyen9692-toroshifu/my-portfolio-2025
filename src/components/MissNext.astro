@@ -59,8 +59,9 @@ const pct = (v: number) => `${((v / max) * 100).toFixed(1)}%`;
   .track2 { position: absolute; left: 0; right: 0; top: 10px; height: 0; border-top: 2.5px dashed color-mix(in srgb, var(--ink) 55%, transparent); transform-origin: left; }
   li:first-child .track2 { border-top-style: solid; border-top-color: var(--ink); }
   li:last-child .track2::after { content: ''; position: absolute; right: -2px; top: -7.5px; width: 10px; height: 10px; border-top: 2.5px solid color-mix(in srgb, var(--ink) 55%, transparent); border-right: 2.5px solid color-mix(in srgb, var(--ink) 55%, transparent); rotate: 45deg; }
-  .dot { position: absolute; left: 0; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 2.5px solid color-mix(in srgb, var(--ink) 55%, transparent); }
-  li:first-child .dot { left: -2px; top: 1px; width: 14px; height: 14px; border: 0; background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
+  /* Dots sit on the line's centre (top 10px + half its 2.5px stroke): later steps centred on their start, today's starting at the line's left end. */
+  .dot { position: absolute; left: 0; top: 11.25px; box-sizing: border-box; width: 11px; height: 11px; translate: -50% -50%; border-radius: 50%; background: var(--bg); border: 2.5px solid color-mix(in srgb, var(--ink) 55%, transparent); }
+  li:first-child .dot { width: 16px; height: 16px; translate: 0 -50%; border: 0; background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
   .when { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
   li:first-child .when { color: var(--acc-text); }
   strong { font-size: clamp(17px, 1.5vw, 21px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
