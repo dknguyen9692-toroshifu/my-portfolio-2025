@@ -10,15 +10,16 @@
 //              the cursor rests on the weighted pipeline: its hover state and tooltip, from the prototype
 //   11.8–18.6  the insights carousel turns through its four insights
 //   18.6–25.8  a cursor clicks New opportunity; the whole form fills in at once; Create; a toast confirms
-//   25.8–33.4  Day 1 → Day 30: the bar grows, 64% → 96%, the Sales call marker drops in
-//   33.6–37.6  the customers table at Day 30, the three furthest behind light up
+//   25.8–33.4  Day 1 → Day 45: the bar grows, 64% → 103%, and the status flips from Pacing behind to
+//              Pacing ahead (the bar rescales past quota; the stale Sales call marker goes)
+//   33.6–37.6  the customers table at Day 45, the three furthest behind light up
 //   38–42      end on the halftone, then back to the intro
 // The page, the card at each day, the carousel slides and the drawer are WebP layers captured from
 // the prototype at 2× into public/work/microsoft-ai/, with the bar and the two big numbers removed;
 // those are drawn here so they can grow and count (@property integers through CSS counters).
 // Page layers are in the page's own 1440×900 coordinates, inside a 920×575 viewport. All copy comes
 // from the case study's frontmatter (`launch`). Without JavaScript, outside the deck or with reduced
-// motion it rests on the Day 30 scene.
+// motion it rests on the Day 45 scene.
 interface Scene { eyebrow: string; title: string; italic: string; caption: string[]; badge?: string }
 interface Props {
   alt: string;
@@ -47,13 +48,17 @@ const DAYS = [
   { day: 15, cur: 3.96, prj: 45.6, wp: 88.83, sc: 67.6, pct: 94, call: 86 },
   { day: 20, cur: 6.24, prj: 77.03, wp: 88.83, sc: 89.6, pct: 94, call: 114 },
   { day: 30, cur: 10.2, prj: 77.03, wp: 90.41, sc: 92.75, pct: 96, call: 118 },
+  { day: 45, cur: 16.107, prj: 75.165, wp: 94.34, sc: 92.75, pct: 103, call: 126 },
 ];
-const D30 = DAYS[4];
-const MOVES = [[27.0, 28.0], [28.4, 29.4], [29.8, 30.8], [31.2, 32.2]];
+// The badge's date for each day (the prototype's day picker).
+const DATES = ['Jul 1', 'Jul 7', 'Jul 15', 'Jul 20', 'Jul 30', 'Aug 14'];
+const DL = DAYS[DAYS.length - 1]; // the last day, shown at rest
+const MOVES = [[26.8, 27.6], [28.0, 28.8], [29.2, 30.0], [30.4, 31.2], [31.6, 32.4]];
+const AHEAD = MOVES[4][1]; // Day 45: Pacing ahead
 // Each scene's copy on the left, and its badge on the card: [in, out].
 const SCENES: [number, number][] = [[4.4, 11.4], [12.2, 18.4], [19.2, 25.6], [26.2, 33.2], [34.0, 37.4]];
 const BADGES: [number, number][] = [[5.2, 11.6], [12.4, 18.4], [19.4, 25.6], [26.4, 33.2], [34.2, 37.6]];
-const REST = 3; // the scene shown at rest (Day 30)
+const REST = 3; // the scene shown at rest (Day 45)
 
 const IO = 'cubic-bezier(.65,0,.35,1)';
 const OUT = 'cubic-bezier(.16,1,.3,1)';
@@ -89,7 +94,7 @@ A('.pcard', [[0, 'opacity:0;transform:translate(60px,30px) rotateY(-14deg) rotat
   [4.8, 'opacity:1;transform:none'], [37.6, 'opacity:1;transform:none', IN], [38.2, 'opacity:0;transform:translate(0,20px) scale(.97)']]);
 A('.cam', ([[0, FULL], [5.0, FULL, IO], [6.0, CARD], [11.8, CARD, IO], [12.6, CAR], [18.6, CAR, IO], [19.4, NAV1],
   [22.2, NAV1, IO], [22.8, NAV2], [25.8, NAV2, IO], [26.6, CARD], [33.6, CARD, IO], [34.4, TABLE]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
-A('.p30', fadeIn(33.0));
+A('.p45', fadeIn(33.0));
 
 // Left copy, one block per scene
 SCENES.forEach(([a, b], k) => {
@@ -97,23 +102,32 @@ SCENES.forEach(([a, b], k) => {
   A(`.s${k} :is(.eb, .rule, .cap)`, fade(a + 0.2, b, 0.5));
 });
 BADGES.forEach(([a, b], k) => A(`.b${k}`, fade(a, b, 0.35)));
-A('.daynum', byDay((d) => `--day:${d.day}`));
+// The Day badge: one label per day, each shown from its move to the next
+DAYS.forEach((_, k) => {
+  const f: F[] = [[0, `opacity:${k === 0 ? 1 : 0}`]];
+  if (k > 0) f.push([MOVES[k - 1][0] + 0.4, 'opacity:0'], [MOVES[k - 1][0] + 0.5, 'opacity:1']);
+  if (k < MOVES.length) f.push([MOVES[k][0] + 0.4, 'opacity:1'], [MOVES[k][0] + 0.5, 'opacity:0']);
+  A(`.dl${k}`, f);
+});
 
 // The projection card: the bar sweeps in, the numbers count up, then the days go by
 A('.bar', [[0, 'clip-path:inset(-20px 100% -20px 0)'], [6.0, 'clip-path:inset(-20px 100% -20px 0)', OUT], [7.2, 'clip-path:inset(-20px 0 -20px 0)']]);
-A('.barpos', [[0, 'top:227.2px'], [27.2, 'top:227.2px', IO], [27.7, 'top:189.5px']]);
+A('.barpos', [[0, 'top:227.2px'], [MOVES[0][0] + 0.2, 'top:227.2px', IO], [MOVES[0][0] + 0.7, 'top:189.5px']]);
 A('.xb', fadeIn(7.1));
 A('.xbw', byDay((d) => `width:${d.wp}%`));
 A('.cur', byDay((d) => `width:${d.cur}%`));
 A('.prj', byDay((d) => `left:${d.cur}%;width:${(d.prj - d.cur).toFixed(3)}%`));
 A('.wpg', byDay((d) => `left:${d.prj}%;width:${(d.wp - d.prj).toFixed(3)}%`));
 A('.exm', byDay((d) => `left:${d.prj}%`));
-A('.sc', [[0, 'opacity:0;top:-24px'], [27.1, 'opacity:0;top:-24px', OUT], [27.6, 'opacity:1;top:-7px']]);
+// The Sales call marker drops in on Day 7 and goes on Day 45, when the Sales call is 15 days stale
+A('.sc', [[0, 'opacity:0;top:-24px'], [MOVES[0][0] + 0.1, 'opacity:0;top:-24px', OUT], [MOVES[0][0] + 0.6, 'opacity:1;top:-7px'], [MOVES[4][0], 'opacity:1;top:-7px'], [MOVES[4][0] + 0.3, 'opacity:0;top:-7px']]);
+// Pacing ahead: the status pulses as it flips
+A('.pulse', [[0, 'opacity:0;scale:.9'], [AHEAD, 'opacity:0;scale:.9', OUT], [AHEAD + 0.15, 'opacity:1;scale:1'], [AHEAD + 0.9, 'opacity:0;scale:1.35'], [AHEAD + 0.95, 'opacity:0;scale:.9', OUT], [AHEAD + 1.1, 'opacity:1;scale:1'], [AHEAD + 1.85, 'opacity:0;scale:1.35']]);
 A('.scx', byDay((d) => `left:${d.sc}%`));
 A('.nums', fadeIn(5.9, 0.2));
 A('.n-pct', [[0, '--pct:0'], [6.0, '--pct:0', OUT], [7.4, `--pct:${DAYS[0].pct}`], ...byDay((d) => `--pct:${d.pct}`, 7.4).slice(1)]);
 A('.n-sc', [[0, '--sc:0'], [6.0, '--sc:0', OUT], [7.4, `--sc:${DAYS[0].call}`], ...byDay((d) => `--sc:${d.call}`, 7.4).slice(1)]);
-[7, 15, 20, 30].forEach((d, k) => A(`.d${d}`, fadeIn(MOVES[k][0] + 0.3)));
+DAYS.slice(1).forEach((d, k) => A(`.d${d.day}`, fadeIn(MOVES[k][0] + 0.3)));
 
 // The insights carousel: each slide leaves before the next comes in, so their text never overlaps
 const SL = [13.4, 14.8, 16.2];
@@ -170,16 +184,16 @@ const rules = new Map<string, string[]>();
 const frames = anims.map(([sel, fr], k) => { rules.set(sel, [...(rules.get(sel) ?? []), `lc${k}`]); return kf(`lc${k}`, fr); });
 const css = `@media (prefers-reduced-motion: no-preference){${frames.join('')}${[...rules].map(([sel, names]) =>
   `.deck .slide.on .lc ${sel}{animation:${names.map((n) => `${n} ${T}s linear infinite both`).join(',')};animation-delay:${names.map(() => 'var(--d,0s)').join(',')}}`).join('')}}`;
-const props = `@property --pct{syntax:'<integer>';inherits:true;initial-value:${D30.pct}}@property --sc{syntax:'<integer>';inherits:true;initial-value:${D30.call}}@property --day{syntax:'<integer>';inherits:true;initial-value:30}`;
+const props = `@property --pct{syntax:'<integer>';inherits:true;initial-value:${DL.pct}}@property --sc{syntax:'<integer>';inherits:true;initial-value:${DL.call}}`;
 
 const box = (x: number, y: number, w?: number, h?: number) => `left:${x}px;top:${y}px;${w ? `width:${w}px;` : ''}${h ? `height:${h}px;` : ''}`;
 // Copy split into words for the blur-in, each with its stagger; a headline's second line carries on the count.
 let wi = 0;
 const words = (s: string) => s.split(' ').map((w) => ({ w, d: `--d:${(wi++ % 12) * 70}ms` }));
 const line = (s: string) => { wi = 0; return words(s); };
-const ROWS = [655, 704, 753];
+const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
 ---
-<figure class="lc" style={`--cur:${D30.cur}%;--prj:${D30.prj}%;--wp:${D30.wp}%;--scm:${D30.sc}%;--rest:${CARD}`}>
+<figure class="lc" style={`--cur:${DL.cur}%;--prj:${DL.prj}%;--wp:${DL.wp}%;--scm:${DL.sc}%;--rest:${CARD}`}>
   <div class="frame" role="img" aria-label={alt}>
     <div class="world" aria-hidden="true">
       <div class="ht"></div>
@@ -210,7 +224,7 @@ const ROWS = [655, 704, 753];
           <div class="cam">
             <div class="page">
               <img class="layer" src={`${DIR}/page-d1.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
-              <img class="layer p30" src={`${DIR}/page-d30.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
+              <img class="layer p45" src={`${DIR}/page-d45.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
               <div class="car">
                 {[1, 2, 3, 4].map((k) => <img class={`l c${k}`} style={box(313, 105, 290, 332)} src={`${DIR}/car-${k}.webp`} width="290" height="332" alt="" loading="lazy" decoding="async" />)}
                 <div class="dots" style={box(313, 467.2)}><i></i><i></i><i></i><i></i></div>
@@ -218,6 +232,9 @@ const ROWS = [655, 704, 753];
               <div class="card" style={box(644, 82, 764, 426)}>
                 <i class="l blank d7" style={box(0, 0, 764, 428)}></i>
                 {[7, 15, 20, 30].map((d) => <img class={`l d${d}`} style={box(0, 0, 764, 410)} src={`${DIR}/card-d${d}.webp`} width="764" height="410" alt="" loading="lazy" decoding="async" />)}
+                <i class="l blank d45" style={box(0, 0, 764, 428)}></i>
+                <img class="l d45" style={box(0, 0, 764, 388)} src={`${DIR}/card-d45.webp`} width="764" height="388" alt="" loading="lazy" decoding="async" />
+                <i class="l pulse" style={box(19, 114.4, 124, 31)}></i>
                 <div class="nums">
                   <b class="n n-pct" style={box(25, 51)}></b>
                   <b class="n n-sc" style={box(446.7, 51)}></b>
@@ -241,7 +258,7 @@ const ROWS = [655, 704, 753];
             </div>
           </div>
         </div>
-        {scenes.map((s, k) => <span class={`badge b${k}${k === REST ? ' rest' : ''}`}>{k === REST ? <span class="daynum"></span> : s.badge}</span>)}
+        {scenes.map((s, k) => <span class={`badge b${k}${k === REST ? ' rest' : ''}`}>{k === REST ? <span class="days">{DAYS.map((d, j) => <span class={`dl dl${j}`}>Day {d.day} · {DATES[j]}</span>)}</span> : s.badge}</span>)}
       </div>
       <i class="lprog"></i>
     </div>
@@ -296,14 +313,16 @@ const ROWS = [655, 704, 753];
   .lc .vp { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; background: #fff;
     box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 6px rgb(0 0 0 / 0.05), 0 40px 80px -24px rgb(20 30 40 / 0.28); }
   .lc .badge { position: absolute; right: 16px; top: 14px; padding: 6px 10px; border-radius: 6px; background: #262626; color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; }
-  .lc .daynum { counter-reset: d var(--day); font-variant-numeric: tabular-nums; }
-  .lc .daynum::before { content: "Day " counter(d) " · Jul " counter(d); }
+  .lc .days { display: inline-grid; justify-items: end; }
+  .lc .dl { grid-area: 1 / 1; opacity: 0; white-space: nowrap; }
+  .lc .dl:last-child { opacity: 1; }
+  .lc .pulse { border-radius: 999px; box-shadow: 0 0 0 2px rgb(16 124 65 / 0.55); opacity: 0; }
   .lc .cam { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; transform: var(--rest); }
   .lc .page { position: absolute; inset: 0; overflow: hidden; background: #fff;
     font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", BlinkMacSystemFont, Inter, system-ui, sans-serif; color: #141819; }
   .lc.lc.lc img { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; }
   .lc.lc.lc img.layer { left: 0; top: 0; width: 100%; height: 100%; }
-  .lc .l, .lc .card, .lc .dots, .lc .hl, .lc .n, .lc .rip { position: absolute; }
+  .lc .l, .lc .card, .lc .dots, .lc .hl, .lc .n, .lc .rip, .lc .pulse { position: absolute; }
   .lc :is(.c1, .c2, .c3, .c4, .car) { opacity: 0; }
   .lc .dots { display: flex; gap: 6px; }
   .lc .dots i { display: block; width: 8px; height: 8px; border-radius: 999px; background: #B9CDD6; }
@@ -325,7 +344,7 @@ const ROWS = [655, 704, 753];
   .lc .bar .exm { left: var(--prj); top: -3px; bottom: -9px; width: 0; border-left: 1.5px solid #6B7780; }
   .lc .xbw { position: absolute; left: 0; top: -14px; height: 8px; width: var(--wp); border: 1.5px solid #8A9499; border-bottom: 0; border-radius: 4px 4px 0 0; }
   .lc .scx { left: var(--scm); right: auto; width: 0; }
-  .lc .sc { position: absolute; left: -1px; top: -7px; width: 2px; height: 34px; background: #2E3A40; border-radius: 1px; }
+  .lc .sc { position: absolute; left: -1px; top: -7px; width: 2px; height: 34px; background: #2E3A40; border-radius: 1px; opacity: 0; } /* gone by Day 45, the rest state */
   .lc .sc::before { content: ""; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #2E3A40; box-shadow: 0 0 0 2px #fff; }
   .lc .hl { opacity: 0; background: rgb(31 87 111 / 0.08); box-shadow: inset 3px 0 0 #1F576F; transform-origin: 0 50%; }
   .lc .scrim { position: absolute; inset: 0; background: rgb(20 24 25 / 0.28); opacity: 0; }
