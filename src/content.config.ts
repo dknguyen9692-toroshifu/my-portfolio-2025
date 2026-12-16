@@ -48,6 +48,14 @@ const line = defineCollection({
 });
 
 // Case studies: one MDX file per door. Body = `## Section` headings, prose, <Figure>, <Stats>.
+// "What happened" results: a number (counts up in the deck) and before/after bars (<Results />).
+const results = z.array(z.object({
+  to: z.number(), from: z.number().optional(), dec: z.number().int().optional(), pre: z.string().optional(), suf: z.string().optional(),
+  label: z.string(), detail: z.string().optional(),
+  compare: z.array(z.tuple([z.string(), z.number().nonnegative()])).min(1),
+  max: z.number().positive().optional(),
+}));
+
 const work = defineCollection({
   loader: glob({ pattern: '*.mdx', base: './src/content/work' }),
   schema: z.object({
@@ -95,12 +103,9 @@ const work = defineCollection({
       group: z.string(), value: z.string(), of: z.string().optional(), label: z.string(), trend: z.enum(['up', 'down']),
     })).optional(),
     // "What happened" results: a number (counts up in the deck) and before/after bars (<Results />).
-    results: z.array(z.object({
-      to: z.number(), from: z.number().optional(), dec: z.number().int().optional(), pre: z.string().optional(), suf: z.string().optional(),
-      label: z.string(), detail: z.string().optional(),
-      compare: z.array(z.tuple([z.string(), z.number().nonnegative()])).min(1),
-      max: z.number().positive().optional(),
-    })).optional(),
+    results: results.optional(),
+    // A second set of results on a slide of its own (TikTok's answer quality), same shape.
+    quality: results.optional(),
     // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
     // each with one to three product screenshots carrying one callout each.
     tour: z

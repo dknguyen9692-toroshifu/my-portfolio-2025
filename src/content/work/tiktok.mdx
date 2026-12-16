@@ -125,6 +125,36 @@ results:
     detail: "Against a 4.6 target, with a 4.6 / 5 trust rating and only ~16% of answers regenerated"
     compare: [[Target, 4.6], [Actual, 4.8]]
     max: 5
+# "Answers sellers could use": the answer-quality results, on a slide of their own.
+quality:
+  - to: 4.8
+    dec: 1
+    suf: " / 5"
+    label: clarity and actionability
+    detail: "How sellers rated SalesAlly's answers"
+    compare: [[Rating, 4.8]]
+    max: 5
+  - to: 62
+    pre: "~"
+    suf: "%"
+    label: answers copied
+    detail: "Against a 50% target"
+    compare: [[Target, 50], [Actual, 62]]
+    max: 100
+  - to: 54
+    pre: "~"
+    suf: "%"
+    label: answers exported
+    detail: "Against a 50% target"
+    compare: [[Target, 50], [Actual, 54]]
+    max: 100
+  - to: 16
+    pre: "~"
+    suf: "%"
+    label: regenerated
+    detail: "Of all answers, sellers asked SalesAlly to try again"
+    compare: [[Answers, 16]]
+    max: 100
 ---
 
 ## At a glance
@@ -197,7 +227,15 @@ SalesAlly 1.0 shipped on time in September 2025 to every global sales region.
 
 <Results items={frontmatter.results} />
 
-Time saved was measured with timed task studies before and after SalesAlly, and backed up by seller surveys. A low regeneration rate meant most answers were usable on the first try. Sellers rated answers 4.8 / 5 for clarity and for actionability, and copied or exported about 62% and 54% of them, against a 50% target. The other AI features in 3M reached about 79% adoption.
+Time saved was measured with timed task studies before and after SalesAlly, and backed up by seller surveys.
+
+## Answers sellers could use
+
+A low regeneration rate meant most answers were usable on the first try.
+
+<Results items={frontmatter.quality} />
+
+The other AI features in 3M reached about 79% adoption.
 
 > "Instead of switching between five dashboards, I can just ask SalesAlly a question and get the full picture instantly."
 >
