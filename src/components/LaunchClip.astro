@@ -15,8 +15,9 @@
 // those are drawn here so they can grow and count (@property integers through CSS counters).
 // Layer boxes are in the page's own 1440×900 coordinates. Without JavaScript, outside the deck or
 // with reduced motion it rests on the Day 30 page.
-interface Props { alt: string }
-const { alt } = Astro.props;
+// Copy comes from the MDX: the title card (`intro`, `word`, `tagline`), the five captions in order, and the end card.
+interface Props { alt: string; intro: string; word: string; tagline: string; captions: [string, string, string, string, string]; end: string; endTag: string }
+const { alt, intro, word, tagline, captions, end, endTag } = Astro.props;
 const DIR = '/work/microsoft-ai';
 const T = 36;
 
@@ -141,14 +142,9 @@ A('.toast', show(20.3, 21.8, 24));
 [0, 1, 2].forEach((k) => A(`.hl${k}`, [[0, 'opacity:0;scale:.98 1'], [30.0 + k * 0.25, 'opacity:0;scale:.98 1', OUT], [30.5 + k * 0.25, 'opacity:1;scale:1'], [32.6, 'opacity:1;scale:1'], [33.0, 'opacity:0;scale:1']]));
 
 // Captions
-const CAPS: [string, number, number][] = [
-  ['One number for the half.', 5.8, 8.6],
-  ['Insights that say what to do next.', 10.0, 13.8],
-  ['Act right where you see the gap.', 16.3, 20.7],
-  ['Watch the gap close, week by week.', 22.6, 28.2],
-  ['Know who to call first.', 30.0, 32.6],
-];
-CAPS.forEach(([, a, b], k) => A(`.cap${k}`, show(a, b)));
+// When each caption shows: on the card, on the carousel, on the drawer (at the top), on the days, on the table.
+const CAPS: [number, number][] = [[5.8, 8.6], [10.0, 13.8], [16.3, 20.7], [22.6, 28.2], [30.0, 32.6]];
+CAPS.forEach(([a, b], k) => A(`.cap${k}`, show(a, b)));
 
 const kf = (name: string, fr: F[]) => {
   const f = [...fr].sort((a, b) => a[0] - b[0]);
@@ -205,16 +201,16 @@ const MARK = 'M7 21 L13 14 L18 18 L26 9';
       </div>
       <div class="teal"></div>
       <div class="title">
-        <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" /><path d={MARK} /></svg>Introducing TrueCRM</div>
-        <div class="word">{[...'Pipeline'].map((c, i) => <span class="let" style={`--i:${i}`}>{c}</span>)}</div>
-        <div class="tag">Know where you’ll land.</div>
+        <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" /><path d={MARK} /></svg>{intro}</div>
+        <div class="word">{[...word].map((c, i) => <span class="let" style={`--i:${i}`}>{c}</span>)}</div>
+        <div class="tag">{tagline}</div>
       </div>
       <div class="end">
-        <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" /><path d={MARK} /></svg>TrueCRM Pipeline</div>
-        <div class="tag">Land your half.</div>
+        <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" /><path d={MARK} /></svg>{end}</div>
+        <div class="tag">{endTag}</div>
       </div>
       <div class="day"><i></i><span class="daynum"></span></div>
-      {CAPS.map(([t], k) => <div class={`cap cap${k}${k === 2 ? ' top' : ''}`}><span>{t}</span></div>)}
+      {captions.map((t, k) => <div class={`cap cap${k}${k === 2 ? ' top' : ''}`}><span>{t}</span></div>)}
     </div>
   </div>
 </figure>
