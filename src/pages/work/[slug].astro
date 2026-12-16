@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Figure from '../../components/Figure.astro';
 import Stats from '../../components/Stats.astro';
 import ComingSoon from '../../components/ComingSoon.astro';
+import LaunchClip from '../../components/LaunchClip.astro';
 import { getStops, getWork } from '../../lib/content';
 import ZoomImage from '../../components/ZoomImage.astro';
 import ThemeSwitch from '../../components/ThemeSwitch.astro';
@@ -67,7 +68,7 @@ const d = entry.data;
           : <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />}
       </div>
     )}
-    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustMap, ReasonSketch, TeamSketch, MissNext, Insights, ReuseSketch, JourneyMap, Principles, PhaseLine, OneCopilot, WorkSketch }} />
+    <Content components={{ Figure, Stats, ComingSoon, LaunchClip, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustMap, ReasonSketch, TeamSketch, MissNext, Insights, ReuseSketch, JourneyMap, Principles, PhaseLine, OneCopilot, WorkSketch }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Deck title={d.title} />
