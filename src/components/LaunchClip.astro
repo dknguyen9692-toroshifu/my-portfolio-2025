@@ -1,35 +1,44 @@
 ---
-// Microsoft AI's launch clip: a 36 s product-launch film for TrueCRM Pipeline, built from the v2
-// prototype ("Maya's first 30 days", the Behind story). Pure CSS on one clock, run while the slide
-// is shown; every keyframe below is written in seconds and turned into percentages of T.
-//   0–3 s    title card: "Pipeline" rises in letter by letter, then the tagline
-//   3–9 s    the Pipeline page tilts up into place; the camera pushes in on the projection card;
-//            the bar sweeps in and 64% counts up
-//   9–15 s   the camera pans to the insights carousel, which turns through its four insights
-//   15–21 s  a cursor clicks New opportunity, fills the drawer and creates it; a toast confirms
-//   21–29 s  back on the card, Day 1 → Day 30: the bar grows, 64% → 96%, the Sales call marker drops in
-//   29–33 s  the whole page at Day 30, the customers furthest behind light up
-//   33–36 s  end card, then back to the (same coloured) title card
+// Microsoft AI's sneak peek: a 42 s product film for TrueCRM Pipeline, built from the v2 prototype
+// ("Maya's first 30 days", the Behind story), in the look of a highlights reel: a white canvas with
+// halftone colour at the corners, headlines in a sans with a serif italic second line whose words
+// come in out of a blur, the product in a floating card beside the copy with a dark badge, small
+// tracked labels and a thin progress line. Pure CSS on one clock, run while the slide is shown;
+// every keyframe below is written in seconds and turned into percentages of T.
+//   0–3.6 s    intro on the halftone: title, italic subtitle, tags
+//   3.6–11.6   the card tilts in; the camera finds the projection card; the bar sweeps in, 64% counts up
+//   11.8–18.6  the insights carousel turns through its four insights
+//   18.6–25.8  a cursor clicks New opportunity, fills the drawer and creates it; a toast confirms
+//   25.8–33.4  Day 1 → Day 30: the bar grows, 64% → 96%, the Sales call marker drops in
+//   33.6–37.6  the customers table at Day 30, the three furthest behind light up
+//   38–42      end on the halftone, then back to the intro
 // The page, the card at each day, the carousel slides and the drawer are WebP layers captured from
 // the prototype at 2× into public/work/microsoft-ai/, with the bar and the two big numbers removed;
 // those are drawn here so they can grow and count (@property integers through CSS counters).
-// Layer boxes are in the page's own 1440×900 coordinates. Without JavaScript, outside the deck or
-// with reduced motion it rests on the Day 30 page.
-// Copy comes from the MDX: the title card (`intro`, `word`, `tagline`), the five captions in order, and the end card.
-interface Props { alt: string; intro: string; word: string; tagline: string; captions: [string, string, string, string, string]; end: string; endTag: string }
-const { alt, intro, word, tagline, captions, end, endTag } = Astro.props;
+// Page layers are in the page's own 1440×900 coordinates, inside a 920×575 viewport. All copy comes
+// from the case study's frontmatter (`launch`). Without JavaScript, outside the deck or with reduced
+// motion it rests on the Day 30 scene.
+interface Scene { eyebrow: string; title: string; italic: string; number: { pre?: string; value: number; suf?: string }; caption: string[]; badge?: string }
+interface Props {
+  alt: string;
+  header: string; section: string; tag: string;
+  intro: { title: string; italic: string; tags: string };
+  scenes: Scene[];
+  end: { title: string; italic: string };
+}
+const { alt, header, section, tag, intro, scenes, end } = Astro.props;
 const DIR = '/work/microsoft-ai';
-const T = 36;
+const T = 42;
 
-// Camera (transform of the page, origin top left) and the bar at each day of the story.
-const cam = (s: number, cx: number, cy: number) => `translate(${(720 - s * cx).toFixed(1)}px,${(450 - s * cy).toFixed(1)}px) scale(${s})`;
-const WIDE = 'translate(144px,90px) scale(0.8)';
-const CARD = cam(1.65, 1000, 292);
-const NAV1 = cam(1.2, 840, 380); // header button to the drawer's first fields
-const NAV2 = cam(1.2, 840, 520); // the drawer's Create button and the toast
-const TABLE = cam(1.25, 848, 540);
-const CAR = cam(1.65, 458, 292);
-const AWAY = 'translate(288px,180px) scale(0.6)';
+// The product card's viewport, and the camera inside it (transform of the page, origin top left).
+const VW = 920, VH = 575;
+const cam = (s: number, cx: number, cy: number) => `translate(${(VW / 2 - s * cx).toFixed(1)}px,${(VH / 2 - s * cy).toFixed(1)}px) scale(${s})`;
+const FULL = `scale(${VW / 1440})`;
+const CARD = cam(1.15, 1026, 308);
+const CAR = cam(1.15, 560, 295);
+const NAV1 = cam(1, 980, 287.5); // header button to the drawer's first fields
+const NAV2 = cam(1, 980, 612.5); // the drawer's Create button and the toast
+const TABLE = cam(0.82, 848, 549);
 // Percentages of the bar's width: billed, end of projected billed, end of weighted pipeline, Sales call marker.
 const DAYS = [
   { day: 1, cur: 0.786, prj: 45.597, wp: 60.535, sc: 54.24, pct: 64, call: 77 },
@@ -39,66 +48,81 @@ const DAYS = [
   { day: 30, cur: 10.2, prj: 77.03, wp: 90.41, sc: 92.75, pct: 96, call: 118 },
 ];
 const D30 = DAYS[4];
-// Day changes: [start, end] of each move from one day to the next.
-const MOVES = [[22.6, 23.6], [24.0, 25.0], [25.4, 26.4], [26.8, 27.8]];
+const MOVES = [[27.0, 28.0], [28.4, 29.4], [29.8, 30.8], [31.2, 32.2]];
+// Each scene's copy on the left, and its badge on the card: [in, out].
+const SCENES: [number, number][] = [[4.4, 11.4], [12.2, 18.4], [19.2, 25.6], [26.2, 33.2], [34.0, 37.4]];
+const BADGES: [number, number][] = [[5.2, 11.6], [12.4, 18.4], [19.4, 25.6], [26.4, 33.2], [34.2, 37.6]];
+const REST = 3; // the scene shown at rest (Day 30)
 
 const IO = 'cubic-bezier(.65,0,.35,1)';
 const OUT = 'cubic-bezier(.16,1,.3,1)';
 const IN = 'cubic-bezier(.55,0,1,.45)';
 type F = [number, string, string?];
 const pc = (s: number) => `${+((s / T) * 100).toFixed(3)}%`;
-const anims: [string, string, F[]][] = [];
-const A = (sel: string, frames: F[]) => anims.push([sel, `lc${anims.length}`, frames]);
-// A value that steps through the days: holds, then eases to the next during each move.
+const anims: [string, F[]][] = [];
+const A = (sel: string, frames: F[]) => { anims.push([sel, frames]); };
 const byDay = (f: (d: (typeof DAYS)[number]) => string, from = 0): F[] => {
   const out: F[] = [[from, f(DAYS[0])]];
   MOVES.forEach(([a, b], k) => { out.push([a, f(DAYS[k]), IO], [b, f(DAYS[k + 1])]); });
   return out;
 };
-// Fade (and lift) in at a, out at b.
-const show = (a: number, b: number, lift = 16, dur = 0.5): F[] => [
-  [0, `opacity:0;translate:0 ${lift}px`], [a, `opacity:0;translate:0 ${lift}px`, OUT], [a + dur, 'opacity:1;translate:0 0'],
-  [b, 'opacity:1;translate:0 0', IN], [b + 0.35, `opacity:0;translate:0 ${-lift / 2}px`],
-];
+const fade = (a: number, b: number, d = 0.4): F[] => [[0, 'opacity:0'], [a, 'opacity:0', OUT], [a + d, 'opacity:1'], [b, 'opacity:1', IN], [b + 0.35, 'opacity:0']];
 const fadeIn = (a: number, d = 0.4): F[] => [[0, 'opacity:0'], [a, 'opacity:0'], [a + d, 'opacity:1']];
+// Words come in out of a blur (staggered per word with --d), and leave the same way.
+const blur = (a: number, b: number): F[] => [
+  [0, 'opacity:0;filter:blur(10px);translate:0 8px'], [a, 'opacity:0;filter:blur(10px);translate:0 8px', OUT], [a + 0.7, 'opacity:1;filter:blur(0);translate:0 0'],
+  [b, 'opacity:1;filter:blur(0);translate:0 0', IN], [b + 0.4, 'opacity:0;filter:blur(8px);translate:0 0'],
+];
+const count = (v: number, a: number, b: number): F[] => [[0, '--n:0'], [a, '--n:0', OUT], [b, `--n:${v}`]];
 
-// Title card and end card
-A('.teal', [[0, 'opacity:1'], [3.0, 'opacity:1', IO], [3.8, 'opacity:0'], [33.2, 'opacity:0', IO], [34.0, 'opacity:1']]);
-A('.title', [[0, 'opacity:1;scale:1'], [2.9, 'opacity:1;scale:1', IN], [3.4, 'opacity:0;scale:.94']]);
-A('.title .brand', show(0.2, 99, 14));
-A('.title .let', [[0, 'opacity:0;translate:0 60px;rotate:8deg'], [0.35, 'opacity:0;translate:0 60px;rotate:8deg', OUT], [1.05, 'opacity:1;translate:0 0;rotate:0deg']]);
-A('.title .tag', show(1.3, 99, 18, 0.6));
-A('.end', [[0, 'opacity:0'], [33.7, 'opacity:0'], [33.8, 'opacity:1'], [35.4, 'opacity:1', IN], [35.9, 'opacity:0']]);
-A('.end .brand', show(33.8, 99, 24, 0.6));
-A('.end .tag', show(34.3, 99, 18, 0.6));
+// Intro, end and the halftone behind them
+A('.ht', [[0, 'opacity:1'], [3.4, 'opacity:1', IO], [4.0, 'opacity:0'], [37.8, 'opacity:0', IO], [38.6, 'opacity:1']]);
+A('.intro .w', blur(0.3, 3.0));
+A('.intro .tags', fade(1.7, 3.0, 0.6));
+A('.end .w', blur(38.6, 41.3));
+// The chrome: header labels, section label and progress line
+A('.chrome', fade(3.7, 37.7, 0.5));
+A('.lprog', [[0, 'width:0'], [3.7, 'width:0'], [38.0, 'width:100%']]);
 
-// Camera, and the page's entrance and exit
-A('.cam', ([[0, WIDE], [4.6, WIDE, IO], [5.6, CARD], [9.0, CARD, IO], [9.9, CAR], [14.2, CAR, IO], [15.0, NAV1],
-  [19.0, NAV1, IO], [19.5, NAV2], [21.2, NAV2, IO], [22.1, CARD], [28.8, CARD, IO], [29.8, TABLE], [33.0, TABLE, IO], [34.0, AWAY]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
-A('.tilt', [[0, 'opacity:0;transform:translateY(420px) rotateX(34deg)'], [3.0, 'opacity:0;transform:translateY(420px) rotateX(34deg)', OUT],
-  [4.4, 'opacity:1;transform:none'], [33.0, 'opacity:1;transform:none', IN], [33.9, 'opacity:0;transform:none']]);
-A('.p30', [[0, 'opacity:0'], [28.6, 'opacity:0'], [29.0, 'opacity:1']]);
+// The product card tilts in, and leaves
+A('.pcard', [[0, 'opacity:0;transform:translate(60px,30px) rotateY(-14deg) rotateX(6deg)'], [3.6, 'opacity:0;transform:translate(60px,30px) rotateY(-14deg) rotateX(6deg)', OUT],
+  [4.8, 'opacity:1;transform:none'], [37.6, 'opacity:1;transform:none', IN], [38.2, 'opacity:0;transform:translate(0,20px) scale(.97)']]);
+A('.cam', ([[0, FULL], [5.0, FULL, IO], [6.0, CARD], [11.8, CARD, IO], [12.6, CAR], [18.6, CAR, IO], [19.4, NAV1],
+  [23.2, NAV1, IO], [23.7, NAV2], [25.8, NAV2, IO], [26.6, CARD], [33.6, CARD, IO], [34.4, TABLE]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
+A('.p30', fadeIn(33.0));
+
+// Left copy, one block per scene; each big number fades in and counts
+SCENES.forEach(([a, b], k) => {
+  A(`.s${k} .w`, blur(a, b));
+  A(`.s${k} :is(.eb, .rule, .cap)`, fade(a + 0.2, b, 0.5));
+  A(`.s${k} .big`, fade(a + 0.3, b, 0.4));
+});
+A('.s0 .big', count(scenes[0].number.value, 6.0, 7.4));
+A('.s1 .big', count(scenes[1].number.value, 12.6, 13.4));
+A('.s2 .big', count(scenes[2].number.value, 19.8, 24.0));
+A('.s3 .big', byDay((d) => `--n:${d.pct}`));
+A('.s4 .big', count(scenes[4].number.value, 34.4, 35.2));
+BADGES.forEach(([a, b], k) => A(`.b${k}`, fade(a, b, 0.35)));
+A('.daynum', byDay((d) => `--day:${d.day}`));
 
 // The projection card: the bar sweeps in, the numbers count up, then the days go by
-A('.bar', [[0, 'clip-path:inset(-20px 100% -20px 0)'], [5.2, 'clip-path:inset(-20px 100% -20px 0)', OUT], [6.6, 'clip-path:inset(-20px 0 -20px 0)']]);
-A('.barpos', [[0, 'top:227.2px'], [22.8, 'top:227.2px', IO], [23.3, 'top:189.5px']]);
-A('.xb', [[0, 'opacity:0'], [6.3, 'opacity:0'], [6.7, 'opacity:1']]);
+A('.bar', [[0, 'clip-path:inset(-20px 100% -20px 0)'], [6.0, 'clip-path:inset(-20px 100% -20px 0)', OUT], [7.2, 'clip-path:inset(-20px 0 -20px 0)']]);
+A('.barpos', [[0, 'top:227.2px'], [27.2, 'top:227.2px', IO], [27.7, 'top:189.5px']]);
+A('.xb', fadeIn(7.1));
 A('.xbw', byDay((d) => `width:${d.wp}%`));
 A('.cur', byDay((d) => `width:${d.cur}%`));
 A('.prj', byDay((d) => `left:${d.cur}%;width:${(d.prj - d.cur).toFixed(3)}%`));
 A('.wpg', byDay((d) => `left:${d.prj}%;width:${(d.wp - d.prj).toFixed(3)}%`));
 A('.exm', byDay((d) => `left:${d.prj}%`));
-A('.sc', [[0, 'opacity:0;top:-24px'], [22.7, 'opacity:0;top:-24px', OUT], [23.2, 'opacity:1;top:-7px']]);
+A('.sc', [[0, 'opacity:0;top:-24px'], [27.1, 'opacity:0;top:-24px', OUT], [27.6, 'opacity:1;top:-7px']]);
 A('.scx', byDay((d) => `left:${d.sc}%`));
-A('.nums', fadeIn(5.1, 0.2));
-A('.n-pct', [[0, '--pct:0'], [5.2, '--pct:0', OUT], [6.6, `--pct:${DAYS[0].pct}`], ...byDay((d) => `--pct:${d.pct}`, 6.6).slice(1)]);
-A('.n-sc', [[0, '--sc:0'], [5.2, '--sc:0', OUT], [6.6, `--sc:${DAYS[0].call}`], ...byDay((d) => `--sc:${d.call}`, 6.6).slice(1)]);
+A('.nums', fadeIn(5.9, 0.2));
+A('.n-pct', [[0, '--pct:0'], [6.0, '--pct:0', OUT], [7.4, `--pct:${DAYS[0].pct}`], ...byDay((d) => `--pct:${d.pct}`, 7.4).slice(1)]);
+A('.n-sc', [[0, '--sc:0'], [6.0, '--sc:0', OUT], [7.4, `--sc:${DAYS[0].call}`], ...byDay((d) => `--sc:${d.call}`, 7.4).slice(1)]);
 [7, 15, 20, 30].forEach((d, k) => A(`.d${d}`, fadeIn(MOVES[k][0] + 0.3)));
-A('.day', show(22.0, 28.4, -14));
-A('.daynum', byDay((d) => `--day:${d.day}`));
 
-// The insights carousel turns through its four insights
-const SL = [10.2, 11.4, 12.6];
+// The insights carousel: each slide leaves before the next comes in, so their text never overlaps
+const SL = [13.4, 14.8, 16.2];
 const slide = (a: number | null, b: number | null): F[] => {
   const f: F[] = [[0, a === null ? 'opacity:1;translate:0 0' : 'opacity:0;translate:28px 0']];
   if (a !== null) f.push([a, 'opacity:0;translate:28px 0', OUT], [a + 0.5, 'opacity:1;translate:0 0']);
@@ -106,11 +130,10 @@ const slide = (a: number | null, b: number | null): F[] => {
   return f;
 };
 A('.c1', slide(null, SL[0]));
-// Each slide leaves (0.35 s) before the next comes in, so their text never overlaps.
 A('.c2', slide(SL[0] + 0.3, SL[1]));
 A('.c3', slide(SL[1] + 0.3, SL[2]));
 A('.c4', slide(SL[2] + 0.3, null));
-A('.car', [[0, 'opacity:1'], [28.6, 'opacity:1'], [29.0, 'opacity:0']]);
+A('.car', [[0, 'opacity:1'], [33.0, 'opacity:1'], [33.4, 'opacity:0']]);
 const dot = (k: number): F[] => {
   const on = 'width:22px;background:#1F576F', off = 'width:8px;background:#B9CDD6';
   const at = [0, ...SL.map((s) => s + 0.3)];
@@ -122,29 +145,24 @@ const dot = (k: number): F[] => {
 
 // Creating an opportunity: the cursor, the drawer, the typing, the toast
 const P = (x: number, y: number) => `translate:${x}px ${y}px`;
-A('.cursor', [[0, `opacity:0;${P(980, 520)}`], [15.0, `opacity:0;${P(980, 520)}`], [15.2, `opacity:1;${P(980, 520)}`, IO],
-  [15.9, `opacity:1;${P(1327, 40)}`], [16.3, `opacity:1;${P(1327, 40)}`, IO], [16.9, `opacity:1;${P(1080, 168)}`],
-  [18.3, `opacity:1;${P(1080, 168)}`, IO], [18.8, `opacity:1;${P(1090, 402)}`], [19.0, `opacity:1;${P(1090, 402)}`, IO],
-  [19.6, `opacity:1;${P(1339, 868)}`], [19.9, `opacity:1;${P(1339, 868)}`], [20.2, `opacity:0;${P(1339, 868)}`]]);
+A('.cursor', [[0, `opacity:0;${P(1100, 480)}`], [19.4, `opacity:0;${P(1100, 480)}`], [19.6, `opacity:1;${P(1100, 480)}`, IO],
+  [20.1, `opacity:1;${P(1327, 40)}`], [20.5, `opacity:1;${P(1327, 40)}`, IO], [21.1, `opacity:1;${P(1080, 168)}`],
+  [22.5, `opacity:1;${P(1080, 168)}`, IO], [23.0, `opacity:1;${P(1090, 402)}`], [23.2, `opacity:1;${P(1090, 402)}`, IO],
+  [23.8, `opacity:1;${P(1339, 868)}`], [24.1, `opacity:1;${P(1339, 868)}`], [24.4, `opacity:0;${P(1339, 868)}`]]);
 const press = (t: number): F[] => [[t - 0.08, 'scale:1', OUT], [t, 'scale:.82', OUT], [t + 0.18, 'scale:1']];
-A('.press', [[0, 'scale:1'], ...press(16.0), ...press(17.0), ...press(18.9), ...press(19.7)]);
-const ripple = (t: number): F[] => [[0, 'opacity:0;scale:.2'], [t, 'opacity:.55;scale:.2', OUT], [t + 0.6, 'opacity:0;scale:1.6']];
-[16.0, 17.0, 18.9, 19.7].forEach((t, k) => A(`.rip${k}`, ripple(t)));
-A('.scrim', [[0, 'opacity:0'], [16.1, 'opacity:0'], [16.4, 'opacity:1'], [19.9, 'opacity:1'], [20.3, 'opacity:0']]);
-A('.drawer', [[0, 'translate:100% 0'], [16.1, 'translate:100% 0', OUT], [16.7, 'translate:0 0'], [19.9, 'translate:0 0', IN], [20.3, 'translate:100% 0']]);
-A('.typed', [[0, 'max-width:0'], [17.2, 'max-width:0', 'steps(18,end)'], [18.3, 'max-width:150px']]);
-A('.caret', [[0, 'opacity:0'], [17.0, 'opacity:0'], [17.05, 'opacity:1'], [18.5, 'opacity:1'], [18.55, 'opacity:0']]);
-A('.namefill', fadeIn(17.0, 0.05));
-A('.custfill', fadeIn(18.95, 0.15));
-A('.toast', show(20.3, 21.8, 24));
+const CLICKS = [20.2, 21.2, 23.1, 23.9];
+A('.press', [[0, 'scale:1'], ...CLICKS.flatMap(press)]);
+CLICKS.forEach((t, k) => A(`.rip${k}`, [[0, 'opacity:0;scale:.2'], [t, 'opacity:.55;scale:.2', OUT], [t + 0.6, 'opacity:0;scale:1.6']]));
+A('.scrim', [[0, 'opacity:0'], [20.3, 'opacity:0'], [20.6, 'opacity:1'], [24.1, 'opacity:1'], [24.5, 'opacity:0']]);
+A('.drawer', [[0, 'translate:100% 0'], [20.3, 'translate:100% 0', OUT], [20.9, 'translate:0 0'], [24.1, 'translate:0 0', IN], [24.5, 'translate:100% 0']]);
+A('.typed', [[0, 'max-width:0'], [21.4, 'max-width:0', 'steps(18,end)'], [22.5, 'max-width:150px']]);
+A('.caret', [[0, 'opacity:0'], [21.2, 'opacity:0'], [21.25, 'opacity:1'], [22.7, 'opacity:1'], [22.75, 'opacity:0']]);
+A('.namefill', fadeIn(21.2, 0.05));
+A('.custfill', fadeIn(23.15, 0.15));
+A('.toast', [[0, 'opacity:0;translate:0 24px'], [24.5, 'opacity:0;translate:0 24px', OUT], [25.0, 'opacity:1;translate:0 0'], [25.6, 'opacity:1;translate:0 0', IN], [25.9, 'opacity:0;translate:0 -8px']]);
 
 // Day 30: the customers furthest behind light up
-[0, 1, 2].forEach((k) => A(`.hl${k}`, [[0, 'opacity:0;scale:.98 1'], [30.0 + k * 0.25, 'opacity:0;scale:.98 1', OUT], [30.5 + k * 0.25, 'opacity:1;scale:1'], [32.6, 'opacity:1;scale:1'], [33.0, 'opacity:0;scale:1']]));
-
-// Captions
-// When each caption shows: on the card, on the carousel, on the drawer (at the top), on the days, on the table.
-const CAPS: [number, number][] = [[5.8, 8.6], [10.0, 13.8], [16.3, 20.7], [22.6, 28.2], [30.0, 32.6]];
-CAPS.forEach(([a, b], k) => A(`.cap${k}`, show(a, b)));
+[0, 1, 2].forEach((k) => A(`.hl${k}`, [[0, 'opacity:0;scale:.98 1'], [34.6 + k * 0.25, 'opacity:0;scale:.98 1', OUT], [35.1 + k * 0.25, 'opacity:1;scale:1'], [37.0, 'opacity:1;scale:1'], [37.4, 'opacity:0;scale:1']]));
 
 const kf = (name: string, fr: F[]) => {
   const f = [...fr].sort((a, b) => a[0] - b[0]);
@@ -152,85 +170,145 @@ const kf = (name: string, fr: F[]) => {
   if (f[f.length - 1][0] < T) f.push([T, f[f.length - 1][1]]);
   return `@keyframes ${name}{${f.map(([s, d, e]) => `${pc(s)}{${d}${e ? `;animation-timing-function:${e}` : ''}}`).join('')}}`;
 };
-const css = `@media (prefers-reduced-motion: no-preference){${anims.map(([sel, name, fr]) => `${kf(name, fr)}.deck .slide.on .lc ${sel}{animation:${name} ${T}s linear infinite both}`).join('')}.deck .slide.on .lc .title .let{animation-delay:calc(var(--i) * 45ms)}}`;
+// A selector can carry several animations (a big number fades in and counts): they're listed together.
+const rules = new Map<string, string[]>();
+const frames = anims.map(([sel, fr], k) => { rules.set(sel, [...(rules.get(sel) ?? []), `lc${k}`]); return kf(`lc${k}`, fr); });
+const css = `@media (prefers-reduced-motion: no-preference){${frames.join('')}${[...rules].map(([sel, names]) =>
+  `.deck .slide.on .lc ${sel}{animation:${names.map((n) => `${n} ${T}s linear infinite both`).join(',')};animation-delay:${names.map(() => 'var(--d,0s)').join(',')}}`).join('')}}`;
+const props = `@property --pct{syntax:'<integer>';inherits:true;initial-value:${D30.pct}}@property --sc{syntax:'<integer>';inherits:true;initial-value:${D30.call}}@property --day{syntax:'<integer>';inherits:true;initial-value:30}@property --n{syntax:'<integer>';inherits:true;initial-value:0}`;
 
 const box = (x: number, y: number, w?: number, h?: number) => `left:${x}px;top:${y}px;${w ? `width:${w}px;` : ''}${h ? `height:${h}px;` : ''}`;
+// Copy split into words for the blur-in, each with its stagger; a headline's second line carries on the count.
+let wi = 0;
+const words = (s: string) => s.split(' ').map((w) => ({ w, d: `--d:${(wi++ % 12) * 70}ms` }));
+const line = (s: string) => { wi = 0; return words(s); };
 const ROWS = [655, 704, 753];
-const MARK = 'M7 21 L13 14 L18 18 L26 9';
 ---
 <figure class="lc" style={`--cur:${D30.cur}%;--prj:${D30.prj}%;--wp:${D30.wp}%;--scm:${D30.sc}%;--rest:${CARD}`}>
   <div class="frame" role="img" aria-label={alt}>
     <div class="world" aria-hidden="true">
-      <div class="bg"></div>
-      <div class="cam">
-        <div class="tilt">
-          <div class="page">
-            <img class="layer" src={`${DIR}/page-d1.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
-            <img class="layer p30" src={`${DIR}/page-d30.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
-            <div class="car">
-              {[1, 2, 3, 4].map((k) => <img class={`l c${k}`} style={box(313, 105, 290, 332)} src={`${DIR}/car-${k}.webp`} width="290" height="332" alt="" loading="lazy" decoding="async" />)}
-              <div class="dots" style={box(313, 467.2)}><i></i><i></i><i></i><i></i></div>
-            </div>
-            <div class="card" style={box(644, 82, 764, 426)}>
-              <i class="l blank d7" style={box(0, 0, 764, 428)}></i>
-              {[7, 15, 20, 30].map((d) => <img class={`l d${d}`} style={box(0, 0, 764, 410)} src={`${DIR}/card-d${d}.webp`} width="764" height="410" alt="" loading="lazy" decoding="async" />)}
-              <div class="nums">
-                <b class="n n-pct" style={box(25, 51)}></b>
-                <b class="n n-sc" style={box(446.7, 51)}></b>
-              </div>
-              <div class="barpos">
-                <div class="xb"><i class="xbw"></i></div>
-                <div class="bar">
-                  <i class="cur"></i><i class="prj"></i><i class="wpg"></i><i class="exm"></i>
-                </div>
-                <div class="scx"><i class="sc"></i></div>
-              </div>
-            </div>
-            {ROWS.map((y, k) => <i class={`hl hl${k}`} style={box(289, y, 1118, 49)}></i>)}
-            <div class="scrim"></div>
-            <div class="drawer">
-              <img class="layer" src={`${DIR}/drawer.webp`} width="560" height="900" alt="" loading="lazy" decoding="async" />
-              <div class="fill namefill" style={box(26, 151, 508, 32)}><span class="typed">Holiday video push</span><i class="caret"></i></div>
-              <div class="fill custfill" style={box(26, 385, 470, 32)}><span>Customer A</span></div>
-            </div>
-            <div class="toast"><i class="ok"></i><b>Opportunity created</b><span>Holiday video push · Customer A</span></div>
-            {[[1327, 40], [1080, 168], [1090, 402], [1339, 868]].map(([x, y], k) => <i class={`rip rip${k}`} style={box(x - 22, y - 22, 44, 44)}></i>)}
-            <div class="cursor"><svg class="press" viewBox="0 0 20 26" width="20" height="26"><path d="M1.5 1.5 V20.5 L6.4 16 L9.6 23.6 L13 22.1 L9.8 14.6 H16.5 Z" fill="#141819" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg></div>
-          </div>
-        </div>
-      </div>
-      <div class="teal"></div>
-      <div class="title">
-        <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" /><path d={MARK} /></svg>{intro}</div>
-        <div class="word">{[...word].map((c, i) => <span class="let" style={`--i:${i}`}>{c}</span>)}</div>
-        <div class="tag">{tagline}</div>
+      <div class="ht"></div>
+      <div class="intro">
+        <p class="t1">{line(intro.title).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
+        <p class="t2">{words(intro.italic).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
+        <p class="tags">{intro.tags}</p>
       </div>
       <div class="end">
-        <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" /><path d={MARK} /></svg>{end}</div>
-        <div class="tag">{endTag}</div>
+        <p class="t1">{line(end.title).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
+        <p class="t2">{words(end.italic).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
       </div>
-      <div class="day"><i></i><span class="daynum"></span></div>
-      {captions.map((t, k) => <div class={`cap cap${k}${k === 2 ? ' top' : ''}`}><span>{t}</span></div>)}
+      <div class="chrome">
+        <span class="hdr l">{header}</span><span class="hdr r">{tag}</span>
+        <span class="section">{section}</span>
+      </div>
+      {scenes.map((s, k) => (
+        <div class={`scene s${k}${k === REST ? ' rest' : ''}`}>
+          <p class="eb">{s.eyebrow}</p>
+          <p class="h1">{line(s.title).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
+          <p class="h2">{words(s.italic).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
+          <i class="rule"></i>
+          <b class="big" data-pre={s.number.pre ?? ''} data-suf={s.number.suf ?? ''} style={`--n:${s.number.value}`}></b>
+          <p class="cap">{s.caption.map((c) => <span>{c}</span>)}</p>
+        </div>
+      ))}
+      <div class="pcard">
+        <div class="vp">
+          <div class="cam">
+            <div class="page">
+              <img class="layer" src={`${DIR}/page-d1.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
+              <img class="layer p30" src={`${DIR}/page-d30.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
+              <div class="car">
+                {[1, 2, 3, 4].map((k) => <img class={`l c${k}`} style={box(313, 105, 290, 332)} src={`${DIR}/car-${k}.webp`} width="290" height="332" alt="" loading="lazy" decoding="async" />)}
+                <div class="dots" style={box(313, 467.2)}><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="card" style={box(644, 82, 764, 426)}>
+                <i class="l blank d7" style={box(0, 0, 764, 428)}></i>
+                {[7, 15, 20, 30].map((d) => <img class={`l d${d}`} style={box(0, 0, 764, 410)} src={`${DIR}/card-d${d}.webp`} width="764" height="410" alt="" loading="lazy" decoding="async" />)}
+                <div class="nums">
+                  <b class="n n-pct" style={box(25, 51)}></b>
+                  <b class="n n-sc" style={box(446.7, 51)}></b>
+                </div>
+                <div class="barpos">
+                  <div class="xb"><i class="xbw"></i></div>
+                  <div class="bar"><i class="cur"></i><i class="prj"></i><i class="wpg"></i><i class="exm"></i></div>
+                  <div class="scx"><i class="sc"></i></div>
+                </div>
+              </div>
+              {ROWS.map((y, k) => <i class={`hl hl${k}`} style={box(289, y, 1118, 49)}></i>)}
+              <div class="scrim"></div>
+              <div class="drawer">
+                <img class="layer" src={`${DIR}/drawer.webp`} width="560" height="900" alt="" loading="lazy" decoding="async" />
+                <div class="fill namefill" style={box(26, 151, 508, 32)}><span class="typed">Holiday video push</span><i class="caret"></i></div>
+                <div class="fill custfill" style={box(26, 385, 470, 32)}><span>Customer A</span></div>
+              </div>
+              <div class="toast"><i class="ok"></i><b>Opportunity created</b><span>Holiday video push · Customer A</span></div>
+              {[[1327, 40], [1080, 168], [1090, 402], [1339, 868]].map(([x, y], k) => <i class={`rip rip${k}`} style={box(x - 22, y - 22, 44, 44)}></i>)}
+              <div class="cursor"><svg class="press" viewBox="0 0 20 26" width="20" height="26"><path d="M1.5 1.5 V20.5 L6.4 16 L9.6 23.6 L13 22.1 L9.8 14.6 H16.5 Z" fill="#141819" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg></div>
+            </div>
+          </div>
+        </div>
+        {scenes.map((s, k) => <span class={`badge b${k}${k === REST ? ' rest' : ''}`}>{k === REST ? <span class="daynum"></span> : s.badge}</span>)}
+      </div>
+      <i class="lprog"></i>
     </div>
   </div>
   {/* Inside the figure: the deck makes a slide of anything after it in the section. */}
-  <style is:inline set:html={`@property --pct{syntax:'<integer>';inherits:true;initial-value:${D30.pct}}@property --sc{syntax:'<integer>';inherits:true;initial-value:${D30.call}}@property --day{syntax:'<integer>';inherits:true;initial-value:30}` + css}></style>
+  <style is:inline set:html={props + css}></style>
 </figure>
-
 <style is:global>
   .lc { margin: 32px 0; }
-  .lc .frame { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border-radius: 12px; container-type: inline-size;
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .lc .frame { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border-radius: 12px; container-type: inline-size; background: #fff;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 30%, transparent); }
   /* The film is drawn at 1440×900 and scaled to the frame (a length ratio turned into a number). */
   .lc .world { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; transform: scale(tan(atan2(100cqw, 1440px)));
-    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", BlinkMacSystemFont, Inter, system-ui, sans-serif; color: #141819; -webkit-font-smoothing: antialiased; }
-  .lc .bg, .lc .teal { position: absolute; inset: 0; }
-  .lc .bg { background: radial-gradient(120% 90% at 50% 0%, #F6FAFC 0%, #E3EEF3 60%, #D3E3EA 100%); }
-  .lc .teal { background: radial-gradient(110% 100% at 30% 20%, #2A6F8C 0%, #1F576F 45%, #143C4D 100%); opacity: 0; }
-  .lc .cam { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; transform: var(--rest); perspective: 2400px; }
-  .lc .tilt { position: absolute; inset: 0; transform-origin: 50% 0; }
-  .lc .page { position: absolute; inset: 0; overflow: hidden; border-radius: 16px; background: #fff;
-    box-shadow: 0 2px 6px rgb(16 40 50 / 0.08), 0 30px 80px -20px rgb(16 40 50 / 0.35); }
+    perspective: 2200px; background: #fff; color: #1F1F1F; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .lc .world p { margin: 0; max-width: none; }
+  .lc .w { display: inline-block; white-space: pre; }
+  /* Halftone colour: soft colour fields seen through a grid of dots, fading toward the middle. */
+  .lc .ht { position: absolute; inset: 0; opacity: 0;
+    background:
+      radial-gradient(34% 46% at 4% 30%, #F29B38 0%, transparent 70%),
+      radial-gradient(30% 40% at 0% 62%, #E8524A 0%, transparent 72%),
+      radial-gradient(36% 50% at 2% 96%, #4F7FF0 0%, transparent 72%),
+      radial-gradient(28% 36% at 22% 0%, #F2C94C 0%, transparent 70%),
+      radial-gradient(30% 44% at 88% 0%, #3AA468 0%, transparent 70%),
+      radial-gradient(28% 40% at 100% 22%, #5B8DEF 0%, transparent 72%),
+      radial-gradient(26% 36% at 70% 0%, #B57BE8 0%, transparent 70%);
+    -webkit-mask-image: radial-gradient(circle, #000 1.7px, transparent 2.2px); mask-image: radial-gradient(circle, #000 1.7px, transparent 2.2px);
+    -webkit-mask-size: 10px 10px; mask-size: 10px 10px; }
+  .lc :is(.intro, .end) { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .lc .t1 { font-size: 64px; line-height: 1.15; font-weight: 400; letter-spacing: -0.02em; }
+  .lc .t2, .lc .h2 { font-family: "Times New Roman", Times, Tinos, serif; font-style: italic; font-weight: 400; }
+  .lc .t2 { font-size: 56px; line-height: 1.2; }
+  .lc .tags, .lc .hdr, .lc .eb, .lc .cap, .lc .badge { text-transform: uppercase; letter-spacing: 0.16em; }
+  .lc .tags { margin-top: 34px; font-size: 13px; color: #8A8A8A; }
+  .lc :is(.intro, .end) .w, .lc .tags, .lc .scene .w, .lc .scene :is(.eb, .rule, .big, .cap), .lc .badge { opacity: 0; }
+  .lc .scene.rest :is(.w, .eb, .rule, .big, .cap), .lc .badge.rest { opacity: 1; }
+  .lc .hdr { position: absolute; top: 44px; font-size: 12px; font-weight: 600; color: #333; }
+  .lc .hdr.l { left: 72px; }
+  .lc .hdr.r { right: 72px; font-weight: 500; color: #9A9A9A; }
+  .lc .section { position: absolute; left: 72px; top: 118px; font-size: 26px; font-weight: 400; letter-spacing: -0.01em; }
+  .lc .lprog { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: linear-gradient(90deg, #4F7FF0, #3AA468 40%, #F2C94C 70%, #E8524A); }
+  /* Left copy. */
+  .lc .scene { position: absolute; left: 72px; top: 300px; width: 392px; }
+  .lc .eb { font-size: 11px; font-weight: 500; color: #8A8A8A; }
+  .lc .h1, .lc .h2 { font-size: 46px; line-height: 1.12; letter-spacing: -0.015em; }
+  .lc .h1 { margin-top: 18px; font-weight: 400; }
+  .lc .h2 { font-size: 46px; }
+  .lc .rule { display: block; width: 44px; height: 2px; margin: 30px 0 22px; background: #1F1F1F; }
+  .lc .big { display: block; font-size: 84px; line-height: 1; font-weight: 400; letter-spacing: -0.03em; counter-reset: n var(--n); }
+  .lc .big::before { content: attr(data-pre) counter(n) attr(data-suf); }
+  .lc .cap { display: flex; flex-direction: column; gap: 7px; margin-top: 22px; font-size: 11px; font-weight: 500; color: #8A8A8A; line-height: 1.3; }
+  /* The product, in a floating card. */
+  .lc .pcard { position: absolute; left: 480px; top: 170px; width: 920px; height: 575px; transform-origin: 0 50%; }
+  .lc .vp { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; background: #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 6px rgb(0 0 0 / 0.05), 0 40px 80px -24px rgb(20 30 40 / 0.28); }
+  .lc .badge { position: absolute; right: 16px; top: 14px; padding: 6px 10px; border-radius: 6px; background: #262626; color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; }
+  .lc .daynum { counter-reset: d var(--day); font-variant-numeric: tabular-nums; }
+  .lc .daynum::before { content: "Day " counter(d) " · Jul " counter(d); }
+  .lc .cam { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; transform: var(--rest); }
+  .lc .page { position: absolute; inset: 0; overflow: hidden; background: #fff;
+    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", BlinkMacSystemFont, Inter, system-ui, sans-serif; color: #141819; }
   .lc.lc.lc img { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; }
   .lc.lc.lc img.layer { left: 0; top: 0; width: 100%; height: 100%; }
   .lc .l, .lc .card, .lc .dots, .lc .hl, .lc .fill, .lc .n, .lc .rip { position: absolute; }
@@ -238,7 +316,8 @@ const MARK = 'M7 21 L13 14 L18 18 L26 9';
   .lc .dots { display: flex; gap: 6px; }
   .lc .dots i { display: block; width: 8px; height: 8px; border-radius: 999px; background: #B9CDD6; }
   .lc .dots i:first-child { width: 22px; background: #1F576F; }
-  /* The two big numbers, counting through CSS counters. */
+  .lc .blank { background: #fff; }
+  /* The two big numbers on the card, counting through CSS counters. */
   .lc .n { font-size: 34px; line-height: 37.4px; font-weight: 700; letter-spacing: -0.34px; white-space: nowrap; }
   .lc .n-pct { color: #141819; counter-reset: p var(--pct); }
   .lc .n-pct::before { content: counter(p) "%"; }
@@ -256,7 +335,6 @@ const MARK = 'M7 21 L13 14 L18 18 L26 9';
   .lc .scx { left: var(--scm); right: auto; width: 0; }
   .lc .sc { position: absolute; left: -1px; top: -7px; width: 2px; height: 34px; background: #2E3A40; border-radius: 1px; }
   .lc .sc::before { content: ""; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #2E3A40; box-shadow: 0 0 0 2px #fff; }
-  .lc .blank { background: #fff; }
   .lc .hl { opacity: 0; background: rgb(31 87 111 / 0.08); box-shadow: inset 3px 0 0 #1F576F; transform-origin: 0 50%; }
   .lc .scrim { position: absolute; inset: 0; background: rgb(20 24 25 / 0.28); opacity: 0; }
   .lc .drawer { position: absolute; left: 880px; top: 0; width: 560px; height: 900px; background: #fff; box-shadow: -12px 0 32px rgb(16 24 40 / 0.14); translate: 100% 0; }
@@ -271,28 +349,6 @@ const MARK = 'M7 21 L13 14 L18 18 L26 9';
   .lc .rip { border-radius: 50%; border: 2px solid #1F576F; opacity: 0; }
   .lc .cursor { position: absolute; left: 0; top: 0; opacity: 0; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25)); }
   .lc .press { display: block; transform-origin: 2px 2px; }
-  /* Title card and end card. */
-  .lc :is(.title, .end) { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; opacity: 0; }
-  .lc .brand { display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; color: #DDEBF1; }
-  .lc .brand svg { width: 44px; height: 44px; }
-  .lc .brand rect { fill: #fff; }
-  .lc .brand path { fill: none; stroke: #1F576F; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .lc .word { display: flex; margin-top: 10px; font-size: 168px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; }
-  .lc .let { display: inline-block; transform-origin: 0 100%; }
-  .lc .tag { margin-top: 18px; font-size: 40px; font-weight: 400; letter-spacing: -0.01em; color: #CFE2EA; }
-  .lc .end .brand { font-size: 64px; font-weight: 700; color: #fff; gap: 22px; letter-spacing: -0.02em; }
-  .lc .end .brand svg { width: 84px; height: 84px; }
-  .lc .end .brand path { stroke-width: 2.6; }
-  .lc .end .tag { margin-top: 22px; }
-  /* Day counter and captions. */
-  .lc .day { position: absolute; left: 50%; top: 32px; translate: 0 0; margin-left: -110px; width: 220px; height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px;
-    border-radius: 999px; background: #fff; box-shadow: 0 6px 20px rgb(16 40 50 / 0.18); font-size: 20px; font-weight: 600; opacity: 0; }
-  .lc .day i { width: 10px; height: 10px; border-radius: 50%; background: #1F576F; box-shadow: 0 0 0 4px #E3EEF3; }
-  .lc .daynum { counter-reset: d var(--day); font-variant-numeric: tabular-nums; }
-  .lc .daynum::before { content: "Day " counter(d) " · Jul " counter(d); }
-  .lc .cap { position: absolute; left: 0; right: 0; top: 828px; display: flex; justify-content: center; opacity: 0; }
-  .lc .cap span { padding: 10px 26px 12px; border-radius: 999px; background: rgb(20 24 25 / 0.9); color: #fff; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
-  .lc .cap.top { top: 26px; }
   /* In the deck: as large as the slide allows, at the film's proportions. */
   .deck .media .lc { margin: 0; width: min(100%, calc((100cqh - 40px) * 1.6)); margin-inline: auto; }
 </style>

@@ -8,6 +8,47 @@ year: "2026–present"
 tenure: "2026–present"
 summary: "This story is still being written."
 soon: true
+launch:
+  header: "TrueCRM Pipeline"
+  section: "Pipeline"
+  tag: "Sneak peek"
+  intro:
+    title: "TrueCRM Pipeline"
+    italic: "A sneak peek"
+    tags: "Projection · Insights · Action"
+  scenes:
+    - eyebrow: "Pipeline / Projection"
+      title: "One number for the half."
+      italic: "Where you’ll land."
+      number: { value: 64, suf: "%" }
+      caption: ["Of quota by Dec 31", "Pipeline based projection"]
+      badge: "Pipeline based projection"
+    - eyebrow: "Pipeline / Insights"
+      title: "Four insights."
+      italic: "One next step."
+      number: { value: 4 }
+      caption: ["Where you’ll land · Advance or build", "Prioritize your book · Slippage risks"]
+      badge: "v2 · Insights carousel"
+    - eyebrow: "Pipeline / New opportunity"
+      title: "Act on the gap,"
+      italic: "where you see it."
+      number: { value: 4, suf: " clicks" }
+      caption: ["From the gap to a new opportunity", "Without leaving Pipeline"]
+      badge: "New opportunity"
+    - eyebrow: "Pipeline / Day 1 to Day 30"
+      title: "Day by day,"
+      italic: "the gap closes."
+      number: { value: 96, suf: "%" }
+      caption: ["Of quota by Dec 31, on Day 30", "Up from 64% on Day 1"]
+    - eyebrow: "Pipeline / Customers"
+      title: "Know who"
+      italic: "to call first."
+      number: { value: 7 }
+      caption: ["Customers behind target on Day 30", "Sorted by gap to target"]
+      badge: "Customers · Day 30"
+  end:
+    title: "TrueCRM Pipeline"
+    italic: "Land your half."
 ---
 
 <ComingSoon />
@@ -18,7 +59,4 @@ For now: designing the CRM platform for Microsoft Advertising, and helping our d
 
 ## TrueCRM Pipeline, a sneak peek
 
-<LaunchClip alt="A launch clip for TrueCRM Pipeline. A seller’s pipeline projection fills in at 64% of quota, insights suggest what to do next, she creates an opportunity, and over 30 days her projection climbs to 96%."
-  intro="Introducing TrueCRM" word="Pipeline" tagline="Know where you’ll land."
-  captions={["One number for the half.", "Insights that say what to do next.", "Act right where you see the gap.", "Watch the gap close, week by week.", "Know who to call first."]}
-  end="TrueCRM Pipeline" endTag="Land your half." />
+<LaunchClip {...frontmatter.launch} alt="A sneak peek of TrueCRM Pipeline. A seller’s pipeline projection fills in at 64% of quota, insights suggest what to do next, she creates an opportunity, and over 30 days her projection climbs to 96%." />
