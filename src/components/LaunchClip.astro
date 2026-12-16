@@ -1,5 +1,5 @@
 ---
-// Microsoft AI's sneak peek: a 46 s product film for TrueCRM Pipeline, built from the v2 prototype
+// Microsoft AI's sneak peek: a 51 s product film for TrueCRM Pipeline, built from the v2 prototype
 // ("Maya's first 30 days", the Behind story), in the look of a highlights reel: a white canvas with
 // halftone colour at the corners, headlines in a sans with a serif italic second line whose words
 // come in out of a blur, the product in a floating card beside the copy, small tracked labels and a
@@ -14,8 +14,10 @@
 //   27.0–29.8  on Create the numbers update at once to what the summary said; a toast confirms
 //   29.8–37.2  Day 7 → 30 → 45: the bar grows to 103%, and the status flips from Pacing behind to
 //              Pacing ahead (the bar rescales past quota; the stale Sales call marker goes)
-//   37.4–41.4  the customers table at Day 45, the three furthest behind light up
-//   41.8–45.8  end on the halftone, then back to the intro
+//   37.4–41.4  the customers table at Day 45, the three furthest behind light up; the cursor expands
+//              Customer F to its opportunities and opens Connected TV test
+//   41.6–46.4  the opportunity's details page: lifecycle, basics, customer, products and budget
+//   46.6–50.8  end on the halftone, then back to the intro
 // The page, the card at each day, the carousel slides and the drawer are WebP layers captured from
 // the prototype at 2× into public/work/microsoft-ai/, with the bar and the two big numbers removed;
 // those are drawn here so they can grow and count (@property integers through CSS counters).
@@ -33,8 +35,9 @@ interface Props {
 }
 const { alt, header, tag, change, intro, scenes, end } = Astro.props;
 const DIR = '/work/microsoft-ai';
-const T = 45.8;
+const T = 50.8;
 const L = (t: number) => t + 3.8; // times after the opportunity is created, from before the drawer grew
+const E = (t: number) => L(t) + 5.0; // the ending, after the opportunity details
 
 // The product card's viewport, and the camera inside it (transform of the page, origin top left).
 const VW = 920, VH = 575;
@@ -50,6 +53,7 @@ const SCROLL_IMP = 729; // brings the summary to the window's middle
 const IMPACT = cam(1.6, 880 + 24 + 256, FORM.top + FORM.imp - SCROLL_IMP + FORM.impH / 2);
 const POST = cam(1.1, 1026, 322); // the card after Create, with the toast below it
 const TABLE = cam(0.82, 848, 549);
+const OPPV = cam(0.8, 858, 370); // the opportunity details page, without the navigation
 // Percentages of the bar's width: billed, end of projected billed, end of weighted pipeline, Sales call marker.
 // Day 1 is before and after Create: the new opportunity adds $4K at 10% in Plan (the drawer's own summary),
 // so the projection and the Sales call go $77K → $81K, 64% → 68% (the bar is $1K per 0.78617%).
@@ -66,7 +70,7 @@ const MOVES = [[27.5, 28.3], [L(26.9), L(27.8)], [L(29.8), L(30.6)], [L(31.2), L
 const LAST = MOVES[MOVES.length - 1]; // to Day 45
 const AHEAD = LAST[1]; // Day 45: Pacing ahead
 // Each scene's copy on the left: [in, out].
-const SCENES: [number, number][] = [[4.4, 11.4], [12.2, 18.4], [19.2, L(25.6)], [L(26.2), L(33.2)], [L(34.0), L(37.4)]];
+const SCENES: [number, number][] = [[4.4, 11.4], [12.2, 18.4], [19.2, L(25.6)], [L(26.2), L(33.2)], [L(34.0), 41.2], [41.8, E(37.4)]];
 const REST = 3; // the scene shown at rest (Day 45)
 
 const IO = 'cubic-bezier(.65,0,.35,1)';
@@ -90,19 +94,19 @@ const blur = (a: number, b: number): F[] => [
 ];
 
 // Intro, end and the halftone behind them
-A('.ht', [[0, 'opacity:1'], [3.4, 'opacity:1', IO], [4.0, 'opacity:0'], [L(37.8), 'opacity:0', IO], [L(38.6), 'opacity:1']]);
+A('.ht', [[0, 'opacity:1'], [3.4, 'opacity:1', IO], [4.0, 'opacity:0'], [E(37.8), 'opacity:0', IO], [E(38.6), 'opacity:1']]);
 A('.intro .w', blur(0.3, 3.0));
-A('.end .w', blur(L(38.6), L(41.3)));
+A('.end .w', blur(E(38.6), E(41.3)));
 // The chrome: header labels and progress line
-A('.chrome', fade(3.7, L(37.7), 0.5));
-A('.lprog', [[0, 'width:0'], [3.7, 'width:0'], [L(38.0), 'width:100%']]);
+A('.chrome', fade(3.7, E(37.7), 0.5));
+A('.lprog', [[0, 'width:0'], [3.7, 'width:0'], [E(38.0), 'width:100%']]);
 
 // The product card tilts in, and leaves
 A('.pcard', [[0, 'opacity:0;transform:translate(60px,30px) rotateY(-14deg) rotateX(6deg)'], [3.6, 'opacity:0;transform:translate(60px,30px) rotateY(-14deg) rotateX(6deg)', OUT],
-  [4.8, 'opacity:1;transform:none'], [L(37.6), 'opacity:1;transform:none', IN], [L(38.2), 'opacity:0;transform:translate(0,20px) scale(.97)']]);
+  [4.8, 'opacity:1;transform:none'], [E(37.6), 'opacity:1;transform:none', IN], [E(38.2), 'opacity:0;transform:translate(0,20px) scale(.97)']]);
 A('.cam', ([[0, FULL], [5.0, FULL, IO], [6.0, CARD], [11.8, CARD, IO], [12.6, CAR], [18.6, CAR, IO], [19.4, NAV1],
   [22.0, NAV1, IO], [22.9, IMPACT], [25.6, IMPACT, IO], [26.3, NAV2], [27.2, NAV2, IO], [27.9, POST], [L(26.0), POST, IO], [L(26.6), CARD],
-  [L(33.6), CARD, IO], [L(34.4), TABLE]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
+  [L(33.6), CARD, IO], [L(34.4), TABLE], [41.6, TABLE, IO], [42.4, OPPV]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
 A('.p45', fadeIn(L(33.0)));
 
 // Left copy, one block per scene
@@ -168,9 +172,12 @@ A('.cursor', [[0, `opacity:0;${P(1300, 470)}`], [7.8, `opacity:0;${P(1300, 470)}
   [8.7, `opacity:1;${P(1048, 319)}`], [10.6, `opacity:1;${P(1048, 319)}`, IO], [11.1, `opacity:1;${P(1210, 470)}`], [11.3, `opacity:0;${P(1210, 470)}`],
   [19.4, `opacity:0;${P(1100, 480)}`], [19.6, `opacity:1;${P(1100, 480)}`, IO],
   [20.1, `opacity:1;${P(1327, 40)}`], [20.5, `opacity:1;${P(1327, 40)}`, IO], [21.2, `opacity:1;${P(1160, 330)}`], [21.8, `opacity:1;${P(1160, 330)}`], [22.0, `opacity:0;${P(1160, 330)}`],
-  [26.1, `opacity:0;${P(1230, 720)}`], [26.3, `opacity:1;${P(1230, 720)}`, IO], [26.8, `opacity:1;${P(1339, 868)}`], [27.2, `opacity:1;${P(1339, 868)}`], [27.5, `opacity:0;${P(1339, 868)}`]]);
+  [26.1, `opacity:0;${P(1230, 720)}`], [26.3, `opacity:1;${P(1230, 720)}`, IO], [26.8, `opacity:1;${P(1339, 868)}`], [27.2, `opacity:1;${P(1339, 868)}`], [27.5, `opacity:0;${P(1339, 868)}`],
+  [39.4, `opacity:0;${P(720, 860)}`], [39.6, `opacity:1;${P(720, 860)}`, IO], [40.2, `opacity:1;${P(313, 657)}`], [40.6, `opacity:1;${P(313, 657)}`, IO],
+  [41.2, `opacity:1;${P(520, 736)}`], [41.7, `opacity:1;${P(520, 736)}`], [42.0, `opacity:0;${P(520, 736)}`]]);
 const press = (t: number): F[] => [[t - 0.08, 'scale:1', OUT], [t, 'scale:.82', OUT], [t + 0.18, 'scale:1']];
-const CLICKS = [20.2, 27.0];
+const CLICKS = [20.2, 27.0, 40.4, 41.5];
+const CLICK_AT = [[1327, 40], [1339, 868], [313, 657], [520, 736]];
 A('.press', [[0, 'scale:1'], ...CLICKS.flatMap(press)]);
 CLICKS.forEach((t, k) => A(`.rip${k}`, [[0, 'opacity:0;scale:.2'], [t, 'opacity:.55;scale:.2', OUT], [t + 0.6, 'opacity:0;scale:1.6']]));
 // The weighted pipeline's hover state (the prototype's own: stages, outline, legend, tooltip)
@@ -184,7 +191,10 @@ A('.dsc', [[0, 'translate:0 0'], [22.0, 'translate:0 0', IO], [22.9, `translate:
 A('.toast', [[0, 'opacity:0;translate:0 24px'], [27.6, 'opacity:0;translate:0 24px', OUT], [28.1, 'opacity:1;translate:0 0'], [29.4, 'opacity:1;translate:0 0', IN], [29.7, 'opacity:0;translate:0 -8px']]);
 
 // Day 30: the customers furthest behind light up
-[0, 1, 2].forEach((k) => A(`.hl${k}`, [[0, 'opacity:0;scale:.98 1'], [L(34.6) + k * 0.25, 'opacity:0;scale:.98 1', OUT], [L(35.1) + k * 0.25, 'opacity:1;scale:1'], [L(37.0), 'opacity:1;scale:1'], [L(37.4), 'opacity:0;scale:1']]));
+[0, 1, 2].forEach((k) => A(`.hl${k}`, [[0, 'opacity:0;scale:.98 1'], [L(34.6) + k * 0.25, 'opacity:0;scale:.98 1', OUT], [L(35.1) + k * 0.25, 'opacity:1;scale:1'], [39.5, 'opacity:1;scale:1'], [39.8, 'opacity:0;scale:1']]));
+// Customer F expands to its opportunities (the rows below it open downward), then Connected TV test opens
+A('.exp', [[0, 'opacity:0;clip-path:inset(0 0 100% 0)'], [40.45, 'opacity:1;clip-path:inset(0 0 100% 0)', OUT], [40.9, 'opacity:1;clip-path:inset(0 0 0 0)']]);
+A('.oppd', fadeIn(41.6, 0.4));
 
 const kf = (name: string, fr: F[]) => {
   const f = [...fr].sort((a, b) => a[0] - b[0]);
@@ -262,6 +272,8 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
                 <img class="l hov" style={box(0, 0, 764, 426)} src={`${DIR}/card-d1-hover.webp`} width="764" height="426" alt="" loading="lazy" decoding="async" />
               </div>
               {ROWS.map((y, k) => <i class={`hl hl${k}`} style={box(289, y, 1118, 49)}></i>)}
+              <img class="l exp" style={box(0, 560, 1440, 340)} src={`${DIR}/page-d45-exp.webp`} width="1440" height="340" alt="" loading="lazy" decoding="async" />
+              <img class="layer oppd" src={`${DIR}/opp-f0.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
               <div class="scrim"></div>
               <div class="drawer">
                 <img class="layer" src={`${DIR}/drawer.webp`} width="560" height="900" alt="" loading="lazy" decoding="async" />
@@ -269,7 +281,7 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
                 <div class="dscroll" style={box(0, FORM.top, 560, FORM.h)}><img class="dsc" src={`${DIR}/drawer-scroll.webp`} width="560" height={FORM.sh} alt="" loading="lazy" decoding="async" /></div>
               </div>
               <div class="toast"><i class="ok"></i><b>Opportunity created</b><span>Holiday video push · Customer A</span></div>
-              {[[1327, 40], [1339, 868]].map(([x, y], k) => <i class={`rip rip${k}`} style={box(x - 22, y - 22, 44, 44)}></i>)}
+              {CLICK_AT.map(([x, y], k) => <i class={`rip rip${k}`} style={box(x - 22, y - 22, 44, 44)}></i>)}
               <div class="cursor"><svg class="press" viewBox="0 0 20 26" width="20" height="26"><path d="M1.5 1.5 V20.5 L6.4 16 L9.6 23.6 L13 22.1 L9.8 14.6 H16.5 Z" fill="#141819" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg></div>
             </div>
           </div>
@@ -363,6 +375,7 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
   .lc .scrim { position: absolute; inset: 0; background: rgb(20 24 25 / 0.28); opacity: 0; }
   .lc .drawer { position: absolute; left: 880px; top: 0; width: 560px; height: 900px; background: #fff; box-shadow: -12px 0 32px rgb(16 24 40 / 0.14); translate: 100% 0; }
   .lc .filled { clip-path: inset(0 0 100% 0); }
+  .lc :is(.exp, .oppd) { opacity: 0; }
   .lc .dscroll { position: absolute; overflow: hidden; background: #fff; opacity: 0; }
   .lc.lc.lc img.dsc { left: 0; top: 0; width: 560px; height: auto; }
   .lc .hov { opacity: 0; }

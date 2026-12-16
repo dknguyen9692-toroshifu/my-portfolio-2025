@@ -109,15 +109,15 @@ const work = defineCollection({
     // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
     insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
-    // Microsoft AI's sneak peek (<LaunchClip {...frontmatter.launch} />): the film's copy. Five scenes, in
-    // order: projection, insights, new opportunity, Day 1 to Day 30 (shown at rest), customers.
+    // Microsoft AI's sneak peek (<LaunchClip {...frontmatter.launch} />): the film's copy. Six scenes, in
+    // order: projection, insights, new opportunity, Day 1 to Day 45 (shown at rest), customers, opportunity details.
     launch: z.object({
       header: z.string(), tag: z.string(),
       change: z.string(), // the Day 7 callout: what moved the numbers again
       intro: z.object({ title: z.string(), italic: z.string() }),
       scenes: z.array(z.object({
         title: z.string(), italic: z.string(),
-      })).length(5),
+      })).length(6),
       end: z.object({ title: z.string(), italic: z.string() }),
     }).optional(),
     next: z.object({
