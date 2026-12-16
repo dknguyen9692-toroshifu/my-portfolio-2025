@@ -213,8 +213,10 @@ const MARK = 'M7 21 L13 14 L18 18 L26 9';
       {captions.map((t, k) => <div class={`cap cap${k}${k === 2 ? ' top' : ''}`}><span>{t}</span></div>)}
     </div>
   </div>
+  {/* Inside the figure: the deck makes a slide of anything after it in the section. */}
+  <style is:inline set:html={`@property --pct{syntax:'<integer>';inherits:true;initial-value:${D30.pct}}@property --sc{syntax:'<integer>';inherits:true;initial-value:${D30.call}}@property --day{syntax:'<integer>';inherits:true;initial-value:30}` + css}></style>
 </figure>
-<style is:inline set:html={`@property --pct{syntax:'<integer>';inherits:true;initial-value:${D30.pct}}@property --sc{syntax:'<integer>';inherits:true;initial-value:${D30.call}}@property --day{syntax:'<integer>';inherits:true;initial-value:30}` + css}></style>
+
 <style is:global>
   .lc { margin: 32px 0; }
   .lc .frame { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border-radius: 12px; container-type: inline-size;
