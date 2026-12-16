@@ -106,6 +106,12 @@ const work = defineCollection({
     results: results.optional(),
     // A second set of results on a slide of its own (TikTok's answer quality), same shape.
     quality: results.optional(),
+    // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
+    next: z.object({
+      kicker: z.string(),
+      miss: z.object({ kicker: z.string(), label: z.string(), pre: z.string().optional(), actual: z.number().positive(), target: z.number().positive(), unit: z.string(), bars: z.tuple([z.string(), z.string()]) }),
+      steps: z.array(z.object({ when: z.string(), title: z.string(), text: z.string() })).min(2),
+    }).optional(),
     // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
     // each with one to three product screenshots carrying one callout each.
     tour: z

@@ -155,6 +155,27 @@ quality:
     detail: "Of all answers, sellers asked SalesAlly to try again"
     compare: [[Answers, 16]]
     max: 100
+# "One miss, and what's next" (<MissNext {...frontmatter.next} />): the missed target, then the roadmap.
+next:
+  kicker: The roadmap
+  miss:
+    kicker: One miss
+    label: time-to-value
+    bars: [Target, Actual]
+    pre: "~"
+    actual: 160
+    target: 90
+    unit: s
+  steps:
+    - when: Today
+      title: AI-assisted
+      text: Sellers ask, AI answers
+    - when: Then
+      title: AI-assisted+
+      text: AI drafts, sellers refine
+    - when: Then
+      title: AI-led
+      text: AI executes, sellers monitor
 ---
 
 ## At a glance
@@ -229,14 +250,6 @@ SalesAlly 1.0 shipped on time in September 2025 to every global sales region.
 
 Time saved was measured with timed task studies before and after SalesAlly, and backed up by seller surveys.
 
-## Answers sellers could use
-
-A low regeneration rate meant most answers were usable on the first try.
-
-<Results items={frontmatter.quality} />
-
-The other AI features in 3M reached about 79% adoption.
-
 > "Instead of switching between five dashboards, I can just ask SalesAlly a question and get the full picture instantly."
 >
 > <cite>A TikTok seller, after launch</cite>
@@ -245,7 +258,21 @@ The other AI features in 3M reached about 79% adoption.
 >
 > <cite>A TikTok seller, after launch</cite>
 
-One miss: time-to-value averaged about 160 seconds against a 90-second target. That was partly the price of transparency, since showing the reasoning and checking sources takes time. Faster tool calls and streaming became the next investments, alongside a roadmap in three steps: AI-assisted today (sellers ask, AI answers), then AI-assisted+ (AI drafts, sellers refine), then AI-led (AI executes, sellers monitor).
+## Answers sellers could use
+
+A low regeneration rate meant most answers were usable on the first try.
+
+<Results items={frontmatter.quality} />
+
+The other AI features in 3M reached about 79% adoption.
+
+## One miss, and what's next
+
+**Time-to-value averaged about 160 seconds** against a 90-second target. That was partly the price of transparency, since showing the reasoning and checking sources takes time.
+
+Faster tool calls and streaming became the next investments, alongside a roadmap in three steps.
+
+<MissNext {...frontmatter.next} label="One miss: time-to-value averaged about 160 seconds against a 90-second target. The roadmap in three steps: AI-assisted today, sellers ask and AI answers; then AI-assisted+, AI drafts and sellers refine; then AI-led, AI executes and sellers monitor." />
 
 ## What I learned
 
