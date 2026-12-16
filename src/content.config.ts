@@ -113,11 +113,10 @@ const work = defineCollection({
     // order: projection, insights, new opportunity, Day 1 to Day 30 (shown at rest), customers.
     launch: z.object({
       header: z.string(), section: z.string(), tag: z.string(),
-      change: z.string(), // the Day 7 callout: what the new opportunity changed
+      change: z.string(), // the Day 7 callout: what moved the numbers again
       intro: z.object({ title: z.string(), italic: z.string(), tags: z.string() }),
       scenes: z.array(z.object({
         eyebrow: z.string(), title: z.string(), italic: z.string(),
-        badge: z.string().optional(),
       })).length(5),
       end: z.object({ title: z.string(), italic: z.string() }),
     }).optional(),
