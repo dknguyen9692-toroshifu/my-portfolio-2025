@@ -126,13 +126,11 @@ function partner(s: Scene, sx: number, gy: number, o: Parameters<Drawer>[1]): vo
   const { ctx, C, sim, t } = s;
   const b = -60;
   const px = sx + b; // her x on screen
-  const close = near(sim, o, 40) > 0.5;
   const toFig = sim.fig.x - (o.x + b);
   const dir = toFig < 0 ? -1 : 1;
   const kissable = Math.abs(toFig) < KISS.NEAR;
-  // Without a kiss on, she waves once the figure is close; otherwise the free arm hangs.
-  const sway = sim.reduce ? 0 : Math.sin(t * 7) * 3;
-  const rest = close ? [-10, -50, -12 + sway, -66] : [-6, -36, -8, -27];
+  // Between kisses the free arm hangs at her side (no wave).
+  const rest = [-6, -36, -8, -27];
   if (sim.reduce) kiss = kissable ? { t0: 0, dir } : null;
   else if (kissable && (!kiss || t - kiss.t0 > KISS.CYCLE)) kiss = { t0: t, dir };
   else if (kiss && t - kiss.t0 > KISS.CYCLE) kiss = null;
