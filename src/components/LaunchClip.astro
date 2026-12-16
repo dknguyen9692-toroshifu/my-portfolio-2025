@@ -20,15 +20,16 @@
 // Page layers are in the page's own 1440×900 coordinates, inside a 920×575 viewport. All copy comes
 // from the case study's frontmatter (`launch`). Without JavaScript, outside the deck or with reduced
 // motion it rests on the Day 45 scene.
-interface Scene { eyebrow: string; title: string; italic: string; caption: string[]; badge?: string }
+interface Scene { eyebrow: string; title: string; italic: string; badge?: string }
 interface Props {
   alt: string;
   header: string; section: string; tag: string;
+  change: string; // the callout on Day 7: what the new opportunity changed
   intro: { title: string; italic: string; tags: string };
   scenes: Scene[];
   end: { title: string; italic: string };
 }
-const { alt, header, section, tag, intro, scenes, end } = Astro.props;
+const { alt, header, section, tag, change, intro, scenes, end } = Astro.props;
 const DIR = '/work/microsoft-ai';
 const T = 42;
 
@@ -51,7 +52,7 @@ const DAYS = [
 // The badge's date for each day (the prototype's day picker).
 const DATES = ['Jul 1', 'Jul 7', 'Jul 30', 'Aug 14'];
 const DL = DAYS[DAYS.length - 1]; // the last day, shown at rest
-const MOVES = [[27.0, 28.0], [28.8, 29.8], [30.6, 31.6]];
+const MOVES = [[26.9, 27.8], [29.8, 30.6], [31.2, 32.0]];
 const LAST = MOVES[MOVES.length - 1]; // to Day 45
 const AHEAD = LAST[1]; // Day 45: Pacing ahead
 // Each scene's copy on the left, and its badge on the card: [in, out].
@@ -98,7 +99,7 @@ A('.p45', fadeIn(33.0));
 // Left copy, one block per scene
 SCENES.forEach(([a, b], k) => {
   A(`.s${k} .w`, blur(a, b));
-  A(`.s${k} :is(.eb, .rule, .cap)`, fade(a + 0.2, b, 0.5));
+  A(`.s${k} .eb`, fade(a + 0.2, b, 0.5));
 });
 BADGES.forEach(([a, b], k) => A(`.b${k}`, fade(a, b, 0.35)));
 // The Day badge: one label per day, each shown from its move to the next
@@ -123,6 +124,11 @@ A('.sc', [[0, 'opacity:0;top:-24px'], [MOVES[0][0] + 0.1, 'opacity:0;top:-24px',
 // The quota line sits on top of the bar (once the bar passes quota it would hide the captured one); on Day 45
 // the bar rescales past quota and the line moves left, as the card underneath crossfades
 A('.qmx', [[0, 'left:673px'], [LAST[0] + 0.5, 'left:673px', 'steps(1,end)'], [LAST[0] + 0.51, 'left:656px']]);
+// Day 7: what the new opportunity changed. It moved from Plan to Pitch (10% → 50% of $40K, +$16K), so the
+// weighted pipeline ($19K → $35K) and the projection ($77K → $93K, 64% → 78%) rise by the same $16K.
+const CH = MOVES[0][1];
+A('.chg', [[0, 'opacity:0;translate:0 8px;scale:.96'], [CH + 0.1, 'opacity:0;translate:0 8px;scale:.96', OUT], [CH + 0.45, 'opacity:1;translate:0 0;scale:1'], [MOVES[1][0] - 0.3, 'opacity:1;translate:0 0;scale:1', IN], [MOVES[1][0], 'opacity:0;translate:0 0;scale:1']]);
+[0, 1, 2].forEach((k) => A(`.ring${k}`, [[0, 'opacity:0;scale:1.06'], [CH + 0.3 + k * 0.15, 'opacity:0;scale:1.06', OUT], [CH + 0.6 + k * 0.15, 'opacity:1;scale:1'], [MOVES[1][0] - 0.3, 'opacity:1;scale:1', IN], [MOVES[1][0], 'opacity:0;scale:1']]));
 // Pacing ahead: the status pulses as it flips
 A('.pulse', [[0, 'opacity:0;scale:.9'], [AHEAD, 'opacity:0;scale:.9', OUT], [AHEAD + 0.15, 'opacity:1;scale:1'], [AHEAD + 0.9, 'opacity:0;scale:1.35'], [AHEAD + 0.95, 'opacity:0;scale:.9', OUT], [AHEAD + 1.1, 'opacity:1;scale:1'], [AHEAD + 1.85, 'opacity:0;scale:1.35']]);
 A('.scx', byDay((d) => `left:${d.sc}%`));
@@ -217,8 +223,6 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
           <p class="eb">{s.eyebrow}</p>
           <p class="h1">{line(s.title).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
           <p class="h2">{words(s.italic).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
-          <i class="rule"></i>
-          <p class="cap">{s.caption.map((c) => <span>{c}</span>)}</p>
         </div>
       ))}
       <div class="pcard">
@@ -237,6 +241,9 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
                 <i class="l blank d45" style={box(0, 0, 764, 428)}></i>
                 <img class="l d45" style={box(0, 0, 764, 388)} src={`${DIR}/card-d45.webp`} width="764" height="388" alt="" loading="lazy" decoding="async" />
                 <i class="l pulse" style={box(19, 114.4, 124, 31)}></i>
+                {/* Day 7 card coordinates: the headline numbers, Weighted pipeline, Pipeline based projection */}
+                {[[15, 43, 278, 74], [386, 276, 192, 32], [232, 304, 240, 32]].map(([x, y, w, h], k) => <i class={`l ring ring${k}`} style={box(x, y, w, h)}></i>)}
+                <div class="chg" style={box(449, 166)}><span>{change}</span></div>
                 <div class="nums">
                   <b class="n n-pct" style={box(25, 51)}></b>
                   <b class="n n-sc" style={box(446.7, 51)}></b>
@@ -294,23 +301,21 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
   .lc .t1 { font-size: 64px; line-height: 1.15; font-weight: 400; letter-spacing: -0.02em; }
   .lc .t2, .lc .h2 { font-family: "Times New Roman", Times, Tinos, serif; font-style: italic; font-weight: 400; }
   .lc .t2 { font-size: 56px; line-height: 1.2; }
-  .lc .tags, .lc .hdr, .lc .eb, .lc .cap, .lc .badge { text-transform: uppercase; letter-spacing: 0.16em; }
+  .lc .tags, .lc .hdr, .lc .eb, .lc .badge { text-transform: uppercase; letter-spacing: 0.16em; }
   .lc .tags { margin-top: 34px; font-size: 13px; color: #8A8A8A; }
-  .lc :is(.intro, .end) .w, .lc .tags, .lc .scene .w, .lc .scene :is(.eb, .rule, .cap), .lc .badge { opacity: 0; }
-  .lc .scene.rest :is(.w, .eb, .rule, .cap), .lc .badge.rest { opacity: 1; }
+  .lc :is(.intro, .end) .w, .lc .tags, .lc .scene .w, .lc .scene .eb, .lc .badge { opacity: 0; }
+  .lc .scene.rest :is(.w, .eb), .lc .badge.rest { opacity: 1; }
   .lc .hdr { position: absolute; top: 44px; font-size: 12px; font-weight: 600; color: #333; }
   .lc .hdr.l { left: 72px; }
   .lc .hdr.r { right: 72px; font-weight: 500; color: #9A9A9A; }
   .lc .section { position: absolute; left: 72px; top: 118px; font-size: 26px; font-weight: 400; letter-spacing: -0.01em; }
   .lc .lprog { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: linear-gradient(90deg, #4F7FF0, #3AA468 40%, #F2C94C 70%, #E8524A); }
   /* Left copy. */
-  .lc .scene { position: absolute; left: 72px; top: 330px; width: 392px; }
+  .lc .scene { position: absolute; left: 72px; top: 390px; width: 392px; }
   .lc .eb { font-size: 11px; font-weight: 500; color: #8A8A8A; }
   .lc .h1, .lc .h2 { font-size: 46px; line-height: 1.12; letter-spacing: -0.015em; }
   .lc .h1 { margin-top: 18px; font-weight: 400; }
   .lc .h2 { font-size: 46px; }
-  .lc .rule { display: block; width: 44px; height: 2px; margin: 30px 0 22px; background: #1F1F1F; }
-  .lc .cap { display: flex; flex-direction: column; gap: 7px; margin-top: 0; font-size: 11px; font-weight: 500; color: #8A8A8A; line-height: 1.3; }
   /* The product, in a floating card. */
   .lc .pcard { position: absolute; left: 480px; top: 170px; width: 920px; height: 575px; transform-origin: 0 50%; }
   .lc .vp { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; background: #fff;
@@ -325,7 +330,7 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
     font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", BlinkMacSystemFont, Inter, system-ui, sans-serif; color: #141819; }
   .lc.lc.lc img { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; }
   .lc.lc.lc img.layer { left: 0; top: 0; width: 100%; height: 100%; }
-  .lc .l, .lc .card, .lc .dots, .lc .hl, .lc .n, .lc .rip, .lc .pulse { position: absolute; }
+  .lc .l, .lc .card, .lc .dots, .lc .hl, .lc .n, .lc .rip, .lc .pulse, .lc .ring { position: absolute; }
   .lc :is(.c1, .c2, .c3, .c4, .car) { opacity: 0; }
   .lc .dots { display: flex; gap: 6px; }
   .lc .dots i { display: block; width: 8px; height: 8px; border-radius: 999px; background: #B9CDD6; }
@@ -350,6 +355,12 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
   .lc .sc { position: absolute; left: -1px; top: -7px; width: 2px; height: 34px; background: #2E3A40; border-radius: 1px; opacity: 0; } /* gone by Day 45, the rest state */
   .lc .sc::before { content: ""; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #2E3A40; box-shadow: 0 0 0 2px #fff; }
   .lc .qmx { position: absolute; left: 656px; top: -6px; width: 2px; height: 32px; background: #141819; }
+  /* Day 7: rings on the numbers that changed, and the callout naming why (centred on its x, above the bar). */
+  .lc .ring { border-radius: 10px; box-shadow: 0 0 0 2px #2E7D5B, 0 0 0 6px rgb(46 125 91 / 0.14); opacity: 0; }
+  .lc .chg { position: absolute; width: 0; height: 0; opacity: 0; }
+  .lc .chg span { position: absolute; left: 0; bottom: 0; translate: -50% 0; white-space: nowrap; padding: 6px 12px; border-radius: 8px;
+    background: #1F2A30; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 8px 20px rgb(0 0 0 / 0.18); }
+  .lc .chg span::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: #1F2A30; rotate: 45deg; }
   .lc .hl { opacity: 0; background: rgb(31 87 111 / 0.08); box-shadow: inset 3px 0 0 #1F576F; transform-origin: 0 50%; }
   .lc .scrim { position: absolute; inset: 0; background: rgb(20 24 25 / 0.28); opacity: 0; }
   .lc .drawer { position: absolute; left: 880px; top: 0; width: 560px; height: 900px; background: #fff; box-shadow: -12px 0 32px rgb(16 24 40 / 0.14); translate: 100% 0; }
