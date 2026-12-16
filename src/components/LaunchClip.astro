@@ -5,7 +5,7 @@
 // come in out of a blur, the product in a floating card beside the copy, small tracked labels and a
 // thin progress line. Pure CSS on one clock, run while the slide is shown;
 // every keyframe below is written in seconds and turned into percentages of T.
-//   0–3.6 s    intro on the halftone: title, italic subtitle, tags
+//   0–3.6 s    intro on the halftone: title, italic subtitle
 //   3.6–11.6   the card tilts in; the camera finds the projection card; the bar sweeps in, 64% counts up;
 //              the cursor rests on the weighted pipeline: its hover state and tooltip, from the prototype
 //   11.8–18.6  the insights carousel turns through its four insights
@@ -22,16 +22,16 @@
 // Page layers are in the page's own 1440×900 coordinates, inside a 920×575 viewport. All copy comes
 // from the case study's frontmatter (`launch`). Without JavaScript, outside the deck or with reduced
 // motion it rests on the Day 45 scene.
-interface Scene { eyebrow: string; title: string; italic: string }
+interface Scene { title: string; italic: string }
 interface Props {
   alt: string;
-  header: string; section: string; tag: string;
+  header: string; tag: string;
   change: string; // the callout on Day 7: what the new opportunity changed
-  intro: { title: string; italic: string; tags: string };
+  intro: { title: string; italic: string };
   scenes: Scene[];
   end: { title: string; italic: string };
 }
-const { alt, header, section, tag, change, intro, scenes, end } = Astro.props;
+const { alt, header, tag, change, intro, scenes, end } = Astro.props;
 const DIR = '/work/microsoft-ai';
 const T = 45.8;
 const L = (t: number) => t + 3.8; // times after the opportunity is created, from before the drawer grew
@@ -92,9 +92,8 @@ const blur = (a: number, b: number): F[] => [
 // Intro, end and the halftone behind them
 A('.ht', [[0, 'opacity:1'], [3.4, 'opacity:1', IO], [4.0, 'opacity:0'], [L(37.8), 'opacity:0', IO], [L(38.6), 'opacity:1']]);
 A('.intro .w', blur(0.3, 3.0));
-A('.intro .tags', fade(1.7, 3.0, 0.6));
 A('.end .w', blur(L(38.6), L(41.3)));
-// The chrome: header labels, section label and progress line
+// The chrome: header labels and progress line
 A('.chrome', fade(3.7, L(37.7), 0.5));
 A('.lprog', [[0, 'width:0'], [3.7, 'width:0'], [L(38.0), 'width:100%']]);
 
@@ -109,7 +108,6 @@ A('.p45', fadeIn(L(33.0)));
 // Left copy, one block per scene
 SCENES.forEach(([a, b], k) => {
   A(`.s${k} .w`, blur(a, b));
-  A(`.s${k} .eb`, fade(a + 0.2, b, 0.5));
 });
 
 // The projection card: the bar sweeps in, the numbers count up, then the days go by
@@ -215,7 +213,6 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
       <div class="intro">
         <p class="t1">{line(intro.title).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
         <p class="t2">{words(intro.italic).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
-        <p class="tags">{intro.tags}</p>
       </div>
       <div class="end">
         <p class="t1">{line(end.title).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
@@ -223,11 +220,9 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
       </div>
       <div class="chrome">
         <span class="hdr l">{header}</span><span class="hdr r">{tag}</span>
-        <span class="section">{section}</span>
       </div>
       {scenes.map((s, k) => (
         <div class={`scene s${k}${k === REST ? ' rest' : ''}`}>
-          <p class="eb">{s.eyebrow}</p>
           <p class="h1">{line(s.title).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
           <p class="h2">{words(s.italic).map(({ w, d }) => <span class="w" style={d}>{w} </span>)}</p>
         </div>
@@ -311,20 +306,17 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
   .lc .t1 { font-size: 64px; line-height: 1.15; font-weight: 400; letter-spacing: -0.02em; }
   .lc .t2, .lc .h2 { font-family: "Times New Roman", Times, Tinos, serif; font-style: italic; font-weight: 400; }
   .lc .t2 { font-size: 56px; line-height: 1.2; }
-  .lc .tags, .lc .hdr, .lc .eb { text-transform: uppercase; letter-spacing: 0.16em; }
-  .lc .tags { margin-top: 34px; font-size: 13px; color: #8A8A8A; }
-  .lc :is(.intro, .end) .w, .lc .tags, .lc .scene .w, .lc .scene .eb { opacity: 0; }
-  .lc .scene.rest :is(.w, .eb) { opacity: 1; }
+  .lc .hdr { text-transform: uppercase; letter-spacing: 0.16em; }
+  .lc :is(.intro, .end) .w, .lc .scene .w { opacity: 0; }
+  .lc .scene.rest .w { opacity: 1; }
   .lc .hdr { position: absolute; top: 44px; font-size: 12px; font-weight: 600; color: #333; }
   .lc .hdr.l { left: 72px; }
   .lc .hdr.r { right: 72px; font-weight: 500; color: #9A9A9A; }
-  .lc .section { position: absolute; left: 72px; top: 118px; font-size: 26px; font-weight: 400; letter-spacing: -0.01em; }
   .lc .lprog { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: linear-gradient(90deg, #4F7FF0, #3AA468 40%, #F2C94C 70%, #E8524A); }
   /* Left copy. */
-  .lc .scene { position: absolute; left: 72px; top: 390px; width: 392px; }
-  .lc .eb { font-size: 11px; font-weight: 500; color: #8A8A8A; }
+  .lc .scene { position: absolute; left: 72px; top: 400px; width: 392px; }
   .lc .h1, .lc .h2 { font-size: 46px; line-height: 1.12; letter-spacing: -0.015em; }
-  .lc .h1 { margin-top: 18px; font-weight: 400; }
+  .lc .h1 { font-weight: 400; }
   .lc .h2 { font-size: 46px; }
   /* The product, in a floating card. */
   .lc .pcard { position: absolute; left: 480px; top: 170px; width: 920px; height: 575px; transform-origin: 0 50%; }
