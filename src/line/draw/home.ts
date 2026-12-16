@@ -1,6 +1,6 @@
 // Family: a partner cradling the baby (blowing the walker a kiss, a heart flying to him, as he
 // comes near, so the walker completes the family), a house about the figure's height, then two knee-high corgis that bark at the walker.
-import { near, SW, type Drawer, type Scene } from './kit.ts';
+import { heart, near, SW, type Drawer, type Scene } from './kit.ts';
 
 /** Corgis bark at the walker within NEAR px (so they start as he comes up, not once he's on
  * top of them): two barks, then a breath (CYCLE s). Each bark is ONE s long. */
@@ -111,15 +111,6 @@ let kiss: { t0: number; dir: number } | null = null;
 
 const ease = (q: number) => (q <= 0 ? 0 : q >= 1 ? 1 : q * q * (3 - 2 * q));
 const lerp = (a: number[], b: number[], q: number) => a.map((v, i) => v + (b[i] - v) * q);
-
-/** A small filled heart centred at (x, y), r about half its width. */
-function heart(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
-  ctx.beginPath();
-  ctx.moveTo(x, y + r * 0.95);
-  ctx.bezierCurveTo(x - r * 1.7, y - r * 0.15, x - r * 0.75, y - r * 1.45, x, y - r * 0.45);
-  ctx.bezierCurveTo(x + r * 0.75, y - r * 1.45, x + r * 1.7, y - r * 0.15, x, y + r * 0.95);
-  ctx.fill();
-}
 
 /** The partner holding the baby, left of the house. */
 function partner(s: Scene, sx: number, gy: number, o: Parameters<Drawer>[1]): void {
