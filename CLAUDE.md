@@ -21,7 +21,7 @@ npm run build      # static site in dist/ (also fails on content problems)
 npm run preview    # serve dist/
 ```
 
-There is no linter. Tests use Node's built-in runner (no dependencies). `tests/line-parity.test.ts` runs the prototype's `step()`, `dip()` and per-frame ink update next to `src/line/` with identical inputs and fails on any per-frame difference: if you change physics or camera on purpose, that test has to change with it. Verify changes with `npm run check`, `npm test` and `npm run build`; CI runs all three.
+There is no linter. Tests use Node's built-in runner (no dependencies). `tests/line-parity.test.ts` runs the prototype's `step()`, `dip()` and per-frame ink update next to `src/line/` with identical inputs and fails on any per-frame difference: if you change physics or camera on purpose, that test has to change with it. One intended difference is modelled there: under a float not yet found (`FLOAT_ASSIST` px, `underFloat` in `input.ts`) letting go of Space doesn't cut the jump to a short hop, so a quick tap still reaches the rings. Verify changes with `npm run check`, `npm test` and `npm run build`; CI runs all three.
 
 ## Deployment
 

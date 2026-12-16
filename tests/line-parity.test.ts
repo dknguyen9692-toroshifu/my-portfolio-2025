@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createWorld, type LineStop } from '../src/line/world.ts';
 import { createSim, dip, step, stepInk, type Sim } from '../src/line/physics.ts';
-import { keyDown, keyUp, wheel, swipe, goTo } from '../src/line/input.ts';
+import { keyDown, keyUp, wheel, swipe, goTo, underFloat } from '../src/line/input.ts';
 
 const W = 1280;
 // Same x values as src/content/line.yaml for everything step() reads.
@@ -83,7 +83,9 @@ function run(frames: number, script: [number, Action][]) {
       if (at !== f) continue;
       switch (a[0]) {
         case 'down': proto.keydown(a[1], !!a[2]); keyDown(sim, a[1], !!a[2], !!sim.keys.shift); break;
-        case 'up': proto.keyup(a[1]); keyUp(sim, a[1], !!sim.keys.shift); break;
+        // One intended difference: under an unfound float the port ignores Space's release (no
+        // short hop), so a quick tap still reaches the rings; the prototype doesn't get that release.
+        case 'up': if (!(a[1] === ' ' && underFloat(sim, world))) proto.keyup(a[1]); keyUp(sim, a[1], !!sim.keys.shift, world); break;
         // The prototype never sets keys.shift from events (see report); drive it directly.
         case 'shift': proto.setShift(a[1]); sim.keys.shift = a[1]; break;
         case 'wheel': proto.wheel(a[1], a[2]); wheel(sim, a[1], a[2]); break;
@@ -167,10 +169,13 @@ test('jumping into a float finds it; walking under it does not', () => {
   assert.equal(s1.found.size, 0, 'walking past');
   const s2 = run(120, [[0, ['place', 2460]], [20, ['down', ' ']], [60, ['up', ' ']]]);
   assert.ok(s2.found.has('married'), 'found by jumping');
-  // Released just after take-off (the 0.07 s crouch ends at frame 23 here). A release
-  // during the crouch itself still gives a full jump, as in the prototype.
+  // Released just after take-off (the 0.07 s crouch ends at frame 23 here): the prototype's
+  // short hop peaks below the rings, so under an unfound float the port makes it a full jump.
   const s3 = run(120, [[0, ['place', 2460]], [20, ['down', ' ']], [24, ['up', ' ']]]);
-  assert.equal(s3.found.size, 0, 'a short hop is not high enough');
+  assert.ok(s3.found.has('married'), 'a quick tap under the rings still finds them');
+  // Away from the rings the short hop is unchanged: run() holds the port to the prototype's
+  // capped jump frame by frame there.
+  run(120, [[0, ['place', 2300]], [20, ['down', ' ']], [24, ['up', ' ']]]);
 });
 
 test('crossing the archway: ink fades, ripple runs both ways, dust on the way back', () => {

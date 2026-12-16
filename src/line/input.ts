@@ -16,11 +16,20 @@ export function keyDown(sim: Sim, key: string, repeat: boolean, shift = false): 
   return false;
 }
 
-export function keyUp(sim: Sim, key: string, shift = false): void {
+/** Under a float not yet found (within this many px), every jump is a full one. */
+export const FLOAT_ASSIST = 60;
+
+/** Is the figure under a float it hasn't found yet? There a quick tap of Space must still reach it. */
+export function underFloat(sim: Sim, world: World): boolean {
+  return world.floats.some((f) => !sim.found.has(f.id) && Math.abs(f.x - sim.fig.x) < FLOAT_ASSIST);
+}
+
+export function keyUp(sim: Sim, key: string, shift = false, world?: World): void {
   sim.keys[key.toLowerCase()] = false;
   sim.keys.shift = shift;
-  // Short hop: letting go of Space while rising caps the jump.
-  if (key === ' ' && !sim.fig.ground && sim.fig.vy > PHYS.SHORT_HOP_V) sim.fig.vy = PHYS.SHORT_HOP_V;
+  // Short hop: letting go of Space while rising caps the jump, except under an unfound float
+  // (a short hop peaks below FLOAT_REACH.y, so a quick tap there used to miss the rings).
+  if (key === ' ' && !sim.fig.ground && sim.fig.vy > PHYS.SHORT_HOP_V && !(world && underFloat(sim, world))) sim.fig.vy = PHYS.SHORT_HOP_V;
 }
 
 /** Wheel / trackpad: whichever axis moved more walks the figure. */
@@ -80,7 +89,7 @@ export function attachInput(stage: HTMLElement, sim: Sim, world: World, hooks: I
     }
     if (keyDown(sim, e.key, e.repeat, e.shiftKey)) e.preventDefault();
   }, { signal });
-  addEventListener('keyup', (e) => keyUp(sim, e.key, e.shiftKey), { signal });
+  addEventListener('keyup', (e) => keyUp(sim, e.key, e.shiftKey, world), { signal });
   // Losing focus mid-press would otherwise leave the figure walking forever.
   addEventListener('blur', () => { sim.keys = {}; }, { signal });
 
