@@ -125,9 +125,10 @@ A('.wpg', byDay((d) => `left:${d.prj}%;width:${(d.wp - d.prj).toFixed(3)}%`));
 A('.exm', byDay((d) => `left:${d.prj}%`));
 // The Sales call marker drops in on Day 7 and goes on Day 45, when the Sales call is 15 days stale
 A('.sc', [[0, 'opacity:0;top:-24px'], [MOVES[1][0] + 0.1, 'opacity:0;top:-24px', OUT], [MOVES[1][0] + 0.6, 'opacity:1;top:-7px'], [LAST[0], 'opacity:1;top:-7px'], [LAST[0] + 0.3, 'opacity:0;top:-7px']]);
-// The quota line sits on top of the bar (once the bar passes quota it would hide the captured one); on Day 45
-// the bar rescales past quota and the line moves left, as the card underneath crossfades
-A('.qmx', [[0, 'left:673px'], [LAST[0] + 0.5, 'left:673px', 'steps(1,end)'], [LAST[0] + 0.51, 'left:656px']]);
+// The quota line and its label are drawn on top of the bar (past quota the bar would hide the captured line), over
+// a white patch that hides the captured ones. On Day 45 the bar rescales to fit the overflow, and the two slide
+// left with the bar's own move, 94.2% → 91.9% of its width (the prototype's Day 30 and Day 45 cards)
+A('.qmw', [[0, 'left:673px'], [LAST[0], 'left:673px', IO], [LAST[1], 'left:656px']]);
 // Rings light the numbers a move changed, from `at` until `to`
 const ring = (sel: string, n: number, at: number, to: number) => Array.from({ length: n }, (_, k) => A(`.${sel}${k}`, [[0, 'opacity:0;scale:1.06'], [at + k * 0.15, 'opacity:0;scale:1.06', OUT], [at + 0.3 + k * 0.15, 'opacity:1;scale:1'], [to - 0.3, 'opacity:1;scale:1', IN], [to, 'opacity:0;scale:1']]));
 // Create: the numbers update at once: the projection, the Sales call, Weighted pipeline, Pipeline based projection
@@ -264,10 +265,11 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
                   <b class="n n-sc" style={box(446.7, 51)}></b>
                 </div>
                 <div class="barpos">
+                  <i class="qcov"></i>
                   <div class="xb"><i class="xbw"></i></div>
                   <div class="bar"><i class="cur"></i><i class="prj"></i><i class="wpg"></i><i class="exm"></i></div>
                   <div class="scx"><i class="sc"></i></div>
-                  <i class="qmx"></i>
+                  <div class="qmw"><i class="qmx"></i><span class="qlab">Quota<br />$120K</span></div>
                 </div>
                 <img class="l hov" style={box(0, 0, 764, 426)} src={`${DIR}/card-d1-hover.webp`} width="764" height="426" alt="" loading="lazy" decoding="async" />
               </div>
@@ -364,7 +366,12 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
   .lc .scx { left: var(--scm); right: auto; width: 0; }
   .lc .sc { position: absolute; left: -1px; top: -7px; width: 2px; height: 34px; background: #2E3A40; border-radius: 1px; opacity: 0; } /* gone by Day 45, the rest state */
   .lc .sc::before { content: ""; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #2E3A40; box-shadow: 0 0 0 2px #fff; }
-  .lc .qmx { position: absolute; left: 656px; top: -6px; width: 2px; height: 32px; background: #141819; }
+  .lc .qmw { position: absolute; left: 656px; top: 0; width: 0; height: 0; }
+  .lc .qmx { position: absolute; left: 0; top: -6px; width: 2px; height: 32px; background: #141819; }
+  .lc .qlab { position: absolute; left: -21.3px; top: 28px; width: 43.7px; font-size: 12px; line-height: 16px; font-weight: 600; color: #141819; text-align: center; white-space: nowrap; }
+  /* Hides the captured quota line's ends and label at both scales (the bar's own track stays). */
+  .lc .qcov { position: absolute; left: 626px; top: 20px; width: 78px; height: 46px; background: #fff; }
+  .lc .qcov::before { content: ""; position: absolute; left: 0; top: -25.5px; width: 78px; height: 5.5px; background: #fff; }
   /* Day 7: rings on the numbers that changed, and the callout naming why (centred on its x, above the bar). */
   .lc .ring { border-radius: 10px; box-shadow: 0 0 0 2px #2E7D5B, 0 0 0 6px rgb(46 125 91 / 0.14); opacity: 0; }
   .lc .chg { position: absolute; width: 0; height: 0; opacity: 0; }
