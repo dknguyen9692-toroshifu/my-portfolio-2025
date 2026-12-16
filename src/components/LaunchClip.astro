@@ -121,6 +121,9 @@ A('.wpg', byDay((d) => `left:${d.prj}%;width:${(d.wp - d.prj).toFixed(3)}%`));
 A('.exm', byDay((d) => `left:${d.prj}%`));
 // The Sales call marker drops in on Day 7 and goes on Day 45, when the Sales call is 15 days stale
 A('.sc', [[0, 'opacity:0;top:-24px'], [MOVES[0][0] + 0.1, 'opacity:0;top:-24px', OUT], [MOVES[0][0] + 0.6, 'opacity:1;top:-7px'], [MOVES[4][0], 'opacity:1;top:-7px'], [MOVES[4][0] + 0.3, 'opacity:0;top:-7px']]);
+// The quota line sits on top of the bar (once the bar passes quota it would hide the captured one); on Day 45
+// the bar rescales past quota and the line moves left, as the card underneath crossfades
+A('.qmx', [[0, 'left:673px'], [MOVES[4][0] + 0.5, 'left:673px', 'steps(1,end)'], [MOVES[4][0] + 0.51, 'left:656px']]);
 // Pacing ahead: the status pulses as it flips
 A('.pulse', [[0, 'opacity:0;scale:.9'], [AHEAD, 'opacity:0;scale:.9', OUT], [AHEAD + 0.15, 'opacity:1;scale:1'], [AHEAD + 0.9, 'opacity:0;scale:1.35'], [AHEAD + 0.95, 'opacity:0;scale:.9', OUT], [AHEAD + 1.1, 'opacity:1;scale:1'], [AHEAD + 1.85, 'opacity:0;scale:1.35']]);
 A('.scx', byDay((d) => `left:${d.sc}%`));
@@ -243,6 +246,7 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
                   <div class="xb"><i class="xbw"></i></div>
                   <div class="bar"><i class="cur"></i><i class="prj"></i><i class="wpg"></i><i class="exm"></i></div>
                   <div class="scx"><i class="sc"></i></div>
+                  <i class="qmx"></i>
                 </div>
                 <img class="l hov" style={box(0, 0, 764, 426)} src={`${DIR}/card-d1-hover.webp`} width="764" height="426" alt="" loading="lazy" decoding="async" />
               </div>
@@ -346,6 +350,7 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
   .lc .scx { left: var(--scm); right: auto; width: 0; }
   .lc .sc { position: absolute; left: -1px; top: -7px; width: 2px; height: 34px; background: #2E3A40; border-radius: 1px; opacity: 0; } /* gone by Day 45, the rest state */
   .lc .sc::before { content: ""; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #2E3A40; box-shadow: 0 0 0 2px #fff; }
+  .lc .qmx { position: absolute; left: 656px; top: -6px; width: 2px; height: 32px; background: #141819; }
   .lc .hl { opacity: 0; background: rgb(31 87 111 / 0.08); box-shadow: inset 3px 0 0 #1F576F; transform-origin: 0 50%; }
   .lc .scrim { position: absolute; inset: 0; background: rgb(20 24 25 / 0.28); opacity: 0; }
   .lc .drawer { position: absolute; left: 880px; top: 0; width: 560px; height: 900px; background: #fff; box-shadow: -12px 0 32px rgb(16 24 40 / 0.14); translate: 100% 0; }
