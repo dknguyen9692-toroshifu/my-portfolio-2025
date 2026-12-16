@@ -1,5 +1,5 @@
-// Family: a partner cradling the baby (waving as the figure comes near, so the walker
-// completes the family), a house about the figure's height, then two knee-high corgis that bark at the walker.
+// Family: a partner cradling the baby (blowing the walker a kiss, a heart flying to him, as he
+// comes near, so the walker completes the family), a house about the figure's height, then two knee-high corgis that bark at the walker.
 import { near, SW, type Drawer, type Scene } from './kit.ts';
 
 /** Corgis bark at the walker within NEAR px (so they start as he comes up, not once he's on
@@ -103,24 +103,76 @@ function person(s: Scene, x: number, gy: number, k: number, arms: number[][], lo
   ctx.restore();
 }
 
+/** The partner blows the walker a kiss when he comes near: her free hand goes to her lips
+ * (TO_LIPS of the way through), holds, flings out toward him (FLING), then a heart flies from
+ * her hand to his head over FLY s and pops. One kiss per CYCLE s while he's within NEAR px of her. */
+const KISS = { NEAR: 170, CYCLE: 3, TO_LIPS: 0.3, HOLD: 0.7, FLING: 0.84, BACK: 1.3, FLY: 1.25 };
+let kiss: { t0: number; dir: number } | null = null;
+
+const ease = (q: number) => (q <= 0 ? 0 : q >= 1 ? 1 : q * q * (3 - 2 * q));
+const lerp = (a: number[], b: number[], q: number) => a.map((v, i) => v + (b[i] - v) * q);
+
+/** A small filled heart centred at (x, y), r about half its width. */
+function heart(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 0.95);
+  ctx.bezierCurveTo(x - r * 1.7, y - r * 0.15, x - r * 0.75, y - r * 1.45, x, y - r * 0.45);
+  ctx.bezierCurveTo(x + r * 0.75, y - r * 1.45, x + r * 1.7, y - r * 0.15, x, y + r * 0.95);
+  ctx.fill();
+}
+
 /** The partner holding the baby, left of the house. */
 function partner(s: Scene, sx: number, gy: number, o: Parameters<Drawer>[1]): void {
   const { ctx, C, sim, t } = s;
   const b = -60;
-  // Waves once the figure is close; otherwise the free arm hangs.
+  const px = sx + b; // her x on screen
+  const close = near(sim, o, 40) > 0.5;
+  const toFig = sim.fig.x - (o.x + b);
+  const dir = toFig < 0 ? -1 : 1;
+  const kissable = Math.abs(toFig) < KISS.NEAR;
+  // Without a kiss on, she waves once the figure is close; otherwise the free arm hangs.
   const sway = sim.reduce ? 0 : Math.sin(t * 7) * 3;
-  const free = near(sim, o, 40) > 0.5 ? [-10, -50, -12 + sway, -66] : [-6, -36, -8, -27];
-  person(s, sx + b, gy, 1, [free, [6, -33, 21, -35]], { dress: true, hair: true });
+  const rest = close ? [-10, -50, -12 + sway, -66] : [-6, -36, -8, -27];
+  if (sim.reduce) kiss = kissable ? { t0: 0, dir } : null;
+  else if (kissable && (!kiss || t - kiss.t0 > KISS.CYCLE)) kiss = { t0: t, dir };
+  else if (kiss && t - kiss.t0 > KISS.CYCLE) kiss = null;
+  const e = kiss ? (sim.reduce ? KISS.FLING : t - kiss.t0) : -1;
+  let free = rest;
+  if (kiss && e >= 0 && e < KISS.BACK) {
+    const d = kiss.dir;
+    const lips = [d * 6 - 6, -38, d * 9, -53]; // elbow, then fingertips just in front of her mouth
+    const out = d < 0 ? [-13, -50, -24, -61] : [0, -52, 12, -64]; // flung toward him
+    if (e < KISS.TO_LIPS) free = lerp(rest, lips, ease(e / KISS.TO_LIPS));
+    else if (e < KISS.HOLD) free = lips;
+    else if (e < KISS.FLING) free = lerp(lips, out, ease((e - KISS.HOLD) / (KISS.FLING - KISS.HOLD)));
+    else free = lerp(out, rest, ease((e - KISS.FLING) / (KISS.BACK - KISS.FLING)));
+  }
+  person(s, px, gy, 1, [free, [6, -33, 21, -35]], { dress: true, hair: true });
   const rock = sim.reduce ? 0 : Math.sin(t * 2) * 0.6;
   ctx.save();
   ctx.strokeStyle = C.ink;
   ctx.lineWidth = SW / 1.2;
   ctx.beginPath();
   // Swaddled baby lying along the forearm, head toward the partner's shoulder.
-  ctx.ellipse(sx + b + 17, gy - 40 + rock, 8, 4.5, -0.15, 0, Math.PI * 2);
-  ctx.moveTo(sx + b + 12.5, gy - 45 + rock);
-  ctx.arc(sx + b + 8, gy - 45 + rock, 4.5, 0, Math.PI * 2);
+  ctx.ellipse(px + 17, gy - 40 + rock, 8, 4.5, -0.15, 0, Math.PI * 2);
+  ctx.moveTo(px + 12.5, gy - 45 + rock);
+  ctx.arc(px + 8, gy - 45 + rock, 4.5, 0, Math.PI * 2);
   ctx.stroke();
+  // The heart: from her hand at the fling to the walker's head, homing in as he moves, then a pop.
+  const f = kiss ? (sim.reduce ? 0.5 : (e - KISS.FLING + 0.04) / KISS.FLY) : -1;
+  if (kiss && f > 0 && f < 1.25) {
+    const d = kiss.dir;
+    const from = { x: px + (d < 0 ? -24 : 12), y: gy - (d < 0 ? 61 : 64) };
+    const to = { x: px + toFig, y: gy - 70 - sim.fig.y };
+    const q = ease(Math.min(1, f));
+    const lift = Math.sin(Math.min(1, f) * Math.PI) * 26; // rises in an arc
+    const x = from.x + (to.x - from.x) * q + Math.sin(f * 9) * 2 * (1 - q);
+    const y = from.y + (to.y - from.y) * q - lift;
+    const pop = Math.max(0, (f - 1) / 0.25); // 0..1 after it arrives
+    ctx.fillStyle = C.acc;
+    ctx.globalAlpha *= 1 - pop;
+    heart(ctx, x, y, 3.5 + Math.min(1, f * 3) * 3 + pop * 6 + Math.sin(f * 14) * 0.4 * (1 - pop));
+  }
   ctx.restore();
 }
 
