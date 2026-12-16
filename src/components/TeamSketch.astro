@@ -1,0 +1,78 @@
+---
+// TikTok's One language for "good": three of the site's stick figures (same strokes as on the
+// Line and the other sketches) around one whiteboard on an easel: an AI engineer with a laptop and
+// a designer pointing at the board with a marker on one side, a PM sticking a note on it on the other. On the board, a short
+// checklist everyone agreed and one orange check for "good". Role names come from the MDX. In
+// the slide deck the people come in one by one, the checklist draws, then the check pops in once;
+// the finished drawing is the default (no JavaScript, reduced motion).
+interface Props { label: string; roles: string[] }
+/* roles, in drawing order: the designer, the PM, the AI engineer. */
+const { label, roles } = Astro.props;
+/** Checklist rows on the board: y and the end of the line. */
+const ROWS: [number, number][] = [[112, 278], [136, 260], [160, 284]];
+/** Where each person stands (x on the line) and which way they face. */
+const PEOPLE = [{ x: 126, face: 1 }, { x: 360, face: -1 }, { x: 56, face: 1 }];
+---
+<figure class="team-sketch">
+  <svg viewBox="0 0 480 300" role="img" aria-label={label}>
+    <path class="line" d="M16 250 H464" />
+    <g class="board">
+      <path class="easel" d="M212 180 L198 250 M272 180 L286 250 M242 180 V242" />
+      <rect class="sheet" x="160" y="68" width="164" height="112" rx="6" />
+      {ROWS.map(([y, x], k) => (
+        <g class={`row r${k}`}>
+          <rect x="174" y={y - 6} width="12" height="12" rx="2" />
+          <path class="tick" d={`M176.5 ${y} l3 3 l5 -6`} />
+          <path class="ln" d={`M196 ${y} H${x}`} pathLength="1" />
+        </g>
+      ))}
+      <g class="good"><circle cx="300" cy="90" r="13" /><path d="M293.5 90.5 l4.5 4.5 l8.5 -9" /></g>
+    </g>
+    {PEOPLE.map(({ x, face }, k) => (
+      <g class={`who w${k}`} style={`--k:${k}`}>
+        <g transform={`translate(${x} 250) scale(${face * 1.6} 1.6)`}>
+          <path d="M0 -39 V-18 M0 -18 L-8 0 M0 -18 L8 0" />
+          {k === 0 && <path d="M0 -32 L-9 -24 M0 -32 L11 -40 L24 -50" />}
+          {k === 0 && <path class="marker" d="M24 -50 L29 -56" />}
+          {k === 1 && <path d="M0 -32 L-8 -22 M0 -32 L11 -44 L23 -56" />}
+          {k === 1 && <rect class="note" x="21" y="-64" width="10" height="10" rx="1" />}
+          {k === 2 && <path d="M0 -32 L7 -25 L11 -27 M0 -32 L5 -23 L15 -27" />}
+          {k === 2 && <path class="laptop" d="M9 -27 H24 L28 -39" />}
+          <circle cx="0" cy="-46" r="7" />
+          <path d="M7 -45.5 L9.5 -44.2" />
+        </g>
+        {roles[k] && <text x={x} y="274">{roles[k]}</text>}
+      </g>
+    ))}
+  </svg>
+</figure>
+<style>
+  .team-sketch { margin: 0; }
+  svg { display: block; width: 100%; height: auto; max-height: calc(100cqh - 20px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .line { stroke: var(--ink); stroke-width: 2.5; }
+  .easel { stroke: var(--ink); stroke-width: 2.2; }
+  .sheet { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; }
+  .row rect { stroke: var(--ink); stroke-width: 1.8; }
+  .tick { stroke: var(--ink); stroke-width: 1.8; }
+  .ln { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 4; stroke-dasharray: 1; }
+  .good circle { fill: color-mix(in srgb, var(--acc) 14%, transparent); stroke: var(--acc); stroke-width: 2.2; }
+  .good path { stroke: var(--acc-text); stroke-width: 2.6; }
+  .who g { stroke: var(--ink); stroke-width: 2.5; }
+  .who circle { fill: var(--bg); }
+  .note { fill: var(--bg); }
+  .who text { fill: var(--mute); stroke: none; font-family: inherit; font-size: 11px; font-weight: 500; text-anchor: middle; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .board { animation: ts-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both; }
+    :global(.deck .slide.on) .who { animation: ts-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.55s + var(--k) * 0.2s); }
+    :global(.deck .slide.on) .row { animation: ts-in 0.25s ease both; }
+    :global(.deck .slide.on) .ln { animation: ts-draw 0.5s cubic-bezier(0.45, 0, 0.25, 1) both; }
+    :global(.deck .slide.on) .r0, :global(.deck .slide.on) .r0 .ln { animation-delay: 1.3s; }
+    :global(.deck .slide.on) .r1, :global(.deck .slide.on) .r1 .ln { animation-delay: 1.7s; }
+    :global(.deck .slide.on) .r2, :global(.deck .slide.on) .r2 .ln { animation-delay: 2.1s; }
+    :global(.deck .slide.on) .good { transform-box: fill-box; transform-origin: center; animation: ts-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 2.7s both; }
+  }
+  @keyframes ts-in { from { opacity: 0; } }
+  @keyframes ts-up { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes ts-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes ts-pop { from { opacity: 0; transform: scale(0.3); } }
+</style>

@@ -25,6 +25,10 @@ import OneCopilot from '../../components/OneCopilot.astro';
 import ScreenStack from '../../components/ScreenStack.astro';
 import WorkSketch from '../../components/WorkSketch.astro';
 import ReasonSketch from '../../components/ReasonSketch.astro';
+import TeamSketch from '../../components/TeamSketch.astro';
+import MissNext from '../../components/MissNext.astro';
+import Insights from '../../components/Insights.astro';
+import ReuseSketch from '../../components/ReuseSketch.astro';
 import FlowDemo from '../../components/FlowDemo.astro';
 import QueryHero from '../../components/QueryHero.astro';
 
@@ -63,7 +67,7 @@ const d = entry.data;
           : <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />}
       </div>
     )}
-    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustMap, ReasonSketch, JourneyMap, Principles, PhaseLine, OneCopilot, WorkSketch }} />
+    <Content components={{ Figure, Stats, ComingSoon, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustMap, ReasonSketch, TeamSketch, MissNext, Insights, ReuseSketch, JourneyMap, Principles, PhaseLine, OneCopilot, WorkSketch }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Deck title={d.title} />

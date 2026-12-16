@@ -48,10 +48,10 @@ phases:
   items:
     - when: May to Sep 2025
       title: Fast first
-      text: The copilot and its entry points, on TikTok's existing AI design system.
+      text: The copilot and its initial entry points in 3M, for the most critical use cases.
     - when: Next
       title: Then unified
-      text: One assistant with specialized tools.
+      text: One assistant with specialized capabilities, across systems and surfaces.
 trust:
   surface: "Suggested prompts, visible reasoning steps, a citation on every claim and one-tap actions."
   layers:
@@ -67,8 +67,8 @@ trust:
 # side panel beside 3M; frames composed from the design files into public/work/tiktok/.
 tour:
   - kicker: 1 · Ask anything
-    title: One copilot, its sources in view
-    text: "SalesAlly is a Chrome extension: one click on its icon slides it into the browser's side panel, beside 3M. A seller types a question and watches the answer stream in, with numbered sources, then refines it with Retry."
+    title: One copilot, globally available
+    text: "SalesAlly is a Chrome extension: one click on its icon slides it into the browser's side panel, beside 3M. A seller types a question and watches the answer stream in, with cited sources, and the ability to Retry their query if needed."
     shots:
       - src: /work/tiktok/ask-5-3640.webp
         width: 3640
@@ -78,7 +78,7 @@ tour:
         demo: ask
   - kicker: 2 · In context
     title: AI where sellers already work
-    text: "The side panel stays open as sellers move between tabs. On an account's Client 360 page, Ask AI about this account brings that account into the conversation, with prompts about it."
+    text: "The side panel stays open as sellers move between tabs. For example, on a customer account's Client 360 page, Ask AI about this account brings that account into the conversation, with related prompts about it to guide sellers."
     shots:
       - src: /work/tiktok/ctx-3-3640.webp
         width: 3640
@@ -88,7 +88,7 @@ tour:
         demo: context
   - kicker: 3 · On the data
     title: Answers where the question comes up
-    text: "Summarize, in a card's menu, sends the data on screen to SalesAlly, which answers in the side panel with a short summary, its sources and follow-up prompts."
+    text: "Summarize specific data points on the main 3M page by sending them to SalesAlly, which then seamlessly picks them up and provides related answers, sources and follow-up prompts."
     shots:
       - src: /work/tiktok/sum-3-3640.webp
         width: 3640
@@ -125,6 +125,57 @@ results:
     detail: "Against a 4.6 target, with a 4.6 / 5 trust rating and only ~16% of answers regenerated"
     compare: [[Target, 4.6], [Actual, 4.8]]
     max: 5
+# "Answers sellers could use": the answer-quality results, on a slide of their own.
+quality:
+  - to: 4.8
+    dec: 1
+    suf: " / 5"
+    label: clarity and actionability
+    detail: "How sellers rated SalesAlly's answers"
+    compare: [[Rating, 4.8]]
+    max: 5
+  - to: 62
+    pre: "~"
+    suf: "%"
+    label: answers copied
+    detail: "Against a 50% target"
+    compare: [[Target, 50], [Actual, 62]]
+    max: 100
+  - to: 54
+    pre: "~"
+    suf: "%"
+    label: answers exported
+    detail: "Against a 50% target"
+    compare: [[Target, 50], [Actual, 54]]
+    max: 100
+  - to: 16
+    pre: "~"
+    suf: "%"
+    label: regenerated
+    detail: "Of all answers, sellers asked SalesAlly to try again"
+    compare: [[Answers, 16]]
+    max: 100
+# "One miss, and what's next" (<MissNext {...frontmatter.next} />): the missed target, then the roadmap.
+next:
+  kicker: The roadmap
+  miss:
+    kicker: One miss
+    label: time-to-value
+    bars: [Target, Actual]
+    pre: "~"
+    actual: 160
+    target: 90
+    unit: s
+  steps:
+    - when: Today
+      title: AI-assisted
+      text: Sellers ask, AI answers
+    - when: Then
+      title: AI-assisted+
+      text: AI drafts, sellers refine
+    - when: Then
+      title: AI-led
+      text: AI executes, sellers monitor
 ---
 
 ## At a glance
@@ -133,7 +184,7 @@ results:
 
 ## The problem
 
-TikTok's internal CRM, 3M ("Make More Money"), is where about 3,000 sellers and sales leaders manage accounts, track campaign performance and plan the next quarter. But the insights they needed were scattered across tools, missing strategic context, and hard for leaders to see at team level.
+TikTok's internal CRM, 3M ("Make More Money"), is where about 3,000 advertising sellers and sales leaders manage accounts, track campaign performance and plan the next quarter. But the insights they needed were always scattered across tools, missing strategic context, and hard for leaders to analyze at team-level.
 
 ## One seller put it bluntly
 
@@ -149,11 +200,11 @@ It showed up for sellers and for their leaders.
 
 ## The bet
 
-Our vision mapped six places AI could help across a seller's journey, from outreach to coaching to reporting. That's a two-year story. For a first AI product, my strategy was a much narrower bet.
+Our vision mapped six places AI could help across a seller's journey, from outreach to coaching to reporting.
 
 <JourneyMap places={frontmatter.places} label="Six places AI could help across a seller's journey" />
 
-**One copilot, not six features.** A single conversational copilot, SalesAlly, where sellers could ask anything about their book of business, plus AI entry points inside the 3M pages they already used. One trusted product in three months would earn the credibility for everything after it.
+**One copilot, not six features.** A single conversational copilot, SalesAlly, where sellers could ask anything about their book of business, plus AI entry points inside the 3M pages they already used.
 
 **Agentic in its reasoning, human in its actions.** SalesAlly chooses which tools to call and reasons across multiple steps to answer a question, but it doesn't act on a seller's behalf. The AI suggests; the seller decides. In client relationships a wrong action costs more than a slow one, so we chose to earn trust before automating.
 
@@ -161,9 +212,11 @@ Our vision mapped six places AI could help across a seller's journey, from outre
 
 ## Fast first, then unified
 
-Phase 1 (May to September 2025) shipped the copilot and its entry points on TikTok's existing AI design system, so effort went into the reasoning, not new UI. Phase 2 converges on one assistant with specialized tools.
+Phase 1 (May to September 2025) shipped the copilot and its initial entry points in 3M, solving for the most critical use cases.
 
-<PhaseLine phases={frontmatter.phases} label="Timeline: phase 1, May to September 2025, the copilot and its entry points, up to 1.0 shipping in September 2025; then phase 2, one assistant with specialized tools" />
+Post-1, the focus will be to converge on one assistant offering a range of specialized capabilities, operating across systems and surfaces.
+
+<PhaseLine phases={frontmatter.phases} label="Timeline: phase 1, May to September 2025, the copilot and its initial entry points in 3M, up to 1.0 shipping in September 2025; then one assistant with specialized capabilities, across systems and surfaces" />
 
 ## Three principles
 
@@ -171,13 +224,15 @@ Phase 1 (May to September 2025) shipped the copilot and its entry points on TikT
 
 ## Designing trust
 
-Trust had to be designed at two layers: the surface, what sellers see, and the substrate, the reasoning beneath the UI. Borrowing a concept from Suff Syed, we designed the substrate as deliberately as the pixels. For every capability I led or co-authored its artifacts: I led the response template and the user-feedback side of the eval rubric, and partnered on the rest.
+Trust had to be designed at two layers: the surface, what sellers see, and the substrate, the reasoning beneath the UI. Borrowing a concept from <a href="https://suffsyed.com/futurememo/designers-have-to-move-from-the-surface-to-the-substrate/" target="_blank" rel="noopener">Suff Syed</a>, we designed the substrate as deliberately as the pixels. This meant going underneath the design canvas in Figma, and touching a whole range of novel experience building blocks.
 
 <TrustMap {...frontmatter.trust} label="Designing trust: the surface sellers see, above the substrate beneath it: intent matrix, schema and template, prompt spec, eval rubric" />
 
 ## One language for "good"
 
 For a team new to AI, these artifacts became our shared playbook. They gave design, PM and AI engineering one language for what "good" meant, and they put design at the same table as the people tuning the model.
+
+<TeamSketch roles={["Design", "PM", "AI engineering"]} label="Design, PM and AI engineering gathered around one whiteboard: a designer pointing at it, a PM adding a note, an AI engineer with a laptop; on it, a shared checklist for what good means, marked with one orange check" />
 
 {/* TODO: add redacted substrate artifacts (intent matrix, eval rubric) when ready */}
 
@@ -193,7 +248,7 @@ SalesAlly 1.0 shipped on time in September 2025 to every global sales region.
 
 <Results items={frontmatter.results} />
 
-Time saved was measured with timed task studies before and after SalesAlly, and backed up by seller surveys. A low regeneration rate meant most answers were usable on the first try. Sellers rated answers 4.8 / 5 for clarity and for actionability, and copied or exported about 62% and 54% of them, against a 50% target. The other AI features in 3M reached about 79% adoption.
+Time saved was measured with timed task studies before and after SalesAlly, and backed up by seller surveys.
 
 > "Instead of switching between five dashboards, I can just ask SalesAlly a question and get the full picture instantly."
 >
@@ -203,7 +258,21 @@ Time saved was measured with timed task studies before and after SalesAlly, and 
 >
 > <cite>A TikTok seller, after launch</cite>
 
-One miss: time-to-value averaged about 160 seconds against a 90-second target. That was partly the price of transparency, since showing the reasoning and checking sources takes time. Faster tool calls and streaming became the next investments, alongside a roadmap in three steps: AI-assisted today (sellers ask, AI answers), then AI-assisted+ (AI drafts, sellers refine), then AI-led (AI executes, sellers monitor).
+## Answers sellers could use
+
+A low regeneration rate meant most answers were usable on the first try.
+
+<Results items={frontmatter.quality} />
+
+The other AI features in 3M reached about 79% adoption.
+
+## One miss, and what's next
+
+**Time-to-value averaged about 160 seconds** against a 90-second target. That was partly the price of transparency, since showing the reasoning and checking sources takes time.
+
+Faster tool calls and streaming became the next investments, alongside a roadmap in three steps.
+
+<MissNext {...frontmatter.next} label="One miss: time-to-value averaged about 160 seconds against a 90-second target. The roadmap in three steps: AI-assisted today, sellers ask and AI answers; then AI-assisted+, AI drafts and sellers refine; then AI-led, AI executes and sellers monitor." />
 
 ## What I learned
 

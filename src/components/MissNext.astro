@@ -1,0 +1,80 @@
+---
+// TikTok's One miss, and what's next (frontmatter `next`): the missed target as a big number with
+// target and actual bars (the actual in orange, since it's a miss), then the roadmap's steps on
+// one line, the first solid and marked orange (today), the rest dashed toward an arrow. A
+// <figure>, so its slide shows it beside the text. In the slide deck the bars grow, the line
+// draws, then the steps come in (CSS only); the finished figure is the default (no JavaScript,
+// reduced motion).
+interface Step { when: string; title: string; text: string }
+interface Props {
+  miss: { kicker: string; label: string; pre?: string; actual: number; target: number; unit: string; bars: [string, string] };
+  kicker: string;
+  steps: Step[];
+  label: string;
+}
+const { miss, kicker, steps, label } = Astro.props;
+const max = Math.max(miss.actual, miss.target);
+const pct = (v: number) => `${((v / max) * 100).toFixed(1)}%`;
+---
+<figure class="miss-next">
+  <div class="miss" aria-hidden="true">
+    <span class="kick">{miss.kicker}</span>
+    <b>{miss.pre}{miss.actual} {miss.unit}</b>
+    <span class="lbl">{miss.label}</span>
+    <div class="bars">
+      <span>{miss.bars[0]}</span><div class="track"><i style={`--w: ${pct(miss.target)}`}></i></div><em>{miss.target} {miss.unit}</em>
+      <span>{miss.bars[1]}</span><div class="track"><i class="now" style={`--w: ${pct(miss.actual)}; --k: 1`}></i></div><em>{miss.pre}{miss.actual} {miss.unit}</em>
+    </div>
+  </div>
+  <div class="next" aria-hidden="true">
+    <span class="kick">{kicker}</span>
+    <ol style={`--n: ${steps.length}`}>
+      {steps.map((s, k) => (
+        <li style={`--k: ${k}`}>
+          <span class="track2"></span>
+          <span class="dot"></span>
+          <span class="when">{s.when}</span>
+          <strong>{s.title}</strong>
+          <span class="txt">{s.text}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <figcaption class="sr-only">{label}</figcaption>
+</figure>
+<style>
+  .miss-next { margin: 24px 0; width: 100%; max-width: 620px; display: grid; gap: 40px; }
+  .kick { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .miss .kick { color: var(--acc-text); }
+  .miss b { display: block; margin-top: 10px; font-size: clamp(36px, 4.4vw, 60px); font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .miss .lbl { display: block; margin-top: 8px; font-size: 17px; font-weight: 600; }
+  .bars { margin-top: 16px; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; font-size: 13px; color: var(--mute); }
+  .bars em { font-style: normal; font-variant-numeric: tabular-nums; }
+  .track { height: 12px; }
+  .track i { display: block; height: 100%; width: var(--w); border-radius: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  .track i.now { background: var(--acc); }
+  .next ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); max-width: none; }
+  .next li { position: relative; display: grid; align-content: start; gap: 4px; margin: 0; padding: 34px 20px 0 0; max-width: none; }
+  /* The line: solid through today, dashed after, to an arrow. */
+  .track2 { position: absolute; left: 0; right: 0; top: 10px; height: 0; border-top: 2.5px dashed color-mix(in srgb, var(--ink) 55%, transparent); transform-origin: left; }
+  li:first-child .track2 { border-top-style: solid; border-top-color: var(--ink); }
+  li:last-child .track2::after { content: ''; position: absolute; right: -2px; top: -7.5px; width: 10px; height: 10px; border-top: 2.5px solid color-mix(in srgb, var(--ink) 55%, transparent); border-right: 2.5px solid color-mix(in srgb, var(--ink) 55%, transparent); rotate: 45deg; }
+  /* Dots sit on the line's centre (top 10px + half its 2.5px stroke): later steps centred on their start, today's starting at the line's left end. */
+  .dot { position: absolute; left: 0; top: 11.25px; box-sizing: border-box; width: 11px; height: 11px; translate: -50% -50%; border-radius: 50%; background: var(--bg); border: 2.5px solid color-mix(in srgb, var(--ink) 55%, transparent); }
+  li:first-child .dot { width: 16px; height: 16px; translate: 0 -50%; border: 0; background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
+  .when { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  li:first-child .when { color: var(--acc-text); }
+  strong { font-size: clamp(17px, 1.5vw, 21px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .txt { font-size: clamp(14px, 1.1vw, 16px); line-height: 1.45; color: var(--mute); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .miss-next .track i { animation: mn-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.3s + var(--k, 0) * 0.35s); }
+    :global(.deck .slide.on) .miss-next .track2 { animation: mn-draw 0.5s cubic-bezier(0.45, 0, 0.25, 1) both; animation-delay: calc(1.3s + var(--k) * 0.45s); }
+    :global(.deck .slide.on) .miss-next .dot { animation: mn-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(1.3s + var(--k) * 0.45s); }
+    :global(.deck .slide.on) .miss-next li > :is(.when, strong, .txt) { animation: mn-in 0.45s ease-out both; animation-delay: calc(1.45s + var(--k) * 0.45s); }
+  }
+  @keyframes mn-grow { from { width: 0; } }
+  @keyframes mn-draw { from { transform: scaleX(0); } }
+  @keyframes mn-pop { from { opacity: 0; scale: 0.3; } }
+  @keyframes mn-in { from { opacity: 0; translate: 0 8px; } }
+</style>

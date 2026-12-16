@@ -87,7 +87,7 @@ export function openDeck(start: number): void {
   const text = (nodes: Element[]) => h('div', 'text', nodes.map(copy));
   const media = (fig: Element) => h('div', 'media', [copy(fig)]);
 
-  const kids = [...main.children].filter((e) => e.tagName !== 'SCRIPT' && !e.matches('.case-top, .end'));
+  const kids = [...main.children].filter((e) => e.tagName !== 'SCRIPT' && !e.matches('.case-top,.end'));
   let i = kids.findIndex((e) => e.tagName === 'H2');
   if (i < 0) i = kids.length;
 
@@ -95,9 +95,20 @@ export function openDeck(start: number): void {
   const hero = kids.find((e) => e.matches('.hero'));
   add('title', null, [text(kids.slice(0, i).filter((e) => e !== hero)), ...(hero ? [media(hero)] : [])]);
 
+  // A section's nodes, in order: each figure with the text before it; quotes alone; leftover text alone.
+  const plain = (title: string, nodes: Element[]) => {
+    let buf: Element[] = [];
+    const flush = () => { if (buf.length) add('text', title, [text(buf)]); buf = []; };
+    for (const e of nodes) {
+      if (e.tagName === 'FIGURE') { add(buf.length ? 'split' : 'figure', title, buf.length ? [text(buf), media(e)] : [media(e)]); buf = []; }
+      else if (e.tagName === 'BLOCKQUOTE') { flush(); add('quote', title, [copy(e)]); }
+      else buf.push(e);
+    }
+    flush();
+  };
   // Sections
   while (i < kids.length) {
-    const title = kids[i].textContent ?? '';
+    const title = kids[i].textContent!;
     const nodes: Element[] = [];
     for (i++; i < kids.length && kids[i].tagName !== 'H2'; i++) nodes.push(kids[i]);
     const glance = nodes.find((e) => e.matches('[data-glance]'));
@@ -105,30 +116,19 @@ export function openDeck(start: number): void {
     if (glance) {
       add('glance', title, [copy(glance)]);
     } else if (story && nodes.includes(story)) {
-      // The section's intro, if any, leads into the story on its own slide.
-      const lead = nodes.filter((e) => e !== story);
-      if (lead.length) add('text', title, [text(lead)]);
+      // The section's intro, if any, leads into the story on its own slides, laid out like any section.
+      plain(title, nodes.filter((e) => e !== story));
       story.querySelectorAll('[data-step]').forEach((_, k) => add('story', title, [h('div', 'hold')], k));
     } else if (tour) {
       for (const g of tour.querySelectorAll('.group')) {
         const head = [...g.children].filter((e) => !e.matches('[data-tshot]'));
         for (const shot of g.querySelectorAll('[data-tshot]')) add('shot', title, [text(head), media(shot)]);
       }
-    } else {
-      // In order: each figure with the text before it; quotes alone; leftover text alone.
-      let buf: Element[] = [];
-      const flush = () => { if (buf.length) add('text', title, [text(buf)]); buf = []; };
-      for (const e of nodes) {
-        if (e.tagName === 'FIGURE') { add(buf.length ? 'split' : 'figure', title, buf.length ? [text(buf), media(e)] : [media(e)]); buf = []; }
-        else if (e.tagName === 'BLOCKQUOTE') { flush(); add('quote', title, [copy(e)]); }
-        else buf.push(e);
-      }
-      flush();
-    }
+    } else plain(title, nodes);
   }
 
   // The At a glance box and results animate in when their slide is shown (draw in, count up).
-  for (const el of host.querySelectorAll<HTMLElement>('[data-glance], [data-results]')) mountGlance(el);
+  for (const el of host.querySelectorAll<HTMLElement>('[data-glance],[data-results]')) mountGlance(el);
 
   let cur = -1;
   const go = (n: number) => {
@@ -155,7 +155,7 @@ export function openDeck(start: number): void {
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
-    if (k === ' ' && (e.target as Element).closest('button, a')) return; // Space presses buttons
+    if (k === ' ' && (e.target as Element).closest('button,a')) return; // Space presses buttons
     if (['ArrowRight', 'PageDown', ' '].includes(k)) go(cur + 1);
     else if (['ArrowLeft', 'PageUp'].includes(k)) go(cur - 1);
     else if (k === 'Home') go(0);
