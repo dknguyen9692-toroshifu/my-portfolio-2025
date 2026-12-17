@@ -1,5 +1,5 @@
 ---
-// Microsoft AI's sneak peek: a 52 s product film for TrueCRM Pipeline, built from the v2 prototype
+// Microsoft AI's sneak peek: a 74 s product film for TrueCRM Pipeline, built from the v2 prototype
 // ("Maya's first 30 days", the Behind story), in the look of a highlights reel: a white canvas with
 // halftone colour at the corners, headlines in a sans with a serif italic second line whose words
 // come in out of a blur, the product in a floating card beside the copy, small tracked labels and a
@@ -9,6 +9,7 @@
 //   3.6–11.6   the card tilts in; the camera finds the projection card; the bar sweeps in, 64% counts up;
 //              the cursor rests on the weighted pipeline: its hover state and tooltip, from the prototype
 //   11.8–18.6  the insights carousel turns through its four insights
+//   (+4.0 s from here: the camera looks over the Pipeline page's Next best actions, left to right, then back up)
 //   18.6–27.0  a cursor clicks New opportunity; the whole form fills in at once; it scrolls down and the
 //              camera zooms in on the impact summary (+$4K, 64% → 68%), then down to Create
 //   27.0–29.8  on Create the numbers update at once to what the summary said; a toast confirms
@@ -17,12 +18,16 @@
 //   37.4–41.4  the customers table at Day 45, the three furthest behind light up; the cursor expands
 //              Customer F to its opportunities, rests on Connected TV test's row (the row's hover), then on its
 //              name (underlined), and opens it
-//   42.7–47.5  the opportunity's details page: lifecycle, basics, customer, products and budget
+//   42.7–47.5  the opportunity's details page; the camera closes in on its Next best actions (the next step, then
+//              the +$6K), the cursor opens the Product pitches tab and the camera reads down it, back to Overview,
+//              Log engagement opens its dialog (prefilled), its Log engagement logs it and the path moves on: step 2's
+//              check pops in, the line fills to step 3, then the next step changes to Move to Pitch (+17.6 s)
 //   47.7–51.9  end on the halftone, then back to the intro
 // The page, the card at each day, the carousel slides and the drawer are WebP layers captured from
 // the prototype at 2× into public/work/microsoft-ai/, with the bar and the two big numbers removed;
 // those are drawn here so they can grow and count (@property integers through CSS counters).
-// Page layers are in the page's own 1440×900 coordinates, inside a 920×575 viewport. All copy comes
+// Page layers are in the page's own 1440×900 coordinates (the Day 45 page runs to 1200, for the table under the
+// Next best actions), inside a 920×575 viewport. All copy comes
 // from the case study's frontmatter (`launch`). Without JavaScript, outside the deck or with reduced
 // motion it rests on the Day 45 scene.
 interface Scene { title: string; italic: string }
@@ -36,7 +41,16 @@ interface Props {
 }
 const { alt, header, tag, change, intro, scenes, end } = Astro.props;
 const DIR = '/work/microsoft-ai';
-const T = 51.9;
+// Times below are written on the film's first cut (51.9 s) and shifted past two later inserts: a look over the
+// Pipeline page's Next best actions before New opportunity (G1), and the details page's Next best actions, Product
+// pitches tab and Log engagement (G2). A time at or past FIN is already on the final clock (G1, G2 write those).
+const X1 = 18.85, D1 = 4.0; // after the carousel (and its copy's fade out)
+const X2 = 44.6, D2 = 17.6; // on the details page
+const FIN = 1000;
+const R = (t: number) => (t >= FIN ? t - FIN : t + (t >= X1 ? D1 : 0) + (t >= X2 ? D2 : 0));
+const G1 = (s: number) => FIN + X1 + s;
+const G2 = (s: number) => FIN + X2 + D1 + s;
+const T = 51.9 + D1 + D2;
 const L = (t: number) => t + 3.8; // times after the opportunity is created, from before the drawer grew
 const E = (t: number) => L(t) + 6.1; // the ending, after the opportunity details
 
@@ -53,9 +67,20 @@ const FORM = { top: 66, h: 769, sh: 1608, imp: 1062, impH: 102 };
 const SCROLL_IMP = 729; // brings the summary to the window's middle
 const IMPACT = cam(1.6, 880 + 24 + 256, FORM.top + FORM.imp - SCROLL_IMP + FORM.impH / 2);
 const POST = cam(1.1, 1026, 322); // the card after Create, with the toast below it
-const TABLE = cam(0.82, 848, 549);
+const TABLE = cam(0.82, 848, 734); // the Day 45 page is 1200 tall: the table sits under the Next best actions
 const OPPV = cam(0.8, 858, 370);
-const ROWZ = cam(1.3, 680, 680); // Customer F's opportunities, close enough to see the row's hover // the opportunity details page, without the navigation
+const ROWZ = cam(1.3, 680, 865); // Customer F's opportunities, close enough to see the row's hover
+// The Pipeline page's Next best actions (Day 1: 289–1407 × 529–711), left half then right half
+const NBA1 = cam(1.25, 660, 620);
+const NBA2 = cam(1.25, 1040, 620);
+// The details page's Next best actions (289–1407 × 243–552): the next step, then the +$6K; the tabs (y 561–599);
+// Product pitches; the Log engagement dialog (480–960 × 276–925); the path after it's logged
+const ONBL = cam(1.3, 633, 395); // from the panel's left edge (289), with a little margin
+const ONBR = cam(1.5, 1090, 350); // the +$6K (clear of the closed drawer's shadow at the right edge)
+const TABS = cam(0.9, 800, 600);
+const PITCH = cam(0.8, 858, 840);
+const LOGV = cam(0.86, 800, 600);
+const DONE = cam(1.12, 712, 420); // the next step card and the path, as close as both fit
 // Percentages of the bar's width: billed, end of projected billed, end of weighted pipeline, Sales call marker.
 // Day 1 is before and after Create: the new opportunity adds $4K at 10% in Plan (the drawer's own summary),
 // so the projection and the Sales call go $77K → $81K, 64% → 68% (the bar is $1K per 0.78617%).
@@ -72,7 +97,7 @@ const MOVES = [[27.5, 28.3], [L(26.9), L(27.8)], [L(29.8), L(30.6)], [L(31.2), L
 const LAST = MOVES[MOVES.length - 1]; // to Day 45
 const AHEAD = LAST[1]; // Day 45: Pacing ahead
 // Each scene's copy on the left: [in, out].
-const SCENES: [number, number][] = [[4.4, 11.4], [12.2, 18.4], [19.2, L(25.6)], [L(26.2), L(33.2)], [L(34.0), 42.3], [42.9, E(37.4)]];
+const SCENES: [number, number][] = [[4.4, 11.4], [12.2, 18.4], [G1(0.5), L(25.6)], [L(26.2), L(33.2)], [L(34.0), 42.3], [42.9, E(37.4)]];
 const REST = 3; // the scene shown at rest (Day 45)
 
 const IO = 'cubic-bezier(.65,0,.35,1)';
@@ -81,7 +106,7 @@ const IN = 'cubic-bezier(.55,0,1,.45)';
 type F = [number, string, string?];
 const pc = (s: number) => `${+((s / T) * 100).toFixed(3)}%`;
 const anims: [string, F[]][] = [];
-const A = (sel: string, frames: F[]) => { anims.push([sel, frames]); };
+const A = (sel: string, frames: F[]) => { anims.push([sel, frames.map(([s, d, e]) => [R(s), d, e] as F)]); };
 const byDay = (f: (d: (typeof DAYS)[number]) => string, from = 0): F[] => {
   const out: F[] = [[from, f(DAYS[0])]];
   MOVES.forEach(([a, b], k) => { out.push([a, f(DAYS[k]), IO], [b, f(DAYS[k + 1])]); });
@@ -106,9 +131,12 @@ A('.lprog', [[0, 'width:0'], [3.7, 'width:0'], [E(38.0), 'width:100%']]);
 // The product card tilts in, and leaves
 A('.pcard', [[0, 'opacity:0;transform:translate(60px,30px) rotateY(-14deg) rotateX(6deg)'], [3.6, 'opacity:0;transform:translate(60px,30px) rotateY(-14deg) rotateX(6deg)', OUT],
   [4.8, 'opacity:1;transform:none'], [E(37.6), 'opacity:1;transform:none', IN], [E(38.2), 'opacity:0;transform:translate(0,20px) scale(.97)']]);
-A('.cam', ([[0, FULL], [5.0, FULL, IO], [6.0, CARD], [11.8, CARD, IO], [12.6, CAR], [18.6, CAR, IO], [19.4, NAV1],
+A('.cam', ([[0, FULL], [5.0, FULL, IO], [6.0, CARD], [11.8, CARD, IO], [12.6, CAR], [18.6, CAR, IO], [G1(0.9), NBA1], [G1(1.4), NBA1, IO], [G1(2.8), NBA2], [G1(3.2), NBA2, IO], [19.4, NAV1],
   [22.0, NAV1, IO], [22.9, IMPACT], [25.6, IMPACT, IO], [26.3, NAV2], [27.2, NAV2, IO], [27.9, POST], [L(26.0), POST, IO], [L(26.6), CARD],
-  [L(33.6), CARD, IO], [L(34.4), TABLE], [40.9, TABLE, IO], [41.5, ROWZ], [42.7, ROWZ, IO], [43.5, OPPV]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
+  [L(33.6), CARD, IO], [L(34.4), TABLE], [40.9, TABLE, IO], [41.5, ROWZ], [42.7, ROWZ, IO], [43.5, OPPV],
+  [G2(0), OPPV, IO], [G2(0.9), ONBL], [G2(2.1), ONBL, IO], [G2(2.9), ONBR], [G2(3.5), ONBR, IO], [G2(4.2), TABS],
+  [G2(5.3), TABS, IO], [G2(6.4), PITCH], [G2(7.6), PITCH, IO], [G2(8.3), TABS], [G2(8.9), TABS, IO], [G2(9.6), ONBL],
+  [G2(10.3), ONBL, IO], [G2(11.0), LOGV], [G2(12.3), LOGV, IO], [G2(13.1), DONE]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
 A('.p45', fadeIn(L(33.0)));
 
 // Left copy, one block per scene
@@ -176,12 +204,17 @@ A('.cursor', [[0, `opacity:0;${P(1300, 470)}`], [7.8, `opacity:0;${P(1300, 470)}
   [19.4, `opacity:0;${P(1100, 480)}`], [19.6, `opacity:1;${P(1100, 480)}`, IO],
   [20.1, `opacity:1;${P(1327, 40)}`], [20.5, `opacity:1;${P(1327, 40)}`, IO], [21.2, `opacity:1;${P(1160, 330)}`], [21.8, `opacity:1;${P(1160, 330)}`], [22.0, `opacity:0;${P(1160, 330)}`],
   [26.1, `opacity:0;${P(1230, 720)}`], [26.3, `opacity:1;${P(1230, 720)}`, IO], [26.8, `opacity:1;${P(1339, 868)}`], [27.2, `opacity:1;${P(1339, 868)}`], [27.5, `opacity:0;${P(1339, 868)}`],
-  [39.4, `opacity:0;${P(720, 860)}`], [39.6, `opacity:1;${P(720, 860)}`, IO], [40.2, `opacity:1;${P(313, 657)}`], [40.6, `opacity:1;${P(313, 657)}`, IO],
-  [41.3, `opacity:1;${P(1000, 737)}`], [41.8, `opacity:1;${P(1000, 737)}`, IO], [42.35, `opacity:1;${P(420, 737)}`],
-  [42.8, `opacity:1;${P(420, 737)}`], [43.1, `opacity:0;${P(420, 737)}`]]);
+  [39.4, `opacity:0;${P(720, 1045)}`], [39.6, `opacity:1;${P(720, 1045)}`, IO], [40.2, `opacity:1;${P(313, 843)}`], [40.6, `opacity:1;${P(313, 843)}`, IO],
+  [41.3, `opacity:1;${P(1000, 922)}`], [41.8, `opacity:1;${P(1000, 922)}`, IO], [42.35, `opacity:1;${P(420, 922)}`],
+  [42.8, `opacity:1;${P(420, 922)}`], [43.1, `opacity:0;${P(420, 922)}`],
+  // the details page: Product pitches, back to Overview, Log engagement, then the dialog's own Log engagement
+  [G2(3.8), `opacity:0;${P(900, 760)}`], [G2(4.0), `opacity:1;${P(900, 760)}`, IO], [G2(4.8), `opacity:1;${P(672, 580)}`], [G2(5.2), `opacity:1;${P(672, 580)}`], [G2(5.4), `opacity:0;${P(672, 580)}`],
+  [G2(7.7), `opacity:0;${P(700, 760)}`], [G2(7.9), `opacity:1;${P(700, 760)}`, IO], [G2(8.5), `opacity:1;${P(320, 580)}`], [G2(9.0), `opacity:1;${P(320, 580)}`, IO],
+  [G2(9.8), `opacity:1;${P(392, 391)}`], [G2(10.2), `opacity:1;${P(392, 391)}`], [G2(10.4), `opacity:0;${P(392, 391)}`],
+  [G2(10.8), `opacity:0;${P(760, 700)}`], [G2(11.0), `opacity:1;${P(760, 700)}`, IO], [G2(11.7), `opacity:1;${P(872, 891)}`], [G2(12.2), `opacity:1;${P(872, 891)}`], [G2(12.5), `opacity:0;${P(872, 891)}`]]);
 const press = (t: number): F[] => [[t - 0.08, 'scale:1', OUT], [t, 'scale:.82', OUT], [t + 0.18, 'scale:1']];
-const CLICKS = [20.2, 27.0, 40.4, 42.6];
-const CLICK_AT = [[1327, 40], [1339, 868], [313, 657], [420, 737]];
+const CLICKS = [20.2, 27.0, 40.4, 42.6, G2(5.0), G2(8.7), G2(10.1), G2(12.0)];
+const CLICK_AT = [[1327, 40], [1339, 868], [313, 843], [420, 922], [672, 580], [320, 580], [392, 391], [872, 891]];
 A('.press', [[0, 'scale:1'], ...CLICKS.flatMap(press)]);
 CLICKS.forEach((t, k) => A(`.rip${k}`, [[0, 'opacity:0;scale:.2'], [t, 'opacity:.55;scale:.2', OUT], [t + 0.6, 'opacity:0;scale:1.6']]));
 // The weighted pipeline's hover state (the prototype's own: stages, outline, legend, tooltip)
@@ -203,6 +236,18 @@ A('.exp', [[0, 'opacity:0;clip-path:inset(0 0 100% 0)'], [40.45, 'opacity:1;clip
 A('.exph', [[0, 'opacity:0'], [41.12, 'opacity:0'], [41.24, 'opacity:1']]);
 A('.unl', [[0, 'opacity:0'], [42.18, 'opacity:0', 'steps(1,end)'], [42.19, 'opacity:1']]);
 A('.oppd', fadeIn(42.7, 0.4));
+// The tabs switch at once; the dialog fades in over the page, and on its Log engagement the page shows the step done
+A('.opp-pp', [[0, 'opacity:0'], [G2(5.05), 'opacity:0'], [G2(5.15), 'opacity:1'], [G2(8.75), 'opacity:1'], [G2(8.85), 'opacity:0']]);
+A('.opp-log', [[0, 'opacity:0'], [G2(10.15), 'opacity:0', OUT], [G2(10.4), 'opacity:1'], [G2(12.05), 'opacity:1', IN], [G2(12.25), 'opacity:0']]);
+// Once it's logged the path moves on, piece by piece from the logged capture: step 2's check pops in (and its
+// line now says when it was logged), the line fills to step 3, step 3 becomes Now, then the next step changes
+const pop = (t: number): F[] => [[0, 'opacity:0;scale:.4'], [t, 'opacity:0;scale:.4', OUT], [t + 0.35, 'opacity:1;scale:1']];
+A('.pc-n2', pop(G2(13.3)));
+A('.pc-l2', fadeIn(G2(13.4), 0.3));
+A('.pc-ln', [[0, 'clip-path:inset(0 100% 0 0)'], [G2(13.65), 'clip-path:inset(0 100% 0 0)', IO], [G2(14.45), 'clip-path:inset(0 0 0 0)']]);
+A('.pc-n3', pop(G2(14.4)));
+A('.pc-l3', fadeIn(G2(14.5), 0.3));
+A('.pc-card', fadeIn(G2(15.0), 0.4));
 
 const kf = (name: string, fr: F[]) => {
   const f = [...fr].sort((a, b) => a[0] - b[0]);
@@ -222,7 +267,13 @@ const box = (x: number, y: number, w?: number, h?: number) => `left:${x}px;top:$
 let wi = 0;
 const words = (s: string) => s.split(' ').map((w) => ({ w, d: `--d:${(wi++ % 12) * 70}ms` }));
 const line = (s: string) => { wi = 0; return words(s); };
-const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
+const ROWS = [819, 868, 917]; // Day 45's three customers furthest behind
+// The parts of the details page that change once the engagement is logged (opp-logged.webp): the next step card,
+// step 2's node and its two lines, the line from step 2 to 3, step 3's node and its Now
+const PIECES: [string, number, number, number, number][] = [
+  ['card', 318, 318, 400, 94], ['n2', 664, 444, 28, 28], ['l2', 664, 469, 300, 34],
+  ['ln', 689, 452, 338, 12], ['n3', 1024, 444, 28, 28], ['l3', 1024, 486, 40, 16],
+];
 ---
 <figure class="lc" style={`--cur:${DL.cur}%;--prj:${DL.prj}%;--wp:${DL.wp}%;--scm:${DL.sc}%;--rest:${CARD}`}>
   <div class="frame" role="img" aria-label={alt}>
@@ -250,7 +301,7 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
           <div class="cam">
             <div class="page">
               <img class="layer" src={`${DIR}/page-d1.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
-              <img class="layer p45" src={`${DIR}/page-d45.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
+              <img class="layer tall p45" src={`${DIR}/page-d45.webp`} width="1440" height="1200" alt="" loading="lazy" decoding="async" />
               <div class="car">
                 {[1, 2, 3, 4].map((k) => <img class={`l c${k}`} style={box(313, 105, 290, 332)} src={`${DIR}/car-${k}.webp`} width="290" height="332" alt="" loading="lazy" decoding="async" />)}
                 <div class="dots" style={box(313, 467.2)}><i></i><i></i><i></i><i></i></div>
@@ -281,10 +332,13 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
                 <img class="l hov" style={box(0, 0, 764, 426)} src={`${DIR}/card-d1-hover.webp`} width="764" height="426" alt="" loading="lazy" decoding="async" />
               </div>
               {ROWS.map((y, k) => <i class={`hl hl${k}`} style={box(289, y, 1118, 49)}></i>)}
-              <img class="l exp" style={box(0, 560, 1440, 340)} src={`${DIR}/page-d45-exp.webp`} width="1440" height="340" alt="" loading="lazy" decoding="async" />
-              <img class="l exph" style={box(0, 560, 1440, 340)} src={`${DIR}/page-d45-exp-row.webp`} width="1440" height="340" alt="" loading="lazy" decoding="async" />
-              <i class="unl" style={box(349, 743.2, 118, 1.5)}></i>
-              <img class="layer oppd" src={`${DIR}/opp-f0.webp`} width="1440" height="900" alt="" loading="lazy" decoding="async" />
+              <img class="l exp" style={box(0, 745, 1440, 340)} src={`${DIR}/page-d45-exp.webp`} width="1440" height="340" alt="" loading="lazy" decoding="async" />
+              <img class="l exph" style={box(0, 745, 1440, 340)} src={`${DIR}/page-d45-exp-row.webp`} width="1440" height="340" alt="" loading="lazy" decoding="async" />
+              <i class="unl" style={box(349, 928.3, 126, 1.5)}></i>
+              <img class="layer tall oppd" src={`${DIR}/opp-f0.webp`} width="1440" height="1200" alt="" loading="lazy" decoding="async" />
+              <img class="layer tall opp-pp" src={`${DIR}/opp-pp.webp`} width="1440" height="1200" alt="" loading="lazy" decoding="async" />
+              {PIECES.map(([k, x, y, w, h]) => <div class={`pc pc-${k}`} style={box(x, y, w, h)}><img src={`${DIR}/opp-logged.webp`} style={box(-x, -y)} width="1440" height="1200" alt="" loading="lazy" decoding="async" /></div>)}
+              <img class="layer tall opp-log" src={`${DIR}/opp-log.webp`} width="1440" height="1200" alt="" loading="lazy" decoding="async" />
               <div class="scrim"></div>
               <div class="drawer">
                 <img class="layer" src={`${DIR}/drawer.webp`} width="560" height="900" alt="" loading="lazy" decoding="async" />
@@ -347,10 +401,13 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
     box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 6px rgb(0 0 0 / 0.05), 0 40px 80px -24px rgb(20 30 40 / 0.28); }
   .lc .pulse { border-radius: 999px; box-shadow: 0 0 0 2px rgb(16 124 65 / 0.55); opacity: 0; }
   .lc .cam { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; transform: var(--rest); }
-  .lc .page { position: absolute; inset: 0; overflow: hidden; background: #fff;
+  .lc .page { position: absolute; left: 0; top: 0; width: 1440px; height: 1200px; overflow: hidden; background: #fff;
     font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", BlinkMacSystemFont, Inter, system-ui, sans-serif; color: #141819; }
   .lc.lc.lc img { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; }
   .lc.lc.lc img.layer { left: 0; top: 0; width: 100%; height: 100%; }
+  /* The page is 1200 tall for the Day 45 and details layers; the other page captures are 900 */
+  .lc.lc.lc .page > img.layer { height: 900px; }
+  .lc.lc.lc .page > img.layer.tall { height: 1200px; }
   .lc .l, .lc .card, .lc .dots, .lc .hl, .lc .n, .lc .rip, .lc .pulse, .lc .ring { position: absolute; }
   .lc :is(.c1, .c2, .c3, .c4, .car) { opacity: 0; }
   .lc .dots { display: flex; gap: 6px; }
@@ -391,7 +448,10 @@ const ROWS = [633, 682, 731]; // Day 45's three customers furthest behind
   .lc .scrim { position: absolute; inset: 0; background: rgb(20 24 25 / 0.28); opacity: 0; }
   .lc .drawer { position: absolute; left: 880px; top: 0; width: 560px; height: 900px; background: #fff; box-shadow: -12px 0 32px rgb(16 24 40 / 0.14); translate: 100% 0; }
   .lc .filled { clip-path: inset(0 0 100% 0); }
-  .lc :is(.exp, .exph, .oppd) { opacity: 0; }
+  .lc :is(.exp, .exph, .oppd, .opp-pp, .opp-log) { opacity: 0; }
+  .lc .pc { position: absolute; overflow: hidden; background: #fff; opacity: 0; }
+  .lc .pc-ln { opacity: 1; clip-path: inset(0 100% 0 0); }
+  .lc.lc.lc .pc img { width: 1440px; height: 1200px; }
   .lc .unl { position: absolute; background: #141819; opacity: 0; }
   .lc .dscroll { position: absolute; overflow: hidden; background: #fff; opacity: 0; }
   .lc.lc.lc img.dsc { left: 0; top: 0; width: 560px; height: auto; }
