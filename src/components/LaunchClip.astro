@@ -1,5 +1,5 @@
 ---
-// Microsoft AI's sneak peek: a 74 s product film for TrueCRM Pipeline, built from the v2 prototype
+// Microsoft AI's sneak peek: a 72 s product film for TrueCRM Pipeline, built from the v2 prototype
 // ("Maya's first 30 days", the Behind story), in the look of a highlights reel: a white canvas with
 // halftone colour at the corners, headlines in a sans with a serif italic second line whose words
 // come in out of a blur, the product in a floating card beside the copy, small tracked labels and a
@@ -19,9 +19,9 @@
 //              Customer F to its opportunities, rests on Connected TV test's row (the row's hover), then on its
 //              name (underlined), and opens it
 //   42.7–47.5  the opportunity's details page; the camera closes in on its Next best actions (the next step, then
-//              the +$6K), the cursor opens the Product pitches tab and the camera reads down it, back to Overview,
-//              Log engagement opens its dialog (prefilled), its Log engagement logs it and the path moves on: step 2's
-//              check pops in, the line fills to step 3, then the next step changes to Move to Pitch (+17.6 s)
+//              the +$6K), the cursor opens the Product pitches tab and the camera reads it, then
+//              Log engagement (still on that tab) opens its dialog (prefilled), its Log engagement logs it and the path moves on: step 2's
+//              check pops in, the line fills to step 3, then the next step changes to Move to Pitch (+16.0 s)
 //   47.7–51.9  end on the halftone, then back to the intro
 // The page, the card at each day, the carousel slides and the drawer are WebP layers captured from
 // the prototype at 2× into public/work/microsoft-ai/, with the bar and the two big numbers removed;
@@ -45,7 +45,7 @@ const DIR = '/work/microsoft-ai';
 // Pipeline page's Next best actions before New opportunity (G1), and the details page's Next best actions, Product
 // pitches tab and Log engagement (G2). A time at or past FIN is already on the final clock (G1, G2 write those).
 const X1 = 18.85, D1 = 4.0; // after the carousel (and its copy's fade out)
-const X2 = 44.6, D2 = 17.6; // on the details page
+const X2 = 44.6, D2 = 16.0; // on the details page
 const FIN = 1000;
 const R = (t: number) => (t >= FIN ? t - FIN : t + (t >= X1 ? D1 : 0) + (t >= X2 ? D2 : 0));
 const G1 = (s: number) => FIN + X1 + s;
@@ -135,8 +135,8 @@ A('.cam', ([[0, FULL], [5.0, FULL, IO], [6.0, CARD], [11.8, CARD, IO], [12.6, CA
   [22.0, NAV1, IO], [22.9, IMPACT], [25.6, IMPACT, IO], [26.3, NAV2], [27.2, NAV2, IO], [27.9, POST], [L(26.0), POST, IO], [L(26.6), CARD],
   [L(33.6), CARD, IO], [L(34.4), TABLE], [40.9, TABLE, IO], [41.5, ROWZ], [42.7, ROWZ, IO], [43.5, OPPV],
   [G2(0), OPPV, IO], [G2(0.9), ONBL], [G2(2.1), ONBL, IO], [G2(2.9), ONBR], [G2(3.5), ONBR, IO], [G2(4.2), TABS],
-  [G2(5.3), TABS, IO], [G2(6.4), PITCH], [G2(7.6), PITCH, IO], [G2(8.3), TABS], [G2(8.9), TABS, IO], [G2(9.6), ONBL],
-  [G2(10.3), ONBL, IO], [G2(11.0), LOGV], [G2(12.3), LOGV, IO], [G2(13.1), DONE]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
+  [G2(5.3), TABS, IO], [G2(6.4), PITCH], [G2(7.4), PITCH, IO], [G2(8.3), ONBL],
+  [G2(8.7), ONBL, IO], [G2(9.4), LOGV], [G2(10.7), LOGV, IO], [G2(11.5), DONE]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
 A('.p45', fadeIn(L(33.0)));
 
 // Left copy, one block per scene
@@ -207,14 +207,13 @@ A('.cursor', [[0, `opacity:0;${P(1300, 470)}`], [7.8, `opacity:0;${P(1300, 470)}
   [39.4, `opacity:0;${P(720, 1045)}`], [39.6, `opacity:1;${P(720, 1045)}`, IO], [40.2, `opacity:1;${P(313, 843)}`], [40.6, `opacity:1;${P(313, 843)}`, IO],
   [41.3, `opacity:1;${P(1000, 922)}`], [41.8, `opacity:1;${P(1000, 922)}`, IO], [42.35, `opacity:1;${P(420, 922)}`],
   [42.8, `opacity:1;${P(420, 922)}`], [43.1, `opacity:0;${P(420, 922)}`],
-  // the details page: Product pitches, back to Overview, Log engagement, then the dialog's own Log engagement
+  // the details page: Product pitches, then Log engagement, then the dialog's own Log engagement
   [G2(3.8), `opacity:0;${P(900, 760)}`], [G2(4.0), `opacity:1;${P(900, 760)}`, IO], [G2(4.8), `opacity:1;${P(672, 580)}`], [G2(5.2), `opacity:1;${P(672, 580)}`], [G2(5.4), `opacity:0;${P(672, 580)}`],
-  [G2(7.7), `opacity:0;${P(700, 760)}`], [G2(7.9), `opacity:1;${P(700, 760)}`, IO], [G2(8.5), `opacity:1;${P(320, 580)}`], [G2(9.0), `opacity:1;${P(320, 580)}`, IO],
-  [G2(9.8), `opacity:1;${P(392, 391)}`], [G2(10.2), `opacity:1;${P(392, 391)}`], [G2(10.4), `opacity:0;${P(392, 391)}`],
-  [G2(10.8), `opacity:0;${P(760, 700)}`], [G2(11.0), `opacity:1;${P(760, 700)}`, IO], [G2(11.7), `opacity:1;${P(872, 891)}`], [G2(12.2), `opacity:1;${P(872, 891)}`], [G2(12.5), `opacity:0;${P(872, 891)}`]]);
+  [G2(7.3), `opacity:0;${P(700, 760)}`], [G2(7.5), `opacity:1;${P(700, 760)}`, IO], [G2(8.2), `opacity:1;${P(392, 391)}`], [G2(8.6), `opacity:1;${P(392, 391)}`], [G2(8.8), `opacity:0;${P(392, 391)}`],
+  [G2(9.2), `opacity:0;${P(760, 700)}`], [G2(9.4), `opacity:1;${P(760, 700)}`, IO], [G2(10.1), `opacity:1;${P(872, 891)}`], [G2(10.6), `opacity:1;${P(872, 891)}`], [G2(10.9), `opacity:0;${P(872, 891)}`]]);
 const press = (t: number): F[] => [[t - 0.08, 'scale:1', OUT], [t, 'scale:.82', OUT], [t + 0.18, 'scale:1']];
-const CLICKS = [20.2, 27.0, 40.4, 42.6, G2(5.0), G2(8.7), G2(10.1), G2(12.0)];
-const CLICK_AT = [[1327, 40], [1339, 868], [313, 843], [420, 922], [672, 580], [320, 580], [392, 391], [872, 891]];
+const CLICKS = [20.2, 27.0, 40.4, 42.6, G2(5.0), G2(8.5), G2(10.4)];
+const CLICK_AT = [[1327, 40], [1339, 868], [313, 843], [420, 922], [672, 580], [392, 391], [872, 891]];
 A('.press', [[0, 'scale:1'], ...CLICKS.flatMap(press)]);
 CLICKS.forEach((t, k) => A(`.rip${k}`, [[0, 'opacity:0;scale:.2'], [t - 0.01, 'opacity:0;scale:.2'], [t, 'opacity:.55;scale:.2', OUT], [t + 0.6, 'opacity:0;scale:1.6']]));
 // The weighted pipeline's hover state (the prototype's own: stages, outline, legend, tooltip)
@@ -237,17 +236,17 @@ A('.exph', [[0, 'opacity:0'], [41.12, 'opacity:0'], [41.24, 'opacity:1']]);
 A('.unl', [[0, 'opacity:0'], [42.18, 'opacity:0', 'steps(1,end)'], [42.19, 'opacity:1']]);
 A('.oppd', fadeIn(42.7, 0.4));
 // The tabs switch at once; the dialog fades in over the page, and on its Log engagement the page shows the step done
-A('.opp-pp', [[0, 'opacity:0'], [G2(5.05), 'opacity:0'], [G2(5.15), 'opacity:1'], [G2(8.75), 'opacity:1'], [G2(8.85), 'opacity:0']]);
-A('.opp-log', [[0, 'opacity:0'], [G2(10.15), 'opacity:0', OUT], [G2(10.4), 'opacity:1'], [G2(12.05), 'opacity:1', IN], [G2(12.25), 'opacity:0']]);
+A('.opp-pp', [[0, 'opacity:0'], [G2(5.05), 'opacity:0'], [G2(5.15), 'opacity:1']]);
+A('.opp-log', [[0, 'opacity:0'], [G2(8.55), 'opacity:0', OUT], [G2(8.8), 'opacity:1'], [G2(10.45), 'opacity:1', IN], [G2(10.65), 'opacity:0']]);
 // Once it's logged the path moves on, piece by piece from the logged capture: step 2's check pops in (and its
 // line now says when it was logged), the line fills to step 3, step 3 becomes Now, then the next step changes
 const pop = (t: number): F[] => [[0, 'opacity:0;scale:.4'], [t, 'opacity:0;scale:.4', OUT], [t + 0.35, 'opacity:1;scale:1']];
-A('.pc-n2', pop(G2(13.3)));
-A('.pc-l2', fadeIn(G2(13.4), 0.3));
-A('.pc-ln', [[0, 'clip-path:inset(0 100% 0 0)'], [G2(13.65), 'clip-path:inset(0 100% 0 0)', IO], [G2(14.45), 'clip-path:inset(0 0 0 0)']]);
-A('.pc-n3', pop(G2(14.4)));
-A('.pc-l3', fadeIn(G2(14.5), 0.3));
-A('.pc-card', fadeIn(G2(15.0), 0.4));
+A('.pc-n2', pop(G2(11.7)));
+A('.pc-l2', fadeIn(G2(11.8), 0.3));
+A('.pc-ln', [[0, 'clip-path:inset(0 100% 0 0)'], [G2(12.05), 'clip-path:inset(0 100% 0 0)', IO], [G2(12.85), 'clip-path:inset(0 0 0 0)']]);
+A('.pc-n3', pop(G2(12.8)));
+A('.pc-l3', fadeIn(G2(12.9), 0.3));
+A('.pc-card', fadeIn(G2(13.4), 0.4));
 
 const kf = (name: string, fr: F[]) => {
   const f = [...fr].sort((a, b) => a[0] - b[0]);
