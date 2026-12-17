@@ -1,11 +1,11 @@
 ---
-// Microsoft AI's sneak peek: a 71 s product film for TrueCRM Pipeline, built from the v2 prototype
+// Microsoft AI's sneak peek: a 70 s product film for TrueCRM Pipeline, built from the v2 prototype
 // ("Maya's first 30 days", the Behind story), in the look of a highlights reel: a white canvas with
 // halftone colour at the corners, headlines in a sans with a serif italic second line whose words
 // come in out of a blur, the product in a floating card beside the copy, small tracked labels and a
 // thin progress line. Pure CSS on one clock, run while the slide is shown;
 // every keyframe below is written in seconds and turned into percentages of T.
-//   0–3.6 s    intro on the halftone: title, italic subtitle (its hold is 1.1 s shorter: C0)
+//   0–3.6 s    intro on the halftone: title, italic subtitle (its hold is 1.4 s shorter: C0)
 //   3.6–11.6   the card tilts in; the camera finds the projection card; the bar sweeps in, 64% counts up;
 //              the cursor rests on the weighted pipeline: its hover state and tooltip, from the prototype
 //   11.8–18.6  the insights carousel turns through its four insights
@@ -45,7 +45,7 @@ const DIR = '/work/microsoft-ai';
 // later inserts add a look over the Pipeline page's Next best actions before New opportunity (G1), and the details
 // page's Next best actions, Product pitches tab and Log engagement (G2). A time at or past FIN is already on the final
 // clock (G1, G2 write those).
-const X0 = 2.0, C0 = 1.1; // cut from the intro's hold, before its title leaves
+const X0 = 2.0, C0 = 1.4; // cut from the intro's hold, before its title leaves
 const X1 = 18.85, D1 = 4.0; // after the carousel (and its copy's fade out)
 const X2 = 44.6, D2 = 16.0; // on the details page
 const FIN = 1000;
@@ -124,7 +124,7 @@ const blur = (a: number, b: number): F[] => [
 
 // Intro, end and the halftone behind them
 A('.ht', [[0, 'opacity:1'], [3.4, 'opacity:1', IO], [4.0, 'opacity:0'], [E(37.8), 'opacity:0', IO], [E(38.6), 'opacity:1']]);
-A('.intro .w', blur(0.2, 3.0));
+A('.intro .w', blur(0.1, 3.0));
 A('.end .w', blur(E(38.6), E(41.3)));
 // The chrome: header labels and progress line
 A('.chrome', fade(3.7, E(37.7), 0.5));
