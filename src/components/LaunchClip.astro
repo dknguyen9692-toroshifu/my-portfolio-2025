@@ -351,8 +351,10 @@ const ROWS = [819, 868, 917]; // Day 45's three customers furthest behind
   .lc .page { position: absolute; left: 0; top: 0; width: 1440px; height: 1200px; overflow: hidden; background: #fff;
     font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", BlinkMacSystemFont, Inter, system-ui, sans-serif; color: #141819; }
   .lc.lc.lc img { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; }
-  .lc.lc.lc img.layer { left: 0; top: 0; width: 1440px; height: 900px; }
-  .lc.lc.lc img.layer.p45 { height: 1200px; }
+  .lc.lc.lc img.layer { left: 0; top: 0; width: 100%; height: 100%; }
+  /* The page is 1200 tall for the Day 45 layer; the other page captures are 900 */
+  .lc.lc.lc .page > img.layer { height: 900px; }
+  .lc.lc.lc .page > img.layer.p45 { height: 1200px; }
   .lc .l, .lc .card, .lc .dots, .lc .hl, .lc .n, .lc .rip, .lc .pulse, .lc .ring { position: absolute; }
   .lc :is(.c1, .c2, .c3, .c4, .car) { opacity: 0; }
   .lc .dots { display: flex; gap: 6px; }
