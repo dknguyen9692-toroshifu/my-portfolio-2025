@@ -8,6 +8,52 @@ year: "2026–present"
 tenure: "2026–present"
 summary: "This story is still being written."
 soon: true
+cujs:
+  labels:
+    decides: "Decides"
+    soThat: "So that"
+  items:
+    - title: "Assess pipeline sufficiency"
+      decides: "Do I need to build more pipeline?"
+      soThat: "I can decide early whether to build more pipeline."
+    - title: "Catch slippage and intervene"
+      decides: "Re-engage the customer, or add pipeline?"
+      soThat: "I can choose the intervention while there’s still time to stay on track."
+    - title: "Explain what moved"
+      decides: "What drove the change, and how do I tell it?"
+      soThat: "Leaders act on real drivers, and I don’t rebuild the story by hand."
+    - title: "Trusted, low-upkeep pipeline"
+      decides: "Can others rely on my pipeline as it stands?"
+      soThat: "Partners and leaders rely on it, and I don’t reconcile it elsewhere."
+  loop: "Sellers move between journeys, not through them in order"
+  layer:
+    title: "Underneath every journey: creating and managing opportunities."
+    text: "Research framed this upkeep as a cost to keep small."
+    items: ["Create opportunities", "Link customers", "Products and amounts", "Stage progression", "Link engagements", "Update amounts and dates"]
+places:
+  - title: "Will I hit my quota?"
+    text: "Pipeline overview: the projection against quota, and the gap."
+  - title: "Where should I focus?"
+    text: "Customers, ranked by how much each one drives the gap."
+  - title: "What can I do about it?"
+    text: "A customer’s signals, opportunities and engagements."
+  - title: "Is it worth advancing?"
+    text: "An opportunity, and what moving it on adds to the projection."
+  - title: "What happened after I acted?"
+    text: "Back on the overview, the gap has narrowed."
+lofi:
+  - when: "Day 0"
+    question: "Is my cycle set up to succeed?"
+    idea: "A top card that changes with the cycle: build pipeline first."
+    alt: "Lo-fi wireframe of the Pipeline page at Day 0: a short projection bar far from quota, and a highlighted card about building pipeline."
+  - when: "Halfway"
+    question: "Will I hit my quota?"
+    idea: "Moves that close your gap, ranked by revenue."
+    alt: "Lo-fi wireframe of the Pipeline page halfway through: the projection bar close to quota, and a highlighted list of moves ranked by size."
+  - when: "Towards the end"
+    question: "What can still land?"
+    idea: "What each opportunity adds to the projection at its next stage."
+    alt: "Lo-fi wireframe of the Pipeline page towards the end: the projection bar past quota, and opportunities whose bars extend, highlighted, to show what their next stage would add."
 launch:
   header: "TrueCRM Pipeline"
   tag: "Sneak peek"
@@ -44,3 +90,21 @@ For now: designing the CRM platform for Microsoft Advertising, and helping our d
 ## TrueCRM Pipeline, a sneak peek
 
 <LaunchClip {...frontmatter.launch} alt="A sneak peek of TrueCRM Pipeline. A seller’s pipeline projection fills in at 64% of quota, insights suggest what to do next, she creates an opportunity, and by Day 45 her projection reaches 103% of quota and she’s pacing ahead. She then opens one of her opportunities, reviews its next best actions and product pitches, and logs an engagement, which moves the opportunity on to its next step." />
+
+## Four questions sellers ask
+
+Research defined four journeys, each ending in a decision. I realigned my own workshop synthesis to them and used their “so that” outcomes as success criteria.
+
+<CujBoard {...frontmatter.cujs} />
+
+## The cognitive path
+
+Before any pixels, the skeleton walked the product as a seller’s questions, one page for each.
+
+<JourneyMap places={frontmatter.places} label="The skeleton’s scenario boards, as a seller’s questions in order." />
+
+## Lo-fi, across the half
+
+Full flows for Day 0, Halfway and the end of the half. Ideas from here carried through to the prototype.
+
+<LofiSheet items={frontmatter.lofi} />

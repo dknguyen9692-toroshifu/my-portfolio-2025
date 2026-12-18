@@ -108,6 +108,15 @@ const work = defineCollection({
     quality: results.optional(),
     // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
     insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
+    // Microsoft AI's four questions sellers ask, the CUJ whiteboard redrawn (<CujBoard {...frontmatter.cujs} />).
+    cujs: z.object({
+      labels: z.object({ decides: z.string(), soThat: z.string() }),
+      items: z.array(z.object({ title: z.string(), decides: z.string(), soThat: z.string() })).length(4),
+      loop: z.string(),
+      layer: z.object({ title: z.string(), text: z.string(), items: z.array(z.string()).min(1) }),
+    }).optional(),
+    // Microsoft AI's lo-fi wireframes across the half (<LofiSheet items={frontmatter.lofi} />): Day 0, Halfway, towards the end.
+    lofi: z.array(z.object({ when: z.string(), question: z.string(), idea: z.string(), alt: z.string() })).length(3).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
     // Microsoft AI's sneak peek (<LaunchClip {...frontmatter.launch} />): the film's copy. Six scenes, in
     // order: projection, insights, new opportunity, Day 1 to Day 45 (shown at rest), customers, opportunity details.
