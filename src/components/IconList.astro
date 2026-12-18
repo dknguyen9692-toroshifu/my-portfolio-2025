@@ -8,19 +8,28 @@
 // a bar half solid (billed) and half dashed (hope), an orange question mark over the hope. tools:
 // three windows apart, stitched together by an orange dashed thread. link: an opportunity and an
 // engagement with a broken line between them, the gap in orange. A
-// <figure>, so its slide shows it beside the text. In the slide deck the items come in one by one
+// <figure>, so its slide shows it beside the text. With `groups` instead (Microsoft AI's `needs`:
+// sellers and leaders) the lists sit side by side under a small label each, in a <div>, so the slide
+// shows them full width under the text. In the slide deck the items come in one by one
 // and each orange mark pops in after (CSS only); the finished list is the default.
 type Icon = 'forecast' | 'risk' | 'coach' | 'review' | 'hierarchy' | 'decide' | 'flow' | 'agent' | 'money' | 'tools' | 'link';
 interface Item { icon: Icon; title: string; text: string }
-interface Props { items: Item[] }
-const { items } = Astro.props;
+interface Group { title: string; items: Item[] }
+interface Props { items?: Item[]; groups?: Group[] }
+const { items = [], groups } = Astro.props;
+const lists: { title?: string; items: Item[]; start: number }[] = [];
+let start = 0;
+for (const g of groups ?? [{ items }]) { lists.push({ ...g, start }); start += g.items.length; }
+const Tag = groups ? 'div' : 'figure';
 /** A four-point spark centred on (x, y). */
 const spark = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r} Z`;
 ---
-<figure class="icons">
+<Tag class:list={['icons', { groups }]}>
+  {lists.map((list) => (<div class="list">
+  {list.title && <p class="lbl">{list.title}</p>}
   <ul>
-    {items.map((it, k) => (
-      <li style={`--k: ${k}`}>
+    {list.items.map((it, i) => (
+      <li style={`--k: ${list.start + i}`}>
         <svg viewBox="0 0 64 48" aria-hidden="true">
           {it.icon === 'forecast' && <>
             <path class="soft" d="M6 12 H58" />
@@ -87,9 +96,12 @@ const spark = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x + r * 0.
       </li>
     ))}
   </ul>
-</figure>
+  </div>))}
+</Tag>
 <style>
   .icons { margin: 0; }
+  .groups { margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px clamp(32px, 5vw, 72px); }
+  :global(.deck .body) .lbl, .lbl { margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); max-width: none; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(14px, 2.6cqh, 26px); }
   :global(.deck .body) .icons li, li { margin: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 18px; row-gap: 3px; align-items: start; max-width: none; }
   svg { grid-row: span 2; width: 64px; height: 48px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

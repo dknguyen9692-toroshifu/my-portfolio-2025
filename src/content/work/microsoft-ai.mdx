@@ -15,19 +15,32 @@ glance:
     - [Team, "With a PM, a UX researcher, Business and Sales Ops, and engineering"]
     - [Timeline, "November 2026 to now"]
   stats: []
-leaders:
-  - icon: forecast
-    title: "Forecast with confidence"
-    text: "Accurate seller pipelines roll up into a forecast leaders can commit to."
-  - icon: risk
-    title: "See risk early"
-    text: "Gaps and slippage show up in time to redirect coverage, partner support or investment."
-  - icon: coach
-    title: "Coach and allocate"
-    text: "Leaders see which sellers, accounts and opportunities need attention."
-  - icon: review
-    title: "Run credible business reviews"
-    text: "What moved is explained by real drivers, not numbers reconciled by hand."
+needs:
+  - title: "Sellers"
+    items:
+      - icon: hierarchy
+        title: "A number they can trust"
+        text: "Money already billed, money still to bill and hope, each shown for what it is."
+      - icon: flow
+        title: "One place to work"
+        text: "Pipeline, projection and actions together, with nothing to stitch by hand."
+      - icon: decide
+        title: "A clear next step"
+        text: "Pipeline tied to engagements and the client’s context, pointing to what to do next."
+  - title: "Leaders"
+    items:
+      - icon: forecast
+        title: "Forecast with confidence"
+        text: "Accurate seller pipelines roll up into a forecast leaders can commit to."
+      - icon: risk
+        title: "See risk early"
+        text: "Gaps and slippage show up in time to redirect coverage, partner support or investment."
+      - icon: coach
+        title: "Coach and allocate"
+        text: "Leaders see which sellers, accounts and opportunities need attention."
+      - icon: review
+        title: "Run credible business reviews"
+        text: "What moved is explained by real drivers, not numbers reconciled by hand."
 pains:
   - icon: money
     title: "The wrong metrics"
@@ -43,14 +56,25 @@ bet:
     title: "How money actually moves"
     items: ["Billed", "Projected to bill", "Weighted pipeline"]
   seller:
-    title: "One honest projection per seller"
+    title: "One place, one honest projection per seller"
   leaders:
     title: "A forecast leaders can run on"
   data:
     title: "Connected to the work"
     items: ["Engagements", "Client objectives", "Product priorities"]
   next:
-    title: "The next move, and what it’s worth"
+    title: "Next best actions, ranked by how much they move the projection"
+build:
+  parts:
+    - { label: "Billed revenue", value: 38 }
+    - { label: "Projected billed revenue", value: 50 }
+    - { label: "Weighted pipeline", value: 15 }
+  sums:
+    - { label: "Expected billed revenue", upTo: 2 }
+    - { label: "Pipeline based projection", upTo: 3 }
+  quota: { label: "Quota", value: 120 }
+  gap: "Gap to quota"
+  ofQuota: "of quota"
 paths:
   place:
     - { q: "Am I on track?", a: "One projection against quota" }
@@ -143,12 +167,6 @@ launch:
 
 <ComingSoon />
 
-## Coming soon
-
-For now: designing the CRM platform for Microsoft Advertising, and helping our designers build with AI.
-
-<NowSketch label="The site’s stick figure at a whiteboard, drawing a pipeline chart whose last bar, in orange, rises past a dashed quota line, while two designers beside them work on laptops, an orange spark above each screen." />
-
 ## TrueCRM Pipeline, a sneak peek
 
 <LaunchClip {...frontmatter.launch} alt="A sneak peek of TrueCRM Pipeline. A seller’s pipeline projection fills in at 64% of quota, insights suggest what to do next, she creates an opportunity, and by Day 45 her projection reaches 103% of quota and she’s pacing ahead. She then opens one of her opportunities, reviews its next best actions and product pitches, and logs an engagement, which moves the opportunity on to its next step." />
@@ -169,31 +187,31 @@ For now: designing the CRM platform for Microsoft Advertising, and helping our d
 
 <IconList items={frontmatter.pains} />
 
-## What leaders needed from it
+## What sellers and leaders needed
 
-Pipeline had become a logging chore for sellers and a number leaders couldn’t commit to. Leaders needed four things from it.
+Pipeline had become a logging chore for sellers and a number leaders couldn’t commit to. Each needed something different from it, and the leaders’ forecast could only be as good as the sellers’ numbers.
 
-<IconList items={frontmatter.leaders} />
+<IconList groups={frontmatter.needs} />
 
 ## The bet
 
-One place, built on how money actually moves and connected to the work behind it. Then the numbers can tell a seller what to do next, and roll up into a forecast leaders can trust.
+The bet had three parts: rebuild pipeline on how money actually moves, bring it into one place, and connect it to the work behind it. Then the numbers can tell a seller what to do next, and roll up into a forecast leaders can trust.
 
 <MoneyFlow {...frontmatter.bet} />
 
-## Redefining pipeline around real money
+## The bet, part 1: Pipeline built on real money
 
 The bet started with the numbers. Our mission was to redefine pipeline’s underlying concepts and metrics, so sellers get an accurate picture of how money moves through their pipeline: what’s already billed, what’s still to bill, and what’s only hope.
 
-<Figure src="/work/microsoft-ai/model-card.webp" alt="The Pipeline based projection card at Day 30: 96% of quota, a bar built from billed revenue, projected billed revenue and weighted pipeline just short of the quota marker, and beside it the seller’s Sales call, $118K, updated Jul 30 and $3K above the projection." width={1576} height={868} />
+<PipeBuild {...frontmatter.build} label="The Pipeline based projection, built up one part at a time on a bar against a $120K quota, from the prototype’s composition simulator with sample data: billed revenue, $38K; plus projected billed revenue, $50K, making expected billed revenue of $88K; plus weighted pipeline, $15K, making a Pipeline based projection of $103K, 86% of quota, $17K short." />
 
-## One place, no stitching
+## The bet, part 2: One place, no stitching
 
 Every question a seller asks has its answer one step away, and every action feeds back into the number. No exports, and no second tool to stitch together.
 
 <ThinkPath steps={frontmatter.paths.place} label="A seller’s path through Pipeline: Am I on track? One projection against quota. Where should I focus? Customers ranked by their gap. What can I do about it? Each customer’s moves, with what they add. What if I add this deal? Its impact, shown before it’s saved. Did my number move? The projection updates in place." />
 
-## Connected data becomes the next move
+## The bet, part 3: Connected data becomes the next move
 
 Engagements, the client’s context and the projection come together, so pipeline stops being a log and starts pointing to the next move.
 
