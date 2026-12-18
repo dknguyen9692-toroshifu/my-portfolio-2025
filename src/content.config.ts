@@ -56,6 +56,11 @@ const results = z.array(z.object({
   max: z.number().positive().optional(),
 }));
 
+// A list item with a small drawing (IconList.astro); `icon` picks the drawing.
+const iconItems = z.array(z.object({
+  icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent']), title: z.string(), text: z.string(),
+})).min(1);
+
 const work = defineCollection({
   loader: glob({ pattern: '*.mdx', base: './src/content/work' }),
   schema: z.object({
@@ -108,8 +113,17 @@ const work = defineCollection({
     quality: results.optional(),
     // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
     insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
-    // Microsoft AI's Why leadership cares (<LeaderWhy items={frontmatter.leaders} />): four reasons, in the order the drawings expect.
-    leaders: z.array(z.object({ title: z.string(), text: z.string() })).length(4).optional(),
+    // Microsoft AI's Why leadership cares and Four design problems (<IconList items={…} />): each item with its drawing.
+    leaders: iconItems.optional(),
+    problems: iconItems.optional(),
+    // Microsoft AI's The math, out in the open (<ModelSum {...frontmatter.model} />): four sums, in the order the bars expect.
+    model: z.object({
+      pre: z.string(), suf: z.string(), max: z.number().positive(), note: z.string(),
+      rows: z.array(z.object({
+        a: z.object({ label: z.string(), n: z.number() }), op: z.enum(['+', '−']),
+        b: z.object({ label: z.string(), n: z.number() }), is: z.object({ label: z.string(), n: z.number() }),
+      })).length(4),
+    }).optional(),
     // Microsoft AI's four questions sellers ask, the CUJ whiteboard redrawn (<CujBoard {...frontmatter.cujs} />).
     cujs: z.object({
       labels: z.object({ decides: z.string(), soThat: z.string() }),

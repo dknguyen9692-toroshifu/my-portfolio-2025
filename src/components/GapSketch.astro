@@ -19,7 +19,7 @@ const ROWS = [
     <g class="wall">
       <rect x="176" y="30" width="284" height="208" rx="6" />
       {ROWS.map((r, j) => (
-        <g class={j === 0 ? 'row head' : 'row'} style={`--k:${j}`}>
+        <g class={j === 0 ? 'wrow head' : 'wrow'} style={`--k:${j}`}>
           {r.map((w, c) => <path d={`M${196 + c * 66} ${54 + j * 21} h${w}`} />)}
         </g>
       ))}
@@ -40,14 +40,14 @@ const ROWS = [
   svg { display: block; width: 100%; height: auto; max-height: calc(100cqh - 20px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .line { stroke: var(--ink); stroke-width: 2.5; }
   .wall rect { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; }
-  .row path { stroke: color-mix(in srgb, var(--ink) 42%, transparent); stroke-width: 4; }
-  .row.head path { stroke: var(--ink); }
+  .wrow path { stroke: color-mix(in srgb, var(--ink) 42%, transparent); stroke-width: 4; }
+  .wrow.head path { stroke: var(--ink); }
   .who g { stroke: var(--ink); stroke-width: 2.5; }
   .who circle { fill: var(--bg); }
   .q { stroke: var(--acc); stroke-width: 4; }
   @media (prefers-reduced-motion: no-preference) {
     :global(.deck .slide.on) .gap-sketch .wall rect { animation: gs-in 0.4s ease 0.2s both; }
-    :global(.deck .slide.on) .gap-sketch .row { animation: gs-in 0.2s ease both; animation-delay: calc(0.45s + var(--k) * 0.09s); }
+    :global(.deck .slide.on) .gap-sketch .wrow { animation: gs-in 0.2s ease both; animation-delay: calc(0.45s + var(--k) * 0.09s); }
     :global(.deck .slide.on) .gap-sketch .who { animation: gs-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both; }
     :global(.deck .slide.on) .gap-sketch .q { transform-box: fill-box; transform-origin: 50% 100%; animation: gs-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 1.5s both; }
   }

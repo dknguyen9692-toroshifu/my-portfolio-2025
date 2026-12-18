@@ -16,14 +16,60 @@ glance:
     - [Work, "Research synthesis, skeleton and lo-fi, a 100-day prototype, an AI-agent handoff and the north star"]
   stats: []
 leaders:
-  - title: "Forecast with confidence"
+  - icon: forecast
+    title: "Forecast with confidence"
     text: "Accurate seller pipelines roll up into a forecast leaders can commit to."
-  - title: "See risk early"
+  - icon: risk
+    title: "See risk early"
     text: "Gaps and slippage show up in time to redirect coverage, partner support or investment."
-  - title: "Coach and allocate"
+  - icon: coach
+    title: "Coach and allocate"
     text: "Leaders see which sellers, accounts and opportunities need attention."
-  - title: "Run credible business reviews"
+  - icon: review
+    title: "Run credible business reviews"
     text: "What moved is explained by real drivers, not numbers reconciled by hand."
+problems:
+  - icon: hierarchy
+    title: "Information hierarchy"
+    text: "What sellers need at a glance and what on demand, and how to show pipeline health and change over time."
+  - icon: decide
+    title: "Decision support"
+    text: "Framing risk, impact and trade-offs so sellers act instead of just reading."
+  - icon: flow
+    title: "Connected flows, little friction"
+    text: "Acting in context, with little admin, moving freely between journeys."
+  - icon: agent
+    title: "Human–agent collaboration"
+    text: "What an agent does on its own and what it suggests, earning trust through transparency and control."
+model:
+  pre: "$"
+  suf: "K"
+  max: 130
+  note: "Weighted pipeline counts each open opportunity by its stage: Plan at 10%, Pitch at 50%, Accepted at 100%. Amounts from Maya’s Day 45, sample data."
+  rows:
+    - a: { label: "Billed revenue", n: 21 }
+      op: "+"
+      b: { label: "Projected billed revenue", n: 77 }
+      is: { label: "Expected billed revenue", n: 98 }
+    - a: { label: "Expected billed revenue", n: 98 }
+      op: "+"
+      b: { label: "Weighted pipeline", n: 25 }
+      is: { label: "Pipeline based projection", n: 123 }
+    - a: { label: "Pipeline based projection", n: 123 }
+      op: "+"
+      b: { label: "The seller’s adjustment", n: 3 }
+      is: { label: "Sales call", n: 126 }
+    - a: { label: "Pipeline based projection", n: 123 }
+      op: "−"
+      b: { label: "Quota", n: 120 }
+      is: { label: "Gap to quota", n: 3 }
+insights:
+  - title: "One headline number"
+    text: "The big percentage is the projection: spend plus weighted pipeline. The quota outlook is a marker on the bar."
+    decision: "One honest number, without mixing what the system expects with assumptions."
+  - title: "“PBO” became “Sales call”"
+    text: "The Pipeline Based Outlook was renamed Sales call: the projection plus the seller’s own adjustment."
+    decision: "It’s the seller’s own number, the one they report up, in plain language."
 cujs:
   labels:
     decides: "Decides"
@@ -123,7 +169,7 @@ Their pipeline was a tracking tool, not a decision tool. Sellers couldn’t easi
 
 Seller pipelines roll up into the outlook leaders run the business on.
 
-<LeaderWhy items={frontmatter.leaders} />
+<IconList items={frontmatter.leaders} />
 
 ## The principle
 
@@ -137,6 +183,12 @@ Research defined four journeys, each ending in a decision. I realigned my own wo
 
 <CujBoard {...frontmatter.cujs} />
 
+## Four design problems
+
+The board named four design problems to work through, the same four in every journey.
+
+<IconList items={frontmatter.problems} />
+
 ## The cognitive path
 
 Before any pixels, the skeleton walked the product as a seller’s questions, one page for each.
@@ -148,3 +200,27 @@ Before any pixels, the skeleton walked the product as a seller’s questions, on
 Full flows for Day 0, Halfway and the end of the half. Ideas from here carried through to the prototype.
 
 <LofiSheet items={frontmatter.lofi} />
+
+## Making the model legible
+
+The projection is a financial model, and sellers had to trust it before they’d act on it. So the card shows its parts: what’s billed, what’s still to bill, the weighted pipeline, and where that lands against quota.
+
+<Figure src="/work/microsoft-ai/model-card.webp" alt="The Pipeline based projection card at Day 45: 103% of quota by Dec 31 and pacing ahead, a Sales call of $126K beside it, and a bar split into billed revenue, projected billed revenue and weighted pipeline, passing the $120K quota." width={1576} height={824} />
+
+## The math, out in the open
+
+Every number on the card is a sum the seller can follow.
+
+<ModelSum {...frontmatter.model} />
+
+## Two decisions that shaped the card
+
+<Insights items={frontmatter.insights} decisionLabel="Why" />
+
+## Simulators
+
+To check the model with the PM, and for a validation study with sellers, I built two simulators. One builds the projection line by line; the other takes a seller’s numbers day by day and updates the card.
+
+<Figure src="/work/microsoft-ai/sim-composition.webp" alt="The Pipeline composition simulator: the projection at 86% of quota, a bar built from billed revenue, projected billed revenue and weighted pipeline, and a table adding up each term." width={2880} height={1800} />
+
+<Figure src="/work/microsoft-ai/sim-projection.webp" alt="The Pipeline based projection simulator: the card at Day 1 above a day-by-day sheet of billed revenue, projected billed revenue, weighted pipeline by stage and the Sales call." width={2880} height={1800} />

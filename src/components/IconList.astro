@@ -1,0 +1,89 @@
+---
+// A short list where each item has a small pen drawing with one orange mark (frontmatter, e.g.
+// Microsoft AI's `leaders` and `problems`; each item names its drawing in `icon`). forecast: a
+// line rising to a dashed target, ending on it. risk: bars with one slipping, a warning mark.
+// coach: three sellers, one ringed. review: a page with a chart and a check. hierarchy: one big
+// block over smaller lines (at a glance, then on demand). decide: a path forking, one way taken.
+// flow: three steps in a loop. agent: a seller and an orange spark, a check between them. A
+// <figure>, so its slide shows it beside the text. In the slide deck the items come in one by one
+// and each orange mark pops in after (CSS only); the finished list is the default.
+type Icon = 'forecast' | 'risk' | 'coach' | 'review' | 'hierarchy' | 'decide' | 'flow' | 'agent';
+interface Item { icon: Icon; title: string; text: string }
+interface Props { items: Item[] }
+const { items } = Astro.props;
+/** A four-point spark centred on (x, y). */
+const spark = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r} Z`;
+---
+<figure class="icons">
+  <ul>
+    {items.map((it, k) => (
+      <li style={`--k: ${k}`}>
+        <svg viewBox="0 0 64 48" aria-hidden="true">
+          {it.icon === 'forecast' && <>
+            <path class="soft" d="M6 12 H58" />
+            <path d="M6 42 H58 M8 38 L22 30 L32 33 L46 18 L54 12" />
+            <circle class="acc" cx="54" cy="12" r="3.5" />
+          </>}
+          {it.icon === 'risk' && <>
+            <path d="M6 42 H58" />
+            <rect x="9" y="22" width="8" height="20" rx="1.5" /><rect x="21" y="16" width="8" height="26" rx="1.5" />
+            <rect class="dash" x="33" y="26" width="8" height="16" rx="1.5" />
+            <path class="acc" d="M50 10 L58 24 H42 Z M50 15 V19 M50 21.5 V21.6" />
+          </>}
+          {it.icon === 'coach' && <>
+            <circle cx="12" cy="20" r="5" /><path d="M4 36 a8 7 0 0 1 16 0" />
+            <circle cx="52" cy="20" r="5" /><path d="M44 36 a8 7 0 0 1 16 0" />
+            <circle cx="32" cy="18" r="5" /><path d="M24 34 a8 7 0 0 1 16 0" />
+            <circle class="acc" cx="32" cy="25" r="15" />
+          </>}
+          {it.icon === 'review' && <>
+            <path d="M14 4 H42 L50 12 V44 H14 Z M42 4 V12 H50" />
+            <path d="M21 36 V28 M28 36 V22 M35 36 V25" />
+            <path class="acc" d="M40 30 L45 35 L56 22" />
+          </>}
+          {it.icon === 'hierarchy' && <>
+            <rect x="8" y="5" width="48" height="16" rx="2.5" />
+            <path class="acc" d="M14 13 H34" />
+            <path d="M8 29 H46 M8 36 H38 M8 43 H42" />
+          </>}
+          {it.icon === 'decide' && <>
+            <path d="M6 24 H26 Q32 24 36 16 L42 8 M26 24 Q32 24 36 32 L42 40" />
+            <path class="acc" d="M42 8 H54 M48 2 L54 8 L48 14" />
+            <circle cx="46" cy="40" r="2" />
+          </>}
+          {it.icon === 'flow' && <>
+            <circle cx="12" cy="24" r="6" /><circle cx="32" cy="8" r="6" /><circle cx="52" cy="24" r="6" />
+            <path d="M16 19 L26 12 M38 12 L48 19" />
+            <path class="acc" d="M48 31 Q32 46 16 31 M16 31 L22 32 M16 31 L17 37" />
+          </>}
+          {it.icon === 'agent' && <>
+            <circle cx="14" cy="16" r="6" /><path d="M4 38 a10 9 0 0 1 20 0" />
+            <path d="M28 26 L33 31 L40 22" />
+            <path class="acc fill" d={spark(52, 22, 9)} />
+          </>}
+        </svg>
+        <b>{it.title}</b>
+        <span>{it.text}</span>
+      </li>
+    ))}
+  </ul>
+</figure>
+<style>
+  .icons { margin: 0; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(14px, 2.6cqh, 26px); }
+  :global(.deck .body) .icons li, li { margin: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 18px; row-gap: 3px; align-items: start; max-width: none; }
+  svg { grid-row: span 2; width: 64px; height: 48px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .soft { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-dasharray: 3 4; }
+  .dash { stroke-dasharray: 3 3; }
+  .acc { stroke: var(--acc); stroke-width: 2.4; }
+  circle.acc[r="3.5"], .acc.fill { fill: color-mix(in srgb, var(--acc) 30%, transparent); }
+  circle.acc[r="3.5"] { fill: var(--acc); }
+  b { font-size: clamp(16px, 1.45vw, 20px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; padding-top: 4px; }
+  span { font-size: clamp(14px, 1.15vw, 16px); line-height: 1.4; color: var(--mute); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .icons li { animation: il-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.22s); }
+    :global(.deck .slide.on) .icons .acc { transform-box: fill-box; transform-origin: center; animation: il-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(1.3s + var(--k) * 0.2s); }
+  }
+  @keyframes il-in { from { opacity: 0; translate: 10px 0; } }
+  @keyframes il-pop { from { opacity: 0; scale: 0.3; } }
+</style>
