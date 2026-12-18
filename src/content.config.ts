@@ -116,6 +116,11 @@ const work = defineCollection({
     // Microsoft AI's What leaders needed and the sellers' pains (<IconList items={…} />): each item with its drawing.
     leaders: iconItems.optional(),
     pains: iconItems.optional(),
+    // Microsoft AI's The concept mocks (<ConceptMocks {...frontmatter.concepts} />): the real mocks, cycled in one frame.
+    concepts: z.object({
+      journey: z.string(),
+      items: z.array(z.object({ src: z.string().startsWith('/'), height: z.number().int().positive(), name: z.string(), j: z.string(), alt: z.string() })).min(1),
+    }).optional(),
     // Microsoft AI's From journeys to a shell (<IaMap {...frontmatter.ia} />): the concept mocks' shell and how its pages connect.
     ia: z.object({
       brand: z.string(), nav: z.string(), journey: z.string(),

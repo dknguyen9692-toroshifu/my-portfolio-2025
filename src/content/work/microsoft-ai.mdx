@@ -204,6 +204,14 @@ ia:
     customer: { title: "Customer details", q: "What can I do about it?", j: "2 · 4" }
     opportunity: { title: "Opportunity details", q: "Is it worth advancing?", j: "2 · 4" }
   back: "Every stage, budget and date change flows back into the projection"
+concepts:
+  journey: "Journey"
+  items:
+    - { src: "/work/microsoft-ai/concept-overview.webp", height: 1960, name: "Pipeline overview", j: "1 · 2", alt: "Concept mock of the Pipeline overview in the TrueCRM shell: a top bar, a left rail with Pipeline, and tabs for Pipeline overview, Customers and Weekly movement above greyscale placeholder cards." }
+    - { src: "/work/microsoft-ai/concept-customers.webp", height: 2160, name: "Customers and Create opportunity", j: "2 · 4", alt: "Concept mock of Customers: filters such as Below target and Stale opportunities above a table of customers, one expanded to its opportunities with what each adds if advanced, and the Create opportunity drawer open with what the new opportunity adds to the projection." }
+    - { src: "/work/microsoft-ai/concept-customer.webp", height: 2160, name: "Customer details", j: "2 · 4", alt: "Concept mock of a customer's details: quota driver, projection against target and spend week over week, Moves that close your gap with what each adds to the projection, spend against expected, and the customer's team, contacts and marketing objectives." }
+    - { src: "/work/microsoft-ai/concept-opportunity.webp", height: 2040, name: "Opportunity details", j: "2 · 4", alt: "Concept mock of an opportunity's details: its lifecycle from Plan to Implementation with Move to Accepted, its contribution to the projection today and once accepted, and next steps." }
+    - { src: "/work/microsoft-ai/concept-weekly.webp", height: 1960, name: "Weekly movement", j: "3", alt: "Concept mock of Weekly movement: a headline, what moved the projection by driver, the drivers to include, and a narrative for the seller's manager with Copy and Share." }
 lofi:
   - when: "Day 0"
     question: "Is my cycle set up to succeed?"
@@ -293,6 +301,12 @@ One place, built on how money actually moves and connected to the work behind it
 With the journeys and the bet in place, I started with concept mocks of the shell, not finished screens: Pipeline as one home in the CRM, and an information architecture that connects the four journeys. Each page answers a seller’s question, and every change flows back into the one number.
 
 <IaMap {...frontmatter.ia} label="The concept for the shell: TrueCRM with Pipeline as one home in its navigation. The Pipeline overview, for journeys 1 and 2, leads to Weekly movement, for what moved, and to Customers, ranked by quota driver. Customers leads to the Create opportunity drawer and to Customer details, which opens Opportunity details. Every stage, budget and date change flows back into the projection on the overview." />
+
+## The concept mocks
+
+The mocks stayed greyscale, with placeholders for most of the data, so reviews stayed on structure: one shell on every page, and whether a seller could get from one question to the next without leaving Pipeline.
+
+<ConceptMocks {...frontmatter.concepts} />
 
 ## Exploring across the half
 
