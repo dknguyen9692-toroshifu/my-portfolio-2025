@@ -116,30 +116,11 @@ const work = defineCollection({
     // Microsoft AI's What leaders needed and the sellers' pains (<IconList items={…} />): each item with its drawing.
     leaders: iconItems.optional(),
     pains: iconItems.optional(),
-    // Microsoft AI's The concept mocks (<ConceptMocks {...frontmatter.concepts} />): the real mocks, cycled in one frame.
-    concepts: z.object({
-      journey: z.string(),
-      items: z.array(z.object({ src: z.string().startsWith('/'), height: z.number().int().positive(), name: z.string(), j: z.string(), alt: z.string() })).min(1),
-    }).optional(),
-    // Microsoft AI's From journeys to a shell (<IaMap {...frontmatter.ia} />): the concept mocks' shell and how its pages connect.
-    ia: z.object({
-      brand: z.string(), nav: z.string(), journey: z.string(),
-      pages: z.object({ overview: z.object({ title: z.string(), q: z.string(), j: z.string() }), weekly: z.object({ title: z.string(), q: z.string(), j: z.string() }), customers: z.object({ title: z.string(), q: z.string(), j: z.string() }), create: z.object({ title: z.string(), q: z.string(), j: z.string() }), customer: z.object({ title: z.string(), q: z.string(), j: z.string() }), opportunity: z.object({ title: z.string(), q: z.string(), j: z.string() }) }),
-      back: z.string(),
-    }).optional(),
     // Microsoft AI's The bet (<MoneyFlow {...frontmatter.bet} />): money states → one projection → leaders, and the data that makes it a next move.
     bet: z.object({
       money: z.object({ title: z.string(), items: z.array(z.object({ label: z.string(), kind: z.enum(['billed', 'projected', 'weighted']) })).length(3) }),
       seller: z.object({ title: z.string(), text: z.string() }), leaders: z.object({ title: z.string(), text: z.string() }),
       data: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), next: z.object({ title: z.string(), text: z.string() }),
-    }).optional(),
-    // Microsoft AI's Shipping with an AI agent (<HandoffMap {...frontmatter.handoff} />): the handoff folder, redrawn, and one paraphrased exchange.
-    handoff: z.object({
-      design: z.object({ title: z.string(), text: z.string() }), build: z.object({ title: z.string(), text: z.string() }),
-      folder: z.string(), ownLabel: z.string(), writes: z.string(), returns: z.string(),
-      files: z.array(z.object({ name: z.string(), text: z.string(), build: z.boolean().optional(), log: z.boolean().optional() })).min(1),
-      exchange: z.object({ label: z.string(), q: z.object({ who: z.string(), text: z.string() }), a: z.object({ who: z.string(), text: z.string() }) }),
-      guardrails: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), version: z.string(),
     }).optional(),
     // Microsoft AI's The math, out in the open (<ModelSum {...frontmatter.model} />): four sums, in the order the bars expect.
     model: z.object({
@@ -149,15 +130,6 @@ const work = defineCollection({
         b: z.object({ label: z.string(), n: z.number() }), is: z.object({ label: z.string(), n: z.number() }),
       })).length(4),
     }).optional(),
-    // Microsoft AI's four questions sellers ask, the CUJ whiteboard redrawn (<CujBoard {...frontmatter.cujs} />).
-    cujs: z.object({
-      labels: z.object({ decides: z.string(), soThat: z.string() }),
-      items: z.array(z.object({ title: z.string(), decides: z.string(), soThat: z.string() })).length(4),
-      loop: z.string(),
-      layer: z.object({ title: z.string(), text: z.string(), items: z.array(z.string()).min(1) }),
-    }).optional(),
-    // Microsoft AI's lo-fi wireframes across the half (<LofiSheet items={frontmatter.lofi} />): Day 0, Halfway, towards the end.
-    lofi: z.array(z.object({ when: z.string(), question: z.string(), idea: z.string(), alt: z.string() })).length(3).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
     // Microsoft AI's sneak peek (<LaunchClip {...frontmatter.launch} />): the film's copy. Six scenes, in
     // order: projection, insights, new opportunity, Day 1 to Day 45 (shown at rest), customers, opportunity details.

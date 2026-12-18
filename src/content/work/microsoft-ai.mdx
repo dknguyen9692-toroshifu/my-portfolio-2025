@@ -14,7 +14,7 @@ glance:
     - [Org, "Microsoft Advertising’s sales org"]
     - [Team, "With a PM, a UX researcher, Business and Sales Ops, and engineering"]
     - [Timeline, "November 2026 to now"]
-    - [Work, "From research journeys to concept mocks, lo-fi and a 100-day hi-fi prototype, built with an AI agent"]
+    - [Work, "Pipeline and projection for sellers that roll up into leaders’ forecast, prototyped end to end with an AI agent"]
   stats: []
 leaders:
   - icon: forecast
@@ -140,91 +140,6 @@ tour:
         alt: "The Opportunities table with an Edit dates popover open on one row, its start and end dates ready to change."
         caption: "Inline date edit"
         callout: { x: 75, y: 51.5, r: 14, label: "Edit in place", side: "bl" }
-handoff:
-  design:
-    title: "Design"
-    text: "The prototype, aligned to the PRD"
-  build:
-    title: "Build"
-    text: "An AI coding agent in VS Code, on the team’s design system"
-  folder: "handoff/"
-  ownLabel: "the agent’s"
-  writes: "specs, screens, answers"
-  returns: "questions, audit"
-  files:
-    - { name: "AGENT.md", text: "The agent’s brief" }
-    - { name: "spec/", text: "Numbered specs and a decision log" }
-    - { name: "QUESTIONS.md", text: "Append-only questions, answered in place", log: true }
-    - { name: "CHANGELOG", text: "Every release" }
-    - { name: "screens/", text: "Numbered reference screens" }
-    - { name: "audit/AUDIT.md", text: "What the design system can and can’t support", build: true }
-  exchange:
-    label: "From the question log, paraphrased"
-    q:
-      who: "Build agent"
-      text: "The design system has no expandable table row, so the customer accordion can’t be built from stock parts. Can the build link to each customer’s opportunities instead?"
-    a:
-      who: "Design"
-      text: "Yes, for the build: a link column it is. The north-star prototype keeps the accordion as a direction, not a build request."
-  guardrails:
-    title: "Guardrails"
-    items: ["Least access: the folder, never the product repo", "Never overwrite the agent’s audit", "Merge, never force"]
-  version: "Released up to 3.0.0-pre.42, then frozen. From there the build was the near-term reference, and the prototype moved on to the north star."
-cujs:
-  labels:
-    decides: "Decides"
-    soThat: "So that"
-  items:
-    - title: "Assess pipeline sufficiency"
-      decides: "Do I need to build more pipeline?"
-      soThat: "I can decide early whether to build more pipeline."
-    - title: "Catch slippage and intervene"
-      decides: "Re-engage the customer, or add pipeline?"
-      soThat: "I can choose the intervention while there’s still time to stay on track."
-    - title: "Explain what moved"
-      decides: "What drove the change, and how do I tell it?"
-      soThat: "Leaders act on real drivers, and I don’t rebuild the story by hand."
-    - title: "Trusted, low-upkeep pipeline"
-      decides: "Can others rely on my pipeline as it stands?"
-      soThat: "Partners and leaders rely on it, and I don’t reconcile it elsewhere."
-  loop: "Sellers move between journeys, not through them in order"
-  layer:
-    title: "Underneath every journey: creating and managing opportunities."
-    text: "Research framed this upkeep as a cost to keep small."
-    items: ["Create opportunities", "Link customers", "Products and amounts", "Stage progression", "Link engagements", "Update amounts and dates"]
-ia:
-  brand: "TrueCRM"
-  nav: "Pipeline"
-  journey: "Journey"
-  pages:
-    overview: { title: "Pipeline overview", q: "Am I on track? Where do I act?", j: "1 · 2" }
-    weekly: { title: "Weekly movement", q: "What moved, and why?", j: "3" }
-    customers: { title: "Customers", q: "Where should I focus?", j: "2" }
-    create: { title: "Create opportunity", q: "Add pipeline from any page.", j: "2 · 4" }
-    customer: { title: "Customer details", q: "What can I do about it?", j: "2 · 4" }
-    opportunity: { title: "Opportunity details", q: "Is it worth advancing?", j: "2 · 4" }
-  back: "Every stage, budget and date change flows back into the projection"
-concepts:
-  journey: "Journey"
-  items:
-    - { src: "/work/microsoft-ai/concept-overview.webp", height: 1960, name: "Pipeline overview", j: "1 · 2", alt: "Concept mock of the Pipeline overview in the TrueCRM shell: a top bar, a left rail with Pipeline, and tabs for Pipeline overview, Customers and Weekly movement above greyscale placeholder cards." }
-    - { src: "/work/microsoft-ai/concept-customers.webp", height: 2160, name: "Customers and Create opportunity", j: "2 · 4", alt: "Concept mock of Customers: filters such as Below target and Stale opportunities above a table of customers, one expanded to its opportunities with what each adds if advanced, and the Create opportunity drawer open with what the new opportunity adds to the projection." }
-    - { src: "/work/microsoft-ai/concept-customer.webp", height: 2160, name: "Customer details", j: "2 · 4", alt: "Concept mock of a customer's details: quota driver, projection against target and spend week over week, Moves that close your gap with what each adds to the projection, spend against expected, and the customer's team, contacts and marketing objectives." }
-    - { src: "/work/microsoft-ai/concept-opportunity.webp", height: 2040, name: "Opportunity details", j: "2 · 4", alt: "Concept mock of an opportunity's details: its lifecycle from Plan to Implementation with Move to Accepted, its contribution to the projection today and once accepted, and next steps." }
-    - { src: "/work/microsoft-ai/concept-weekly.webp", height: 1960, name: "Weekly movement", j: "3", alt: "Concept mock of Weekly movement: a headline, what moved the projection by driver, the drivers to include, and a narrative for the seller's manager with Copy and Share." }
-lofi:
-  - when: "Day 0"
-    question: "Is my cycle set up to succeed?"
-    idea: "A top card that changes with the cycle: build pipeline first."
-    alt: "Lo-fi wireframe of the Pipeline page at Day 0: a short projection bar far from quota, and a highlighted card about building pipeline."
-  - when: "Halfway"
-    question: "Will I hit my quota?"
-    idea: "Moves that close your gap, ranked by revenue."
-    alt: "Lo-fi wireframe of the Pipeline page halfway through: the projection bar close to quota, and a highlighted list of moves ranked by size."
-  - when: "Towards the end"
-    question: "What can still land?"
-    idea: "What each opportunity adds to the projection at its next stage."
-    alt: "Lo-fi wireframe of the Pipeline page towards the end: the projection bar past quota, and opportunities whose bars extend, highlighted, to show what their next stage would add."
 launch:
   header: "TrueCRM Pipeline"
   tag: "Sneak peek"
@@ -284,35 +199,11 @@ Pipeline had become a logging chore for sellers and a number leaders couldn’t 
 
 <IconList items={frontmatter.leaders} />
 
-## Four decisions sellers make
-
-Research defined four seller journeys, each ending in a decision. Their “so that” outcomes connect what sellers need with what leaders need, so they became our success criteria.
-
-<CujBoard {...frontmatter.cujs} />
-
 ## The bet
 
 One place, built on how money actually moves and connected to the work behind it. Then the numbers can tell a seller what to do next, and roll up into a forecast leaders can trust.
 
 <MoneyFlow {...frontmatter.bet} />
-
-## From journeys to a shell
-
-With the journeys and the bet in place, I started with concept mocks of the shell, not finished screens: Pipeline as one home in the CRM, and an information architecture that connects the four journeys. Each page answers a seller’s question, and every change flows back into the one number.
-
-<IaMap {...frontmatter.ia} label="The concept for the shell: TrueCRM with Pipeline as one home in its navigation. The Pipeline overview, for journeys 1 and 2, leads to Weekly movement, for what moved, and to Customers, ranked by quota driver. Customers leads to the Create opportunity drawer and to Customer details, which opens Opportunity details. Every stage, budget and date change flows back into the projection on the overview." />
-
-## The concept mocks
-
-The mocks stayed greyscale, with placeholders for most of the data, so reviews stayed on structure: one shell on every page, and whether a seller could get from one question to the next without leaving Pipeline.
-
-<ConceptMocks {...frontmatter.concepts} />
-
-## Exploring across the half
-
-The concept set the structure; lo-fi flows filled it in for Day 0, Halfway and the end of the half. The same journeys ask different things as the cycle moves, and the ideas that held up carried into the prototype.
-
-<LofiSheet items={frontmatter.lofi} />
 
 ## Real money, not hope
 
@@ -346,21 +237,15 @@ Engagements, the client’s context and the projection feed one ranked list of n
 
 ## In the product
 
-Maya’s first 100 days, in one interactive prototype aligned to the PRD.
+A seller’s first 100 days with TrueCRM Pipeline, from setting up the half to pacing ahead.
 
 <ProductTour groups={frontmatter.tour} />
 
 ## A forecast built from reality
 
-Every seller’s projection is built from the same honest numbers, client by client, so it can roll up into a forecast leaders can commit to. Simulators let the PM and sellers check the model before it was built. Explaining what moved across a whole book is the open piece, and it’s next.
+Every seller’s projection is built from the same honest numbers, client by client, so it can roll up into a forecast leaders can commit to. Explaining what moved across a whole book is the open piece, and it’s next.
 
 <Figure src="/work/microsoft-ai/sim-composition.webp" alt="The Pipeline composition simulator: the projection at 86% of quota, a bar built from billed revenue, projected billed revenue and weighted pipeline, and a table adding up each term." width={2880} height={1800} />
-
-## Shipping with an AI teammate
-
-Design and build shared one handoff folder, and nothing else. Questions went into a log and were answered in place, so every decision kept its reason.
-
-<HandoffMap {...frontmatter.handoff} />
 
 ## What I learned
 

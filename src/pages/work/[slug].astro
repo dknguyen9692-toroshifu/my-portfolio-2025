@@ -34,13 +34,8 @@ import NowSketch from '../../components/NowSketch.astro';
 import GapSketch from '../../components/GapSketch.astro';
 import IconList from '../../components/IconList.astro';
 import ModelSum from '../../components/ModelSum.astro';
-import HandoffMap from '../../components/HandoffMap.astro';
 import MoneyFlow from '../../components/MoneyFlow.astro';
-import IaMap from '../../components/IaMap.astro';
-import ConceptMocks from '../../components/ConceptMocks.astro';
 import LinkSketch from '../../components/LinkSketch.astro';
-import CujBoard from '../../components/CujBoard.astro';
-import LofiSheet from '../../components/LofiSheet.astro';
 import FlowDemo from '../../components/FlowDemo.astro';
 import QueryHero from '../../components/QueryHero.astro';
 
@@ -79,7 +74,7 @@ const d = entry.data;
           : <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />}
       </div>
     )}
-    <Content components={{ Figure, Stats, ComingSoon, LaunchClip, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustMap, ReasonSketch, TeamSketch, MissNext, Insights, ReuseSketch, NowSketch, GapSketch, IconList, ModelSum, HandoffMap, MoneyFlow, LinkSketch, IaMap, ConceptMocks, CujBoard, LofiSheet, JourneyMap, Principles, PhaseLine, OneCopilot, WorkSketch }} />
+    <Content components={{ Figure, Stats, ComingSoon, LaunchClip, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustMap, ReasonSketch, TeamSketch, MissNext, Insights, ReuseSketch, NowSketch, GapSketch, IconList, ModelSum, MoneyFlow, LinkSketch, JourneyMap, Principles, PhaseLine, OneCopilot, WorkSketch }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Deck title={d.title} />
