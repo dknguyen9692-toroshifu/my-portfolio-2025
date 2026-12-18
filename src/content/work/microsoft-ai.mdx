@@ -8,6 +8,22 @@ year: "2026–present"
 tenure: "2026–present"
 summary: "This story is still being written."
 soon: true
+glance:
+  rows:
+    - [Role, "Design lead, TrueCRM Pipeline"]
+    - [Team, "With a PM, a UX researcher, Business and Sales Ops, and engineering"]
+    - [Timeline, "November 2026 to now"]
+    - [Work, "Research synthesis, skeleton and lo-fi, a 100-day prototype, an AI-agent handoff and the north star"]
+  stats: []
+leaders:
+  - title: "Forecast with confidence"
+    text: "Accurate seller pipelines roll up into a forecast leaders can commit to."
+  - title: "See risk early"
+    text: "Gaps and slippage show up in time to redirect coverage, partner support or investment."
+  - title: "Coach and allocate"
+    text: "Leaders see which sellers, accounts and opportunities need attention."
+  - title: "Run credible business reviews"
+    text: "What moved is explained by real drivers, not numbers reconciled by hand."
 cujs:
   labels:
     decides: "Decides"
@@ -87,9 +103,33 @@ For now: designing the CRM platform for Microsoft Advertising, and helping our d
 
 <NowSketch label="The site’s stick figure at a whiteboard, drawing a pipeline chart whose last bar, in orange, rises past a dashed quota line, while two designers beside them work on laptops, an orange spark above each screen." />
 
+## At a glance
+
+<Glance {...frontmatter.glance} />
+
 ## TrueCRM Pipeline, a sneak peek
 
 <LaunchClip {...frontmatter.launch} alt="A sneak peek of TrueCRM Pipeline. A seller’s pipeline projection fills in at 64% of quota, insights suggest what to do next, she creates an opportunity, and by Day 45 her projection reaches 103% of quota and she’s pacing ahead. She then opens one of her opportunities, reviews its next best actions and product pitches, and logs an engagement, which moves the opportunity on to its next step." />
+
+## The problem
+
+Microsoft Advertising’s sellers manage opportunities with advertisers and agencies, in half-year cycles. Each opportunity moves from Plan (10%) to Pitch (50%) to Accepted (100%).
+
+Their pipeline was a tracking tool, not a decision tool. Sellers couldn’t easily tell whether it was enough to hit their target, where revenue was slipping, or why their outlook moved. And the evidence of their work with customers wasn’t tied to their opportunities.
+
+<GapSketch label="The site’s stick figure in front of a wall of numbers, scratching their head under an orange question mark." />
+
+## Why leadership cares
+
+Seller pipelines roll up into the outlook leaders run the business on.
+
+<LeaderWhy items={frontmatter.leaders} />
+
+## The principle
+
+> “Pipeline should drive better seller decisions, not just tracking.”
+>
+> <cite>The principle on our CUJ board</cite>
 
 ## Four questions sellers ask
 

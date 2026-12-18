@@ -108,6 +108,8 @@ const work = defineCollection({
     quality: results.optional(),
     // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
     insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
+    // Microsoft AI's Why leadership cares (<LeaderWhy items={frontmatter.leaders} />): four reasons, in the order the drawings expect.
+    leaders: z.array(z.object({ title: z.string(), text: z.string() })).length(4).optional(),
     // Microsoft AI's four questions sellers ask, the CUJ whiteboard redrawn (<CujBoard {...frontmatter.cujs} />).
     cujs: z.object({
       labels: z.object({ decides: z.string(), soThat: z.string() }),

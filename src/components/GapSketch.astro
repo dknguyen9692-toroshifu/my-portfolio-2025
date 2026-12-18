@@ -1,0 +1,57 @@
+---
+// Microsoft AI's The problem: a seller in front of their pipeline as it was, in the site's stick
+// figure style (as in WorkSketch and NowSketch). A wall of numbers fills the right, rows of
+// figures with nothing to say which one matters; the seller stands before it, scratching their
+// head, an orange question mark above (will I hit quota?). In the slide deck the wall comes in,
+// its rows fill in quickly one after another, the seller comes in and the question mark pops
+// (CSS only); the finished drawing is the default (no JavaScript, reduced motion).
+interface Props { label: string }
+const { label } = Astro.props;
+/** The wall's cells: per row, the widths of its four numbers (a header row first). */
+const ROWS = [
+  [34, 30, 38, 26], [24, 40, 20, 32], [38, 22, 34, 28], [28, 36, 26, 40], [42, 26, 30, 22],
+  [22, 34, 40, 30], [36, 28, 24, 38], [26, 42, 32, 24], [40, 24, 36, 34],
+];
+---
+<figure class="gap-sketch">
+  <svg viewBox="0 0 480 300" role="img" aria-label={label}>
+    <path class="line" d="M16 262 H464" />
+    <g class="wall">
+      <rect x="176" y="30" width="284" height="208" rx="6" />
+      {ROWS.map((r, j) => (
+        <g class={j === 0 ? 'row head' : 'row'} style={`--k:${j}`}>
+          {r.map((w, c) => <path d={`M${196 + c * 66} ${54 + j * 21} h${w}`} />)}
+        </g>
+      ))}
+    </g>
+    <g class="who">
+      <g transform="translate(104 262) scale(1.6)">
+        <path d="M0 -39 V-18 M0 -18 L-8 0 M0 -18 L8 0" />
+        <path d="M0 -32 L-9 -38 L-5 -50 M0 -32 L7 -21" />
+        <circle cx="0" cy="-46" r="7" />
+        <path d="M6.6 -48.5 L9 -50" />
+      </g>
+    </g>
+    <path class="q" d="M98 128 Q98 116 108 116 Q119 116 119 126 Q119 133 110 136 V143 M110 152 V152.5" />
+  </svg>
+</figure>
+<style>
+  .gap-sketch { margin: 0; }
+  svg { display: block; width: 100%; height: auto; max-height: calc(100cqh - 20px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .line { stroke: var(--ink); stroke-width: 2.5; }
+  .wall rect { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; }
+  .row path { stroke: color-mix(in srgb, var(--ink) 42%, transparent); stroke-width: 4; }
+  .row.head path { stroke: var(--ink); }
+  .who g { stroke: var(--ink); stroke-width: 2.5; }
+  .who circle { fill: var(--bg); }
+  .q { stroke: var(--acc); stroke-width: 4; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .gap-sketch .wall rect { animation: gs-in 0.4s ease 0.2s both; }
+    :global(.deck .slide.on) .gap-sketch .row { animation: gs-in 0.2s ease both; animation-delay: calc(0.45s + var(--k) * 0.09s); }
+    :global(.deck .slide.on) .gap-sketch .who { animation: gs-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both; }
+    :global(.deck .slide.on) .gap-sketch .q { transform-box: fill-box; transform-origin: 50% 100%; animation: gs-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 1.5s both; }
+  }
+  @keyframes gs-in { from { opacity: 0; } }
+  @keyframes gs-up { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes gs-pop { from { opacity: 0; transform: scale(0.3); } }
+</style>
