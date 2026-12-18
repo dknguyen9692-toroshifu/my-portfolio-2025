@@ -124,6 +124,12 @@ const work = defineCollection({
       exchange: z.object({ label: z.string(), q: z.object({ who: z.string(), text: z.string() }), a: z.object({ who: z.string(), text: z.string() }) }),
       guardrails: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), version: z.string(),
     }).optional(),
+    // Microsoft AI's Next best actions and Product pitches (<RoundStrip items={frontmatter.rounds.nba} round=… />): rounds of iteration, each a drawn frame.
+    rounds: z.object({
+      round: z.string(),
+      nba: z.array(z.object({ frame: z.enum(['section', 'strip', 'jobs', 'task']), title: z.string(), feedback: z.string().optional(), alt: z.string() })).min(2),
+      pitches: z.array(z.object({ frame: z.enum(['cards', 'chips', 'minimal', 'grouped', 'split']), title: z.string(), feedback: z.string().optional(), alt: z.string() })).min(2),
+    }).optional(),
     // Microsoft AI's North star: what was missing (<NorthLoop {...frontmatter.northstar} />): the loop, the top 5 and the cuts.
     northstar: z.object({
       loop: z.array(z.string()).length(4), first: z.number().int().min(0).max(3),

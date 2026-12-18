@@ -153,6 +153,43 @@ handoff:
     title: "Guardrails"
     items: ["Least access: the folder, never the product repo", "Never overwrite the agent’s audit", "Merge, never force"]
   version: "Released up to 3.0.0-pre.42, then frozen. From there the build was the near-term reference, and the prototype moved on to the north star."
+rounds:
+  round: "Round"
+  nba:
+    - frame: section
+      title: "A section of its own, under the projection"
+      feedback: "takes up a lot of space."
+      alt: "Wireframe: the projection card, then a large Next best actions section with four rows, pushing the customers table down."
+    - frame: strip
+      title: "Three cards under the projection, See all for the rest"
+      feedback: "we focus strictly on advancing existing opps, not building more pipeline or stale opps or coverage gap."
+      alt: "Wireframe: the projection card, then a strip of three action cards, each with a title, a value and a button."
+    - frame: jobs
+      title: "One move per job: Advance, Build, and Fix or Protect"
+      feedback: "I don’t understand this Best idea concept, too wordy."
+      alt: "Wireframe: the same three cards, each labelled with its job."
+    - frame: task
+      title: "The Build move as a plain task: what to pitch, to whom, and what it’s worth"
+      alt: "Wireframe: the three cards, the middle one cut down to one plain line and a button."
+  pitches:
+    - frame: cards
+      title: "Large cards: a fit badge, three reasons, a value and three buttons"
+      feedback: "a lot of words… heavy cognitive overload"
+      alt: "Wireframe: two large recommendation cards, each with a badge, three lines of reasons, a value and three buttons."
+    - frame: chips
+      title: "Compact rows, the reasons as icon chips"
+      feedback: "still a lot of words and texts flying around."
+      alt: "Wireframe: four compact rows, each with three small reason chips, a value and a button."
+    - frame: minimal
+      title: "Minimal: the product, one reason, its value, one button"
+      feedback: "each opp could have multiple products"
+      alt: "Wireframe: five plain rows, each a product, one reason, a value and one button."
+    - frame: grouped
+      title: "Grouped by opportunity"
+      alt: "Wireframe: the rows grouped under two opportunity headers."
+    - frame: split
+      title: "Split by level: an opportunity’s products; a customer’s pitches and ideas, with why"
+      alt: "Wireframe: on the left, a table of an opportunity's products; on the right, a customer's pitches above a list of recommendations with reason chips."
 northstar:
   loop: ["Know", "Decide", "Act", "See the result"]
   first: 2
@@ -336,3 +373,33 @@ Design and build shared one handoff folder, and nothing else. Questions went int
 Going back to the early concepts, the guidance layer had never reached hi-fi. To avoid feature creep, I ranked what was missing and kept a top 5, around one loop.
 
 <NorthLoop {...frontmatter.northstar} />
+
+## Next best actions
+
+The first of the top 5. Every suggestion is a specific task that says what it’s worth, from four levers: Advance, Build, Protect and Fix. On the Pipeline overview it took four rounds of feedback to get there.
+
+<RoundStrip items={frontmatter.rounds.nba} round={frontmatter.rounds.round} />
+
+## Ranked by what it adds
+
+On a customer, every move is ranked by how much it adds to their projection, and the meter shows whether the next moves cover the gap.
+
+<Figure src="/work/microsoft-ai/nba-customer.webp" alt="Customer F's details page: target, gap to target and projection, then Next best actions ranked by how much each move adds, a meter showing the next moves cover the $5.5K gap, and three moves: Advance with Move to Pitch, and two Build moves with Create opportunity." width={2880} height={1150} />
+
+> A suggestion is useful only when it’s specific, says what it’s worth, and can be done right there.
+>
+> <cite>The principle behind Next best actions</cite>
+
+## Product pitches: less is the feature
+
+Every round of feedback was about cognitive load, so every round took something away.
+
+<RoundStrip items={frontmatter.rounds.pitches} round={frontmatter.rounds.round} />
+
+## The minimum to decide
+
+An opportunity lists its products, with no recommendations. A customer shows what’s being pitched and what to pitch next, with why. Every count and amount comes from one ranked list, so they always match.
+
+<Figure src="/work/microsoft-ai/pitches-opp.webp" alt="An opportunity's details page: its next step, walk Mei Chen through the proposal, worth +$6K when moved to Pitch, the path to Pitch, and the Product pitches tab listing the one product being pitched with its budget, share, weighted amount and when it was last discussed." width={2304} height={1120} />
+
+<Figure src="/work/microsoft-ai/pitches-customer.webp" alt="A customer's Product pitches tab: the product being pitched, its opportunity, stage and weighted amount, then three recommended products, each with an estimated budget, why it fits by objective, performance and engagement, and Create opportunity." width={2304} height={1024} />
