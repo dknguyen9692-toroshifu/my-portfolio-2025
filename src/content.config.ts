@@ -61,6 +61,13 @@ const iconItems = z.array(z.object({
   icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent']), title: z.string(), text: z.string(),
 })).min(1);
 
+// Microsoft AI's loop and a ranked list beside it (NorthLoop.astro): North star and What's next.
+const loopPlan = z.object({
+  loop: z.array(z.string()).length(4), first: z.number().int().min(0).max(3),
+  top: z.array(z.object({ title: z.string(), note: z.string() })).min(1),
+  cutTitle: z.string().optional(), cut: z.array(z.string()).optional(),
+});
+
 const work = defineCollection({
   loader: glob({ pattern: '*.mdx', base: './src/content/work' }),
   schema: z.object({
@@ -131,11 +138,9 @@ const work = defineCollection({
       pitches: z.array(z.object({ frame: z.enum(['cards', 'chips', 'minimal', 'grouped', 'split']), title: z.string(), feedback: z.string().optional(), alt: z.string() })).min(2),
     }).optional(),
     // Microsoft AI's North star: what was missing (<NorthLoop {...frontmatter.northstar} />): the loop, the top 5 and the cuts.
-    northstar: z.object({
-      loop: z.array(z.string()).length(4), first: z.number().int().min(0).max(3),
-      top: z.array(z.object({ title: z.string(), note: z.string() })).min(1),
-      cutTitle: z.string(), cut: z.array(z.string()),
-    }).optional(),
+    northstar: loopPlan.optional(),
+    // Microsoft AI's What's next (<NorthLoop {...frontmatter.whatsnext} />): the same loop, the open gaps beside it.
+    whatsnext: loopPlan.optional(),
     // Microsoft AI's The math, out in the open (<ModelSum {...frontmatter.model} />): four sums, in the order the bars expect.
     model: z.object({
       pre: z.string(), suf: z.string(), max: z.number().positive(), note: z.string(),

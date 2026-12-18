@@ -1,0 +1,52 @@
+---
+// Microsoft AI's What I learned: the site's stick figure (same strokes as PathSketch and
+// ReasonSketch) at a fork in the line, pencil raised. The line carries on, solid, to a small
+// shipped stack (the near term); a dashed path climbs away from it to an orange star (the north
+// star): "ship the near term, explore the north star, and keep them apart". In the slide deck the
+// solid line draws, then the dashed path wipes in, then the star pops; the finished drawing is
+// the default (no JavaScript, reduced motion).
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<figure class="fork-sketch">
+  <svg viewBox="0 0 480 300" role="img" aria-label={label}>
+    <path class="line" d="M16 236 H230" />
+    <path class="near" d="M230 236 H372" pathLength="1" />
+    <g class="stack">
+      <rect x="378" y="210" width="62" height="26" rx="4" />
+      <rect x="386" y="186" width="46" height="24" rx="4" />
+      <path class="tick" d="M400 198 l5 5 l9 -10" />
+    </g>
+    <g class="climb"><path class="far" d="M230 236 C 290 236, 300 150, 340 120 S 390 78, 402 70" /></g>
+    <path class="star" d="M414.0 45.0 L418.1 56.3 L430.2 56.7 L420.7 64.2 L424.0 75.8 L414.0 69.0 L404.0 75.8 L407.3 64.2 L397.8 56.7 L409.9 56.3 Z" />
+    <g class="who" transform="translate(176 236) scale(1.6)">
+      <circle cx="0" cy="-46" r="7" />
+      <path d="M7 -45.5 L9.5 -44.2" />
+      <path d="M0 -39 V-18 M0 -32 L-9 -24 M0 -32 L10 -38 M0 -18 L-8 0 M0 -18 L8 0" />
+      <path class="pen" d="M10 -38 L16 -50" />
+    </g>
+  </svg>
+</figure>
+<style>
+  .fork-sketch { margin: 0; }
+  svg { display: block; width: 100%; height: auto; max-height: calc(100cqh - 20px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .line, .near { stroke: var(--ink); stroke-width: 2.5; }
+  .near { stroke-dasharray: 1; }
+  .stack rect { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; }
+  .tick { stroke: var(--ink); stroke-width: 2.2; }
+  .far { stroke: color-mix(in srgb, var(--ink) 60%, transparent); stroke-width: 2.2; stroke-dasharray: 3 7; }
+  .star { fill: color-mix(in srgb, var(--acc) 18%, transparent); stroke: var(--acc); stroke-width: 2.2; }
+  .who { stroke: var(--ink); stroke-width: 2.5; }
+  .who circle { fill: var(--bg); }
+  .pen { stroke: var(--acc); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .fork-sketch .near { animation: fk-draw 0.6s cubic-bezier(0.45, 0, 0.25, 1) 0.3s both; }
+    :global(.deck .slide.on) .fork-sketch .stack { transform-box: fill-box; transform-origin: bottom; animation: fk-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.85s both; }
+    :global(.deck .slide.on) .fork-sketch .climb { animation: fk-wipe 0.9s cubic-bezier(0.45, 0, 0.25, 1) 1.3s both; }
+    :global(.deck .slide.on) .fork-sketch .star { transform-box: fill-box; transform-origin: center; animation: fk-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 2.15s both; }
+  }
+  @keyframes fk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes fk-up { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes fk-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes fk-pop { from { opacity: 0; transform: scale(0.3) rotate(-40deg); } }
+</style>

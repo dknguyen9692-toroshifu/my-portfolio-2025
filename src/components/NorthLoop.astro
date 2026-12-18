@@ -4,11 +4,12 @@
 // between them), and beside it the top 5, ranked, each with its note, then what was cut or folded
 // in, as struck-through chips. The first priority and its stage on the loop are the orange mark
 // (where the next slides go). Not a <figure>: its slide shows it with the section's text, full
-// width. In the slide deck the loop draws, its stages pop in, then the list comes in (CSS only).
+// width. What's next reuses it (`whatsnext`, no cuts: the open gaps, the first and its stage in
+// orange). In the slide deck the loop draws, its stages pop in, then the list comes in (CSS only).
 interface Props {
   loop: string[]; first: number;
   top: { title: string; note: string }[];
-  cutTitle: string; cut: string[];
+  cutTitle?: string; cut?: string[];
 }
 const { loop, first, top, cutTitle, cut } = Astro.props;
 /** Stage positions on the circle: top, right, bottom, left. */
@@ -40,8 +41,8 @@ const arc = (k: number) => {
         </li>
       ))}
     </ol>
-    <p class="cut-h">{cutTitle}</p>
-    <ul class="cut">{cut.map((c) => <li>{c}</li>)}</ul>
+    {cut && cut.length > 0 && <p class="cut-h">{cutTitle}</p>}
+    {cut && cut.length > 0 && <ul class="cut">{cut.map((c) => <li>{c}</li>)}</ul>}
   </div>
 </div>
 <style>

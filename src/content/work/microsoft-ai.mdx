@@ -201,6 +201,14 @@ northstar:
     - { title: "A pace-based forecast", note: "Needs data TrueCRM doesn’t have yet" }
   cutTitle: "Cut or folded in"
   cut: ["Quick view", "Day 0 set-up", "Product planner", "Notifications", "Inherited accounts"]
+whatsnext:
+  loop: ["Know", "Decide", "Act", "See the result"]
+  first: 3
+  top:
+    - { title: "What changed and why, across the book", note: "Explain What Moved is the least covered of the four journeys. Next: a weekly story, ready for a business review, that AI could draft." }
+    - { title: "When new pipeline stops being worth it", note: "Late in the half, building pipeline matters less than closing it." }
+    - { title: "A pace-based forecast", note: "Needs spend-pace data TrueCRM doesn’t track yet." }
+    - { title: "Engagement details", note: "The links are in place; the drawer still has to be designed." }
 cujs:
   labels:
     decides: "Decides"
@@ -403,3 +411,23 @@ An opportunity lists its products, with no recommendations. A customer shows wha
 <Figure src="/work/microsoft-ai/pitches-opp.webp" alt="An opportunity's details page: its next step, walk Mei Chen through the proposal, worth +$6K when moved to Pitch, the path to Pitch, and the Product pitches tab listing the one product being pitched with its budget, share, weighted amount and when it was last discussed." width={2304} height={1120} />
 
 <Figure src="/work/microsoft-ai/pitches-customer.webp" alt="A customer's Product pitches tab: the product being pitched, its opportunity, stage and weighted amount, then three recommended products, each with an estimated budget, why it fits by objective, performance and engagement, and Create opportunity." width={2304} height={1024} />
+
+## What’s next
+
+The loop is closed for one opportunity at a time. Seeing the result for the whole book is next.
+
+<NorthLoop {...frontmatter.whatsnext} />
+
+## What I learned
+
+**Defer to research, then make it shared.** UX research’s journeys became our success criteria.
+
+**One number, honestly labeled.** Most model debates came down to which number leads, and whose it is.
+
+**Ship the near term, explore the north star, and keep them apart.** Freezing the handoff let both move.
+
+**Less is the feature.** Every north-star round got better by removing words.
+
+**AI teammates need contracts.** Specs, a question log, an audit the agent owns, and least access made the handoff trustworthy.
+
+<ForkSketch label="The site's stick figure stands at a fork in the line, pencil raised: the line carries on, solid, to a small shipped stack with a tick, while a dashed path climbs away to an orange star." />
