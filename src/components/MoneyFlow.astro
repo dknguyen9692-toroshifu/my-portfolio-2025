@@ -1,0 +1,89 @@
+---
+// Microsoft AI's The bet (frontmatter `bet`): how money actually moves (billed, projected billed,
+// weighted pipeline, as the card's swatches) flows into one honest projection per seller, client
+// by client (a small segmented bar with a quota tick), which rolls up into the forecast leaders run
+// the business on (stacked seller bars). Beneath, the connected data (engagements, the client's
+// context) turns the projection into the next move, the orange mark. Not a <figure>: its slide
+// shows it under the section's text, full width. In the slide deck the boxes come in left to
+// right, the arrows after them, then the data and the next move (CSS only).
+interface Box { title: string; text: string }
+interface Props {
+  money: { title: string; items: { label: string; kind: 'billed' | 'projected' | 'weighted' }[] };
+  seller: Box; leaders: Box; data: { title: string; items: string[] }; next: Box;
+}
+const { money, seller, leaders, data, next } = Astro.props;
+---
+<div class="flowmap">
+  <div class="bx b0" style="--k:0">
+    <b>{money.title}</b>
+    <ul>{money.items.map((m) => <li><i class={`sw ${m.kind}`} aria-hidden="true"></i>{m.label}</li>)}</ul>
+  </div>
+  <i class="ar a0" aria-hidden="true"></i>
+  <div class="bx b1 main" style="--k:1">
+    <b>{seller.title}</b>
+    <span class="mini" aria-hidden="true"><i class="billed" style="width:30%"></i><i class="projected" style="width:28%"></i><i class="weighted" style="width:22%"></i><i class="q"></i></span>
+    <span class="tx">{seller.text}</span>
+  </div>
+  <i class="ar a1" aria-hidden="true"></i>
+  <div class="bx b2" style="--k:2">
+    <b>{leaders.title}</b>
+    <span class="stack" aria-hidden="true">{[72, 54, 86].map((w) => <i style={`width:${w}%`}></i>)}</span>
+    <span class="tx">{leaders.text}</span>
+  </div>
+  <div class="bx data">
+    <b>{data.title}</b>
+    <ul class="chips">{data.items.map((d) => <li>{d}</li>)}</ul>
+  </div>
+  <i class="ar a2" aria-hidden="true"></i>
+  <div class="next">
+    <b>{next.title}</b>
+    <span class="tx">{next.text}</span>
+  </div>
+</div>
+<style>
+  .flowmap { margin: 24px 0 0; max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.15fr) 56px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 22px; align-items: stretch; }
+  :global(.deck .body) .flowmap li { margin: 0; }
+  .bx { display: grid; align-content: start; gap: 10px; padding: 16px 18px; border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 12px; }
+  .bx.main { border-color: var(--ink); }
+  .bx b, .next b { font-size: clamp(15px, 1.2vw, 17px); font-weight: 600; line-height: 1.3; }
+  .tx { font-size: 14px; line-height: 1.4; color: var(--mute); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .b0 li { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.3; }
+  .sw { flex: none; width: 22px; height: 12px; border-radius: 3px; }
+  .billed { background: var(--ink); }
+  .projected { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 5px); }
+  .weighted { box-shadow: inset 0 0 0 1.5px var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .mini { position: relative; display: flex; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .mini i { display: block; height: 100%; }
+  .mini i:first-child { border-radius: 4px 0 0 4px; }
+  .mini .q { position: absolute; left: 76%; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+  .stack { display: grid; gap: 5px; }
+  .stack i { display: block; height: 7px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 40%, transparent); }
+  .ar { align-self: center; justify-self: center; display: block; width: 40px; height: 10px; background: var(--ink); clip-path: polygon(0 4px, calc(100% - 8px) 4px, calc(100% - 8px) 0, 100% 5px, calc(100% - 8px) 10px, calc(100% - 8px) 6px, 0 6px); }
+  .data { grid-column: 1; grid-row: 2; border-style: dashed; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { padding: 4px 10px; border-radius: 999px; font-size: 13px; line-height: 1.3; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .a2 { grid-column: 2; grid-row: 2; }
+  .next { grid-column: 3; grid-row: 2; position: relative; display: grid; align-content: center; gap: 4px; padding: 14px 18px; border-radius: 12px; border: 1.5px solid var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); }
+  .next b { color: var(--acc-text); }
+  .next::before { content: ''; position: absolute; left: 50%; top: -23px; height: 22px; border-left: 1.5px dashed var(--acc); }
+  @media (max-width: 900px) {
+    .flowmap { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+    .ar { width: 10px; height: 22px; clip-path: polygon(4px 0, 6px 0, 6px calc(100% - 8px), 10px calc(100% - 8px), 5px 100%, 0 calc(100% - 8px), 4px calc(100% - 8px)); }
+    .data, .a2, .next { grid-column: 1; grid-row: auto; }
+    .next::before { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .flowmap .bx:not(.data) { animation: mf-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.45s); }
+    :global(.deck .slide.on) .flowmap .a0 { animation: mf-in 0.3s ease 0.6s both; }
+    :global(.deck .slide.on) .flowmap .a1 { animation: mf-in 0.3s ease 1.05s both; }
+    :global(.deck .slide.on) .flowmap .data { animation: mf-up 0.5s ease 1.7s both; }
+    :global(.deck .slide.on) .flowmap .a2 { animation: mf-in 0.3s ease 2.05s both; }
+    :global(.deck .slide.on) .flowmap .next { animation: mf-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 2.3s both; }
+    :global(.deck .slide.on) .flowmap .mini i:not(.q) { transform-origin: left; animation: mf-grow 0.6s ease 0.9s both; }
+  }
+  @keyframes mf-up { from { opacity: 0; translate: 0 12px; } }
+  @keyframes mf-in { from { opacity: 0; } }
+  @keyframes mf-pop { from { opacity: 0; scale: 0.92; } }
+  @keyframes mf-grow { from { transform: scaleX(0); } }
+</style>

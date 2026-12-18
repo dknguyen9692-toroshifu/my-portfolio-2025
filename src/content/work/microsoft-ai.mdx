@@ -11,9 +11,10 @@ soon: true
 glance:
   rows:
     - [Role, "Design lead, TrueCRM Pipeline"]
+    - [Org, "Microsoft Advertising’s sales org"]
     - [Team, "With a PM, a UX researcher, Business and Sales Ops, and engineering"]
     - [Timeline, "November 2026 to now"]
-    - [Work, "Research synthesis, skeleton and lo-fi, a 100-day prototype, an AI-agent handoff and the north star"]
+    - [Work, "From research journeys to skeleton, lo-fi and a 100-day hi-fi prototype, built with an AI agent"]
   stats: []
 leaders:
   - icon: forecast
@@ -28,19 +29,35 @@ leaders:
   - icon: review
     title: "Run credible business reviews"
     text: "What moved is explained by real drivers, not numbers reconciled by hand."
-problems:
-  - icon: hierarchy
-    title: "Information hierarchy"
-    text: "What sellers need at a glance and what on demand, and how to show pipeline health and change over time."
-  - icon: decide
-    title: "Decision support"
-    text: "Framing risk, impact and trade-offs so sellers act instead of just reading."
-  - icon: flow
-    title: "Connected flows, little friction"
-    text: "Acting in context, with little admin, moving freely between journeys."
-  - icon: agent
-    title: "Human–agent collaboration"
-    text: "What an agent does on its own and what it suggests, earning trust through transparency and control."
+pains:
+  - icon: money
+    title: "The wrong metrics"
+    text: "Nothing separated money already billed from hope, so the outlook didn’t show how money was actually moving."
+  - icon: tools
+    title: "Fragmented across tools"
+    text: "Pipeline and outlook lived in several tools, and sellers stitched the data together by hand."
+  - icon: link
+    title: "Disconnected from the work"
+    text: "Pipeline wasn’t tied to client engagements or the client’s context, so it never pointed to a next step."
+bet:
+  money:
+    title: "How money actually moves"
+    items:
+      - { label: "Billed revenue", kind: billed }
+      - { label: "Projected billed revenue", kind: projected }
+      - { label: "Weighted pipeline", kind: weighted }
+  seller:
+    title: "One honest projection"
+    text: "For each seller, client by client, against quota. The seller’s own call sits beside it."
+  leaders:
+    title: "A forecast leaders can run on"
+    text: "Every seller’s projection rolls up from the same numbers."
+  data:
+    title: "Connected to the work"
+    items: ["Client engagements", "The client’s objectives", "Product priorities"]
+  next:
+    title: "The next move, and what it’s worth"
+    text: "The projection tells the seller what to do, not just where they stand."
 model:
   pre: "$"
   suf: "K"
@@ -153,62 +170,6 @@ handoff:
     title: "Guardrails"
     items: ["Least access: the folder, never the product repo", "Never overwrite the agent’s audit", "Merge, never force"]
   version: "Released up to 3.0.0-pre.42, then frozen. From there the build was the near-term reference, and the prototype moved on to the north star."
-rounds:
-  round: "Round"
-  nba:
-    - frame: section
-      title: "A section of its own, under the projection"
-      feedback: "takes up a lot of space."
-      alt: "Wireframe: the projection card, then a large Next best actions section with four rows, pushing the customers table down."
-    - frame: strip
-      title: "Three cards under the projection, See all for the rest"
-      feedback: "we focus strictly on advancing existing opps, not building more pipeline or stale opps or coverage gap."
-      alt: "Wireframe: the projection card, then a strip of three action cards, each with a title, a value and a button."
-    - frame: jobs
-      title: "One move per job: Advance, Build, and Fix or Protect"
-      feedback: "I don’t understand this Best idea concept, too wordy."
-      alt: "Wireframe: the same three cards, each labelled with its job."
-    - frame: task
-      title: "The Build move as a plain task: what to pitch, to whom, and what it’s worth"
-      alt: "Wireframe: the three cards, the middle one cut down to one plain line and a button."
-  pitches:
-    - frame: cards
-      title: "Large cards: a fit badge, three reasons, a value and three buttons"
-      feedback: "a lot of words… heavy cognitive overload"
-      alt: "Wireframe: two large recommendation cards, each with a badge, three lines of reasons, a value and three buttons."
-    - frame: chips
-      title: "Compact rows, the reasons as icon chips"
-      feedback: "still a lot of words and texts flying around."
-      alt: "Wireframe: four compact rows, each with three small reason chips, a value and a button."
-    - frame: minimal
-      title: "Minimal: the product, one reason, its value, one button"
-      feedback: "each opp could have multiple products"
-      alt: "Wireframe: five plain rows, each a product, one reason, a value and one button."
-    - frame: grouped
-      title: "Grouped by opportunity"
-      alt: "Wireframe: the rows grouped under two opportunity headers."
-    - frame: split
-      title: "Split by level: an opportunity’s products; a customer’s pitches and ideas, with why"
-      alt: "Wireframe: on the left, a table of an opportunity's products; on the right, a customer's pitches above a list of recommendations with reason chips."
-northstar:
-  loop: ["Know", "Decide", "Act", "See the result"]
-  first: 2
-  top:
-    - { title: "Next best actions", note: "Act on the gap, right where you see it" }
-    - { title: "Book-wide actions on the Pipeline overview", note: "Across every customer, not one at a time" }
-    - { title: "What changed and why", note: "See the result of what you did" }
-    - { title: "Moves that fit the time left in the cycle", note: "A ranking change, not new UI" }
-    - { title: "A pace-based forecast", note: "Needs data TrueCRM doesn’t have yet" }
-  cutTitle: "Cut or folded in"
-  cut: ["Quick view", "Day 0 set-up", "Product planner", "Notifications", "Inherited accounts"]
-whatsnext:
-  loop: ["Know", "Decide", "Act", "See the result"]
-  first: 3
-  top:
-    - { title: "What changed and why, across the book", note: "Explain What Moved is the least covered of the four journeys. Next: a weekly story, ready for a business review, that AI could draft." }
-    - { title: "When new pipeline stops being worth it", note: "Late in the half, building pipeline matters less than closing it." }
-    - { title: "A pace-based forecast", note: "Needs spend-pace data TrueCRM doesn’t track yet." }
-    - { title: "Engagement details", note: "The links are in place; the drawer still has to be designed." }
 cujs:
   labels:
     decides: "Decides"
@@ -288,63 +249,61 @@ For now: designing the CRM platform for Microsoft Advertising, and helping our d
 
 <NowSketch label="The site’s stick figure at a whiteboard, drawing a pipeline chart whose last bar, in orange, rises past a dashed quota line, while two designers beside them work on laptops, an orange spark above each screen." />
 
-## At a glance
-
-<Glance {...frontmatter.glance} />
-
 ## TrueCRM Pipeline, a sneak peek
 
 <LaunchClip {...frontmatter.launch} alt="A sneak peek of TrueCRM Pipeline. A seller’s pipeline projection fills in at 64% of quota, insights suggest what to do next, she creates an opportunity, and by Day 45 her projection reaches 103% of quota and she’s pacing ahead. She then opens one of her opportunities, reviews its next best actions and product pitches, and logs an engagement, which moves the opportunity on to its next step." />
 
-## The problem
+## At a glance
 
-Microsoft Advertising’s sellers manage opportunities with advertisers and agencies, in half-year cycles. Each opportunity moves from Plan (10%) to Pitch (50%) to Accepted (100%).
+<Glance {...frontmatter.glance} />
 
-Their pipeline was a tracking tool, not a decision tool. Sellers couldn’t easily tell whether it was enough to hit their target, where revenue was slipping, or why their outlook moved. And the evidence of their work with customers wasn’t tied to their opportunities.
+## Leaders couldn’t run the business
+
+Microsoft Advertising’s sales org had no reliable way to manage pipeline or project the outlook. Forecasts were calculated by hand and pulled from several systems, and they didn’t reflect what was really happening, seller by seller, client by client. Leaders couldn’t see what was driving the business.
 
 <GapSketch label="The site’s stick figure in front of a wall of numbers, scratching their head under an orange question mark." />
 
-## Why leadership cares
+## Sellers couldn’t trust or act on their pipeline
 
-Seller pipelines roll up into the outlook leaders run the business on.
+Sellers manage opportunities with advertisers and agencies over half-year cycles. Three things got in their way.
+
+<IconList items={frontmatter.pains} />
+
+## What leaders needed from it
+
+Pipeline had become a logging chore for sellers and a number leaders couldn’t commit to. Leaders needed four things from it.
 
 <IconList items={frontmatter.leaders} />
 
-## The principle
+## Four decisions sellers make
 
-> “Pipeline should drive better seller decisions, not just tracking.”
->
-> <cite>The principle on our CUJ board</cite>
-
-## Four questions sellers ask
-
-Research defined four journeys, each ending in a decision. I realigned my own workshop synthesis to them and used their “so that” outcomes as success criteria.
+Research defined four seller journeys, each ending in a decision. Their “so that” outcomes connect what sellers need with what leaders need, so they became our success criteria.
 
 <CujBoard {...frontmatter.cujs} />
 
-## Four design problems
+## The bet
 
-The board named four design problems to work through, the same four in every journey.
+One place, built on how money actually moves and connected to the work behind it. Then the numbers can tell a seller what to do next, and roll up into a forecast leaders can trust.
 
-<IconList items={frontmatter.problems} />
+<MoneyFlow {...frontmatter.bet} />
 
-## The cognitive path
+## Every screen answers a question
 
-Before any pixels, the skeleton walked the product as a seller’s questions, one page for each.
+The skeleton turned the four journeys into one path of seller questions. Every page had to answer one.
 
-<JourneyMap places={frontmatter.places} label="The skeleton’s scenario boards, as a seller’s questions in order." />
+<JourneyMap places={frontmatter.places} label="The skeleton’s scenario boards, as a seller’s questions on one line: Will I hit my quota? Where should I focus? What can I do about it? Is it worth advancing? What happened after I acted?" />
 
-## Lo-fi, across the half
+## Exploring across the half
 
-Full flows for Day 0, Halfway and the end of the half. Ideas from here carried through to the prototype.
+Lo-fi flows for Day 0, Halfway and the end of the half. The same journeys ask different things as the cycle moves, and the ideas that held up carried into the prototype.
 
 <LofiSheet items={frontmatter.lofi} />
 
-## Making the model legible
+## Real money, not hope
 
-The projection is a financial model, and sellers had to trust it before they’d act on it. So the card shows its parts: what’s billed, what’s still to bill, the weighted pipeline, and where that lands against quota.
+The projection separates what’s already billed, what’s projected to bill, and pipeline weighted by stage. The seller’s own call sits beside it, never blended in.
 
-<Figure src="/work/microsoft-ai/model-card.webp" alt="The Pipeline based projection card at Day 45: 103% of quota by Dec 31 and pacing ahead, a Sales call of $126K beside it, and a bar split into billed revenue, projected billed revenue and weighted pipeline, passing the $120K quota." width={1576} height={824} />
+<Figure src="/work/microsoft-ai/model-card.webp" alt="The Pipeline based projection card at Day 45: 103% of quota, a bar built from billed revenue, projected billed revenue and weighted pipeline past the quota marker, and the seller’s Sales call beside it." width={1576} height={824} />
 
 ## The math, out in the open
 
@@ -352,82 +311,48 @@ Every number on the card is a sum the seller can follow.
 
 <ModelSum {...frontmatter.model} />
 
-## Two decisions that shaped the card
+## Two decisions behind the number
 
 <Insights items={frontmatter.insights} decisionLabel="Why" />
 
-## Simulators
+## One place, no stitching
 
-To check the model with the PM, and for a validation study with sellers, I built two simulators. One builds the projection line by line; the other takes a seller’s numbers day by day and updates the card.
+From the overview to a customer to an opportunity, sellers act where they are. Creating an opportunity takes one form, and it shows what the opportunity adds to the projection before it’s saved.
 
-<Figure src="/work/microsoft-ai/sim-composition.webp" alt="The Pipeline composition simulator: the projection at 86% of quota, a bar built from billed revenue, projected billed revenue and weighted pipeline, and a table adding up each term." width={2880} height={1800} />
+<Figure src="/work/microsoft-ai/create-impact.webp" alt="The Create opportunity form, filled in: a product, start and end dates, and a $40,000 total budget, then an impact line: adds $4.0K to the Pipeline based projection, from 64% to 68% of quota, counted at 10% while it’s in Plan." width={1120} height={1230} />
 
-<Figure src="/work/microsoft-ai/sim-projection.webp" alt="The Pipeline based projection simulator: the card at Day 1 above a day-by-day sheet of billed revenue, projected billed revenue, weighted pipeline by stage and the Sales call." width={2880} height={1800} />
+## Connected data becomes the next move
 
-## A 100-day prototype, aligned to the PRD
+Engagements, the client’s context and the projection feed one ranked list of next moves, each with what it’s worth. Products to pitch come from the client’s objectives, performance and engagements, with why.
 
-One interactive prototype, with the PRD’s glossary as the source of truth and nothing out of scope.
+<Figure src="/work/microsoft-ai/nba-customer.webp" alt="Customer F's details page: target, gap to target and projection, then Next best actions ranked by how much each move adds, a meter showing the next moves cover the $5.5K gap, and three moves: Advance with Move to Pitch, and two Build moves with Create opportunity." width={2880} height={1150} />
+
+<Figure src="/work/microsoft-ai/pitches-customer.webp" alt="A customer's Product pitches tab: the product being pitched, its opportunity, stage and weighted amount, then three recommended products, each with an estimated budget, why it fits by objective, performance and engagement, and Create opportunity." width={2304} height={1024} />
+
+## In the product
+
+Maya’s first 100 days, in one interactive prototype aligned to the PRD.
 
 <ProductTour groups={frontmatter.tour} />
 
-## Shipping with an AI agent
+## A forecast built from reality
+
+Every seller’s projection is built from the same honest numbers, client by client, so it can roll up into a forecast leaders can commit to. Simulators let the PM and sellers check the model before it was built. Explaining what moved across a whole book is the open piece, and it’s next.
+
+<Figure src="/work/microsoft-ai/sim-composition.webp" alt="The Pipeline composition simulator: the projection at 86% of quota, a bar built from billed revenue, projected billed revenue and weighted pipeline, and a table adding up each term." width={2880} height={1800} />
+
+## Shipping with an AI teammate
 
 Design and build shared one handoff folder, and nothing else. Questions went into a log and were answered in place, so every decision kept its reason.
 
 <HandoffMap {...frontmatter.handoff} />
 
-## North star: what was missing
-
-Going back to the early concepts, the guidance layer had never reached hi-fi. To avoid feature creep, I ranked what was missing and kept a top 5, around one loop.
-
-<NorthLoop {...frontmatter.northstar} />
-
-## Next best actions
-
-The first of the top 5. Every suggestion is a specific task that says what it’s worth, from four levers: Advance, Build, Protect and Fix. On the Pipeline overview it took four rounds of feedback to get there.
-
-<RoundStrip items={frontmatter.rounds.nba} round={frontmatter.rounds.round} />
-
-## Ranked by what it adds
-
-On a customer, every move is ranked by how much it adds to their projection, and the meter shows whether the next moves cover the gap.
-
-<Figure src="/work/microsoft-ai/nba-customer.webp" alt="Customer F's details page: target, gap to target and projection, then Next best actions ranked by how much each move adds, a meter showing the next moves cover the $5.5K gap, and three moves: Advance with Move to Pitch, and two Build moves with Create opportunity." width={2880} height={1150} />
-
-> A suggestion is useful only when it’s specific, says what it’s worth, and can be done right there.
->
-> <cite>The principle behind Next best actions</cite>
-
-## Product pitches: less is the feature
-
-Every round of feedback was about cognitive load, so every round took something away.
-
-<RoundStrip items={frontmatter.rounds.pitches} round={frontmatter.rounds.round} />
-
-## The minimum to decide
-
-An opportunity lists its products, with no recommendations. A customer shows what’s being pitched and what to pitch next, with why. Every count and amount comes from one ranked list, so they always match.
-
-<Figure src="/work/microsoft-ai/pitches-opp.webp" alt="An opportunity's details page: its next step, walk Mei Chen through the proposal, worth +$6K when moved to Pitch, the path to Pitch, and the Product pitches tab listing the one product being pitched with its budget, share, weighted amount and when it was last discussed." width={2304} height={1120} />
-
-<Figure src="/work/microsoft-ai/pitches-customer.webp" alt="A customer's Product pitches tab: the product being pitched, its opportunity, stage and weighted amount, then three recommended products, each with an estimated budget, why it fits by objective, performance and engagement, and Create opportunity." width={2304} height={1024} />
-
-## What’s next
-
-The loop is closed for one opportunity at a time. Seeing the result for the whole book is next.
-
-<NorthLoop {...frontmatter.whatsnext} />
-
 ## What I learned
 
-**Defer to research, then make it shared.** UX research’s journeys became our success criteria.
+**One number, honestly labeled.** Most debates came down to which number leads, and whose it is.
 
-**One number, honestly labeled.** Most model debates came down to which number leads, and whose it is.
+**Connect the data, and the insight follows.** Pipeline became useful once it was tied to engagements and the client’s context.
 
-**Ship the near term, explore the north star, and keep them apart.** Freezing the handoff let both move.
+**Less is the feature.** Every round of feedback got better by removing words.
 
-**Less is the feature.** Every north-star round got better by removing words.
-
-**AI teammates need contracts.** Specs, a question log, an audit the agent owns, and least access made the handoff trustworthy.
-
-<ForkSketch label="The site's stick figure stands at a fork in the line, pencil raised: the line carries on, solid, to a small shipped stack with a tick, while a dashed path climbs away to an orange star." />
+<LinkSketch label="The site's stick figure on the line, pencil raised, having drawn lines from a page, a speech bubble and a coin into one bar, whose last segment is orange." />

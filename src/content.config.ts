@@ -58,15 +58,8 @@ const results = z.array(z.object({
 
 // A list item with a small drawing (IconList.astro); `icon` picks the drawing.
 const iconItems = z.array(z.object({
-  icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent']), title: z.string(), text: z.string(),
+  icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent', 'money', 'tools', 'link']), title: z.string(), text: z.string(),
 })).min(1);
-
-// Microsoft AI's loop and a ranked list beside it (NorthLoop.astro): North star and What's next.
-const loopPlan = z.object({
-  loop: z.array(z.string()).length(4), first: z.number().int().min(0).max(3),
-  top: z.array(z.object({ title: z.string(), note: z.string() })).min(1),
-  cutTitle: z.string().optional(), cut: z.array(z.string()).optional(),
-});
 
 const work = defineCollection({
   loader: glob({ pattern: '*.mdx', base: './src/content/work' }),
@@ -120,9 +113,15 @@ const work = defineCollection({
     quality: results.optional(),
     // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
     insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
-    // Microsoft AI's Why leadership cares and Four design problems (<IconList items={…} />): each item with its drawing.
+    // Microsoft AI's What leaders needed and the sellers' pains (<IconList items={…} />): each item with its drawing.
     leaders: iconItems.optional(),
-    problems: iconItems.optional(),
+    pains: iconItems.optional(),
+    // Microsoft AI's The bet (<MoneyFlow {...frontmatter.bet} />): money states → one projection → leaders, and the data that makes it a next move.
+    bet: z.object({
+      money: z.object({ title: z.string(), items: z.array(z.object({ label: z.string(), kind: z.enum(['billed', 'projected', 'weighted']) })).length(3) }),
+      seller: z.object({ title: z.string(), text: z.string() }), leaders: z.object({ title: z.string(), text: z.string() }),
+      data: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), next: z.object({ title: z.string(), text: z.string() }),
+    }).optional(),
     // Microsoft AI's Shipping with an AI agent (<HandoffMap {...frontmatter.handoff} />): the handoff folder, redrawn, and one paraphrased exchange.
     handoff: z.object({
       design: z.object({ title: z.string(), text: z.string() }), build: z.object({ title: z.string(), text: z.string() }),
@@ -131,16 +130,6 @@ const work = defineCollection({
       exchange: z.object({ label: z.string(), q: z.object({ who: z.string(), text: z.string() }), a: z.object({ who: z.string(), text: z.string() }) }),
       guardrails: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), version: z.string(),
     }).optional(),
-    // Microsoft AI's Next best actions and Product pitches (<RoundStrip items={frontmatter.rounds.nba} round=… />): rounds of iteration, each a drawn frame.
-    rounds: z.object({
-      round: z.string(),
-      nba: z.array(z.object({ frame: z.enum(['section', 'strip', 'jobs', 'task']), title: z.string(), feedback: z.string().optional(), alt: z.string() })).min(2),
-      pitches: z.array(z.object({ frame: z.enum(['cards', 'chips', 'minimal', 'grouped', 'split']), title: z.string(), feedback: z.string().optional(), alt: z.string() })).min(2),
-    }).optional(),
-    // Microsoft AI's North star: what was missing (<NorthLoop {...frontmatter.northstar} />): the loop, the top 5 and the cuts.
-    northstar: loopPlan.optional(),
-    // Microsoft AI's What's next (<NorthLoop {...frontmatter.whatsnext} />): the same loop, the open gaps beside it.
-    whatsnext: loopPlan.optional(),
     // Microsoft AI's The math, out in the open (<ModelSum {...frontmatter.model} />): four sums, in the order the bars expect.
     model: z.object({
       pre: z.string(), suf: z.string(), max: z.number().positive(), note: z.string(),

@@ -4,10 +4,13 @@
 // line rising to a dashed target, ending on it. risk: bars with one slipping, a warning mark.
 // coach: three sellers, one ringed. review: a page with a chart and a check. hierarchy: one big
 // block over smaller lines (at a glance, then on demand). decide: a path forking, one way taken.
-// flow: three steps in a loop. agent: a seller and an orange spark, a check between them. A
+// flow: three steps in a loop. agent: a seller and an orange spark, a check between them. money:
+// a bar half solid (billed) and half dashed (hope), an orange question mark over the hope. tools:
+// three windows apart, stitched together by an orange dashed thread. link: an opportunity and an
+// engagement with a broken line between them, the gap in orange. A
 // <figure>, so its slide shows it beside the text. In the slide deck the items come in one by one
 // and each orange mark pops in after (CSS only); the finished list is the default.
-type Icon = 'forecast' | 'risk' | 'coach' | 'review' | 'hierarchy' | 'decide' | 'flow' | 'agent';
+type Icon = 'forecast' | 'risk' | 'coach' | 'review' | 'hierarchy' | 'decide' | 'flow' | 'agent' | 'money' | 'tools' | 'link';
 interface Item { icon: Icon; title: string; text: string }
 interface Props { items: Item[] }
 const { items } = Astro.props;
@@ -56,6 +59,23 @@ const spark = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x + r * 0.
             <path d="M16 19 L26 12 M38 12 L48 19" />
             <path class="acc" d="M48 31 Q32 46 16 31 M16 31 L22 32 M16 31 L17 37" />
           </>}
+          {it.icon === 'money' && <>
+            <rect class="solid" x="6" y="26" width="24" height="12" rx="2" />
+            <rect class="dash" x="30" y="26" width="28" height="12" rx="2" />
+            <path class="acc" d="M39 9 Q39 4 44 4 Q49 4 49 9 Q49 13 44 15 V18 M44 21.5 V21.6" />
+          </>}
+          {it.icon === 'tools' && <>
+            <rect x="4" y="6" width="18" height="14" rx="2" /><path d="M4 10 H22" />
+            <rect x="40" y="4" width="20" height="15" rx="2" /><path d="M40 8 H60" />
+            <rect x="20" y="30" width="20" height="14" rx="2" /><path d="M20 34 H40" />
+            <path class="acc dash" d="M22 16 Q32 22 40 12 M50 19 Q50 30 40 37" />
+          </>}
+          {it.icon === 'link' && <>
+            <rect x="4" y="14" width="20" height="20" rx="3" /><path d="M9 21 H19 M9 27 H16" />
+            <circle cx="52" cy="24" r="8" /><path d="M48.5 24 L51 26.5 L55.5 21.5" />
+            <path d="M24 24 H31 M37 24 H44" />
+            <path class="acc" d="M31 18 L34 24 L31 30 M37 18 L34 24" />
+          </>}
           {it.icon === 'agent' && <>
             <circle cx="14" cy="16" r="6" /><path d="M4 38 a10 9 0 0 1 20 0" />
             <path d="M28 26 L33 31 L40 22" />
@@ -75,6 +95,7 @@ const spark = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x + r * 0.
   svg { grid-row: span 2; width: 64px; height: 48px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .soft { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-dasharray: 3 4; }
   .dash { stroke-dasharray: 3 3; }
+  .solid { fill: color-mix(in srgb, var(--ink) 22%, transparent); }
   .acc { stroke: var(--acc); stroke-width: 2.4; }
   circle.acc[r="3.5"], .acc.fill { fill: color-mix(in srgb, var(--acc) 30%, transparent); }
   circle.acc[r="3.5"] { fill: var(--acc); }
