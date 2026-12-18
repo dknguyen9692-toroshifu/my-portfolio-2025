@@ -116,6 +116,12 @@ const work = defineCollection({
     // Microsoft AI's What leaders needed and the sellers' pains (<IconList items={…} />): each item with its drawing.
     leaders: iconItems.optional(),
     pains: iconItems.optional(),
+    // Microsoft AI's From journeys to a shell (<IaMap {...frontmatter.ia} />): the concept mocks' shell and how its pages connect.
+    ia: z.object({
+      brand: z.string(), nav: z.string(), journey: z.string(),
+      pages: z.object({ overview: z.object({ title: z.string(), q: z.string(), j: z.string() }), weekly: z.object({ title: z.string(), q: z.string(), j: z.string() }), customers: z.object({ title: z.string(), q: z.string(), j: z.string() }), create: z.object({ title: z.string(), q: z.string(), j: z.string() }), customer: z.object({ title: z.string(), q: z.string(), j: z.string() }), opportunity: z.object({ title: z.string(), q: z.string(), j: z.string() }) }),
+      back: z.string(),
+    }).optional(),
     // Microsoft AI's The bet (<MoneyFlow {...frontmatter.bet} />): money states → one projection → leaders, and the data that makes it a next move.
     bet: z.object({
       money: z.object({ title: z.string(), items: z.array(z.object({ label: z.string(), kind: z.enum(['billed', 'projected', 'weighted']) })).length(3) }),

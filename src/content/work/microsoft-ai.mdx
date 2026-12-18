@@ -14,7 +14,7 @@ glance:
     - [Org, "Microsoft Advertising’s sales org"]
     - [Team, "With a PM, a UX researcher, Business and Sales Ops, and engineering"]
     - [Timeline, "November 2026 to now"]
-    - [Work, "From research journeys to skeleton, lo-fi and a 100-day hi-fi prototype, built with an AI agent"]
+    - [Work, "From research journeys to concept mocks, lo-fi and a 100-day hi-fi prototype, built with an AI agent"]
   stats: []
 leaders:
   - icon: forecast
@@ -192,17 +192,18 @@ cujs:
     title: "Underneath every journey: creating and managing opportunities."
     text: "Research framed this upkeep as a cost to keep small."
     items: ["Create opportunities", "Link customers", "Products and amounts", "Stage progression", "Link engagements", "Update amounts and dates"]
-places:
-  - title: "Will I hit my quota?"
-    text: "Pipeline overview: the projection against quota, and the gap."
-  - title: "Where should I focus?"
-    text: "Customers, ranked by how much each one drives the gap."
-  - title: "What can I do about it?"
-    text: "A customer’s signals, opportunities and engagements."
-  - title: "Is it worth advancing?"
-    text: "An opportunity, and what moving it on adds to the projection."
-  - title: "What happened after I acted?"
-    text: "Back on the overview, the gap has narrowed."
+ia:
+  brand: "TrueCRM"
+  nav: "Pipeline"
+  journey: "Journey"
+  pages:
+    overview: { title: "Pipeline overview", q: "Am I on track? Where do I act?", j: "1 · 2" }
+    weekly: { title: "Weekly movement", q: "What moved, and why?", j: "3" }
+    customers: { title: "Customers", q: "Where should I focus?", j: "2" }
+    create: { title: "Create opportunity", q: "Add pipeline from any page.", j: "2 · 4" }
+    customer: { title: "Customer details", q: "What can I do about it?", j: "2 · 4" }
+    opportunity: { title: "Opportunity details", q: "Is it worth advancing?", j: "2 · 4" }
+  back: "Every stage, budget and date change flows back into the projection"
 lofi:
   - when: "Day 0"
     question: "Is my cycle set up to succeed?"
@@ -287,15 +288,15 @@ One place, built on how money actually moves and connected to the work behind it
 
 <MoneyFlow {...frontmatter.bet} />
 
-## Every screen answers a question
+## From journeys to a shell
 
-The skeleton turned the four journeys into one path of seller questions. Every page had to answer one.
+With the journeys and the bet in place, I started with concept mocks of the shell, not finished screens: Pipeline as one home in the CRM, and an information architecture that connects the four journeys. Each page answers a seller’s question, and every change flows back into the one number.
 
-<JourneyMap places={frontmatter.places} label="The skeleton’s scenario boards, as a seller’s questions on one line: Will I hit my quota? Where should I focus? What can I do about it? Is it worth advancing? What happened after I acted?" />
+<IaMap {...frontmatter.ia} label="The concept for the shell: TrueCRM with Pipeline as one home in its navigation. The Pipeline overview, for journeys 1 and 2, leads to Weekly movement, for what moved, and to Customers, ranked by quota driver. Customers leads to the Create opportunity drawer and to Customer details, which opens Opportunity details. Every stage, budget and date change flows back into the projection on the overview." />
 
 ## Exploring across the half
 
-Lo-fi flows for Day 0, Halfway and the end of the half. The same journeys ask different things as the cycle moves, and the ideas that held up carried into the prototype.
+The concept set the structure; lo-fi flows filled it in for Day 0, Halfway and the end of the half. The same journeys ask different things as the cycle moves, and the ideas that held up carried into the prototype.
 
 <LofiSheet items={frontmatter.lofi} />
 
