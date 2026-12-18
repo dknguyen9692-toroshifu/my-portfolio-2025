@@ -117,18 +117,12 @@ const work = defineCollection({
     leaders: iconItems.optional(),
     pains: iconItems.optional(),
     // Microsoft AI's The bet (<MoneyFlow {...frontmatter.bet} />): money states → one projection → leaders, and the data that makes it a next move.
+    // Microsoft AI's seller paths (<ThinkPath steps={frontmatter.paths.place} />): a seller's questions and the concept answering each.
+    paths: z.record(z.string(), z.array(z.object({ q: z.string(), a: z.string() })).min(2)).optional(),
     bet: z.object({
-      money: z.object({ title: z.string(), items: z.array(z.object({ label: z.string(), kind: z.enum(['billed', 'projected', 'weighted']) })).length(3) }),
-      seller: z.object({ title: z.string(), text: z.string() }), leaders: z.object({ title: z.string(), text: z.string() }),
-      data: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), next: z.object({ title: z.string(), text: z.string() }),
-    }).optional(),
-    // Microsoft AI's The math, out in the open (<ModelSum {...frontmatter.model} />): four sums, in the order the bars expect.
-    model: z.object({
-      pre: z.string(), suf: z.string(), max: z.number().positive(), note: z.string(),
-      rows: z.array(z.object({
-        a: z.object({ label: z.string(), n: z.number() }), op: z.enum(['+', '−']),
-        b: z.object({ label: z.string(), n: z.number() }), is: z.object({ label: z.string(), n: z.number() }),
-      })).length(4),
+      money: z.object({ title: z.string(), items: z.array(z.string()).min(1) }),
+      seller: z.object({ title: z.string() }), leaders: z.object({ title: z.string() }),
+      data: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), next: z.object({ title: z.string() }),
     }).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
     // Microsoft AI's sneak peek (<LaunchClip {...frontmatter.launch} />): the film's copy. Six scenes, in

@@ -14,7 +14,6 @@ glance:
     - [Org, "Microsoft Advertising’s sales org"]
     - [Team, "With a PM, a UX researcher, Business and Sales Ops, and engineering"]
     - [Timeline, "November 2026 to now"]
-    - [Work, "Pipeline and projection for sellers that roll up into leaders’ forecast, prototyped end to end with an AI agent"]
   stats: []
 leaders:
   - icon: forecast
@@ -42,51 +41,28 @@ pains:
 bet:
   money:
     title: "How money actually moves"
-    items:
-      - { label: "Billed revenue", kind: billed }
-      - { label: "Projected billed revenue", kind: projected }
-      - { label: "Weighted pipeline", kind: weighted }
+    items: ["Billed", "Projected to bill", "Weighted pipeline"]
   seller:
-    title: "One honest projection"
-    text: "For each seller, client by client, against quota. The seller’s own call sits beside it."
+    title: "One honest projection per seller"
   leaders:
     title: "A forecast leaders can run on"
-    text: "Every seller’s projection rolls up from the same numbers."
   data:
     title: "Connected to the work"
-    items: ["Client engagements", "The client’s objectives", "Product priorities"]
+    items: ["Engagements", "Client objectives", "Product priorities"]
   next:
     title: "The next move, and what it’s worth"
-    text: "The projection tells the seller what to do, not just where they stand."
-model:
-  pre: "$"
-  suf: "K"
-  max: 130
-  note: "Weighted pipeline counts each open opportunity by its stage: Plan at 10%, Pitch at 50%, Accepted at 100%. Amounts from Maya’s Day 45, sample data."
-  rows:
-    - a: { label: "Billed revenue", n: 21 }
-      op: "+"
-      b: { label: "Projected billed revenue", n: 77 }
-      is: { label: "Expected billed revenue", n: 98 }
-    - a: { label: "Expected billed revenue", n: 98 }
-      op: "+"
-      b: { label: "Weighted pipeline", n: 25 }
-      is: { label: "Pipeline based projection", n: 123 }
-    - a: { label: "Pipeline based projection", n: 123 }
-      op: "+"
-      b: { label: "The seller’s adjustment", n: 3 }
-      is: { label: "Sales call", n: 126 }
-    - a: { label: "Pipeline based projection", n: 123 }
-      op: "−"
-      b: { label: "Quota", n: 120 }
-      is: { label: "Gap to quota", n: 3 }
-insights:
-  - title: "One headline number"
-    text: "The big percentage is the projection: spend plus weighted pipeline. The quota outlook is a marker on the bar."
-    decision: "One honest number, without mixing what the system expects with assumptions."
-  - title: "“PBO” became “Sales call”"
-    text: "The Pipeline Based Outlook was renamed Sales call: the projection plus the seller’s own adjustment."
-    decision: "It’s the seller’s own number, the one they report up, in plain language."
+paths:
+  place:
+    - { q: "Am I on track?", a: "One projection against quota" }
+    - { q: "Where should I focus?", a: "Customers ranked by their gap" }
+    - { q: "What can I do about it?", a: "Each customer’s moves, with what they add" }
+    - { q: "What if I add this deal?", a: "Its impact, shown before it’s saved" }
+    - { q: "Did my number move?", a: "The projection updates in place" }
+  next:
+    - { q: "What’s going on with this client?", a: "Engagements and the client’s objectives, beside the pipeline" }
+    - { q: "What should I do next?", a: "Next best actions, ranked by what they’re worth" }
+    - { q: "What should I pitch?", a: "Products that fit the client’s objectives and performance, with why" }
+    - { q: "I just met with them.", a: "Log the engagement, and the opportunity moves to its next step" }
 tour:
   - kicker: "1 · Watch it evolve"
     title: "Day 1 to Day 100"
@@ -181,15 +157,15 @@ For now: designing the CRM platform for Microsoft Advertising, and helping our d
 
 <Glance {...frontmatter.glance} />
 
-## Leaders couldn’t run the business
+## The problem for leaders
 
-Microsoft Advertising’s sales org had no reliable way to manage pipeline or project the outlook. Forecasts were calculated by hand and pulled from several systems, and they didn’t reflect what was really happening, seller by seller, client by client. Leaders couldn’t see what was driving the business.
+**Leaders couldn’t run the business.** Microsoft Advertising’s sales org had no reliable way to manage pipeline or project the outlook. Forecasts were calculated by hand and pulled from several systems, and they didn’t reflect what was really happening, seller by seller, client by client. Leaders couldn’t see what was driving the business.
 
 <GapSketch label="The site’s stick figure in front of a wall of numbers, scratching their head under an orange question mark." />
 
-## Sellers couldn’t trust or act on their pipeline
+## The problem for sellers
 
-Sellers manage opportunities with advertisers and agencies over half-year cycles. Three things got in their way.
+**Sellers couldn’t trust or act on their pipeline.** They manage opportunities with advertisers and agencies over half-year cycles, and three things got in their way.
 
 <IconList items={frontmatter.pains} />
 
@@ -205,35 +181,23 @@ One place, built on how money actually moves and connected to the work behind it
 
 <MoneyFlow {...frontmatter.bet} />
 
-## Real money, not hope
+## Redefining pipeline around real money
 
-The projection separates what’s already billed, what’s projected to bill, and pipeline weighted by stage. The seller’s own call sits beside it, never blended in.
+The bet started with the numbers. Our mission was to redefine pipeline’s underlying concepts and metrics, so sellers get an accurate picture of how money moves through their pipeline: what’s already billed, what’s still to bill, and what’s only hope.
 
 <Figure src="/work/microsoft-ai/model-card.webp" alt="The Pipeline based projection card at Day 45: 103% of quota, a bar built from billed revenue, projected billed revenue and weighted pipeline past the quota marker, and the seller’s Sales call beside it." width={1576} height={824} />
 
-## The math, out in the open
-
-Every number on the card is a sum the seller can follow.
-
-<ModelSum {...frontmatter.model} />
-
-## Two decisions behind the number
-
-<Insights items={frontmatter.insights} decisionLabel="Why" />
-
 ## One place, no stitching
 
-From the overview to a customer to an opportunity, sellers act where they are. Creating an opportunity takes one form, and it shows what the opportunity adds to the projection before it’s saved.
+Every question a seller asks has its answer one step away, and every action feeds back into the number. No exports, and no second tool to stitch together.
 
-<Figure src="/work/microsoft-ai/create-impact.webp" alt="The Create opportunity form, filled in: a product, start and end dates, and a $40,000 total budget, then an impact line: adds $4.0K to the Pipeline based projection, from 64% to 68% of quota, counted at 10% while it’s in Plan." width={1120} height={1230} />
+<ThinkPath steps={frontmatter.paths.place} label="A seller’s path through Pipeline: Am I on track? One projection against quota. Where should I focus? Customers ranked by their gap. What can I do about it? Each customer’s moves, with what they add. What if I add this deal? Its impact, shown before it’s saved. Did my number move? The projection updates in place." />
 
 ## Connected data becomes the next move
 
-Engagements, the client’s context and the projection feed one ranked list of next moves, each with what it’s worth. Products to pitch come from the client’s objectives, performance and engagements, with why.
+Engagements, the client’s context and the projection come together, so pipeline stops being a log and starts pointing to the next move.
 
-<Figure src="/work/microsoft-ai/nba-customer.webp" alt="Customer F's details page: target, gap to target and projection, then Next best actions ranked by how much each move adds, a meter showing the next moves cover the $5.5K gap, and three moves: Advance with Move to Pitch, and two Build moves with Create opportunity." width={2880} height={1150} />
-
-<Figure src="/work/microsoft-ai/pitches-customer.webp" alt="A customer's Product pitches tab: the product being pitched, its opportunity, stage and weighted amount, then three recommended products, each with an estimated budget, why it fits by objective, performance and engagement, and Create opportunity." width={2304} height={1024} />
+<ThinkPath steps={frontmatter.paths.next} label="A seller’s path with one client: What’s going on with this client? Engagements and the client’s objectives, beside the pipeline. What should I do next? Next best actions, ranked by what they’re worth. What should I pitch? Products that fit the client’s objectives and performance, with why. I just met with them: log the engagement, and the opportunity moves to its next step." />
 
 ## In the product
 
