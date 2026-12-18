@@ -70,6 +70,100 @@ insights:
   - title: "“PBO” became “Sales call”"
     text: "The Pipeline Based Outlook was renamed Sales call: the projection plus the seller’s own adjustment."
     decision: "It’s the seller’s own number, the one they report up, in plain language."
+tour:
+  - kicker: "1 · Watch it evolve"
+    title: "Day 1 to Day 100"
+    text: "A day stepper walks Maya’s half, Day 1 to Day 100, in a Behind and an Ahead scenario, so you watch the pipeline change rather than imagine it."
+    shots:
+      - src: /work/microsoft-ai/tour-day1.webp
+        width: 2880
+        height: 2600
+        alt: "The Pipeline page on Day 1: the projection at 64% of quota and pacing behind, $43K short, with next best actions and the customers table below."
+        caption: "Day 1: 64% of quota, pacing behind"
+        callout: { x: 49, y: 11.5, r: 6, label: "64% of quota", side: "br" }
+      - src: /work/microsoft-ai/tour-day100.webp
+        width: 2880
+        height: 2600
+        alt: "The Pipeline page on Day 100: the projection at 111% of quota and pacing ahead, with a Sales call of $117K beside it."
+        caption: "Day 100: 111% of quota, pacing ahead"
+        callout: { x: 49, y: 11.5, r: 6, label: "111% of quota", side: "br" }
+  - kicker: "2 · Evidence to move"
+    title: "No stage move without evidence"
+    text: "Moving an opportunity forward needs a saved engagement, the PRD’s evidence rule. If one is already logged, the move links it for you."
+    shots:
+      - src: /work/microsoft-ai/tour-move.webp
+        width: 2880
+        height: 1800
+        alt: "The Move to Pitch panel over an opportunity: its first step shows the logged proposal walkthrough, already linked and marked to move the opportunity to Pitch."
+        caption: "Move to Pitch, with the engagement already linked"
+        callout: { x: 84, y: 25, r: 9, label: "Already linked", side: "bl" }
+  - kicker: "3 · Deliberate friction"
+    title: "Important changes take a second look"
+    text: "Changing delivery asks for a confirmation that says what changes. Moving backward asks for a reason. Both are written to History."
+    shots:
+      - src: /work/microsoft-ai/tour-delivery.webp
+        width: 2880
+        height: 1800
+        alt: "A dialog asking to change delivery to Spending, listing what changes: it leaves weighted pipeline, counts toward projected billed revenue, and can no longer move back or be marked lost."
+        caption: "What changes, before it changes"
+        callout: { x: 50, y: 52.5, r: 15, label: "What changes", side: "br" }
+      - src: /work/microsoft-ai/tour-back.webp
+        width: 2880
+        height: 1800
+        alt: "A dialog to move an opportunity back to Pitch, with a required reason, optional notes, and its effect on the projection."
+        caption: "Moving back needs a reason"
+        callout: { x: 50, y: 43.5, r: 15, label: "A reason, required", side: "br" }
+  - kicker: "4 · Less admin"
+    title: "One opportunity, edited in place"
+    text: "Changing one opportunity’s dates shouldn’t mean a bulk edit, so they edit right in the table."
+    shots:
+      - src: /work/microsoft-ai/tour-dates.webp
+        width: 2880
+        height: 1800
+        alt: "The Opportunities table with an Edit dates popover open on one row, its start and end dates ready to change."
+        caption: "Inline date edit"
+        callout: { x: 75, y: 51.5, r: 14, label: "Edit in place", side: "bl" }
+handoff:
+  design:
+    title: "Design"
+    text: "The prototype, aligned to the PRD"
+  build:
+    title: "Build"
+    text: "An AI coding agent in VS Code, on the team’s design system"
+  folder: "handoff/"
+  ownLabel: "the agent’s"
+  writes: "specs, screens, answers"
+  returns: "questions, audit"
+  files:
+    - { name: "AGENT.md", text: "The agent’s brief" }
+    - { name: "spec/", text: "Numbered specs and a decision log" }
+    - { name: "QUESTIONS.md", text: "Append-only questions, answered in place", log: true }
+    - { name: "CHANGELOG", text: "Every release" }
+    - { name: "screens/", text: "Numbered reference screens" }
+    - { name: "audit/AUDIT.md", text: "What the design system can and can’t support", build: true }
+  exchange:
+    label: "From the question log, paraphrased"
+    q:
+      who: "Build agent"
+      text: "The design system has no expandable table row, so the customer accordion can’t be built from stock parts. Can the build link to each customer’s opportunities instead?"
+    a:
+      who: "Design"
+      text: "Yes, for the build: a link column it is. The north-star prototype keeps the accordion as a direction, not a build request."
+  guardrails:
+    title: "Guardrails"
+    items: ["Least access: the folder, never the product repo", "Never overwrite the agent’s audit", "Merge, never force"]
+  version: "Released up to 3.0.0-pre.42, then frozen. From there the build was the near-term reference, and the prototype moved on to the north star."
+northstar:
+  loop: ["Know", "Decide", "Act", "See the result"]
+  first: 2
+  top:
+    - { title: "Next best actions", note: "Act on the gap, right where you see it" }
+    - { title: "Book-wide actions on the Pipeline overview", note: "Across every customer, not one at a time" }
+    - { title: "What changed and why", note: "See the result of what you did" }
+    - { title: "Moves that fit the time left in the cycle", note: "A ranking change, not new UI" }
+    - { title: "A pace-based forecast", note: "Needs data TrueCRM doesn’t have yet" }
+  cutTitle: "Cut or folded in"
+  cut: ["Quick view", "Day 0 set-up", "Product planner", "Notifications", "Inherited accounts"]
 cujs:
   labels:
     decides: "Decides"
@@ -224,3 +318,21 @@ To check the model with the PM, and for a validation study with sellers, I built
 <Figure src="/work/microsoft-ai/sim-composition.webp" alt="The Pipeline composition simulator: the projection at 86% of quota, a bar built from billed revenue, projected billed revenue and weighted pipeline, and a table adding up each term." width={2880} height={1800} />
 
 <Figure src="/work/microsoft-ai/sim-projection.webp" alt="The Pipeline based projection simulator: the card at Day 1 above a day-by-day sheet of billed revenue, projected billed revenue, weighted pipeline by stage and the Sales call." width={2880} height={1800} />
+
+## A 100-day prototype, aligned to the PRD
+
+One interactive prototype, with the PRD’s glossary as the source of truth and nothing out of scope.
+
+<ProductTour groups={frontmatter.tour} />
+
+## Shipping with an AI agent
+
+Design and build shared one handoff folder, and nothing else. Questions went into a log and were answered in place, so every decision kept its reason.
+
+<HandoffMap {...frontmatter.handoff} />
+
+## North star: what was missing
+
+Going back to the early concepts, the guidance layer had never reached hi-fi. To avoid feature creep, I ranked what was missing and kept a top 5, around one loop.
+
+<NorthLoop {...frontmatter.northstar} />

@@ -116,6 +116,20 @@ const work = defineCollection({
     // Microsoft AI's Why leadership cares and Four design problems (<IconList items={…} />): each item with its drawing.
     leaders: iconItems.optional(),
     problems: iconItems.optional(),
+    // Microsoft AI's Shipping with an AI agent (<HandoffMap {...frontmatter.handoff} />): the handoff folder, redrawn, and one paraphrased exchange.
+    handoff: z.object({
+      design: z.object({ title: z.string(), text: z.string() }), build: z.object({ title: z.string(), text: z.string() }),
+      folder: z.string(), ownLabel: z.string(), writes: z.string(), returns: z.string(),
+      files: z.array(z.object({ name: z.string(), text: z.string(), build: z.boolean().optional(), log: z.boolean().optional() })).min(1),
+      exchange: z.object({ label: z.string(), q: z.object({ who: z.string(), text: z.string() }), a: z.object({ who: z.string(), text: z.string() }) }),
+      guardrails: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), version: z.string(),
+    }).optional(),
+    // Microsoft AI's North star: what was missing (<NorthLoop {...frontmatter.northstar} />): the loop, the top 5 and the cuts.
+    northstar: z.object({
+      loop: z.array(z.string()).length(4), first: z.number().int().min(0).max(3),
+      top: z.array(z.object({ title: z.string(), note: z.string() })).min(1),
+      cutTitle: z.string(), cut: z.array(z.string()),
+    }).optional(),
     // Microsoft AI's The math, out in the open (<ModelSum {...frontmatter.model} />): four sums, in the order the bars expect.
     model: z.object({
       pre: z.string(), suf: z.string(), max: z.number().positive(), note: z.string(),
