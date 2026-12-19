@@ -6,8 +6,8 @@
 // the total row says what the business is made of. A <figure>, so its slide shows it beside the text.
 // In the slide deck the bar builds, holds, shrinks into its row as the table comes in, row by row,
 // then the total; the table holds, then zooms back into the seller's row, whose small bar becomes the
-// big bar again, and it all starts over, on a loop (CSS only: one clock, `CYCLE` s, with keyframes per
-// timed element, generated below). Without motion it shows the table.
+// big bar again, and it goes round again (the build only the first time), on a loop (CSS only: one
+// clock, with keyframes per timed element, generated below). Without motion it shows the table.
 import PipeBuild from './PipeBuild.astro';
 interface Row { name: string; billed: number; projected: number; weighted: number; quota: number }
 interface Props {
@@ -28,76 +28,91 @@ const bar = (r: Row) => {
   const s = r.quota * 1.1, w = (v: number) => `${((v / s) * 100).toFixed(2)}%`;
   return { b: w(r.billed), p: w(r.projected), wp: w(r.weighted), q: w(r.quota) };
 };
-// The clock, in seconds. Each cycle: the seller's bar builds part by part (this drives PipeBuild's
-// elements with its own timing), holds, shrinks into its row as the table comes in row by row, the
-// gaps light up and the table holds; then everything but the seller's row fades, the table zooms into
-// that row until its small bar is the big bar, and the big bar takes over, empty, to build again.
+// The clock, in seconds. The first time, the seller's bar builds part by part (this drives PipeBuild's
+// elements with its own timing). Then, on a loop: the bar's labels fade, the bare bar shrinks straight
+// into the seller's row (`LAND`), the rest of the table fills in around it, the gaps light up and the
+// table holds; then the table fades back to the seller's small bar and zooms into it until it is the
+// big bar again (`IN`), whose labels return. The loop is the stretch from `L0` (the bar built) to
+// `CYCLE`, which ends in the same state, so it runs on without a jump.
 const T0 = 0.6, STEP = 0.9, at = (k: number) => T0 + k * STEP;
 const nP = build.parts.length, END = at(nP - 1) + 0.9;
-const ZOOM = END + 2.0;                  // the built bar holds, then zooms out
+const L0 = END + 1.0;                    // the bar is built: the loop starts here
+const ZOOM = L0 + 1.6;                   // it holds, then shrinks into its row
+const LBL = ZOOM - 0.5;                  // its labels fade first
+const ZD = 1.0, X = 0.12;                // each zoom's length, and the cross-fade as it lands
+const LAND = ZOOM + ZD;
 const n = rows.length + 1;               // table rows, the total included
-const ROW = (i: number) => ZOOM + 0.45 + i * 0.14;
-const HI = ROW(n) + 0.6;                 // the gaps light up
-const BACK = HI + 1.2 + 2.4;             // the table has held: back to the seller
-const CYCLE = +(BACK + 2.2).toFixed(2);
+const ROW = (i: number) => LAND + 0.2 + i * 0.12;
+const HI = ROW(n) + 0.7;                 // the gaps light up
+const BACK = HI + 1.2 + 2.2;             // the table has held: back to the seller
+const ZIN = BACK + 0.55, IN = ZIN + ZD;
+const CYCLE = +(IN + 0.7).toFixed(2);
 // Where the seller's small bar sits: the bar shrinks into it, and the table zooms back into it, about
 // one point, by one factor (measured at 1440×900: the bar's track spans the figure's width at 18–28%
-// of its height, the row's small bar 18.2–36.9% across at 29.8–32.8% down; the table spans 8.3–91.7%).
+// of its height, the row's small bar 18.2–36.9% across at 30.3–32.3% down; the table spans 8.3–91.7%).
 const K = 0.187, OX = '22.4%', OY = 33.2, SHEET = [8.3, 91.7];
 const sheetOY = `${(((OY - SHEET[0]) / (SHEET[1] - SHEET[0])) * 100).toFixed(1)}%`;
-const pc = (t: number) => `${Math.min(100, Math.max(0, (t / CYCLE) * 100)).toFixed(3)}%`;
-const GROW = 'cubic-bezier(0.3, 0.7, 0.2, 1)', ZEASE = 'cubic-bezier(0.55, 0, 0.3, 1)';
+const GROW = 'cubic-bezier(0.3, 0.7, 0.2, 1)', ZEASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+type Stop = [number, string, string?];
 const frames: string[] = [], rules: string[] = [];
 let nk = 0;
-/** One element's part of the loop, as stops [time s, styles, easing to the next stop]; the first stop's
- *  styles also hold from 0%, the last's to 100%. */
-const key = (sel: string, stops: [number, string, string?][]) => {
-  const name = `prl-${nk++}`;
+const kf = (name: string, len: number, from: number, stops: Stop[]) => {
+  const pc = (t: number) => `${Math.min(100, Math.max(0, ((t - from) / len) * 100)).toFixed(3)}%`;
   const body = stops.map(([t, css, e], i) => `${i === 0 ? '0%, ' : ''}${pc(t)}${i === stops.length - 1 ? ', 100%' : ''} { ${css};${e ? ` animation-timing-function: ${e};` : ''} }`).join(' ');
   frames.push(`@keyframes ${name} { ${body} }`);
-  rules.push(`.deck .slide.on .roll.roll.roll.roll ${sel} { animation: ${name} ${CYCLE}s linear infinite; }`);
 };
-// The bar's pieces come in, then reset while the bar is away (after the zoom out).
-const RESET = ZOOM + 1.2;
-const piece = (sel: string, from: string, to: string, t: number, d: number, e = 'ease') =>
-  key(sel, [[t, from, e], [t + d, to], [RESET, to, 'step-end'], [RESET + 0.01, from]]);
+/** One element's part of the clock, as stops [time s, styles, easing to the next stop]: the first stop's
+ *  styles also hold before it, the last's after it. It plays once from 0, then loops from L0 to CYCLE. */
+const key = (sel: string, stops: Stop[]) => {
+  const name = `prl-${nk++}`;
+  kf(name, CYCLE, 0, stops);
+  const before = stops.filter(([t]) => t <= L0), after = stops.filter(([t]) => t > L0);
+  const s0: Stop = before.length ? [L0, before[before.length - 1][1], before[before.length - 1][2]] : [L0, stops[0][1], 'linear'];
+  kf(`${name}l`, CYCLE - L0, L0, [s0, ...after]);
+  rules.push(`.deck .slide.on .roll.roll.roll.roll ${sel} { animation: ${name} ${CYCLE}s linear 1, ${name}l ${(CYCLE - L0).toFixed(2)}s linear ${CYCLE}s infinite; }`);
+};
+const ON = 'opacity: 1; translate: 0 0', OFF = 'opacity: 0; translate: 0 0', BELOW = 'opacity: 0; translate: 0 8px';
+/** A label of the bar: comes in once as the bar builds; fades before each zoom out, returns after each zoom in. */
+const tag = (sel: string, t: number, d: number, from: string, on = ON, off = OFF) =>
+  key(sel, [[t, from, 'ease'], [t + d, on], [LBL, on, 'ease'], [LBL + 0.4, off], [IN + 0.05, off, 'ease'], [IN + 0.5, on]]);
+// The bar: its parts grow once and stay; its labels come and go around the zooms.
 for (let k = 0; k < nP; k++) {
-  piece(`.one .seg.s${k}`, 'scale: 0 1', 'scale: 1 1', at(k), 0.7, GROW);
-  piece(`.one .parts li:nth-child(${k + 1})`, 'opacity: 0; translate: 0 8px', 'opacity: 1; translate: 0 0', at(k), 0.45);
+  key(`.one .seg.s${k}`, [[at(k), 'scale: 0 1', GROW], [at(k) + 0.7, 'scale: 1 1']]);
+  tag(`.one .parts li:nth-child(${k + 1})`, at(k), 0.45, BELOW);
 }
-build.sums.forEach((u, i) => piece(`.one .sum:nth-child(${i + 1})`, 'opacity: 0; clip-path: inset(-30px 100% 0 -30px)', 'opacity: 1; clip-path: inset(-30px -300px 0 -30px)', at(u.upTo - 1) + 0.7, 0.5));
-piece('.one .parts .tot', 'opacity: 0; translate: 0 8px', 'opacity: 1; translate: 0 0', END - 0.1, 0.45);
-piece('.one .gap', 'opacity: 0', 'opacity: 1', END + 0.4, 0.5);
-piece('.one .parts .gp', 'opacity: 0', 'opacity: 1', END + 0.4, 0.5);
-// The bar: shrinks into the row, away while the table shows, back (empty) as the table zooms into the row.
-const IN = CYCLE - 0.7;
-key('.one', [[ZOOM, 'opacity: 1; scale: 1; visibility: visible', ZEASE], [ZOOM + 0.63, 'opacity: 0.6; scale: 0.4'], [ZOOM + 0.9, `opacity: 0; scale: ${K}; visibility: hidden`],
-  [IN, 'opacity: 0; scale: 1; visibility: visible', 'ease'], [CYCLE - 0.35, 'opacity: 1; scale: 1; visibility: visible']]);
-// The table: shows as the bar shrinks; zooms into the seller's row at the end, and gives way to the bar.
-const ZIN = BACK + 0.5;
-key('.sheet', [[ZOOM + 0.3, 'visibility: hidden; opacity: 1; scale: 1', 'step-end'], [ZOOM + 0.31, 'visibility: visible; opacity: 1; scale: 1'],
-  [ZIN, 'visibility: visible; opacity: 1; scale: 1', 'cubic-bezier(0.6, 0, 0.25, 1)'], [IN, `visibility: visible; opacity: 1; scale: ${(1 / K).toFixed(3)}`, 'ease'],
-  [CYCLE - 0.35, `visibility: visible; opacity: 0; scale: ${(1 / K).toFixed(3)}`]]);
-// Everything but the seller's small bar comes in, then fades before the zoom in.
-const keep = (sel: string, t: number, from = 'opacity: 0; translate: 0 8px', to = 'opacity: 1; translate: 0 0') =>
-  key(sel, [[t, from, 'ease'], [t + 0.45, to], [BACK, to, 'ease'], [BACK + 0.45, 'opacity: 0; translate: 0 0']]);
-keep('.ttl', ZOOM + 0.35, 'opacity: 0', 'opacity: 1');
-keep('.th', ZOOM + 0.35, 'opacity: 0', 'opacity: 1');
+const DRAWN = 'clip-path: inset(-30px -300px 0 -30px)';
+build.sums.forEach((u, i) => tag(`.one .sum:nth-child(${i + 1})`, at(u.upTo - 1) + 0.7, 0.5, 'opacity: 0; clip-path: inset(-30px 100% 0 -30px)', `opacity: 1; ${DRAWN}`, `opacity: 0; ${DRAWN}`));
+tag('.one .parts .tot', END - 0.1, 0.45, BELOW);
+tag('.one .gap', END + 0.4, 0.5, 'opacity: 0');
+tag('.one .parts .gp', END + 0.4, 0.5, 'opacity: 0');
+tag('.one .marks', 0, 0.01, ON);
+// The bar shrinks into the seller's row and hands over to it; at the end it takes over again from the row.
+key('.one', [[ZOOM, 'scale: 1; opacity: 1; visibility: visible', ZEASE], [LAND - X, `scale: ${K}; opacity: 1; visibility: visible`],
+  [LAND, `scale: ${K}; opacity: 0; visibility: visible`, 'step-end'], [LAND + 0.01, `scale: ${K}; opacity: 0; visibility: hidden`],
+  [IN - X - 0.01, 'scale: 1; opacity: 0; visibility: hidden', 'step-end'], [IN - X, 'scale: 1; opacity: 0; visibility: visible'], [IN, 'scale: 1; opacity: 1; visibility: visible']]);
+const BIG = (1 / K).toFixed(3);
+key('.sheet', [[LAND - X - 0.01, 'visibility: hidden; opacity: 0; scale: 1', 'step-end'], [LAND - X, 'visibility: visible; opacity: 0; scale: 1'],
+  [LAND, 'visibility: visible; opacity: 1; scale: 1'], [ZIN, 'visibility: visible; opacity: 1; scale: 1', ZEASE], [IN - X, `visibility: visible; opacity: 1; scale: ${BIG}`],
+  [IN, `visibility: visible; opacity: 0; scale: ${BIG}`, 'step-end'], [IN + 0.01, 'visibility: hidden; opacity: 0; scale: 1']]);
+// The table fills in around the seller's small bar, and fades back to it before the zoom in.
+const around = (sel: string, t: number, from = OFF) => key(sel, [[t, from, 'ease'], [t + 0.4, ON], [BACK, ON, 'ease'], [BACK + 0.45, OFF]]);
+around('.ttl', LAND + 0.1);
+around('.th', LAND + 0.1);
+around('.tr.r0 > span:not(.mini, .gp.neg)', LAND);
+key('.tr.r0', [[LAND, 'background-color: transparent; border-bottom-color: transparent', 'ease'],
+  [LAND + 0.4, 'background-color: color-mix(in srgb, var(--ink) 6%, transparent); border-bottom-color: color-mix(in srgb, var(--ink) 12%, transparent)'],
+  [BACK, 'background-color: color-mix(in srgb, var(--ink) 6%, transparent); border-bottom-color: color-mix(in srgb, var(--ink) 12%, transparent)', 'ease'],
+  [BACK + 0.45, 'background-color: transparent; border-bottom-color: transparent']]);
 for (let i = 1; i < n; i++) {
-  const t = ROW(i === n - 1 ? n : i);
-  keep(`.tr.r${i}`, t);
-  key(`.tr.r${i} .mini i:not(.mq)`, [[t + 0.15, 'scale: 0 1', GROW], [t + 0.65, 'scale: 1 1']]);
+  const t = ROW(i);
+  around(`.tr.r${i}`, t, 'opacity: 0; translate: 0 6px');
+  key(`.tr.r${i} .mini i:not(.mq)`, [[t + 0.1, 'scale: 0 1', GROW], [t + 0.6, 'scale: 1 1']]);
 }
-// The seller's row: its cells and its highlight fade before the zoom; its small bar stays.
-const R0 = ZOOM + 0.3;
-key('.tr.r0', [[R0, 'opacity: 0; translate: 0 8px', 'ease'], [R0 + 0.45, 'opacity: 1; translate: 0 0'], [BACK, 'opacity: 1; translate: 0 0; background-color: color-mix(in srgb, var(--ink) 6%, transparent); border-bottom-color: color-mix(in srgb, var(--ink) 12%, transparent)', 'ease'],
-  [BACK + 0.45, 'opacity: 1; translate: 0 0; background-color: transparent; border-bottom-color: transparent']]);
-keep('.tr.r0 > span:not(.mini, .gp.neg)', R0, 'opacity: 1', 'opacity: 1');
-key('.tr.r0 .mini i:not(.mq)', [[R0 + 0.15, 'scale: 0 1', GROW], [R0 + 0.65, 'scale: 1 1']]);
-// The gaps light up once the table is in.
-// (Only shortfalls light up; the seller's own fades with the rest of its row before the zoom in.)
-for (let i = 0; i < n; i++) key(`.tr.r${i} .gp.neg`, [[HI, 'background: transparent; opacity: 1', 'ease'], [HI + 0.36, `background: ${'color-mix(in srgb, var(--acc) 18%, transparent)'}; opacity: 1`, 'ease'], [HI + 1.2, 'background: transparent; opacity: 1'],
-  ...(i === 0 ? [[BACK, 'background: transparent; opacity: 1', 'ease'], [BACK + 0.45, 'background: transparent; opacity: 0']] as [number, string, string?][] : [])]);
+// Only shortfalls light up; the seller's own comes and goes with the rest of its row.
+const LIT = 'background: color-mix(in srgb, var(--acc) 18%, transparent)', UNLIT = 'background: transparent';
+key('.tr.r0 .gp.neg', [[LAND, `opacity: 0; ${UNLIT}`, 'ease'], [LAND + 0.4, `opacity: 1; ${UNLIT}`], [HI, `opacity: 1; ${UNLIT}`, 'ease'], [HI + 0.36, `opacity: 1; ${LIT}`, 'ease'],
+  [HI + 1.2, `opacity: 1; ${UNLIT}`], [BACK, `opacity: 1; ${UNLIT}`, 'ease'], [BACK + 0.45, `opacity: 0; ${UNLIT}`]]);
+for (let i = 1; i < n; i++) key(`.tr.r${i} .gp.neg`, [[HI, UNLIT, 'ease'], [HI + 0.36, LIT, 'ease'], [HI + 1.2, UNLIT]]);
 rules.push(`.deck .slide.on .roll.roll.roll.roll .one { transform-origin: ${OX} ${OY}%; }`, `.deck .slide.on .roll.roll.roll.roll .sheet { transform-origin: ${OX} ${sheetOY}; }`);
 const loopCss = `@media (prefers-reduced-motion: no-preference) { ${[...frames, ...rules].join(' ')} }`;
 ---
