@@ -126,6 +126,13 @@ const work = defineCollection({
       quota: z.object({ label: z.string(), value: z.number().positive() }),
       gap: z.string(), ofQuota: z.string(), scale: z.number().positive().optional(),
     }).optional(),
+    // Microsoft AI's What TrueCRM Pipeline is (<PipeRollup build={frontmatter.build} {...frontmatter.rollup} />): the
+    // leaders' business review, every seller's pipeline in $K adding up to the business; the first row is the seller from `build`.
+    rollup: z.object({
+      title: z.string(), seller: z.string(), total: z.string(),
+      columns: z.object({ billed: z.string(), projected: z.string(), weighted: z.string(), projection: z.string(), gap: z.string() }),
+      rows: z.array(z.object({ name: z.string(), billed: z.number().nonnegative(), projected: z.number().nonnegative(), weighted: z.number().nonnegative(), quota: z.number().positive() })).min(3).max(8),
+    }).optional(),
     bet: z.object({
       money: z.object({ title: z.string(), items: z.array(z.string()).min(1) }),
       seller: z.object({ title: z.string() }), leaders: z.object({ title: z.string() }),

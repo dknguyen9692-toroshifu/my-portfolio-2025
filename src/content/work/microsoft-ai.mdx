@@ -75,6 +75,18 @@ build:
   quota: { label: "Quota", value: 120 }
   gap: "Gap to quota"
   ofQuota: "of quota"
+rollup:
+  title: "Business review · every seller’s pipeline"
+  seller: "Seller"
+  total: "All sellers"
+  columns: { billed: "Billed", projected: "Projected billed", weighted: "Weighted pipeline", projection: "Projection", gap: "Gap to quota" }
+  rows:
+    - { name: "Maya", billed: 38, projected: 50, weighted: 15, quota: 120 }
+    - { name: "Jonah", billed: 52, projected: 40, weighted: 20, quota: 110 }
+    - { name: "Priya", billed: 30, projected: 35, weighted: 10, quota: 100 }
+    - { name: "Luis", billed: 61, projected: 30, weighted: 18, quota: 115 }
+    - { name: "Hana", billed: 45, projected: 48, weighted: 22, quota: 105 }
+    - { name: "Omar", billed: 26, projected: 31, weighted: 12, quota: 95 }
 paths:
   place:
     - { q: "Am I on track?", a: "One projection against quota" }
@@ -171,9 +183,9 @@ launch:
 
 ## What TrueCRM Pipeline is
 
-TrueCRM Pipeline is where Microsoft Advertising’s sellers manage their pipeline day to day: how their money is moving, where they’ll land against quota, and which customers in their book to prioritize. For leaders, it’s how they keep a pulse on the business and find the drivers behind it, to make strategic business development decisions.
+TrueCRM Pipeline is where Microsoft Advertising’s sellers manage their pipeline day to day: how their money is moving, where they’ll land against quota, and which customers in their book to prioritize. For leaders, every seller’s pipeline adds up to one view of the business: it’s how they keep a pulse on it, find the gaps and the drivers behind them, and make strategic business development decisions.
 
-<PipeBuild {...frontmatter.build} label="A seller’s Pipeline based projection, built up one part at a time on a bar against a $120K quota, with sample data: billed revenue, $38K; plus projected billed revenue, $50K, making expected billed revenue of $88K; plus weighted pipeline, $15K, making a Pipeline based projection of $103K, 86% of quota, $17K short." />
+<PipeRollup build={frontmatter.build} {...frontmatter.rollup} label="One seller’s Pipeline based projection builds up on a bar against a $120K quota: billed revenue, $38K, projected billed revenue, $50K, and weighted pipeline, $15K, making $103K, $17K short. Then it zooms out into the leaders’ business review, a table of six sellers, sample data, each with the same parts against their quota and their gap; together $583K against $645K, $62K short." />
 
 ## TrueCRM Pipeline, a sneak peek
 
