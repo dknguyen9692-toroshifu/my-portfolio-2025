@@ -347,13 +347,11 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       lit: [[330, 444, 1392, 484, 4, 'row'], [330, 485, 1392, 525, 4, 'row'], [330, 526, 1392, 566, 4, 'row'], [349, 455, 469, 475, 0, 'ul']],
       cam: [[0.1, [720, 470, 1.5]]] },
   ],
-  // Product pitches: an opportunity's pitched products, then the customer's recommended products, each with why it fits.
+  // Product pitches: the opportunity's product ideas, See ideas, then its pitched products and the products recommended for it, each with why it fits.
   opp: [
-    { img: 'opp-0', wait: 0.4, at: [672, 580], cam: [[0.2, [840, 600, 1.2]]] },
-    { img: 'opp-1', wait: 0.4, hover: [[760, 737], [1300, 737]], drift: [0.9, 1.0], at: [1322, 530], cam: [[0.1, [840, 600, 1.2]]] },
-    { img: 'opp-2', wait: 0.9, fade: 0.25, cam: [[0.1, [840, 560, 1.2]]] },
-    { img: 'opp-3', wait: 0.4, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'opp-tall', sy: 233, dy: 233 }],
-      hover: [[1000, 765], [1000, 808], [1000, 850]], drift: [1.0, 1.1], at: [1376, 760], cam: [[0.1, [840, 640, 1.2]]] },
+    { img: 'opp-0', wait: 0.6, hover: [[800, 548], [1200, 548]], drift: [0.9, 0.9], at: [1354, 530], cam: [[0.2, [840, 430, 1.2]]] },
+    { img: 'opp-1', wait: 0.5, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'opp-tall', sy: 232, dy: 232 }],
+      hover: [[700, 620], [700, 705], [700, 790], [1300, 790]], drift: [1.1, 1.2], cam: [[0.1, [840, 560, 1.2]]] },
   ],
   // Moving to Pitch: the next step, Move to Pitch's drawer from its first step through to its impact, confirmed, and the opportunity moves from Plan to Pitch.
   move: [
