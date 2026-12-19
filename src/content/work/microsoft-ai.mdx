@@ -75,6 +75,10 @@ build:
   quota: { label: "Quota", value: 120 }
   gap: "Gap to quota"
   ofQuota: "of quota"
+  stages:
+    - { label: "Accepted", value: 4 }
+    - { label: "Pitch", value: 8 }
+    - { label: "Plan", value: 3 }
 rollup:
   title: "Business review · every seller’s pipeline"
   seller: "Seller"
@@ -219,7 +223,7 @@ The bet had three parts: rebuild pipeline on how money actually moves, bring it 
 
 The bet started with the numbers. Our mission was to redefine pipeline’s underlying concepts and metrics, so sellers get an accurate picture of how money moves through their pipeline: what’s already billed, what’s still to bill, and what’s only hope.
 
-<PipeBuild {...frontmatter.build} label="The Pipeline based projection, built up one part at a time on a bar against a $120K quota, from the prototype’s composition simulator with sample data: billed revenue, $38K; plus projected billed revenue, $50K, making expected billed revenue of $88K; plus weighted pipeline, $15K, making a Pipeline based projection of $103K, 86% of quota, $17K short." />
+<PipeBar {...frontmatter.build} label="The Pipeline based projection bar as the product draws it, built up one part at a time against a $120K quota, from the prototype’s composition simulator with sample data: billed revenue, $38K; plus projected billed revenue, $50K, making expected billed revenue of $88K; plus weighted pipeline, $15K (Accepted $4K, Pitch $8K, Plan $3K), making a Pipeline based projection of $103K, 86% of quota, $17K short." />
 
 ## The bet, part 2: One place, no stitching
 

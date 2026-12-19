@@ -119,12 +119,14 @@ const work = defineCollection({
     // Microsoft AI's The bet (<MoneyFlow {...frontmatter.bet} />): money states → one projection → leaders, and the data that makes it a next move.
     // Microsoft AI's seller paths (<ThinkPath steps={frontmatter.paths.place} />): a seller's questions and the concept answering each.
     paths: z.record(z.string(), z.array(z.object({ q: z.string(), a: z.string() })).min(2)).optional(),
-    // Microsoft AI's What TrueCRM Pipeline is and The bet, part 1 (<PipeBuild {...frontmatter.build} />): the projection built up part by part against quota, in $K.
+    // Microsoft AI's What TrueCRM Pipeline is (<PipeBuild>, inside <PipeRollup>) and The bet, part 1 (<PipeBar {...frontmatter.build} />): the projection built up part by part against quota, in $K.
     build: z.object({
       parts: z.array(z.object({ label: z.string(), value: z.number().positive() })).min(2).max(3),
       sums: z.array(z.object({ label: z.string(), upTo: z.number().int().min(1) })).min(1),
       quota: z.object({ label: z.string(), value: z.number().positive() }),
       gap: z.string(), ofQuota: z.string(), scale: z.number().positive().optional(),
+      // The weighted pipeline by stage, for <PipeBar />: they add up to the last part.
+      stages: z.array(z.object({ label: z.string(), value: z.number().positive() })).max(3).optional(),
     }).optional(),
     // Microsoft AI's What TrueCRM Pipeline is (<PipeRollup build={frontmatter.build} {...frontmatter.rollup} />): the
     // leaders' business review, every seller's pipeline in $K adding up to the business; the first row is the seller from `build`.

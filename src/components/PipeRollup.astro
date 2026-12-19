@@ -5,7 +5,9 @@
 // gap, adding up to the whole business. The first row is the seller from the bar. Gaps are in orange;
 // the total row says what the business is made of. A <figure>, so its slide shows it beside the text.
 // In the slide deck the bar builds, holds, shrinks into its row as the table comes in, row by row,
-// then the total (CSS only). Without motion it shows the table.
+// then the total; the table holds, the figure fades and it all starts again, on a loop (CSS only: one
+// clock, `CYCLE` s, with a keyframe set per timed element, generated below). Without motion it shows
+// the table.
 import PipeBuild from './PipeBuild.astro';
 interface Row { name: string; billed: number; projected: number; weighted: number; quota: number }
 interface Props {
@@ -25,8 +27,64 @@ const bar = (r: Row) => {
   const s = r.quota * 1.25, w = (v: number) => `${((v / s) * 100).toFixed(2)}%`;
   return { b: w(r.billed), p: w(r.projected), wp: w(r.weighted), q: w(r.quota) };
 };
-// When the table takes over from the bar (s): the bar holds once built, then zooms out.
-const ZOOM = 5.2;
+// The clock, in seconds. PipeBuild's own timing (T0 0.5 s, then a part every 0.9 s; a sum's bracket
+// 0.7 s after its last part; the total at the end, the gap 0.5 s later) is repeated here so the loop
+// can drive its elements; keep the two in step.
+const T0 = 0.5, STEP = 0.9, at = (k: number) => T0 + k * STEP;
+const nP = build.parts.length, END = at(nP - 1) + 0.9;
+const ZOOM = END + 2.0;                  // the built bar holds, then zooms out
+const n = rows.length + 1;               // table rows, the total included
+const ROW = (i: number) => ZOOM + 0.45 + i * 0.14;
+const HI = ROW(n) + 0.6;                 // the gaps light up
+const CYCLE = +(HI + 1.2 + 3.2).toFixed(2); // then the table holds before the loop starts again
+const pc = (t: number) => `${Math.min(100, Math.max(0, (t / CYCLE) * 100)).toFixed(3)}%`;
+const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)';
+type Kind = 'grow' | 'in' | 'fade' | 'draw' | 'out' | 'show' | 'hi';
+const FROM: Record<Kind, string> = {
+  grow: 'scale: 0 1', in: 'opacity: 0; translate: 0 8px', fade: 'opacity: 0', show: 'visibility: hidden',
+  draw: 'opacity: 0; clip-path: inset(-30px 100% 0 -30px)', out: 'opacity: 1; scale: 1; visibility: visible', hi: 'background: transparent',
+};
+const TO: Record<Kind, string> = {
+  grow: 'scale: 1 1', in: 'opacity: 1; translate: 0 0', fade: 'opacity: 1', show: 'visibility: visible',
+  draw: 'opacity: 1; clip-path: inset(-30px -300px 0 -30px)', out: 'opacity: 0; scale: 0.18; visibility: hidden', hi: 'background: transparent',
+};
+const frames = new Map<string, string>(), rules: string[] = [];
+/** One element's part of the loop: `kind` from `t` for `d` s, held until the cycle ends. */
+const on = (sel: string, kind: Kind, t: number, d: number) => {
+  const name = `prl-${kind}-${Math.round(t * 100)}-${Math.round(d * 100)}`;
+  if (!frames.has(name)) {
+    const mid = kind === 'out' ? `${pc(t + d * 0.7)} { opacity: 0.6; } `
+      : kind === 'hi' ? `${pc(t + d * 0.3)} { background: color-mix(in srgb, var(--acc) 18%, transparent); } ` : '';
+    const ease = kind === 'show' ? 'step-end' : kind === 'out' ? 'cubic-bezier(0.55, 0, 0.3, 1)' : kind === 'grow' ? EASE : 'ease';
+    frames.set(name, `@keyframes ${name} { 0%, ${pc(t)} { ${FROM[kind]}; animation-timing-function: ${ease}; } ${mid}${pc(t + d)}, 100% { ${TO[kind]}; } }`);
+  }
+  rules.push(`.deck .slide.on .roll.roll ${sel} { animation: ${name} ${CYCLE}s linear infinite; }`);
+};
+// The bar, built part by part, then its sums, the total and the gap.
+for (let k = 0; k < nP; k++) {
+  on(`.one .seg.s${k}`, 'grow', at(k), 0.7);
+  on(`.one .parts li:nth-child(${k + 1})`, 'in', at(k), 0.45);
+}
+build.sums.forEach((u, i) => on(`.one .sum:nth-child(${i + 1})`, 'draw', at(u.upTo - 1) + 0.7, 0.5));
+on('.one .parts .tot', 'in', END - 0.1, 0.45);
+on('.one .gap', 'fade', END + 0.4, 0.5);
+on('.one .parts .gp', 'fade', END + 0.4, 0.5);
+// The zoom out, and the table taking over.
+on('.one', 'out', ZOOM, 0.9);
+on('.sheet', 'show', ZOOM + 0.3, 0.01);
+on('.ttl', 'fade', ZOOM + 0.35, 0.4);
+on('.th', 'fade', ZOOM + 0.35, 0.4);
+for (let i = 0; i < n; i++) {
+  const t = i === 0 ? ZOOM + 0.3 : ROW(i === n - 1 ? n : i);
+  on(`.tr.r${i}`, 'in', t, 0.45);
+  on(`.tr.r${i} .mini i:not(.mq)`, 'grow', t + 0.15, 0.5);
+  on(`.tr.r${i} .gp.neg`, 'hi', HI, 1.2);
+}
+// The whole figure fades in at the start of each cycle and out at its end, hiding the reset.
+frames.set('prl-cycle', `@keyframes prl-cycle { 0% { opacity: 0; } ${pc(0.35)}, ${pc(CYCLE - 0.5)} { opacity: 1; } 100% { opacity: 0; } }`);
+rules.push(`.deck .slide.on .roll.roll { animation: prl-cycle ${CYCLE}s linear infinite; }`);
+rules.push(`.deck .slide.on .roll.roll .one { visibility: visible; transform-origin: 18% 33%; }`);
+const loopCss = `@media (prefers-reduced-motion: no-preference) { ${[...frames.values(), ...rules].join(' ')} }`;
 ---
 <figure class="roll" aria-label={label} style={`--z: ${ZOOM}s`}>
   <div class="one" aria-hidden="true"><PipeBuild {...build} label="" /></div>
@@ -39,7 +97,7 @@ const ZOOM = 5.2;
       {[...rows, all].map((r, i) => {
         const b = bar(r), g = proj(r) - r.quota, last = i === rows.length;
         return (
-          <div class:list={['tr', { me: i === 0, all: last }]} style={`--i: ${last ? rows.length + 1 : i}`}>
+          <div class:list={['tr', `r${i}`, { me: i === 0, all: last }]}>
             <span class="nm">{r.name}</span>
             <span class="mini"><i class="m0" style={`width:${b.b}`}></i><i class="m1" style={`width:${b.p}`}></i><i class="m2" style={`width:${b.wp}`}></i><i class="mq" style={`left:${b.q}`}></i></span>
             <span>{money(r.billed)}</span><span>{money(r.projected)}</span><span>{money(r.weighted)}</span>
@@ -50,6 +108,7 @@ const ZOOM = 5.2;
       })}
     </div>
   </div>
+  <Fragment set:html={`<style>${loopCss}</style>`} />
 </figure>
 <style>
   .roll { position: relative; margin: 0; width: 100%; max-width: 760px; display: grid; align-items: center; }
@@ -73,23 +132,4 @@ const ZOOM = 5.2;
   .m1 { background: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--ink); }
   .m2 { background: color-mix(in srgb, var(--ink) 22%, transparent); box-shadow: inset 0 0 0 1px var(--ink); }
   .mq { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.deck .slide.on) .roll .one { visibility: visible; transform-origin: 18% 33%; animation: pr-out 0.9s cubic-bezier(0.55, 0, 0.3, 1) var(--z) both; }
-    :global(.deck .slide.on) .roll .ttl, :global(.deck .slide.on) .roll .th { animation: pr-in 0.4s ease calc(var(--z) + 0.35s) both; }
-    :global(.deck .slide.on) .roll .tr:not(.th) { animation: pr-row 0.45s ease both; animation-delay: calc(var(--z) + 0.45s + var(--i) * 0.14s); }
-    :global(.deck .slide.on) .roll .tr.me { animation-delay: calc(var(--z) + 0.3s); }
-    :global(.deck .slide.on) .roll .mini i:not(.mq) { transform-origin: left; animation: pr-grow 0.5s cubic-bezier(0.3, 0.7, 0.2, 1) both; animation-delay: calc(var(--z) + 0.6s + var(--i) * 0.14s); }
-    :global(.deck .slide.on) .roll .gp.neg { animation: pr-hi 1.2s ease both; animation-delay: calc(var(--z) + 1.9s); }
-  }
-  /* The bar shrinks toward its row, and gives way to it. */
-  @keyframes pr-out { 0% { opacity: 1; scale: 1; } 70% { opacity: 0.6; } 100% { opacity: 0; scale: 0.18; visibility: hidden; } }
-  @keyframes pr-in { from { opacity: 0; } }
-  @keyframes pr-row { from { opacity: 0; translate: 0 6px; } }
-  @keyframes pr-grow { from { scale: 0 1; } }
-  @keyframes pr-hi { 0%, 100% { background: transparent; } 30% { background: color-mix(in srgb, var(--acc) 18%, transparent); } }
-  /* Before the zoom, the table waits. */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.deck .slide.on) .roll .sheet { animation: pr-wait 0.01s linear calc(var(--z) + 0.3s) both; }
-  }
-  @keyframes pr-wait { from { visibility: hidden; } }
 </style>
