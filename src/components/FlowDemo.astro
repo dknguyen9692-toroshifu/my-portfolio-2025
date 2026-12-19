@@ -355,14 +355,9 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'opp-3', wait: 0.4, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'opp-tall', sy: 233, dy: 233 }],
       hover: [[1000, 765], [1000, 808], [1000, 850]], drift: [1.0, 1.1], at: [1376, 760], cam: [[0.1, [840, 640, 1.2]]] },
   ],
-  // Moving forward: log the walkthrough, then Move to Pitch: its impact, confirmed, and the opportunity moves from Plan to Pitch.
+  // Moving to Pitch: the next step, Move to Pitch's impact, confirmed, and the opportunity moves from Plan to Pitch.
   move: [
-    { img: 'move-0', wait: 0.4, hover: [700, 335], at: [391, 391], cam: [[0.2, [640, 340, 1.5]]] },
-    { img: 'move-1t', wait: 0.3, type: [{ at: [700, 654], x0: 511, x1: 816, y0: 637, y1: 657, right: 925, chars: 48, ph: 'move-ph-notes' }],
-      at: [872, 741], cam: [[0.1, [720, 470, 1.6]]] },
-    { img: 'move-2', wait: 1.6, hover: [700, 335], cam: [[0.1, [640, 340, 1.5]]] },
-    // The toast goes before Move to Pitch is clicked, so it doesn't show behind the panel.
-    { img: 'move-pre', fade: 0.3, wait: 0.1, at: [382, 391] },
+    { img: 'move-pre', wait: 0.6, hover: [[700, 335], [560, 186]], drift: [0.9, 0.9], at: [382, 391], cam: [[0.2, [640, 300, 1.5]]] },
     { img: 'move-5', open: { x: 880, dim: true }, wait: 2.6, hover: [[1180, 250], [1180, 300]], drift: [0.7, 0.8], at: [1362, 870],
       cam: [[0.1, [1160, 280, 1.6]], [2.4, [1100, 525, 1.2], 0.6]] },
     { img: 'move-6', base: 'move-pre', close: { x: 880, dim: true }, wait: 0.6, hover: [470, 186], at: [600, 186],

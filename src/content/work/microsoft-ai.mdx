@@ -64,13 +64,6 @@ bet:
     items: ["Engagements", "Client objectives", "Product priorities"]
   next:
     title: "Next best actions, ranked by how much they move the projection"
-about:
-  title: "An opportunity’s stages"
-  counts: "of its budget counts"
-  stages:
-    - { name: "Plan", weight: 10 }
-    - { name: "Pitch", weight: 50 }
-    - { name: "Accepted", weight: 100 }
 build:
   parts:
     - { label: "Billed revenue", value: 38 }
@@ -136,14 +129,14 @@ tour:
         caption: "Product pitches"
         demo: opp
   - kicker: "5 · Moving forward"
-    title: "No stage move without evidence"
-    text: "Logging the walkthrough completes the step, and Move to Pitch is next. Before anything changes, the move shows its impact on the projection; confirmed, the opportunity moves from Plan to Pitch."
+    title: "See the impact, then move"
+    text: "With the walkthrough logged, Move to Pitch is the next step. Before anything changes, the move shows its impact on the projection; confirmed, the opportunity moves from Plan to Pitch."
     shots:
       - src: /work/microsoft-ai/demo/move-6-2880.webp
         width: 2880
         height: 1800
-        alt: "The seller logs a proposal walkthrough with Tom Becker, outcome ready to move to Pitch, with a note. The next step becomes Move to Pitch. Its panel shows the impact: weighted pipeline from $19K to $35K and the Pipeline based projection from 64% to 78% of quota. Confirmed, the lifecycle moves from Plan to Pitch and the next step becomes getting sign-off from Tom Becker."
-        caption: "Logging an engagement and moving to Pitch"
+        alt: "On Search expansion, with the proposal walkthrough logged, the next step is Move to Pitch. Its panel shows the impact: weighted pipeline from $19K to $35K and the Pipeline based projection from 64% to 78% of quota. Confirmed, the lifecycle moves from Plan to Pitch and the next step becomes getting sign-off from Tom Becker."
+        caption: "Moving to Pitch"
         demo: move
 launch:
   header: "TrueCRM Pipeline"
@@ -178,9 +171,9 @@ launch:
 
 ## What TrueCRM Pipeline is
 
-TrueCRM is the CRM Microsoft Advertising’s sellers work in. Pipeline is where each seller manages opportunities with their advertisers and agencies, over half-year cycles. An opportunity moves from Plan to Pitch to Accepted, and the further it gets, the more of its budget counts toward the seller’s number.
+TrueCRM Pipeline is where Microsoft Advertising’s sellers manage their pipeline day to day: how their money is moving, where they’ll land against quota, and which customers in their book to prioritize. For leaders, it’s how they keep a pulse on the business and find the drivers behind it, to make strategic business development decisions.
 
-<StageLine {...frontmatter.about} label="An opportunity’s three stages on one line: Plan, where 10% of its budget counts; Pitch, 50%; and Accepted, 100%." />
+<PipeBuild {...frontmatter.build} label="A seller’s Pipeline based projection, built up one part at a time on a bar against a $120K quota, with sample data: billed revenue, $38K; plus projected billed revenue, $50K, making expected billed revenue of $88K; plus weighted pipeline, $15K, making a Pipeline based projection of $103K, 86% of quota, $17K short." />
 
 ## TrueCRM Pipeline, a sneak peek
 

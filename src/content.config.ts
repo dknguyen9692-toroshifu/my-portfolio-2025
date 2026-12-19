@@ -119,12 +119,7 @@ const work = defineCollection({
     // Microsoft AI's The bet (<MoneyFlow {...frontmatter.bet} />): money states → one projection → leaders, and the data that makes it a next move.
     // Microsoft AI's seller paths (<ThinkPath steps={frontmatter.paths.place} />): a seller's questions and the concept answering each.
     paths: z.record(z.string(), z.array(z.object({ q: z.string(), a: z.string() })).min(2)).optional(),
-    // Microsoft AI's What TrueCRM Pipeline is (<StageLine {...frontmatter.about} />): an opportunity's stages, and the % of its budget each counts.
-    about: z.object({
-      title: z.string(), counts: z.string(),
-      stages: z.array(z.object({ name: z.string(), weight: z.number().min(0).max(100) })).min(2).max(4),
-    }).optional(),
-    // Microsoft AI's The bet, part 1 (<PipeBuild {...frontmatter.build} />): the projection built up part by part against quota, in $K.
+    // Microsoft AI's What TrueCRM Pipeline is and The bet, part 1 (<PipeBuild {...frontmatter.build} />): the projection built up part by part against quota, in $K.
     build: z.object({
       parts: z.array(z.object({ label: z.string(), value: z.number().positive() })).min(2).max(3),
       sums: z.array(z.object({ label: z.string(), upTo: z.number().int().min(1) })).min(1),
