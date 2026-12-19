@@ -119,6 +119,11 @@ const work = defineCollection({
     // Microsoft AI's The bet (<MoneyFlow {...frontmatter.bet} />): money states → one projection → leaders, and the data that makes it a next move.
     // Microsoft AI's seller paths (<ThinkPath steps={frontmatter.paths.place} />): a seller's questions and the concept answering each.
     paths: z.record(z.string(), z.array(z.object({ q: z.string(), a: z.string() })).min(2)).optional(),
+    // Microsoft AI's What TrueCRM Pipeline is (<StageLine {...frontmatter.about} />): an opportunity's stages, and the % of its budget each counts.
+    about: z.object({
+      title: z.string(), counts: z.string(),
+      stages: z.array(z.object({ name: z.string(), weight: z.number().min(0).max(100) })).min(2).max(4),
+    }).optional(),
     // Microsoft AI's The bet, part 1 (<PipeBuild {...frontmatter.build} />): the projection built up part by part against quota, in $K.
     build: z.object({
       parts: z.array(z.object({ label: z.string(), value: z.number().positive() })).min(2).max(3),
@@ -170,9 +175,9 @@ const work = defineCollection({
           // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
           // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
           // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card);
-          // for Microsoft AI, land, act, focus, opp, move or mcreate (FlowDemo.astro: TrueCRM Pipeline's
+          // for Microsoft AI, land, act, focus, opp or move (FlowDemo.astro: TrueCRM Pipeline's
           // prototype, from the insights to creating an opportunity). A shot has a callout or a demo.
-          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'land', 'act', 'focus', 'opp', 'move', 'mcreate']).optional(),
+          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'land', 'act', 'focus', 'opp', 'move']).optional(),
         }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
       }))
       .optional(),

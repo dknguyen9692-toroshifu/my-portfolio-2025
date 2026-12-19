@@ -31,12 +31,12 @@
 // `hero` (TikTok's title slide) has no window: the mock's own page and panel on a transparent
 // canvas (`clear`). Its screens differ only inside the panel, so every layer after the first is
 // clipped to it (`clip`), or the shadows at the edges would darken as layers stack.
-// Microsoft AI (TrueCRM Pipeline, `land`, `act`, `focus`, `opp`, `move`, `mcreate`): captures of the prototype
+// Microsoft AI (TrueCRM Pipeline, `land`, `act`, `focus`, `opp`, `move`): captures of the prototype
 // (1440×900, public/work/microsoft-ai/demo/). Scrolling is a band with `scroll`: the region (the page
 // or a drawer's body) shows a tall capture (`src`) from `sy`, its picture gliding up by `dy` px.
 // Drawers dim the page behind with the prototype's own backdrop (`dim` in SIZE), hover states take the
 // product's colour (`lit`).
-interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'land' | 'act' | 'focus' | 'opp' | 'move' | 'mcreate'; alt: string }
+interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'land' | 'act' | 'focus' | 'opp' | 'move'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -68,9 +68,10 @@ interface Field { at: Pt; box: [number, number, number, number]; ring: [number, 
 /** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s. */
 interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number }
 /** Hover states: boxes (x0, y0, x1, y1, radius; canvas px) lit while the cursor is in them: a tint
- * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row), with 'icon' the light teal of an icon button.
+ * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row), with 'icon' the light teal of an icon button,
+ * with 'ul' an underline along the box's bottom (a link's text).
  * A click inside one also shows it pressed. */
-type Lit = [number, number, number, number, number, ('btn' | 'row' | 'icon')?];
+type Lit = [number, number, number, number, number, ('btn' | 'row' | 'icon' | 'ul')?];
 interface Frame { arrive?: boolean; base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit?: Lit[]; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; drift?: [move: number, linger: number]; cam?: Cam | [number, Cam, number?, string?][] }
 /** `arrive`: the next screen appears the moment the cursor reaches `at`, with no click (a menu
  * closing as the cursor leaves it); the next frame's click then starts where the cursor already is.
@@ -331,61 +332,46 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // Next best actions: the three on the page, then See all, filtered to Build.
   act: [
     { img: 'act-0', hover: [[480, 640], [850, 640], [1210, 640]], drift: [0.8, 0.8], at: [1360, 553],
-      lit: [[305, 593, 660, 701, 8], [670, 593, 1026, 701, 8], [1036, 593, 1391, 701, 8]], cam: [[0.2, [850, 560, 1.5]]] },
+      lit: [[305, 593, 660, 701, 8], [670, 593, 1026, 701, 8], [1036, 593, 1391, 701, 8]], cam: [[0.2, [848, 560, 1.25]]] },
     { img: 'act-1', open: { x: 920, dim: true }, wait: 0.4, hover: [[1180, 200], [1180, 340]], drift: [0.8, 0.8], at: [1144, 103],
-      lit: [[937, 140, 1421, 268, 8], [937, 276, 1421, 402, 8]], cam: [[0.1, [1180, 330, 1.6]]] },
+      lit: [[937, 140, 1421, 268, 8], [937, 276, 1421, 402, 8]], cam: [[0.1, [1180, 300, 1.5]]] },
     { img: 'act-2', wait: 0.4, hover: [1180, 200], at: [1180, 280], lit: [[937, 140, 1421, 250, 8], [937, 259, 1421, 369, 8]] },
   ],
-  // Where to focus: Review customers scrolls to the table, sorted by gap; Customer A opens to its opportunities.
+  // Where to focus: the insight's See customers behind target scrolls to the table, sorted by gap; Customer A
+  // opens to its opportunities, and an opportunity's name underlines under the cursor.
   focus: [
-    { img: 'focus-0', at: [740, 475], cam: [[0.2, [700, 380, 1.3]]] },
+    { img: 'land-2', wait: 0.4, at: [423, 421], lit: [[313, 405, 533, 436, 6, 'btn']], cam: [[0.2, [460, 300, 1.6]]] },
     { img: 'focus-1', wait: 0.6, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'focus-tall', sy: 514, dy: 514 }],
-      hover: [450, 385], at: [309, 385], lit: [[289, 361, 1407, 409, 0, 'row']], cam: [[0.1, [720, 420, 1.3]]] },
-    { img: 'focus-2', wait: 0.4, hover: [[420, 504], [420, 545]], drift: [0.8, 0.8], at: [420, 463],
-      lit: [[330, 444, 1392, 484, 4, 'row'], [330, 485, 1392, 525, 4, 'row'], [330, 526, 1392, 566, 4, 'row']], cam: [[0.1, [800, 470, 1.45]]] },
+      hover: [450, 385], at: [309, 385], lit: [[289, 361, 1407, 409, 0, 'row']], cam: [[0.1, [760, 420, 1.3]]] },
+    { img: 'focus-2', wait: 0.4, hover: [[700, 504], [700, 545]], drift: [0.8, 0.8], at: [408, 465],
+      lit: [[330, 444, 1392, 484, 4, 'row'], [330, 485, 1392, 525, 4, 'row'], [330, 526, 1392, 566, 4, 'row'], [349, 455, 469, 475, 0, 'ul']],
+      cam: [[0.1, [720, 470, 1.5]]] },
   ],
-  // An opportunity: its next step and what it's worth, its pitches, then the customer's recommended products.
+  // Product pitches: an opportunity's pitched products, then the customer's recommended products, each with why it fits.
   opp: [
-    { img: 'opp-0', wait: 0.4, hover: [[690, 335], [1236, 345], [1040, 480]], drift: [0.9, 0.9], at: [672, 580], cam: [[0.2, [850, 360, 1.45]]] },
-    { img: 'opp-1', wait: 0.4, hover: [720, 737], at: [1322, 530], cam: [[0.1, [850, 600, 1.45]]] },
-    { img: 'opp-2', wait: 0.9, fade: 0.25, cam: [[0.1, [850, 420, 1.3]]] },
+    { img: 'opp-0', wait: 0.4, at: [672, 580], cam: [[0.2, [840, 600, 1.2]]] },
+    { img: 'opp-1', wait: 0.4, hover: [[760, 737], [1300, 737]], drift: [0.9, 1.0], at: [1322, 530], cam: [[0.1, [840, 600, 1.2]]] },
+    { img: 'opp-2', wait: 0.9, fade: 0.25, cam: [[0.1, [840, 560, 1.2]]] },
     { img: 'opp-3', wait: 0.4, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'opp-tall', sy: 233, dy: 233 }],
-      hover: [[720, 613], [720, 698]], drift: [1.0, 1.2], at: [1313, 620], cam: [[0.1, [850, 660, 1.45]]] },
+      hover: [[1000, 765], [1000, 808], [1000, 850]], drift: [1.0, 1.1], at: [1376, 760], cam: [[0.1, [840, 640, 1.2]]] },
   ],
-  // Moving forward: log the walkthrough, then Move to Pitch in three steps; the stage moves on.
+  // Moving forward: log the walkthrough, then Move to Pitch: its impact, confirmed, and the opportunity moves from Plan to Pitch.
   move: [
     { img: 'move-0', wait: 0.4, hover: [700, 335], at: [391, 391], cam: [[0.2, [640, 340, 1.5]]] },
     { img: 'move-1t', wait: 0.3, type: [{ at: [700, 654], x0: 511, x1: 816, y0: 637, y1: 657, right: 925, chars: 48, ph: 'move-ph-notes' }],
       at: [872, 741], cam: [[0.1, [720, 470, 1.6]]] },
-    { img: 'move-2', wait: 1.4, hover: [1070, 480], at: [382, 391], cam: [[0.1, [640, 400, 1.45]]] },
-    { img: 'move-3', open: { x: 880, dim: true }, wait: 1.0, at: [1380, 870], cam: [[0.1, [1160, 330, 1.5]], [1.2, [1160, 600, 1.5], 0.5]] },
-    { img: 'move-4', wait: 1.0, at: [1380, 870], cam: [[0, [1160, 330, 1.5], 0.4], [1.2, [1160, 600, 1.5], 0.5]] },
-    { img: 'move-5', wait: 2.2, hover: [1300, 215], at: [1362, 870], cam: [[0, [1160, 330, 1.5], 0.4], [2.4, [1160, 600, 1.5], 0.5]] },
-    { img: 'move-6', close: { x: 880, dim: true }, wait: 0.5, hover: [580, 185], at: [700, 340], cam: [[0.4, [620, 300, 1.45]]] },
-  ],
-  // Building new pipeline: New opportunity, the form, and the impact on the projection before it's created.
-  mcreate: [
-    { img: 'create-0', at: [1327, 37] },
-    { img: 'create-1', open: { x: 880, dim: true }, wait: 0.1, cam: [[0.1, [1160, 300, 1.6]]] },
-    { img: 'create-2', fade: 0.01, type: [{ at: [1000, 167], x0: 917, x1: 1027, y0: 158, y1: 178, right: 1404, chars: 17, ph: 'create-ph-name' }], at: [1160, 245] },
-    { img: 'create-3', at: [1160, 453], lit: [[909, 427, 1411, 479, 4, 'row']] },
-    { img: 'create-4', at: [1240, 70] },
-    { img: 'create-5', at: [1160, 401] },
-    { img: 'create-6', at: [1160, 444], lit: [[909, 428, 1411, 459, 4, 'row']], cam: [[0.1, [1160, 420, 1.6]]] },
-    { img: 'create-7', at: [1150, 479] },
-    { img: 'create-8', at: [1160, 565], lit: [[909, 539, 1411, 590, 4, 'row']] },
-    { img: 'create-9', at: [1150, 557] },
-    { img: 'create-10', at: [1160, 643], lit: [[909, 617, 1411, 668, 4, 'row']] },
-    { img: 'create-11', wait: 0.2 },
-    { img: 'create-12', bands: [{ y: [66, 835], x: [880, 1440], t: 0, d: 0.8, fx: 'scroll', src: 'create-tall1', sy: 426, dy: 360 }], wait: 0.5, at: [1150, 377], cam: [[0, [1160, 380, 1.6], 0.8]] },
-    { img: 'create-13', at: [1160, 477], lit: [[909, 462, 1411, 493, 4, 'row']] },
-    { img: 'create-14', at: [1000, 455] },
-    { img: 'create-15', at: [1044, 629], cam: [[0.1, [1160, 560, 1.6]]] },
-    { img: 'create-16', at: [1290, 726] },
-    { img: 'create-17', wait: 0.8 },
-    { img: 'create-18', bands: [{ y: [66, 835], x: [880, 1440], t: 0, d: 0.6, fx: 'scroll', src: 'create-tall2', sy: 566, dy: 140 }], wait: 2.0,
-      hover: [1130, 670], at: [1339, 868], cam: [[0, [1160, 640, 1.6], 0.6]] },
-    { img: 'create-20', close: { x: 880, dim: true }, wait: 0.4, hover: [720, 160], at: [760, 230], cam: [[0.4, [900, 260, 1.45]]] },
+    { img: 'move-2', wait: 1.6, hover: [700, 335], cam: [[0.1, [640, 340, 1.5]]] },
+    // The toast goes before Move to Pitch is clicked, so it doesn't show behind the panel.
+    { img: 'move-pre', fade: 0.3, wait: 0.1, at: [382, 391] },
+    { img: 'move-5', open: { x: 880, dim: true }, wait: 2.6, hover: [[1180, 250], [1180, 300]], drift: [0.7, 0.8], at: [1362, 870],
+      cam: [[0.1, [1160, 280, 1.6]], [2.4, [1100, 525, 1.2], 0.6]] },
+    { img: 'move-6', base: 'move-pre', close: { x: 880, dim: true }, wait: 0.6, hover: [470, 186], at: [600, 186],
+      bands: [
+        { y: [112, 214], x: [284, 1412], t: 0.7, d: 1.0, fx: 'wipe' },
+        { y: [52, 88], x: [484, 880], t: 1.5, d: 0.35, fx: 'fade' },
+        { y: [226, 900], x: [256, 1440], t: 1.8, d: 0.5, fx: 'rise' },
+      ],
+      cam: [[0.3, [700, 300, 1.45]]] },
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
@@ -395,7 +381,7 @@ const TRUECRM = { w: 1440, h: 900, dir: '/work/microsoft-ai/demo', start: [760, 
 const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number; clear?: boolean; clip?: [number, number, number, number]; dim?: string; lit?: string }>> = {
   shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
-  ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move', 'mcreate'] as const).map((k) => [k, TRUECRM])),
+  ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move'] as const).map((k) => [k, TRUECRM])),
   context: { ...CHROME, start: [760, 300], pace: 1.4 },
   summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
   hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },
@@ -819,6 +805,7 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
   .fd .lit.l-btn { background: rgb(var(--lit, 0 153 149) / 0.16); box-shadow: none; }
   .fd .lit.l-row { background: rgb(0 0 0 / 0.055); box-shadow: none; }
   .fd .lit.l-icon { background: rgb(237 244 244); box-shadow: none; }
+  .fd .lit.l-ul { background: none; box-shadow: inset 0 -0.08cqw 0 rgb(31 41 46); mix-blend-mode: normal; }
   /* Pressed: over the hover state, darker still. */
   .fd .lit.lk { background: rgb(var(--lit, 0 153 149) / 0.22); box-shadow: none; }
   .fd .lit.lk.l-row { background: rgb(0 0 0 / 0.1); }

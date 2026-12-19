@@ -64,6 +64,13 @@ bet:
     items: ["Engagements", "Client objectives", "Product priorities"]
   next:
     title: "Next best actions, ranked by how much they move the projection"
+about:
+  title: "An opportunity’s stages"
+  counts: "of its budget counts"
+  stages:
+    - { name: "Plan", weight: 10 }
+    - { name: "Pitch", weight: 50 }
+    - { name: "Accepted", weight: 100 }
 build:
   parts:
     - { label: "Billed revenue", value: 38 }
@@ -110,44 +117,34 @@ tour:
         demo: act
   - kicker: "3 · Where to focus"
     title: "Customers ranked by their gap"
-    text: "Review customers jumps to the table, sorted by gap to target. Each customer opens in place to the opportunities behind its number."
+    text: "An insight names the customers furthest behind target. See customers behind target takes Maya to the table, sorted by gap, where each customer opens to the opportunities behind its number."
     shots:
       - src: /work/microsoft-ai/demo/focus-2-2880.webp
         width: 2880
         height: 1800
-        alt: "Review customers scrolls down to the customers table, sorted by gap to target with Customer A first at −$16K. Customer A expands to its three opportunities: Search expansion in Plan, and Holiday retargeting and Video launch, accepted and spending."
+        alt: "In the insights carousel, Prioritize your book names Customer A, Customer S and Customer F as furthest behind target. See customers behind target scrolls down to the customers table, sorted by gap to target with Customer A first at −$16K. Customer A expands to its three opportunities, Search expansion in Plan and two accepted and spending, and the cursor rests on Search expansion, its name underlined."
         caption: "Prioritizing customers"
         demo: focus
-  - kicker: "4 · Inside an opportunity"
-    title: "The next step, and what it’s worth"
-    text: "An opportunity leads with its next step, what moving it adds to the projection, and the path to the next stage. Its pitches lead to the customer’s recommended products, each with why it fits."
+  - kicker: "4 · What to pitch"
+    title: "Pitches, with why they fit"
+    text: "An opportunity’s Product pitches show what’s already being pitched. The customer’s recommended products come next, each matched to an objective, to how the customer is performing and to a recent engagement."
     shots:
       - src: /work/microsoft-ai/demo/opp-3-2880.webp
         width: 2880
         height: 1800
-        alt: "Search expansion’s details: the next step is to walk Tom Becker through the proposal, worth +$16K to the projection when moved to Pitch, on a path to Pitch. Its Product pitches tab shows Search product 1, then View on Customer A opens the customer’s recommended products, Gaming product 2 and Gaming product 1, each matched to an objective, performance and a recent engagement."
-        caption: "Opportunity details and product pitches"
+        alt: "On Search expansion’s details, the Product pitches tab shows Search product 1 being pitched, last discussed in a media plan review. View on Customer A opens the customer’s Product pitches: recommended products Gaming product 2, Gaming product 1 and Search product 3, each with an estimated budget, the objective it matches, how the customer is performing and the engagement where it came up, and a Create opportunity button."
+        caption: "Product pitches"
         demo: opp
   - kicker: "5 · Moving forward"
     title: "No stage move without evidence"
-    text: "Logging the walkthrough completes the step, and Move to Pitch is next. The move links that engagement, checks the details and shows its impact before anything changes."
+    text: "Logging the walkthrough completes the step, and Move to Pitch is next. Before anything changes, the move shows its impact on the projection; confirmed, the opportunity moves from Plan to Pitch."
     shots:
       - src: /work/microsoft-ai/demo/move-6-2880.webp
         width: 2880
         height: 1800
-        alt: "The seller logs a proposal walkthrough with Tom Becker, outcome ready to move to Pitch, with a note. The path moves on to Move to Pitch. The Move to Pitch panel links the logged engagement, shows budget and dates to review, and the impact: weighted pipeline from $19K to $35K and the projection from 64% to 78% of quota. Confirmed, Search expansion is in Pitch."
+        alt: "The seller logs a proposal walkthrough with Tom Becker, outcome ready to move to Pitch, with a note. The next step becomes Move to Pitch. Its panel shows the impact: weighted pipeline from $19K to $35K and the Pipeline based projection from 64% to 78% of quota. Confirmed, the lifecycle moves from Plan to Pitch and the next step becomes getting sign-off from Tom Becker."
         caption: "Logging an engagement and moving to Pitch"
         demo: move
-  - kicker: "6 · Building new pipeline"
-    title: "See the impact before it’s saved"
-    text: "Back on the Pipeline page, a new opportunity takes a name, objective, customer, accounts, product, dates and budget. Its impact on the projection shows before it’s created."
-    shots:
-      - src: /work/microsoft-ai/demo/create-20-2880.webp
-        width: 2880
-        height: 1800
-        alt: "From the Pipeline page, New opportunity opens a form. The seller names it App installs push, picks Increase App Installs, Customer A, its brand CID and account, Gaming product 2, a July 15 start and an $11,000 budget. The form shows it adds $1.1K to the projection, 64% to 65% of quota. Created, the projection reads 65%."
-        caption: "Creating an opportunity"
-        demo: mcreate
 launch:
   header: "TrueCRM Pipeline"
   tag: "Sneak peek"
@@ -175,13 +172,19 @@ launch:
 
 <ComingSoon />
 
-## TrueCRM Pipeline, a sneak peek
-
-<LaunchClip {...frontmatter.launch} alt="A sneak peek of TrueCRM Pipeline. A seller’s pipeline projection fills in at 64% of quota, insights suggest what to do next, she creates an opportunity, and by Day 45 her projection reaches 103% of quota and she’s pacing ahead. She then opens one of her opportunities, reviews its next best actions and product pitches, and logs an engagement, which moves the opportunity on to its next step." />
-
 ## At a glance
 
 <Glance {...frontmatter.glance} />
+
+## What TrueCRM Pipeline is
+
+TrueCRM is the CRM Microsoft Advertising’s sellers work in. Pipeline is where each seller manages opportunities with their advertisers and agencies, over half-year cycles. An opportunity moves from Plan to Pitch to Accepted, and the further it gets, the more of its budget counts toward the seller’s number.
+
+<StageLine {...frontmatter.about} label="An opportunity’s three stages on one line: Plan, where 10% of its budget counts; Pitch, 50%; and Accepted, 100%." />
+
+## TrueCRM Pipeline, a sneak peek
+
+<LaunchClip {...frontmatter.launch} alt="A sneak peek of TrueCRM Pipeline. A seller’s pipeline projection fills in at 64% of quota, insights suggest what to do next, she creates an opportunity, and by Day 45 her projection reaches 103% of quota and she’s pacing ahead. She then opens one of her opportunities, reviews its next best actions and product pitches, and logs an engagement, which moves the opportunity on to its next step." />
 
 ## The problem for leaders
 
@@ -227,7 +230,7 @@ Engagements, the client’s context and the projection come together, so pipelin
 
 ## In the product
 
-One seller’s path through TrueCRM Pipeline: from where she’ll land, to what to do next, to the opportunity that closes the gap.
+One seller’s path through TrueCRM Pipeline: from where she’ll land, to what to do next, to moving an opportunity on.
 
 <ProductTour groups={frontmatter.tour} />
 
