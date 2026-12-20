@@ -161,8 +161,6 @@ export function overHead(x: number, y: number): boolean {
 /** Grow the head while the pointer is over it. */
 export function hoverHead(on: boolean): void { headHover = on; }
 let headImg: HTMLImageElement | null = null;
-/** Risograph: the photo printed in two tones, green-black shadows on warm paper (RGB). */
-const DUO = { DARK: [36, 73, 61], LIGHT: [250, 237, 219] } as const;
 const sprites = new Map<string, HTMLCanvasElement>();
 
 /** The head, ringed in `ink`, rendered once per ink colour at a size that stays sharp when the
@@ -184,18 +182,7 @@ function headSprite(ink: string): HTMLCanvasElement | null {
   g.fillStyle = ink;
   g.fillRect(0, 0, s.width, s.height);
   g.globalCompositeOperation = 'source-over';
-  const t = document.createElement('canvas');
-  t.width = headImg.naturalWidth; t.height = headImg.naturalHeight;
-  const tg = t.getContext('2d')!;
-  tg.drawImage(headImg, 0, 0);
-  const img = tg.getImageData(0, 0, t.width, t.height);
-  const px = img.data;
-  for (let i = 0; i < px.length; i += 4) {
-    const l = (0.3 * px[i] + 0.59 * px[i + 1] + 0.11 * px[i + 2]) / 255;
-    for (let c = 0; c < 3; c++) px[i + c] = DUO.DARK[c] + (DUO.LIGHT[c] - DUO.DARK[c]) * l;
-  }
-  tg.putImageData(img, 0, 0);
-  g.drawImage(t, pad, pad);
+  g.drawImage(headImg, pad, pad);
   sprites.set(ink, s);
   return s;
 }

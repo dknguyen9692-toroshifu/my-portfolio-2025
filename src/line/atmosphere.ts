@@ -10,12 +10,12 @@ export const ATMOS = {
   PARALLAX: 0.5,
   /** Skip pieces this far outside the viewport (they're wide). */
   CULL: 400,
-  /** Risograph halftone under the closed shapes (ink), and the sun's (accent). */
-  DOTS: 0.28,
-  SUN_DOTS: 0.75,
+  /** Pencil hatching inside the closed shapes (ink), and the sun's (accent). */
+  HATCH: 0.3,
+  SUN_HATCH: 0.6,
 } as const;
 
-/** Shapes that get a halftone fill under their outline. */
+/** Shapes that get light hatching inside their outline. */
 const FILLED = new Set(['hills', 'block', 'tower', 'rainier', 'karst', 'tree', 'cloud', 'sun']);
 
 type Piece =
@@ -60,7 +60,7 @@ function atHeight(c: Pt[], h: number): Pt {
 
 export function drawAtmosphere(
   ctx: CanvasRenderingContext2D, sim: Sim, C: Palette, W: number, by: number, t: number,
-  dots?: (col: string) => CanvasPattern | string,
+  hatch?: (col: string) => CanvasPattern | string,
 ): void {
   const still = sim.reduce; // no drifting clouds or moving waves
   ctx.save();
@@ -195,10 +195,10 @@ export function drawAtmosphere(
         }
         break;
     }
-    if (dots && FILLED.has(b.k)) {
+    if (hatch && FILLED.has(b.k)) {
       const sun = b.k === 'sun';
-      ctx.globalAlpha = sun ? ATMOS.SUN_DOTS : ATMOS.DOTS;
-      ctx.fillStyle = dots(sun ? C.acc : C.ink);
+      ctx.globalAlpha = sun ? ATMOS.SUN_HATCH : ATMOS.HATCH;
+      ctx.fillStyle = hatch(sun ? C.acc : C.ink);
       ctx.fill();
       ctx.globalAlpha = ATMOS.ALPHA;
     }
