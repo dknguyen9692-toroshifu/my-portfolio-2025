@@ -10,12 +10,12 @@ export const ATMOS = {
   PARALLAX: 0.5,
   /** Skip pieces this far outside the viewport (they're wide). */
   CULL: 400,
-  /** Pencil hatching inside the closed shapes (ink), and the sun's (accent). */
-  HATCH: 0.3,
-  SUN_HATCH: 0.6,
+  /** Cut paper: how strongly the ink tints the closed shapes' paper, and the sun's accent. */
+  SHEET: 0.13,
+  SUN_SHEET: 0.55,
 } as const;
 
-/** Shapes that get light hatching inside their outline. */
+/** Shapes cut from paper (filled inside their outline). */
 const FILLED = new Set(['hills', 'block', 'tower', 'rainier', 'karst', 'tree', 'cloud', 'sun']);
 
 type Piece =
@@ -60,7 +60,7 @@ function atHeight(c: Pt[], h: number): Pt {
 
 export function drawAtmosphere(
   ctx: CanvasRenderingContext2D, sim: Sim, C: Palette, W: number, by: number, t: number,
-  hatch?: (col: string) => CanvasPattern | string,
+  sheet?: (col: string, k: number) => void,
 ): void {
   const still = sim.reduce; // no drifting clouds or moving waves
   ctx.save();
@@ -195,12 +195,9 @@ export function drawAtmosphere(
         }
         break;
     }
-    if (hatch && FILLED.has(b.k)) {
+    if (sheet && FILLED.has(b.k)) {
       const sun = b.k === 'sun';
-      ctx.globalAlpha = sun ? ATMOS.SUN_HATCH : ATMOS.HATCH;
-      ctx.fillStyle = hatch(sun ? C.acc : C.ink);
-      ctx.fill();
-      ctx.globalAlpha = ATMOS.ALPHA;
+      sheet(sun ? C.acc : C.ink, sun ? ATMOS.SUN_SHEET : ATMOS.SHEET);
     }
     ctx.stroke();
   }

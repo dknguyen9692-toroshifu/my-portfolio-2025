@@ -3,8 +3,8 @@
 import { createWorld, doorAt, type LineStop } from './world.ts';
 import { createSim, step, stepFlex, stepInk } from './physics.ts';
 import { ATMOS, drawAtmosphere } from './atmosphere.ts';
-import { halation } from './halation.ts';
-import { pencil } from './pencil.ts';
+import { halation, isDark } from './halation.ts';
+import { paper } from './paper.ts';
 import { attachInput, goTo } from './input.ts';
 import { watchPalette } from './colors.ts';
 import { drawLine } from './draw/line.ts';
@@ -173,10 +173,10 @@ export function mountLine(root: HTMLElement): void {
   addEventListener('keydown', (e) => { if (e.key === 'Tab') root.classList.add('kbd'); });
   addEventListener('pointerdown', () => root.classList.remove('kbd'));
 
-  // Pencil wraps the context first, so halation (wrapping it after) still sees the accent colour.
-  const print = pencil(ctx, () => devicePixelRatio || 1);
+  // Paper wraps the context first, so halation (wrapping it after) still sees the accent colour.
+  const print = paper(ctx, () => devicePixelRatio || 1);
   const halo = halation(ctx, () => devicePixelRatio || 1);
-  const scene: Scene = { ctx, C, sim, world, W: VW, t: 0, dt: 0, touchy, ui: data.ui, hover: null, hatch: print.hatch };
+  const scene: Scene = { ctx, C, sim, world, W: VW, t: 0, dt: 0, touchy, ui: data.ui, hover: null, sheet: print.sheet };
   let last = performance.now();
   let raf = 0;
   const frame = (now: number) => {
@@ -208,9 +208,9 @@ export function mountLine(root: HTMLElement): void {
     ctx.translate(0, sim.camY);
     halo.update(C);
     print.frame();
-    print.inks(C.ink, C.acc);
+    print.inks(C.ink, C.acc, C.bg, isDark(C));
     print.anchor(sim.camX * ATMOS.PARALLAX);
-    drawAtmosphere(ctx, sim, C, VW, by, scene.t, print.hatch);
+    drawAtmosphere(ctx, sim, C, VW, by, scene.t, print.sheet);
     print.anchor(sim.camX);
     drawLine(ctx, sim, world, C, VW, by);
     drawObjects(scene, by);
