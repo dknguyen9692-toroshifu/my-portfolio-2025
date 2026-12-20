@@ -33,6 +33,11 @@ const PLAIN: StopType[] = ['start', 'end', 'contact'];
 const marker = (t: StopType) => (t === 'door' ? 'door' : CHAPTERS.includes(t) ? 'era' : PLAIN.includes(t) ? '' : 'personal');
 const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
 import '@fontsource/share-tech-mono/400.css';
+import { getEntry } from 'astro:content';
+
+// The page's main heading: the canvas draws the visible headline, so screen readers and search
+// get the site title here.
+const site = (await getEntry('site', 'site'))!.data;
 ---
 <Base>
   <div class="line-app" data-line>
@@ -50,6 +55,7 @@ import '@fontsource/share-tech-mono/400.css';
       </div>
     </header>
     <main class="main">
+      <h1 class="sr-only">{site.title}</h1>
       <div
         class="stage"
         data-line-stage

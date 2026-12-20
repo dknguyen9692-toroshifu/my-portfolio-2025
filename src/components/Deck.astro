@@ -46,6 +46,18 @@ const { title } = Astro.props;
   }
   .deck .slide.on { display: flex; animation: deck-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   @keyframes deck-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); } }
+  /* A slide taller than the screen (on phones) scrolls: its bottom edge fades while there's more
+     below, and clears at the end. Driven by the slide's own scroll, so a slide that fits (no
+     scroll timeline) never fades; browsers without scroll timelines show no fade. */
+  @property --more { syntax: '<length>'; inherits: false; initial-value: 0px; }
+  @supports (animation-timeline: scroll()) {
+    .deck .slide.on {
+      animation: deck-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), deck-more linear both;
+      animation-timeline: auto, scroll(self);
+      mask-image: linear-gradient(to bottom, #000 calc(100% - var(--more)), transparent);
+    }
+    @keyframes deck-more { 0%, 92% { --more: 56px; } 100% { --more: 0px; } }
+  }
   /* A screenshot's callout draws itself as its slide appears. */
   .deck .slide.on circle, .deck .slide.on line { animation: deck-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both; }
   .deck .slide.on .label { animation: deck-label 0.3s ease 0.9s both; }
