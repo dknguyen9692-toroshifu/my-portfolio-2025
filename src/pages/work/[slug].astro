@@ -16,6 +16,7 @@ import PencilFilter from '../../components/PencilFilter.astro';
 import Results from '../../components/Results.astro';
 import Signals from '../../components/Signals.astro';
 import PathSketch from '../../components/PathSketch.astro';
+import PillarSketch from '../../components/PillarSketch.astro';
 import StackSketch from '../../components/StackSketch.astro';
 import ShellDemo from '../../components/ShellDemo.astro';
 import CatalogStory from '../../components/CatalogStory.astro';
@@ -77,7 +78,7 @@ const d = entry.data;
           : <ZoomImage src={d.hero.src} alt={d.hero.alt} width={d.hero.width} height={d.hero.height} priority />}
       </div>
     )}
-    <Content components={{ Figure, Stats, ComingSoon, LaunchClip, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, StackSketch, ShellDemo, CatalogStory, TrustMap, ReasonSketch, TeamSketch, MissNext, Insights, ReuseSketch, GapSketch, IconList, ThinkPath, MoneyFlow, PipeBuild, PipeRollup, PipeBar, LinkSketch, JourneyMap, Principles, PhaseLine, OneCopilot, WorkSketch }} />
+    <Content components={{ Figure, Stats, ComingSoon, LaunchClip, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, PillarSketch, StackSketch, ShellDemo, CatalogStory, TrustMap, ReasonSketch, TeamSketch, MissNext, Insights, ReuseSketch, GapSketch, IconList, ThinkPath, MoneyFlow, PipeBuild, PipeRollup, PipeBar, LinkSketch, JourneyMap, Principles, PhaseLine, OneCopilot, WorkSketch }} />
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Deck title={d.title} />
