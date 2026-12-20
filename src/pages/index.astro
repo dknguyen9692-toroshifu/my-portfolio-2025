@@ -32,6 +32,7 @@ const CHAPTERS: StopType[] = ['era', 'gate', 'desk', 'books', 'office'];
 const PLAIN: StopType[] = ['start', 'end', 'contact'];
 const marker = (t: StopType) => (t === 'door' ? 'door' : CHAPTERS.includes(t) ? 'era' : PLAIN.includes(t) ? '' : 'personal');
 const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
+import '@fontsource/share-tech-mono/400.css';
 ---
 <Base>
   <div class="line-app" data-line>
@@ -57,6 +58,7 @@ const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
         aria-label="The career line, from now back to Vietnam. Arrow keys walk, Shift runs, Space jumps, and the up arrow or Enter opens a project at a door. Each stop is described as you reach it. The Quick menu lists every project."
       >
         <canvas aria-hidden="true"></canvas>
+        <div class="vignette" aria-hidden="true"></div>
         <div
           class="hint"
           data-line-hint
@@ -86,6 +88,7 @@ const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
       </div>
     </dialog>
 
+    <div class="leak" data-line-leak aria-hidden="true"></div>
     <span data-probe="ink" hidden style="color: var(--ink)"></span>
     <span data-probe="mute" hidden style="color: var(--mute)"></span>
     <span data-probe="bg" hidden style="color: var(--bg)"></span>
@@ -126,6 +129,15 @@ const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
   /* Focus ring only when reached with Tab (see the kbd class in src/line/index.ts). */
   .line-app:global(.kbd) .stage:focus-visible { outline: 2px solid var(--acc-text); outline-offset: -2px; }
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* A soft vignette, as a lens darkens the corners of a frame. */
+  .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 120% at 50% 50%, transparent 58%, light-dark(rgb(70 60 30 / 0.12), rgb(0 0 0 / 0.42)) 100%); }
+  /* Going through a door: warm light floods in from the edge, like the end of a roll of film. */
+  .leak { position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, rgb(255 230 190 / 0.9), transparent 3%),
+      radial-gradient(120% 90% at 0% 40%, rgb(255 150 70 / 0.95), rgb(226 88 50 / 0.7) 28%, transparent 62%),
+      radial-gradient(60% 50% at 100% 100%, rgb(255 196 120 / 0.7), transparent 70%); }
+  .leak:global(.on) { animation: leak 0.6s ease-in forwards; }
+  @keyframes leak { 0%, 35% { opacity: 0; } 100% { opacity: 1; } }
   .hint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 13px; color: var(--mute); pointer-events: none; }
   .hint :global(b) { font-weight: 500; color: var(--ink); }
   .hint:global(.pulse) { animation: pulse 1.6s ease-in-out infinite; }

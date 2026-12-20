@@ -7,6 +7,19 @@ import type { Palette } from '../colors.ts';
 
 export const SW = 2;
 export const FONT = 'Inter, system-ui, sans-serif';
+/** The years under a stop, set like a film camera's date imprint. */
+export const STAMP_FONT = '"Share Tech Mono", ui-monospace, monospace';
+
+/** A meta's trailing years ("Staff product designer · 2024–26") split off and written as a date
+ *  imprint ('24–'26, '26 → for "present"); null when the meta doesn't end in years. */
+export function stampOf(meta: string): { lead: string; stamp: string } | null {
+  const parts = meta.split(' · ');
+  const m = /^(\d{4})(?:–(\d{2}|\d{4}|present))?$/.exec(parts[parts.length - 1].replace(/"/g, ''));
+  if (!m) return null;
+  const yy = (y: string) => `'${y.slice(-2)}`;
+  const stamp = !m[2] ? yy(m[1]) : m[2] === 'present' ? `${yy(m[1])} →` : `${yy(m[1])}–${yy(m[2])}`;
+  return { lead: parts.slice(0, -1).join(' · '), stamp };
+}
 /** Objects further than this outside the viewport are skipped. */
 export const CULL = 260;
 /** Story lines stay this far inside the viewport edges (they're long on phones). */
@@ -92,7 +105,25 @@ export function pen(s: Scene, sx: number, gy: number) {
     /** (1) title and (2) meta, always, below the line. */
     below(title: string, meta?: string) {
       p.text(title, 0, 30, 14, C.ink, 600);
-      if (meta) p.text(meta, 0, 48, 13, C.mute);
+      if (!meta) return;
+      const st = stampOf(meta);
+      if (!st) { p.text(meta, 0, 48, 13, C.mute); return; }
+      // The lead in Inter, then the years as an imprint in the accent with a faint glow.
+      const lead = st.lead ? `${st.lead}  ` : '';
+      ctx.font = `400 13px ${FONT}`;
+      const lw = ctx.measureText(lead).width;
+      ctx.font = `400 15px ${STAMP_FONT}`;
+      const sw = ctx.measureText(st.stamp).width;
+      const x0 = sx - (lw + sw) / 2;
+      text(ctx, lead, x0, gy + 48, 13, C.mute, 400, 'left');
+      ctx.save();
+      ctx.font = `400 15px ${STAMP_FONT}`;
+      ctx.fillStyle = C.accText;
+      ctx.textAlign = 'left';
+      ctx.shadowColor = C.acc;
+      ctx.shadowBlur = 4;
+      ctx.fillText(st.stamp, x0 + lw, gy + 49);
+      ctx.restore();
     },
     /** (3) story, above the object, top px up; a = approach fade. Kept inside the viewport. */
     story(top: number, a: number, l1?: string, l2?: string) {
