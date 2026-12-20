@@ -11,17 +11,27 @@ export interface Palette {
 
 export const ACCENT = '#b85c3c';
 
+/** A computed colour as rgb(): colours mixed in CSS (the era's paper) come back as
+ *  color(srgb r g b) with 0–1 channels, which the canvas code doesn't parse. */
+function rgbOf(c: string): string {
+  const m = /^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)/.exec(c);
+  if (!m) return c;
+  const ch = (v: string) => Math.round(Math.min(1, Math.max(0, +v)) * 255);
+  return `rgb(${ch(m[1])}, ${ch(m[2])}, ${ch(m[3])})`;
+}
+const colorOf = (el: HTMLElement) => rgbOf(getComputedStyle(el).color);
+
 export function watchPalette(
   probes: { ink: HTMLElement; mute: HTMLElement; bg: HTMLElement; accText: HTMLElement; acc?: HTMLElement | null },
   onChange?: () => void,
 ) {
   const palette: Palette = { ink: '#1e2427', mute: '#5e6466', bg: '#ecebe6', acc: ACCENT, accText: '#9c4a2e' };
   const read = () => {
-    palette.ink = getComputedStyle(probes.ink).color;
-    palette.mute = getComputedStyle(probes.mute).color;
-    palette.bg = getComputedStyle(probes.bg).color;
-    palette.accText = getComputedStyle(probes.accText).color;
-    if (probes.acc) palette.acc = getComputedStyle(probes.acc).color;
+    palette.ink = colorOf(probes.ink);
+    palette.mute = colorOf(probes.mute);
+    palette.bg = colorOf(probes.bg);
+    palette.accText = colorOf(probes.accText);
+    if (probes.acc) palette.acc = colorOf(probes.acc);
     onChange?.();
   };
   read();

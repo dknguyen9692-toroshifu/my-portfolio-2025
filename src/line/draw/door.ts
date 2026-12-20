@@ -33,6 +33,10 @@ const DOOR_SHEET = { DARK: 0.92, LIT: 1 } as const;
 /** Mouse hover (desktop): eases in/out at this rate per second. */
 const HOVER_RATE = 10;
 const hovers = new Map<string, number>();
+/** Cut paper: a door you hover or stand at lifts off the page this far (px), easing at LIFT_RATE. */
+const LIFT = 5;
+const LIFT_RATE = 9;
+const lifts = new Map<string, number>();
 
 export const drawDoor: Drawer = (s, o, p) => {
   const { ctx, C, sim, touchy, ui, dt } = s;
@@ -44,11 +48,18 @@ export const drawDoor: Drawer = (s, o, p) => {
   const hk = h0 + ((s.hover === o.id ? 1 : 0) - h0) * (sim.reduce ? 1 : Math.min(1, dt * HOVER_RATE));
   hovers.set(o.id, hk);
   const lit = at || hk > 0.5;
-  // Cut paper: the door is a sheet of paper, in the accent once it's lit.
+  const l0 = lifts.get(o.id) ?? 0;
+  const up = at || s.hover === o.id ? 1 : 0;
+  const lk = sim.reduce ? 0 : l0 + (up - l0) * Math.min(1, dt * LIFT_RATE);
+  lifts.set(o.id, lk);
+  // Cut paper: the door is a sheet of paper, in the accent once it's lit, lifting off the
+  // page as you reach it (its shadow drops further and softens).
+  ctx.save();
+  ctx.translate(0, -LIFT * lk);
   if (s.sheet) {
     ctx.beginPath();
     ctx.rect(p.sx - 24, p.gy - 76, 48, 76);
-    s.sheet(lit ? C.acc : C.ink, lit ? DOOR_SHEET.LIT : DOOR_SHEET.DARK);
+    s.sheet(lit ? C.acc : C.ink, lit ? DOOR_SHEET.LIT : DOOR_SHEET.DARK, lk);
   }
   ctx.strokeStyle = lit ? C.acc : C.ink;
   if (o.soon) ctx.setLineDash([5, 4]);
@@ -59,6 +70,7 @@ export const drawDoor: Drawer = (s, o, p) => {
   ctx.strokeStyle = C.acc;
   p.L([[14 - open * 0.2, -38, 14 - open * 0.2, -32]]);
   ctx.strokeStyle = C.ink;
+  ctx.restore();
   if (o.soon) builder(s, p);
   p.below(o.title, o.meta);
 

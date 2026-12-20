@@ -15,7 +15,68 @@ export const ATMOS = {
   /** Buildings and towers are cut from a darker sheet. */
   BLOCK_SHEET: 0.24,
   SUN_SHEET: 0.7,
+  /** Layered paper: a far ridge behind everything, slower and paler, and a near row of low
+   *  mounds in front of the scenery, faster and darker, so the page has three depths. */
+  FAR: { PARALLAX: 0.25, SHEET: 0.08, H: 58, STEP: 36 },
+  NEAR: { PARALLAX: 0.75, SHEET: 0.3 },
 } as const;
+
+/** The far ridge's height (above the line) at world-far position x: slow rolling hills. */
+const ridge = (x: number) => ATMOS.FAR.H * (0.62 + 0.24 * Math.sin(x / 210 + 1.3) + 0.14 * Math.sin(x / 83 + 4.1));
+
+/** The near row: low mounds every few hundred px, deterministic. */
+const MOUNDS: { x: number; w: number; h: number }[] = [];
+for (let x = 200, i = 0; x < 6400; i++) {
+  const r = (n: number) => (Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1;
+  const f = (n: number) => Math.abs(r(n));
+  const w = 140 + f(1) * 160;
+  MOUNDS.push({ x: x + w / 2, w, h: 10 + f(2) * 14 });
+  x += w + 120 + f(3) * 260;
+}
+
+/** Where a piece at world x lands on screen in a layer with parallax k. */
+const onScreen = (x: number, camX: number, W: number, k: number) => (x - camX - W / 2) * k + W / 2;
+
+/** The far ridge, one torn sheet across the view. */
+export function drawFar(
+  ctx: CanvasRenderingContext2D, sim: Sim, C: Palette, W: number, by: number,
+  sheet: (col: string, k: number) => void,
+): void {
+  const { PARALLAX: k, STEP } = ATMOS.FAR;
+  const y = by - 1;
+  // World-far positions covering the screen, snapped to the step so the outline doesn't swim.
+  const x0 = Math.floor(((-STEP - W / 2) / k + sim.camX + W / 2) / STEP) * STEP;
+  const x1 = (W + STEP - W / 2) / k + sim.camX + W / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(onScreen(x0, sim.camX, W, k), y);
+  for (let x = x0; x <= x1 + STEP; x += STEP) ctx.lineTo(onScreen(x, sim.camX, W, k), y - ridge(x));
+  ctx.lineTo(onScreen(x1 + STEP, sim.camX, W, k), y);
+  ctx.closePath();
+  sheet(C.ink, ATMOS.FAR.SHEET);
+  ctx.restore();
+}
+
+/** The near row of low mounds, in front of the scenery and behind the line. */
+export function drawNear(
+  ctx: CanvasRenderingContext2D, sim: Sim, C: Palette, W: number, by: number,
+  sheet: (col: string, k: number) => void,
+): void {
+  const k = ATMOS.NEAR.PARALLAX;
+  const y = by - 1;
+  ctx.save();
+  for (const m of MOUNDS) {
+    const x = onScreen(m.x, sim.camX, W, k);
+    if (x + m.w / 2 < 0 || x - m.w / 2 > W) continue;
+    ctx.beginPath();
+    ctx.moveTo(x - m.w / 2, y);
+    ctx.quadraticCurveTo(x - m.w / 4, y - m.h * 1.6, x, y - m.h);
+    ctx.quadraticCurveTo(x + m.w / 4, y - m.h * 0.5, x + m.w / 2, y);
+    ctx.closePath();
+    sheet(C.ink, ATMOS.NEAR.SHEET);
+  }
+  ctx.restore();
+}
 
 /** Shapes cut from paper (filled inside their outline). */
 const FILLED = new Set(['hills', 'block', 'tower', 'rainier', 'karst', 'tree', 'cloud', 'sun']);
@@ -72,7 +133,7 @@ export function drawAtmosphere(
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const b of SCENERY) {
-    const x = (b.x - sim.camX - W / 2) * ATMOS.PARALLAX + W / 2;
+    const x = onScreen(b.x, sim.camX, W, ATMOS.PARALLAX);
     const y = by - 1;
     if (x < -ATMOS.CULL || x > W + ATMOS.CULL) continue;
     ctx.beginPath();

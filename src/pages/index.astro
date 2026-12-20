@@ -106,7 +106,12 @@ import '@fontsource/share-tech-mono/400.css';
 <style>
   :global(html), :global(body) { height: 100%; }
   :global(body) { overflow: hidden; }
-  .line-app { height: 100%; display: flex; flex-direction: column; }
+  .line-app {
+    height: 100%; display: flex; flex-direction: column;
+    /* Paper colour by era: index.ts sets --era as the figure walks back in time. */
+    --bg: color-mix(in srgb, var(--bg-old) calc(var(--era, 0) * 100%), var(--bg-now));
+    background: var(--texture), var(--bg);
+  }
   .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 14px max(4vw, 16px); }
   .actions { display: flex; gap: 8px; }
   .name { font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
@@ -139,7 +144,7 @@ import '@fontsource/share-tech-mono/400.css';
   .li:global(.on) { pointer-events: auto; }
   .fallback { text-align: center; margin-top: 30vh; }
 
-  .overlay { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); overflow: auto; }
+  .overlay { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--texture), var(--bg); color: var(--ink); overflow: auto; }
   .overlay[open] { animation: fade 0.35s ease; }
   .overlay::backdrop { background: var(--bg); }
   @keyframes fade { from { opacity: 0; } }
