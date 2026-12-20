@@ -11,8 +11,10 @@ export const ATMOS = {
   /** Skip pieces this far outside the viewport (they're wide). */
   CULL: 400,
   /** Cut paper: how strongly the ink tints the closed shapes' paper, and the sun's accent. */
-  SHEET: 0.13,
-  SUN_SHEET: 0.55,
+  SHEET: 0.15,
+  /** Buildings and towers are cut from a darker sheet. */
+  BLOCK_SHEET: 0.24,
+  SUN_SHEET: 0.7,
 } as const;
 
 /** Shapes cut from paper (filled inside their outline). */
@@ -195,11 +197,12 @@ export function drawAtmosphere(
         }
         break;
     }
+    // Cut paper: closed shapes are sheets with no outline (and the sun has no rays).
     if (sheet && FILLED.has(b.k)) {
       const sun = b.k === 'sun';
-      sheet(sun ? C.acc : C.ink, sun ? ATMOS.SUN_SHEET : ATMOS.SHEET);
-    }
-    ctx.stroke();
+      const block = b.k === 'block' || b.k === 'tower';
+      sheet(sun ? C.acc : C.ink, sun ? ATMOS.SUN_SHEET : block ? ATMOS.BLOCK_SHEET : ATMOS.SHEET);
+    } else ctx.stroke();
   }
   ctx.restore();
 }

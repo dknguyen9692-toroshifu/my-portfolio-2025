@@ -207,12 +207,11 @@ export function mountLine(root: HTMLElement): void {
     applyZoom(ctx, sim, by);
     ctx.translate(0, sim.camY);
     halo.update(C);
-    print.frame();
     print.inks(C.ink, C.acc, C.bg, isDark(C));
     print.anchor(sim.camX * ATMOS.PARALLAX);
     drawAtmosphere(ctx, sim, C, VW, by, scene.t, print.sheet);
     print.anchor(sim.camX);
-    drawLine(ctx, sim, world, C, VW, by);
+    drawLine(ctx, sim, world, C, VW, by, print.strip);
     drawObjects(scene, by);
     drawFigure(ctx, sim, world, C, by, reduce ? 0 : now);
     drawDust(ctx, sim, C, by);

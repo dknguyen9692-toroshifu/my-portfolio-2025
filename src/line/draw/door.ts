@@ -28,7 +28,7 @@ function builder({ ctx, C, t }: Scene, p: Pen): void {
 }
 
 /** Cut paper: how strongly a door's paper is tinted, unlit (ink) and lit (accent). */
-const DOOR_SHEET = { DARK: 0.12, LIT: 0.35 } as const;
+const DOOR_SHEET = { DARK: 0.92, LIT: 1 } as const;
 
 /** Mouse hover (desktop): eases in/out at this rate per second. */
 const HOVER_RATE = 10;
