@@ -1,0 +1,134 @@
+---
+// Microsoft AI's The bet, part 1 (<PipeBar {...frontmatter.build} label=… />): the Pipeline based projection
+// bar as the product draws it, from the prototype's Pipeline composition simulator, with its exact colours
+// on its own light card (so it looks the same in either theme): billed revenue (solid teal), projected billed
+// revenue (teal hatching), the weighted pipeline's stages (`stages`: Accepted, Pitch and Plan, three blues,
+// outlined together), the expected billed revenue mark, the Pipeline based projection bracket, the gap to
+// quota (red, dashed) and the quota mark; a legend beneath. Amounts in thousands. A <figure>, so its slide
+// shows it beside the text. In the slide deck each part builds onto the bar in turn, with the simulator's
+// label pill naming it, its legend item lighting up; the finished bar holds, fades and builds again, on a
+// loop (CSS only: one clock, keyframes per element, generated below). Without motion it shows the finished bar.
+interface Part { label: string; value: number }
+interface Props {
+  parts: Part[]; sums: { label: string; upTo: number }[]; quota: { label: string; value: number };
+  gap: string; ofQuota: string; stages?: Part[]; scale?: number; label: string;
+}
+const { parts, sums, quota, gap, stages = [], label } = Astro.props;
+const MX = Astro.props.scale ?? quota.value * (130 / 120);
+const X = (v: number) => `${((Math.max(0, v) / MX) * 100).toFixed(3)}%`;
+const K = (v: number) => `${v < 0 ? '−' : ''}$${Math.round(Math.abs(v) * 10) / 10}K`;
+const [billed, projected, weighted] = parts;
+const expected = (billed?.value ?? 0) + (projected?.value ?? 0);
+const total = parts.reduce((a, p) => a + p.value, 0);
+const short = total - quota.value;
+const exLabel = sums[0]?.label ?? '', pbLabel = sums[sums.length - 1]?.label ?? '';
+// The weighted pipeline: its stages if given, else one piece.
+const wp = stages.length ? stages : weighted ? [weighted] : [];
+let run = 0;
+const segs = [billed, projected, ...wp].filter(Boolean).map((p, k) => { const s = { ...p, k, left: run }; run += p.value; return s; });
+// The clock, in seconds: each step's start; the bar then holds, fades and builds again.
+const T = { b: 0.5, p: 1.6, ex: 2.7, w: 3.6, wStep: 0.55, pb: 0, gap: 0 };
+T.pb = T.w + wp.length * T.wStep + 0.7;
+T.gap = T.pb + 1.2;
+const CYCLE = +(T.gap + 4.2).toFixed(2);
+const segT = (k: number) => (k === 0 ? T.b : k === 1 ? T.p : T.w + (k - 2) * T.wStep);
+// The label pill for each step: what it names, where it sits (the middle of its range, as %), and when.
+const pills = [
+  { t: T.b, at: billed ? (billed.value / 2) : 0, html: `${billed?.label} <b>${K(billed?.value ?? 0)}</b>` },
+  { t: T.p, at: (billed?.value ?? 0) + (projected?.value ?? 0) / 2, html: `${projected?.label} <b>${K(projected?.value ?? 0)}</b>` },
+  { t: T.ex, at: expected, html: `${exLabel} <b>${K(expected)}</b>` },
+  { t: T.w, at: expected + (weighted?.value ?? 0) / 2, html: `${weighted?.label} <b>${K(weighted?.value ?? 0)}</b>` },
+  { t: T.pb, at: total / 2, html: `${pbLabel} <b>${K(total)}</b>` },
+  { t: T.gap, at: (total + quota.value) / 2, html: `${gap} <b class="neg">${K(short)}</b>` },
+].map((p, i, a) => ({ ...p, end: a[i + 1]?.t ?? CYCLE, side: (p.at / MX) < 0.09 ? 'al' : (p.at / MX) > 0.91 ? 'ar' : '' }));
+const pc = (t: number) => `${Math.min(100, Math.max(0, (t / CYCLE) * 100)).toFixed(3)}%`;
+const frames: string[] = [], rules: string[] = [];
+let nk = 0;
+/** One element's part of the loop: from `a` to `b` over `d` s starting at `t`, held to the cycle's end
+ *  (or, with `until`, back to `a` from then). */
+const on = (sel: string, a: string, b: string, t: number, d: number, until?: number, ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)') => {
+  const name = `pbar-${nk++}`;
+  const back = until != null ? `${pc(until - 0.2)} { ${b}; } ${pc(until)}, 100% { ${a}; }` : `100% { ${b}; }`;
+  frames.push(`@keyframes ${name} { 0%, ${pc(t)} { ${a}; animation-timing-function: ${ease}; } ${pc(t + d)} { ${b}; } ${back} }`);
+  rules.push(`.deck .slide.on .pbar.pbar ${sel} { animation: ${name} ${CYCLE}s linear infinite; }`);
+};
+const GROW = ['clip-path: inset(0 100% 0 0)', 'clip-path: inset(0 0 0 0)'] as const;
+const FADE = ['opacity: 0', 'opacity: 1'] as const;
+const LIT = ['opacity: 0.35', 'opacity: 1'] as const;
+segs.forEach((s) => on(`.sg.g${s.k}`, ...GROW, segT(s.k), 0.6));
+on('.wpo', ...FADE, T.w + wp.length * T.wStep, 0.3);
+on('.exm', ...FADE, T.ex, 0.3);
+on('.br', 'opacity: 0; clip-path: inset(-4px 100% 0 -4px)', 'opacity: 1; clip-path: inset(-4px -4px 0 -4px)', T.pb, 0.6);
+on('.gapb', ...FADE, T.gap, 0.4);
+pills.forEach((p, i) => on(`.ann.a${i}`, 'opacity: 0; translate: 0 4px', 'opacity: 1; translate: 0 0', p.t, 0.25, p.end, 'ease'));
+['b', 'p', 'w', 'ex', 'pb', 'gap'].forEach((k) => on(`.lgi.l-${k}`, ...LIT, T[k as keyof typeof T] as number, 0.3, undefined, 'ease'));
+frames.push(`@keyframes pbar-cycle { 0% { opacity: 0; } ${pc(0.3)}, ${pc(CYCLE - 0.5)} { opacity: 1; } 100% { opacity: 0; } }`);
+rules.push(`.deck .slide.on .pbar.pbar .lane { animation: pbar-cycle ${CYCLE}s linear infinite; }`);
+const loopCss = `@media (prefers-reduced-motion: no-preference) { ${[...frames, ...rules].join(' ')} }`;
+const SW = ['var(--c1)', 'var(--c2)', 'var(--b1)', 'var(--b2)', 'var(--b3)'];
+---
+<figure class="pbar" aria-label={label}>
+  <div class="lane" aria-hidden="true">
+    <div class="lh"><span class="tg">{pbLabel}</span></div>
+    <div class="bw">
+      <div class="br" style={`width: ${X(total)}`}></div>
+      <div class="bar">
+        {segs.map((s) => <div class={`sg g${s.k}`} style={`left: ${X(s.left)}; width: ${X(s.value)}; background: ${SW[s.k] ?? SW[4]}`}></div>)}
+        {short < 0 && <div class="gapb" style={`left: ${X(total)}; width: ${X(-short)}`}></div>}
+        <div class="wpo" style={`left: ${X(expected)}; width: ${X(weighted?.value ?? 0)}`}></div>
+        <div class="exm" style={`left: ${X(expected)}`}></div>
+        {pills.map((p, i) => <span class:list={['ann', `a${i}`, p.side]} style={`left: ${X(p.at)}`} set:html={p.html} />)}
+      </div>
+      <div class="qm" style={`left: ${X(quota.value)}`}><span class="ql">{quota.label}<br />{K(quota.value)}</span></div>
+    </div>
+    <div class="lgd">
+      <span class="lgi l-b"><i class="sw" style="background: var(--c1)"></i>{billed?.label} <b>{K(billed?.value ?? 0)}</b></span>
+      <span class="lgi l-p"><i class="sw" style="background: var(--c2)"></i>{projected?.label} <b>{K(projected?.value ?? 0)}</b></span>
+      <span class="lgi l-w"><i class="sw" style="background: #E4EAFB; box-shadow: inset 0 0 0 1.5px #3F5FC4"></i>{weighted?.label} <b>{K(weighted?.value ?? 0)}</b></span>
+      <i class="lgsep"></i>
+      <span class="lgi l-ex"><i class="sw ln"></i>{exLabel} <b>{K(expected)}</b></span>
+      <span class="lgi l-pb"><i class="sw brk"></i>{pbLabel} <b>{K(total)}</b></span>
+      <span class="lgi l-gap"><i class="sw gp"></i>{gap} <b class="neg">{K(short)}</b></span>
+    </div>
+  </div>
+  <Fragment set:html={`<style>${loopCss}</style>`} />
+</figure>
+<style>
+  /* The simulator's own colours, the same in either theme. */
+  .pbar {
+    --c1: #1F576F; --c2: repeating-linear-gradient(135deg, #1F576F 0 2.5px, #B9D2DD 2.5px 6px);
+    --b1: #3F5FC4; --b2: #6F8FE8; --b3: #B7C6F4; --pink: #141819; --pink2: #5B5F61;
+    margin: 0; width: 100%; max-width: 760px; color: var(--pink);
+  }
+  .lane { border: 1px solid #EBEFF1; border-radius: 12px; padding: 16px 20px 18px; background: #FBFCFD; box-shadow: 0 1px 2px rgb(16 24 40 / 0.04); }
+  .lh { display: flex; }
+  .tg { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: #E3EEF3; color: #1F576F; line-height: 1; }
+  .bw { position: relative; padding-top: 52px; padding-bottom: 44px; }
+  .bar { position: relative; height: 20px; border-radius: 6px; background: #E6ECEF; }
+  .sg { position: absolute; top: 0; bottom: 0; }
+  .sg.g0 { border-radius: 6px 0 0 6px; }
+  .wpo { position: absolute; top: 0; bottom: 0; border-radius: 0 6px 6px 0; box-shadow: inset 0 0 0 1.5px #3F5FC4; z-index: 2; }
+  .exm { position: absolute; top: -3px; bottom: -9px; width: 0; border-left: 1.5px solid #6B7780; z-index: 3; }
+  .br { position: absolute; left: 0; top: 34px; height: 8px; border: 1.5px solid #8A9499; border-bottom: 0; border-radius: 4px 4px 0 0; }
+  .gapb { position: absolute; top: 0; bottom: 0; border: 1.5px dashed #D13438; border-radius: 0 6px 6px 0; background: repeating-linear-gradient(135deg, rgb(209 52 56 / 0.10) 0 3px, transparent 3px 7px); }
+  .qm { position: absolute; top: 46px; bottom: 38px; width: 2px; margin-left: -1px; background: var(--pink); z-index: 3; }
+  .ql { position: absolute; top: calc(100% + 6px); transform: translateX(-50%); font-size: 12px; font-weight: 600; text-align: center; white-space: nowrap; line-height: 1.35; }
+  .ann { position: absolute; bottom: calc(100% + 22px); translate: -50% 0; background: #fff; border: 1px solid #DDE3E7; border-radius: 999px; padding: 2px 10px; font-size: 12px; line-height: 18px; color: var(--pink2); white-space: nowrap; z-index: 7; box-shadow: 0 2px 6px rgb(16 24 40 / 0.08); opacity: 0; }
+  .ann.al { translate: -12px 0; }
+  .ann.ar { translate: calc(-100% + 12px) 0; }
+  .ann :global(b) { color: var(--pink); font-weight: 600; }
+  .ann :global(b.neg), .lgi b.neg { color: #A4262C; }
+  /* Without motion: the finished bar, with the gap's pill. */
+  .ann.a5 { opacity: 1; }
+  .lgd { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 14px; border-top: 1px solid #E6EAEC; font-size: 13px; color: var(--pink2); }
+  .lgi { display: inline-flex; align-items: center; gap: 6px; }
+  .lgi b { color: var(--pink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .sw.ln { width: 2px; height: 12px; border-radius: 1px; background: #6B7780; margin: 0 4px; }
+  .sw.brk { width: 12px; height: 7px; border: 1.5px solid #8A9499; border-bottom: 0; border-radius: 3px 3px 0 0; margin-top: 3px; }
+  .sw.gp { background: repeating-linear-gradient(135deg, rgb(209 52 56 / 0.18) 0 2px, transparent 2px 4.5px); border: 1.5px dashed #D13438; }
+  .lgsep { width: 1px; height: 16px; background: #DDE3E7; align-self: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .ann.a5 { opacity: 0; }
+  }
+</style>

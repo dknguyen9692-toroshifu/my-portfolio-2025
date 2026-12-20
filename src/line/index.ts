@@ -2,13 +2,15 @@
 // JSON and this owns the canvas, the loop, input and the HUD.
 import { createWorld, doorAt, type LineStop } from './world.ts';
 import { createSim, step, stepFlex, stepInk } from './physics.ts';
-import { drawAtmosphere } from './atmosphere.ts';
+import { ATMOS, drawAtmosphere } from './atmosphere.ts';
+import { halation } from './halation.ts';
+import { pencil } from './pencil.ts';
 import { attachInput, goTo } from './input.ts';
 import { watchPalette } from './colors.ts';
 import { drawLine } from './draw/line.ts';
 import { drawDust } from './draw/dust.ts';
 import { drawObjects } from './draw/objects.ts';
-import type { Scene, UiCopy } from './draw/kit.ts';
+import { STAMP_FONT, type Scene, type UiCopy } from './draw/kit.ts';
 import { drawFigure, hoverHead, overHead } from './figure.ts';
 import { createAnnouncer, createContactLink, createHint, createMap } from './hud.ts';
 import { applyZoom, enterDoor, saveReturn, standAtDoor, stepDoor, takeReturn } from './doors.ts';
@@ -65,11 +67,13 @@ export function mountLine(root: HTMLElement): void {
 
   const { palette: C } = watchPalette({
     ink: el(root, '[data-probe=ink]'), mute: el(root, '[data-probe=mute]'),
-    bg: el(root, '[data-probe=bg]'), accText: el(root, '[data-probe=acc-text]'),
+    bg: el(root, '[data-probe=bg]'), accText: el(root, '[data-probe=acc-text]'), acc: root.querySelector<HTMLElement>('[data-probe=acc]'),
   });
 
   const sim = createSim({ reduce, viewWidth: VW });
   // Back from a case study: start in its doorway and zoom out.
+  // The years' date-stamp font: load it now, so the canvas draws with it from the first frames.
+  document.fonts?.load(`15px ${STAMP_FONT}`).catch(() => {});
   const back = takeReturn(world);
   if (back) standAtDoor(sim, back, VW);
 
@@ -169,7 +173,10 @@ export function mountLine(root: HTMLElement): void {
   addEventListener('keydown', (e) => { if (e.key === 'Tab') root.classList.add('kbd'); });
   addEventListener('pointerdown', () => root.classList.remove('kbd'));
 
-  const scene: Scene = { ctx, C, sim, world, W: VW, t: 0, dt: 0, touchy, ui: data.ui, hover: null };
+  // Pencil wraps the context first, so halation (wrapping it after) still sees the accent colour.
+  const print = pencil(ctx, () => devicePixelRatio || 1);
+  const halo = halation(ctx, () => devicePixelRatio || 1);
+  const scene: Scene = { ctx, C, sim, world, W: VW, t: 0, dt: 0, touchy, ui: data.ui, hover: null, hatch: print.hatch };
   let last = performance.now();
   let raf = 0;
   const frame = (now: number) => {
@@ -199,7 +206,12 @@ export function mountLine(root: HTMLElement): void {
     ctx.save();
     applyZoom(ctx, sim, by);
     ctx.translate(0, sim.camY);
-    drawAtmosphere(ctx, sim, C, VW, by, scene.t);
+    halo.update(C);
+    print.frame();
+    print.inks(C.ink, C.acc);
+    print.anchor(sim.camX * ATMOS.PARALLAX);
+    drawAtmosphere(ctx, sim, C, VW, by, scene.t, print.hatch);
+    print.anchor(sim.camX);
     drawLine(ctx, sim, world, C, VW, by);
     drawObjects(scene, by);
     drawFigure(ctx, sim, world, C, by, reduce ? 0 : now);

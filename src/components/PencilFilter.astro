@@ -1,0 +1,37 @@
+---
+// The pencil look of The Line (src/line/pencil.ts), for the case studies' pen sketches: a slight
+// wobble, graphite grain, and every line gone over a second time, faintly and a touch off.
+// Defined once per page; the sketches use it through `svg.pencil` (a whole drawing) or `.pencil-part`
+// (pieces of a drawing that also has words, so the words stay crisp). The deck's copies of a
+// sketch use the same definitions. Not on product screens or data visuals, which stay exact.
+---
+<svg class="pencil-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="pencil" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="wobble" />
+      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="drawn" />
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" result="speck" />
+      <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 2.35" result="grain" />
+      <feComposite in="drawn" in2="grain" operator="in" result="lead" />
+      <feOffset in="lead" dx="0.9" dy="-0.6" result="shifted" />
+      <feComponentTransfer in="shifted" result="again"><feFuncA type="linear" slope="0.4" /></feComponentTransfer>
+      <feMerge><feMergeNode in="again" /><feMergeNode in="lead" /></feMerge>
+    </filter>
+    <!-- The same, in the drawing's own units, for pieces (a straight line has no height to size a region by). -->
+    <filter id="pencil-part" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="wobble" />
+      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="drawn" />
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" result="speck" />
+      <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 2.35" result="grain" />
+      <feComposite in="drawn" in2="grain" operator="in" result="lead" />
+      <feOffset in="lead" dx="0.9" dy="-0.6" result="shifted" />
+      <feComponentTransfer in="shifted" result="again"><feFuncA type="linear" slope="0.4" /></feComponentTransfer>
+      <feMerge><feMergeNode in="again" /><feMergeNode in="lead" /></feMerge>
+    </filter>
+  </defs>
+</svg>
+<style>
+  .pencil-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+  :global(svg.pencil) { filter: url(#pencil); }
+  :global(.pencil-part) { filter: url(#pencil-part); }
+</style>

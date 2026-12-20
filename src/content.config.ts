@@ -56,6 +56,11 @@ const results = z.array(z.object({
   max: z.number().positive().optional(),
 }));
 
+// A list item with a small drawing (IconList.astro); `icon` picks the drawing.
+const iconItems = z.array(z.object({
+  icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent', 'money', 'tools', 'link']), title: z.string(), text: z.string(),
+})).min(1);
+
 const work = defineCollection({
   loader: glob({ pattern: '*.mdx', base: './src/content/work' }),
   schema: z.object({
@@ -108,6 +113,33 @@ const work = defineCollection({
     quality: results.optional(),
     // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
     insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
+    // Microsoft AI's What sellers and leaders needed (<IconList groups={frontmatter.needs} />) and the sellers' pains (<IconList items={…} />).
+    needs: z.array(z.object({ title: z.string(), items: iconItems })).min(2).optional(),
+    pains: iconItems.optional(),
+    // Microsoft AI's The bet (<MoneyFlow {...frontmatter.bet} />): money states → one projection → leaders, and the data that makes it a next move.
+    // Microsoft AI's seller paths (<ThinkPath steps={frontmatter.paths.place} />): a seller's questions and the concept answering each.
+    paths: z.record(z.string(), z.array(z.object({ q: z.string(), a: z.string() })).min(2)).optional(),
+    // Microsoft AI's What TrueCRM Pipeline is (<PipeBuild>, inside <PipeRollup>) and The bet, part 1 (<PipeBar {...frontmatter.build} />): the projection built up part by part against quota, in $K.
+    build: z.object({
+      parts: z.array(z.object({ label: z.string(), value: z.number().positive() })).min(2).max(3),
+      sums: z.array(z.object({ label: z.string(), upTo: z.number().int().min(1) })).min(1),
+      quota: z.object({ label: z.string(), value: z.number().positive() }),
+      gap: z.string(), ofQuota: z.string(), scale: z.number().positive().optional(),
+      // The weighted pipeline by stage, for <PipeBar />: they add up to the last part.
+      stages: z.array(z.object({ label: z.string(), value: z.number().positive() })).max(3).optional(),
+    }).optional(),
+    // Microsoft AI's What TrueCRM Pipeline is (<PipeRollup build={frontmatter.build} {...frontmatter.rollup} />): the
+    // leaders' business review, every seller's pipeline in $K adding up to the business; the first row is the seller from `build`.
+    rollup: z.object({
+      title: z.string(), seller: z.string(), total: z.string(),
+      columns: z.object({ billed: z.string(), projected: z.string(), weighted: z.string(), projection: z.string(), gap: z.string() }),
+      rows: z.array(z.object({ name: z.string(), billed: z.number().nonnegative(), projected: z.number().nonnegative(), weighted: z.number().nonnegative(), quota: z.number().positive() })).min(3).max(8),
+    }).optional(),
+    bet: z.object({
+      money: z.object({ title: z.string(), items: z.array(z.string()).min(1) }),
+      seller: z.object({ title: z.string() }), leaders: z.object({ title: z.string() }),
+      data: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), next: z.object({ title: z.string() }),
+    }).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
     // Microsoft AI's sneak peek (<LaunchClip {...frontmatter.launch} />): the film's copy. Six scenes, in
     // order: projection, insights, new opportunity, Day 1 to Day 45 (shown at rest), customers, opportunity details.
@@ -146,8 +178,10 @@ const work = defineCollection({
           // (SpikeDemo.astro, hovering a latency spike) or trace (TraceDemo.astro, from a failing trace
           // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
           // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
-          // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card). A shot has a callout or a demo.
-          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize']).optional(),
+          // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card);
+          // for Microsoft AI, land, act, focus, opp or move (FlowDemo.astro: TrueCRM Pipeline's
+          // prototype, from the insights to creating an opportunity). A shot has a callout or a demo.
+          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'land', 'act', 'focus', 'opp', 'move']).optional(),
         }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
       }))
       .optional(),

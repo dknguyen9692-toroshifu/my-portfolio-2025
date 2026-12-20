@@ -1,14 +1,20 @@
 /* Tokens from the approved prototype (reference/the-line-prototype.html). */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f6f6f4, #121212);
-  --ink: light-dark(#151515, #ececea);
-  /* Prototype grays, darkened just enough for WCAG AA (4.5:1) on --bg. */
-  --mute: light-dark(#71716d, #7d7d79);
-  --acc: #ff5a1f;
-  /* Orange for text and focus rings: #ff5a1f is 2.9:1 on the light background. */
-  --acc-text: light-dark(#c64618, #ff5a1f);
-  --panel: light-dark(#ffffff, #1a1a1a);
+  /* A palette after Classic Chrome-style film: muted, cool slate shadows, soft grey paper and a
+     brick accent; in dark, cool charcoal and warm grey. Every text colour passes WCAG AA (4.5:1) on --bg and --panel. */
+  --bg: light-dark(#ecebe6, #1b1e20);
+  --ink: light-dark(#1e2427, #e2e0d9);
+  --mute: light-dark(#5e6466, #8e9391);
+  /* The accent for strokes and fills; for text and focus rings use --acc-text. */
+  --acc: light-dark(#b85c3c, #c96f4e);
+  --acc-text: light-dark(#9c4a2e, #d88566);
+  --panel: light-dark(#f5f4f0, #232729);
+}
+/* Film grain: a faint, still noise over the whole page (no colour, no motion). */
+html::after {
+  content: ''; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }

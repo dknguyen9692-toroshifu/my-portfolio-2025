@@ -1,0 +1,104 @@
+---
+// Salesforce's The problem: a pen-sketch take on the "before" diagram. A DevOps engineer (the
+// site's stick figure) beside the three pillars of observability in one circle, each joined by a
+// dotted line to the question it answers. The two the product had (metrics, logs) are ticked;
+// the one it lacked (traces) is dashed, in orange, tagged as missing. All words come from the
+// MDX. In the slide deck the circle comes in, the lines draw, the questions follow one by one and
+// the ticks pop, the missing tag last; the finished drawing is the default (no JavaScript,
+// reduced motion).
+interface Item { name: string; says: string; em?: string }
+interface Props { label: string; role: string; missing: string; items: Item[]; caption?: string }
+const { label, role, missing, items, caption } = Astro.props;
+/** Splits a question into two lines at the space nearest its middle. */
+function lines(s: string): string[] {
+  const mid = s.length / 2;
+  let at = -1;
+  for (let i = 0; i < s.length; i++) if (s[i] === ' ' && (at < 0 || Math.abs(i - mid) < Math.abs(at - mid))) at = i;
+  return at < 0 ? [s] : [s.slice(0, at), s.slice(at + 1)];
+}
+const bare = (w: string) => w.replace(/[“”"'.,]/g, '');
+const CX = 158, CY = 140, R = 70;
+const X0 = 250, X1 = 466, H = 46;
+const ROW = items.map((_, k) => 46 + k * 70);
+const WORD = items.map((_, k) => CY + (k - (items.length - 1) / 2) * 34);
+---
+<figure class="pillar-sketch">
+  <svg viewBox="0 0 480 300" role="img" aria-label={label}>
+    <path class="line pencil-part" d="M16 270 H464" />
+    <circle class="pool pencil-part" cx={CX} cy={CY} r={R} />
+    <g class="who pencil-part"><g transform="translate(52 270) scale(1.6)">
+      <path d="M0 -39 V-18 M0 -18 L-8 0 M0 -18 L8 0 M0 -32 L-8 -22 M0 -32 L9 -24 L16 -28" />
+      <circle cx="0" cy="-46" r="7" />
+      <path d="M7 -45.5 L9.5 -44.2" />
+    </g></g>
+    <text class="role" x="52" y="290">{role}</text>
+    {items.map((it, k) => {
+      const lack = k === items.length - 1;
+      const y = ROW[k] + H / 2;
+      return (
+        <g class={`pillar p${k}${lack ? ' lack' : ''}`} style={`--k:${k}`}>
+          <text class="name" x={CX} y={WORD[k] + 6}>{it.name}</text>
+          <path class="wire pencil-part" d={`M${CX + 48} ${WORD[k]} H${CX + 62} C${X0 - 20} ${WORD[k]} ${X0 - 30} ${y} ${X0} ${y}`} pathLength="1" />
+          <g class="card">
+            <rect class="pencil-part" x={X0} y={ROW[k]} width={X1 - X0} height={H} rx="6" />
+            <text class="says" x={X0 + 12} y={y - 3}>
+              {lines(it.says).map((ln, j) => (
+                <tspan x={X0 + 12} dy={j ? 15 : 0}>
+                  {ln.split(' ').map((w, i) => <>{i ? ' ' : ''}{it.em && bare(w) === it.em ? <tspan class="em">{w}</tspan> : w}</>)}
+                </tspan>
+              ))}
+            </text>
+          </g>
+          {lack ? (
+            <g class="tag">
+              <rect class="pencil-part" x={X1 - 54} y={ROW[k] - 10} width="58" height="18" rx="9" />
+              <text x={X1 - 25} y={ROW[k] + 3}>{missing}</text>
+            </g>
+          ) : (
+            <g class="tick pencil-part">
+              <circle cx={X1} cy={ROW[k]} r="10" />
+              <path d={`M${X1 - 4.5} ${ROW[k] + 0.5} l3 3 l6 -6.5`} />
+            </g>
+          )}
+        </g>
+      );
+    })}
+  </svg>
+  {caption && <figcaption class="meta">{caption}</figcaption>}
+</figure>
+<style>
+  .pillar-sketch { margin: 0; }
+  svg { display: block; width: 100%; height: auto; max-height: calc(100cqh - 52px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  figcaption { margin: 8px auto 0; text-align: center; }
+  text { font-family: inherit; stroke: none; }
+  .line { stroke: var(--ink); stroke-width: 2.5; }
+  .pool { fill: color-mix(in srgb, var(--ink) 6%, transparent); stroke: var(--ink); stroke-width: 2.2; }
+  .who g { stroke: var(--ink); stroke-width: 2.5; }
+  .who circle { fill: var(--bg); }
+  .role { fill: var(--mute); font-size: 11px; font-weight: 500; text-anchor: middle; }
+  .name { fill: var(--ink); font-size: 17px; font-weight: 600; text-anchor: middle; }
+  .wire { stroke: color-mix(in srgb, var(--ink) 60%, transparent); stroke-width: 1.6; stroke-dasharray: 1; }
+  .card rect { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+  .says { fill: var(--ink); font-size: 11px; }
+  .em { font-weight: 700; }
+  .lack .wire { stroke: var(--acc); }
+  .lack .card rect { stroke: var(--acc); stroke-dasharray: 6 5; }
+  .lack .says { fill: var(--mute); }
+  .lack .em { fill: var(--acc-text); }
+  .tick circle { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+  .tick path { stroke: var(--ink); stroke-width: 2.4; }
+  .tag rect { fill: var(--acc-text); stroke: var(--acc-text); stroke-width: 1.5; }
+  .tag text { fill: var(--bg); font-size: 10.5px; font-weight: 700; text-anchor: middle; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .pool, :global(.deck .slide.on) .who { animation: ps-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both; }
+    :global(.deck .slide.on) .name { animation: ps-in 0.3s ease both; animation-delay: calc(0.5s + var(--k) * 0.15s); }
+    :global(.deck .slide.on) .wire { animation: ps-draw 0.45s cubic-bezier(0.45, 0, 0.25, 1) both; animation-delay: calc(0.9s + var(--k) * 0.35s); }
+    :global(.deck .slide.on) .card { animation: ps-up 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(1.2s + var(--k) * 0.35s); }
+    :global(.deck .slide.on) .tick, :global(.deck .slide.on) .tag { transform-box: fill-box; transform-origin: center; animation: ps-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(1.5s + var(--k) * 0.35s); }
+    :global(.deck .slide.on) .tag { animation-delay: 2.4s; }
+  }
+  @keyframes ps-in { from { opacity: 0; } }
+  @keyframes ps-up { from { opacity: 0; transform: translateX(10px); } }
+  @keyframes ps-draw { from { stroke-dashoffset: 1; } }
+  @keyframes ps-pop { from { opacity: 0; transform: scale(0.3); } }
+</style>

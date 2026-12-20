@@ -1,0 +1,202 @@
+---
+// Microsoft AI's What TrueCRM Pipeline is: one seller's projection (PipeBuild, frontmatter `build`)
+// builds up, then zooms out into the leaders' business review (frontmatter `rollup`): every seller's
+// pipeline as a row, with the same composition as a small bar against their quota, the parts and the
+// gap, adding up to the whole business. The first row is the seller from the bar. Gaps are in orange;
+// the total row says what the business is made of. A <figure>, so its slide shows it beside the text.
+// In the slide deck the bar builds, holds, shrinks into its row as the table comes in, row by row,
+// then the total; the table holds, then zooms back into the seller's row, whose small bar becomes the
+// big bar again, and it goes round again (the build only the first time), on a loop (CSS only: one
+// clock, with keyframes per timed element, generated below). Without motion it shows the table.
+import PipeBuild from './PipeBuild.astro';
+interface Row { name: string; billed: number; projected: number; weighted: number; quota: number }
+interface Props {
+  build: { parts: { label: string; value: number }[]; sums: { label: string; upTo: number }[]; quota: { label: string; value: number }; gap: string; ofQuota: string; scale?: number };
+  title: string; seller: string; total: string;
+  columns: { billed: string; projected: string; weighted: string; projection: string; gap: string };
+  rows: Row[]; label: string;
+}
+const { build, title, seller, total, columns, rows, label } = Astro.props;
+const proj = (r: Row) => r.billed + r.projected + r.weighted;
+const sum = (f: (r: Row) => number) => rows.reduce((a, r) => a + f(r), 0);
+const all: Row = { name: total, billed: sum((r) => r.billed), projected: sum((r) => r.projected), weighted: sum((r) => r.weighted), quota: sum((r) => r.quota) };
+const money = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(v)}K`;
+const pctOf = (r: Row) => Math.round((proj(r) / r.quota) * 100);
+/** A row's small bar: each part as a share of 1.1× its quota (the big bar's own scale, so the seller's
+ *  small bar is the big bar shrunk), and the quota mark. */
+const bar = (r: Row) => {
+  const s = r.quota * 1.1, w = (v: number) => `${((v / s) * 100).toFixed(2)}%`;
+  return { b: w(r.billed), p: w(r.projected), wp: w(r.weighted), q: w(r.quota) };
+};
+// The clock, in seconds. The first time, the seller's bar builds part by part (this drives PipeBuild's
+// elements with its own timing). Then, on a loop: the bar's labels fade, the bare bar shrinks straight
+// into the seller's row (`LAND`), the rest of the table fills in around it, the gaps light up and the
+// table holds; then the table fades back to the seller's small bar and zooms into it until it is the
+// big bar again (`IN`), whose labels return. The loop is the stretch from `L0` (the bar built) to
+// `CYCLE`, which ends in the same state, so it runs on without a jump.
+const T0 = 0.6, STEP = 0.9, at = (k: number) => T0 + k * STEP;
+const nP = build.parts.length, END = at(nP - 1) + 0.9;
+const L0 = END + 1.0;                    // the bar is built: the loop starts here
+const ZOOM = L0 + 1.6;                   // it holds, then shrinks into its row
+const LBL = ZOOM - 0.5;                  // its labels fade first
+const ZD = 1.0;                          // each zoom's length
+const LAND = ZOOM + ZD;
+const n = rows.length + 1;               // table rows, the total included
+const ROW = (i: number) => LAND + 0.2 + i * 0.12;
+const HI = ROW(n) + 0.7;                 // the gaps light up
+const BACK = HI + 1.2 + 2.2;             // the table has held: back to the seller
+const ZIN = BACK + 0.55, IN = ZIN + ZD;
+const CYCLE = +(IN + 0.7).toFixed(2);
+// Both zooms are one bar (`.mv`, the seller's) moving and resizing between the big bar's place and her
+// row's small bar, which share one look (stripes, outlines, quota line): it is resized, never scaled, so
+// nothing about its drawing changes on the way. Those two places are measured in the page (the script
+// below sets `--bx/--by/--bw/--bh` and `--sx/--sy/--sw/--sh` on the figure).
+const me = bar(rows[0]);
+const GROW = 'cubic-bezier(0.3, 0.7, 0.2, 1)', ZEASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+type Stop = [number, string, string?];
+const frames: string[] = [], rules: string[] = [];
+let nk = 0;
+const kf = (name: string, len: number, from: number, stops: Stop[]) => {
+  const pc = (t: number) => `${Math.min(100, Math.max(0, ((t - from) / len) * 100)).toFixed(3)}%`;
+  const body = stops.map(([t, css, e], i) => `${i === 0 ? '0%, ' : ''}${pc(t)}${i === stops.length - 1 ? ', 100%' : ''} { ${css};${e ? ` animation-timing-function: ${e};` : ''} }`).join(' ');
+  frames.push(`@keyframes ${name} { ${body} }`);
+};
+/** One element's part of the clock, as stops [time s, styles, easing to the next stop]: the first stop's
+ *  styles also hold before it, the last's after it. It plays once from 0, then loops from L0 to CYCLE. */
+const key = (sel: string, stops: Stop[]) => {
+  const name = `prl-${nk++}`;
+  kf(name, CYCLE, 0, stops);
+  const before = stops.filter(([t]) => t <= L0), after = stops.filter(([t]) => t > L0);
+  const s0: Stop = before.length ? [L0, before[before.length - 1][1], before[before.length - 1][2]] : [L0, stops[0][1], 'linear'];
+  kf(`${name}l`, CYCLE - L0, L0, [s0, ...after]);
+  rules.push(`.deck .slide.on .roll.roll.roll.roll ${sel} { animation: ${name} ${CYCLE}s linear 1, ${name}l ${(CYCLE - L0).toFixed(2)}s linear ${CYCLE}s infinite; }`);
+};
+const ON = 'opacity: 1; translate: 0 0', OFF = 'opacity: 0; translate: 0 0', BELOW = 'opacity: 0; translate: 0 8px';
+/** A label of the bar: comes in once as the bar builds; fades before each zoom out, returns after each zoom in. */
+const tag = (sel: string, t: number, d: number, from: string, on = ON, off = OFF) =>
+  key(sel, [[t, from, 'ease'], [t + d, on], [LBL, on, 'ease'], [LBL + 0.4, off], [IN + 0.05, off, 'ease'], [IN + 0.5, on]]);
+// The bar: its parts grow once and stay; its labels come and go around the zooms.
+for (let k = 0; k < nP; k++) {
+  key(`.one .seg.s${k}`, [[at(k), 'scale: 0 1', GROW], [at(k) + 0.7, 'scale: 1 1']]);
+  tag(`.one .parts li:nth-child(${k + 1})`, at(k), 0.45, BELOW);
+}
+const DRAWN = 'clip-path: inset(-30px -300px 0 -30px)';
+build.sums.forEach((u, i) => tag(`.one .sum:nth-child(${i + 1})`, at(u.upTo - 1) + 0.7, 0.5, 'opacity: 0; clip-path: inset(-30px 100% 0 -30px)', `opacity: 1; ${DRAWN}`, `opacity: 0; ${DRAWN}`));
+tag('.one .parts .tot', END - 0.1, 0.45, BELOW);
+tag('.one .gap', END + 0.4, 0.5, 'opacity: 0');
+tag('.one .parts .gp', END + 0.4, 0.5, 'opacity: 0');
+tag('.one .marks', 0, 0.01, ON);
+// The big bar hands over to the moving bar, which lands on the row's small bar; on the way back it
+// leaves the small bar and lands on the big bar, which takes over.
+const BIGAT = 'left: var(--bx); top: var(--by); width: var(--bw); height: var(--bh); border-radius: 6px';
+const SMALLAT = 'left: var(--sx); top: var(--sy); width: var(--sw); height: var(--sh); border-radius: 3px';
+const E = 0.01;
+key('.one', [[ZOOM - E, 'visibility: visible', 'step-end'], [ZOOM, 'visibility: hidden', 'step-end'], [IN, 'visibility: visible']]);
+key('.sheet', [[LAND - E, 'visibility: hidden', 'step-end'], [LAND, 'visibility: visible', 'step-end'], [ZIN, 'visibility: hidden']]);
+key('.mv', [[ZOOM - E, `visibility: hidden; ${BIGAT}`, 'step-end'], [ZOOM, `visibility: visible; ${BIGAT}`, ZEASE], [LAND, `visibility: visible; ${SMALLAT}`, 'step-end'],
+  [LAND + E, `visibility: hidden; ${SMALLAT}`, 'step-end'], [ZIN - E, `visibility: hidden; ${SMALLAT}`, 'step-end'], [ZIN, `visibility: visible; ${SMALLAT}`, ZEASE],
+  [IN, `visibility: visible; ${BIGAT}`, 'step-end'], [IN + E, `visibility: hidden; ${BIGAT}`]]);
+key('.mv .mq', [[ZOOM, 'top: -8px; bottom: -8px', ZEASE], [LAND, 'top: -3px; bottom: -3px'], [ZIN, 'top: -3px; bottom: -3px', ZEASE], [IN, 'top: -8px; bottom: -8px']]);
+// The table fills in around the seller's small bar, and fades back to it before the zoom in.
+const around = (sel: string, t: number, from = OFF) => key(sel, [[t, from, 'ease'], [t + 0.4, ON], [BACK, ON, 'ease'], [BACK + 0.45, OFF]]);
+around('.ttl', LAND + 0.1);
+around('.th', LAND + 0.1);
+around('.tr.r0 > span:not(.mini, .gp.neg)', LAND);
+key('.tr.r0', [[LAND, 'background-color: transparent; border-bottom-color: transparent', 'ease'],
+  [LAND + 0.4, 'background-color: color-mix(in srgb, var(--ink) 6%, transparent); border-bottom-color: color-mix(in srgb, var(--ink) 12%, transparent)'],
+  [BACK, 'background-color: color-mix(in srgb, var(--ink) 6%, transparent); border-bottom-color: color-mix(in srgb, var(--ink) 12%, transparent)', 'ease'],
+  [BACK + 0.45, 'background-color: transparent; border-bottom-color: transparent']]);
+for (let i = 1; i < n; i++) {
+  const t = ROW(i);
+  around(`.tr.r${i}`, t, 'opacity: 0; translate: 0 6px');
+  key(`.tr.r${i} .mini i:not(.mq)`, [[t + 0.1, 'scale: 0 1', GROW], [t + 0.6, 'scale: 1 1']]);
+}
+// Only shortfalls light up; the seller's own comes and goes with the rest of its row.
+const LIT = 'background: color-mix(in srgb, var(--acc) 18%, transparent)', UNLIT = 'background: transparent';
+key('.tr.r0 .gp.neg', [[LAND, `opacity: 0; ${UNLIT}`, 'ease'], [LAND + 0.4, `opacity: 1; ${UNLIT}`], [HI, `opacity: 1; ${UNLIT}`, 'ease'], [HI + 0.36, `opacity: 1; ${LIT}`, 'ease'],
+  [HI + 1.2, `opacity: 1; ${UNLIT}`], [BACK, `opacity: 1; ${UNLIT}`, 'ease'], [BACK + 0.45, `opacity: 0; ${UNLIT}`]]);
+for (let i = 1; i < n; i++) key(`.tr.r${i} .gp.neg`, [[HI, UNLIT, 'ease'], [HI + 0.36, LIT, 'ease'], [HI + 1.2, UNLIT]]);
+const loopCss = `@media (prefers-reduced-motion: no-preference) { ${[...frames, ...rules].join(' ')} }`;
+---
+<figure class="roll" aria-label={label}>
+  <div class="one" aria-hidden="true"><PipeBuild {...build} label="" /></div>
+  <div class="sheet" aria-hidden="true">
+    <p class="ttl">{title}</p>
+    <div class="tbl" role="presentation">
+      <div class="tr th">
+        <span>{seller}</span><span></span><span>{columns.billed}</span><span>{columns.projected}</span><span>{columns.weighted}</span><span>{columns.projection}</span><span>{columns.gap}</span>
+      </div>
+      {[...rows, all].map((r, i) => {
+        const b = bar(r), g = proj(r) - r.quota, last = i === rows.length;
+        return (
+          <div class:list={['tr', `r${i}`, { me: i === 0, all: last }]}>
+            <span class="nm">{r.name}</span>
+            <span class="mini"><i class="m0" style={`width:${b.b}`}></i><i class="m1" style={`width:${b.p}`}></i><i class="m2" style={`width:${b.wp}`}></i><i class="mq" style={`left:${b.q}`}></i></span>
+            <span>{money(r.billed)}</span><span>{money(r.projected)}</span><span>{money(r.weighted)}</span>
+            <span class="pj">{money(proj(r))} <em>{pctOf(r)}%</em></span>
+            <span class:list={['gp', { neg: g < 0 }]}>{g < 0 ? money(g) : `+${money(g)}`}</span>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+  <div class="mv" aria-hidden="true"><span class="mt"><i class="m0" style={`width:${me.b}`}></i><i class="m1" style={`width:${me.p}`}></i><i class="m2" style={`width:${me.wp}`}></i></span><i class="mq" style={`left:${me.q}`}></i></div>
+  <Fragment set:html={`<style>${loopCss}</style>`} />
+</figure>
+<style>
+  .roll { position: relative; margin: 0; width: 100%; max-width: 760px; display: grid; align-items: center; }
+  .one, .sheet { grid-area: 1 / 1; }
+  /* Without motion: the table alone. */
+  .one { visibility: hidden; }
+  .ttl { margin: 0 0 12px; max-width: none; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .tbl { display: grid; font-size: clamp(11px, 0.92vw, 13.5px); font-variant-numeric: tabular-nums; }
+  .tr { display: grid; grid-template-columns: minmax(70px, 1.1fr) minmax(70px, 1.3fr) repeat(3, minmax(0, 0.7fr)) minmax(0, 1fr) minmax(0, 0.75fr); align-items: center; column-gap: 10px; padding: 8px 8px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+  .tr > span:nth-child(n + 3) { text-align: right; }
+  .th { color: var(--mute); font-size: 0.9em; line-height: 1.25; align-items: end; border-bottom-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+  .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .me { background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 6px; }
+  .all { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 600; margin-top: 2px; }
+  .pj em { font-style: normal; color: var(--mute); font-weight: 500; }
+  .gp.neg { color: var(--acc-text); font-weight: 600; }
+  /* The row's bar: billed (solid), projected billed (hatched), weighted pipeline (light), against its
+     quota, drawn like the big bar (PipeBuild's track) so the moving bar (`.mv`) can turn into either. */
+  .mini, .mt { position: relative; display: flex; height: 8px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .mt { position: absolute; inset: 0; height: auto; border-radius: inherit; overflow: hidden; }
+  .mini > i:not(.mq), .mt > i { display: block; height: 100%; }
+  .mini .m0 { border-radius: 3px 0 0 3px; }
+  .m0 { background: var(--ink); }
+  /* The hatching is a fixed tile from each part's corner, as on the big bar, so it never stretches. */
+  .m1 { background: repeating-linear-gradient(-45deg, var(--ink) 0 3px, transparent 3px 8px) 0 0 / 11.314px 11.314px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .m2 { background: color-mix(in srgb, var(--ink) 22%, transparent); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .mq { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+  .mv { position: absolute; visibility: hidden; }
+  .mv .mq { top: -8px; bottom: -8px; }
+</style>
+<script>
+  // Where the moving bar starts and lands: the big bar's track and the seller's small bar, in the
+  // figure's own pixels (unaffected by the deck scaling the slide), kept current as the layout changes.
+  const fit = (f: HTMLElement) => {
+    const F = f.getBoundingClientRect();
+    if (!F.width) return;
+    const k = f.offsetWidth / F.width;
+    ([['b', '.one .track'], ['s', '.tr.r0 .mini']] as const).forEach(([p, q]) => {
+      const e = f.querySelector(q);
+      if (!e) return;
+      const r = e.getBoundingClientRect();
+      f.style.setProperty(`--${p}x`, `${(r.left - F.left) * k}px`);
+      f.style.setProperty(`--${p}y`, `${(r.top - F.top) * k}px`);
+      f.style.setProperty(`--${p}w`, `${r.width * k}px`);
+      f.style.setProperty(`--${p}h`, `${r.height * k}px`);
+    });
+  };
+  // The deck shows a copy of the figure on its slide, made after this runs: watch for copies too.
+  const seen = new WeakSet<Element>();
+  const ro = new ResizeObserver((es) => es.forEach((e) => { const f = e.target.closest<HTMLElement>('figure.roll'); if (f) fit(f); }));
+  const watch = () => document.querySelectorAll<HTMLElement>('figure.roll').forEach((f) => {
+    if (seen.has(f)) return;
+    seen.add(f);
+    [f, ...f.querySelectorAll('.one, .sheet')].forEach((e) => ro.observe(e));
+  });
+  watch();
+  new MutationObserver(watch).observe(document.body, { childList: true, subtree: true });
+</script>

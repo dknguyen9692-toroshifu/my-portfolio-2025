@@ -1,0 +1,72 @@
+---
+// Microsoft AI's The bet (frontmatter `bet`), kept spare: how money actually moves (billed,
+// projected billed, weighted pipeline, one muted line) flows into one honest projection per seller,
+// which rolls up into the forecast leaders run the business on. Beneath, the connected data turns
+// the projection into the next move, the orange mark. The bet's three parts (money, one place, the
+// connected data) carry a small number, matching the "The bet, part N" slides after it. Titles only, no descriptions. Not a <figure>: its slide
+// shows it under the section's text, full width. In the slide deck the boxes come in left to
+// right, the arrows after them, then the data and the next move (CSS only).
+interface Box { title: string }
+interface Props {
+  money: { title: string; items: string[] };
+  seller: Box; leaders: Box; data: { title: string; items: string[] }; next: Box;
+}
+const { money, seller, leaders, data, next } = Astro.props;
+---
+<div class="flowmap">
+  <div class="bx b0" style="--k:0">
+    <i class="n" aria-hidden="true">1</i>
+    <b>{money.title}</b>
+    <span class="tx">{money.items.join(' · ')}</span>
+  </div>
+  <i class="ar a0" aria-hidden="true"></i>
+  <div class="bx b1 main" style="--k:1">
+    <i class="n" aria-hidden="true">2</i>
+    <b>{seller.title}</b>
+  </div>
+  <i class="ar a1" aria-hidden="true"></i>
+  <div class="bx b2" style="--k:2">
+    <b>{leaders.title}</b>
+  </div>
+  <div class="bx data">
+    <i class="n" aria-hidden="true">3</i>
+    <b>{data.title}</b>
+    <span class="tx">{data.items.join(' · ')}</span>
+  </div>
+  <i class="ar a2" aria-hidden="true"></i>
+  <div class="next">
+    <b>{next.title}</b>
+  </div>
+</div>
+<style>
+  .flowmap { margin: 36px 0 0; max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.15fr) 56px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 36px; align-items: stretch; }
+  .bx { display: grid; align-content: center; gap: 6px; padding: 18px 20px; border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 12px; }
+  .bx { position: relative; }
+  .bx.main { border-color: var(--ink); }
+  .n { position: absolute; top: -12px; left: 16px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 600; font-style: normal; line-height: 1; }
+  .bx b, .next b { font-size: clamp(16px, 1.35vw, 20px); font-weight: 600; line-height: 1.3; }
+  .tx { font-size: 14px; line-height: 1.4; color: var(--mute); }
+  .ar { align-self: center; justify-self: center; display: block; width: 40px; height: 10px; background: var(--ink); clip-path: polygon(0 4px, calc(100% - 8px) 4px, calc(100% - 8px) 0, 100% 5px, calc(100% - 8px) 10px, calc(100% - 8px) 6px, 0 6px); }
+  .data { grid-column: 1; grid-row: 2; border-style: dashed; }
+  .a2 { grid-column: 2; grid-row: 2; }
+  .next { grid-column: 3; grid-row: 2; position: relative; display: grid; align-content: center; gap: 4px; padding: 14px 18px; border-radius: 12px; border: 1.5px solid var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); }
+  .next b { color: var(--acc-text); }
+  .next::before { content: ''; position: absolute; left: 50%; top: -37px; height: 36px; border-left: 1.5px dashed var(--acc); }
+  @media (max-width: 900px) {
+    .flowmap { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+    .ar { width: 10px; height: 22px; clip-path: polygon(4px 0, 6px 0, 6px calc(100% - 8px), 10px calc(100% - 8px), 5px 100%, 0 calc(100% - 8px), 4px calc(100% - 8px)); }
+    .data, .a2, .next { grid-column: 1; grid-row: auto; }
+    .next::before { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .flowmap .bx:not(.data) { animation: mf-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.45s); }
+    :global(.deck .slide.on) .flowmap .a0 { animation: mf-in 0.3s ease 0.6s both; }
+    :global(.deck .slide.on) .flowmap .a1 { animation: mf-in 0.3s ease 1.05s both; }
+    :global(.deck .slide.on) .flowmap .data { animation: mf-up 0.5s ease 1.7s both; }
+    :global(.deck .slide.on) .flowmap .a2 { animation: mf-in 0.3s ease 2.05s both; }
+    :global(.deck .slide.on) .flowmap .next { animation: mf-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 2.3s both; }
+  }
+  @keyframes mf-up { from { opacity: 0; translate: 0 12px; } }
+  @keyframes mf-in { from { opacity: 0; } }
+  @keyframes mf-pop { from { opacity: 0; scale: 0.92; } }
+</style>

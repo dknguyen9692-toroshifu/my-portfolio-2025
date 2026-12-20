@@ -41,6 +41,16 @@ export const drawDoor: Drawer = (s, o, p) => {
   const hk = h0 + ((s.hover === o.id ? 1 : 0) - h0) * (sim.reduce ? 1 : Math.min(1, dt * HOVER_RATE));
   hovers.set(o.id, hk);
   const lit = at || hk > 0.5;
+  // Pencil: light hatching across the foot of the door, in the accent once it's lit.
+  if (s.hatch) {
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = s.hatch(lit ? C.acc : C.ink);
+    ctx.beginPath();
+    ctx.rect(p.sx - 23, p.gy - 16, 46, 16);
+    ctx.fill();
+    ctx.restore();
+  }
   ctx.strokeStyle = lit ? C.acc : C.ink;
   if (o.soon) ctx.setLineDash([5, 4]);
   p.R(-24, -76, 48, 76);

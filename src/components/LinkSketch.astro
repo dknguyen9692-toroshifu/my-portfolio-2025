@@ -1,0 +1,58 @@
+---
+// Microsoft AI's What I learned: the site's stick figure (same strokes as PathSketch and
+// ReasonSketch) on the line, pencil raised, having drawn lines from three scattered pieces (a
+// page, a speech bubble, a coin) into one bar whose last segment is orange: "connect the data,
+// and the insight follows". In the slide deck the pieces pop in, the lines draw, then the bar
+// grows and its orange segment pops; the finished drawing is the default (no JavaScript, reduced
+// motion).
+interface Props { label: string }
+const { label } = Astro.props;
+/** Lines from each piece to the bar's left end. */
+const LINKS = ['M232 74 C 280 74, 300 130, 336 140', 'M262 128 C 290 128, 310 140, 336 146', 'M226 196 C 280 196, 300 160, 336 152'];
+---
+<figure class="link-sketch">
+  <svg class="pencil" viewBox="0 0 480 300" role="img" aria-label={label}>
+    <g class="pc p0" style="--k:0"><path d="M196 56 H222 L230 64 V92 H196 Z M222 56 V64 H230" /><path class="thin" d="M203 72 H222 M203 80 H216" /></g>
+    <g class="pc p1" style="--k:1"><path d="M226 112 H262 a6 6 0 0 1 6 6 V136 a6 6 0 0 1 -6 6 H240 L232 150 V142 H226 a6 6 0 0 1 -6 -6 V118 a6 6 0 0 1 6 -6 Z" /></g>
+    <g class="pc p2" style="--k:2"><circle cx="208" cy="196" r="16" /><path class="thin" d="M208 186 V206 M203 191 Q208 187 213 191 Q213 196 208 196 Q203 196 203 201 Q208 205 213 201" /></g>
+    {LINKS.map((d, k) => <path class={`lk l${k}`} d={d} pathLength="1" />)}
+    <g class="bar">
+      <rect x="336" y="134" width="110" height="24" rx="5" />
+      <path class="seg" d="M372 134 V158 M402 134 V158" />
+    </g>
+    <rect class="hit" x="402" y="134" width="44" height="24" rx="5" />
+    <path class="line" d="M16 236 H464" />
+    <g class="who" transform="translate(120 236) scale(1.6)">
+      <circle cx="0" cy="-46" r="7" />
+      <path d="M7 -45.5 L9.5 -44.2" />
+      <path d="M0 -39 V-18 M0 -32 L-9 -24 M0 -32 L10 -38 M0 -18 L-8 0 M0 -18 L8 0" />
+      <path class="pen" d="M10 -38 L16 -50" />
+    </g>
+  </svg>
+</figure>
+<style>
+  .link-sketch { margin: 0; }
+  svg { display: block; width: 100%; height: auto; max-height: calc(100cqh - 20px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .pc path, .pc circle { stroke: var(--ink); stroke-width: 2.2; fill: var(--bg); }
+  .pc .thin { stroke-width: 1.8; fill: none; }
+  .lk { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 2; stroke-dasharray: 1; }
+  .bar rect { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; }
+  .bar .seg { stroke: var(--ink); stroke-width: 1.6; }
+  .hit { fill: color-mix(in srgb, var(--acc) 30%, transparent); stroke: var(--acc); stroke-width: 2.2; }
+  .line { stroke: var(--ink); stroke-width: 2.5; }
+  .who { stroke: var(--ink); stroke-width: 2.5; }
+  .who circle { fill: var(--bg); }
+  .pen { stroke: var(--acc); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .link-sketch .pc { transform-box: fill-box; transform-origin: center; animation: lk-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: calc(0.3s + var(--k) * 0.2s); }
+    :global(.deck .slide.on) .link-sketch .lk { animation: lk-draw 0.55s cubic-bezier(0.45, 0, 0.25, 1) both; }
+    :global(.deck .slide.on) .link-sketch .l0 { animation-delay: 1s; }
+    :global(.deck .slide.on) .link-sketch .l1 { animation-delay: 1.2s; }
+    :global(.deck .slide.on) .link-sketch .l2 { animation-delay: 1.4s; }
+    :global(.deck .slide.on) .link-sketch .bar { transform-box: fill-box; transform-origin: left; animation: lk-grow 0.5s ease 1.9s both; }
+    :global(.deck .slide.on) .link-sketch .hit { transform-box: fill-box; transform-origin: center; animation: lk-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 2.4s both; }
+  }
+  @keyframes lk-pop { from { opacity: 0; transform: scale(0.3); } }
+  @keyframes lk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes lk-grow { from { transform: scaleX(0); } }
+</style>

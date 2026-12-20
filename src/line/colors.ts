@@ -9,18 +9,19 @@ export interface Palette {
   accText: string;
 }
 
-export const ACCENT = '#ff5a1f';
+export const ACCENT = '#b85c3c';
 
 export function watchPalette(
-  probes: { ink: HTMLElement; mute: HTMLElement; bg: HTMLElement; accText: HTMLElement },
+  probes: { ink: HTMLElement; mute: HTMLElement; bg: HTMLElement; accText: HTMLElement; acc?: HTMLElement | null },
   onChange?: () => void,
 ) {
-  const palette: Palette = { ink: '#151515', mute: '#71716d', bg: '#f6f6f4', acc: ACCENT, accText: '#c64618' };
+  const palette: Palette = { ink: '#1e2427', mute: '#5e6466', bg: '#ecebe6', acc: ACCENT, accText: '#9c4a2e' };
   const read = () => {
     palette.ink = getComputedStyle(probes.ink).color;
     palette.mute = getComputedStyle(probes.mute).color;
     palette.bg = getComputedStyle(probes.bg).color;
     palette.accText = getComputedStyle(probes.accText).color;
+    if (probes.acc) palette.acc = getComputedStyle(probes.acc).color;
     onChange?.();
   };
   read();

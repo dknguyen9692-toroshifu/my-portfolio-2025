@@ -31,7 +31,12 @@
 // `hero` (TikTok's title slide) has no window: the mock's own page and panel on a transparent
 // canvas (`clear`). Its screens differ only inside the panel, so every layer after the first is
 // clipped to it (`clip`), or the shadows at the edges would darken as layers stack.
-interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero'; alt: string }
+// Microsoft AI (TrueCRM Pipeline, `land`, `act`, `focus`, `opp`, `move`): captures of the prototype
+// (1440×900, public/work/microsoft-ai/demo/). Scrolling is a band with `scroll`: the region (the page
+// or a drawer's body) shows a tall capture (`src`) from `sy`, its picture gliding up by `dy` px.
+// Drawers dim the page behind with the prototype's own backdrop (`dim` in SIZE), hover states take the
+// product's colour (`lit`).
+interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'land' | 'act' | 'focus' | 'opp' | 'move'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -49,7 +54,7 @@ type Cam = [x: number, y: number, z: number];
  * from another screen. */
 interface Band {
   y: [number, number]; x: [number, number]; t: number; d?: number;
-  fx: 'rise' | 'wipe' | 'grow' | 'pop' | 'fly' | 'fade' | 'slide' | 'unroll' | 'follow';
+  fx: 'rise' | 'wipe' | 'grow' | 'pop' | 'fly' | 'fade' | 'slide' | 'unroll' | 'follow' | 'scroll';
   src?: string; dy?: number; origin?: string;
   /** Where the band's picture starts in `src`, when not at the band's own y. */
   sy?: number;
@@ -63,9 +68,10 @@ interface Field { at: Pt; box: [number, number, number, number]; ring: [number, 
 /** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s. */
 interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number }
 /** Hover states: boxes (x0, y0, x1, y1, radius; canvas px) lit while the cursor is in them: a tint
- * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row), with 'icon' the light teal of an icon button.
+ * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row), with 'icon' the light teal of an icon button,
+ * with 'ul' an underline along the box's bottom (a link's text).
  * A click inside one also shows it pressed. */
-type Lit = [number, number, number, number, number, ('btn' | 'row' | 'icon')?];
+type Lit = [number, number, number, number, number, ('btn' | 'row' | 'icon' | 'ul')?];
 interface Frame { arrive?: boolean; base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit?: Lit[]; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; drift?: [move: number, linger: number]; cam?: Cam | [number, Cam, number?, string?][] }
 /** `arrive`: the next screen appears the moment the cursor reaches `at`, with no click (a menu
  * closing as the cursor leaves it); the next frame's click then starts where the cursor already is.
@@ -313,12 +319,64 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       // ...and down again as the answer streams in, to its follow-up prompts.
       cam: [[1.0, [1660, 400, 2.2], 2.4], [3.4, [1660, 500, 2.2], 1.0]] },
   ],
+  // Microsoft AI · Where you'll land: the insights carousel, the numbers, then hovering the bar's parts.
+  land: [
+    { img: 'land-0', at: [587, 471], wait: 0.6, cam: [[0.2, [560, 300, 1.55]]] },
+    { img: 'land-1', at: [587, 471], wait: 1.4 },
+    { img: 'land-2', at: [587, 471], wait: 1.4 },
+    { img: 'land-3', wait: 1.0, hover: [[720, 160], [1140, 160]], drift: [0.8, 0.7], at: [860, 319], arrive: true, cam: [[0.6, [1010, 230, 1.55]]] },
+    { img: 'land-hprj', wait: 1.3, at: [1050, 319], arrive: true },
+    { img: 'land-hwpg', wait: 1.8, at: [1220, 319], arrive: true },
+    { img: 'land-hgz', at: [1220, 319] },
+  ],
+  // Next best actions: the three on the page, then See all, filtered to Build.
+  act: [
+    { img: 'act-0', hover: [[480, 640], [850, 640], [1210, 640]], drift: [0.8, 0.8], at: [1360, 553],
+      lit: [[305, 593, 660, 701, 8], [670, 593, 1026, 701, 8], [1036, 593, 1391, 701, 8]], cam: [[0.2, [848, 560, 1.25]]] },
+    { img: 'act-1', open: { x: 920, dim: true }, wait: 0.4, hover: [[1180, 200], [1180, 340]], drift: [0.8, 0.8], at: [1144, 103],
+      lit: [[937, 140, 1421, 268, 8], [937, 276, 1421, 402, 8]], cam: [[0.1, [1180, 300, 1.5]]] },
+    { img: 'act-2', wait: 0.4, hover: [1180, 200], at: [1180, 280], lit: [[937, 140, 1421, 250, 8], [937, 259, 1421, 369, 8]] },
+  ],
+  // Where to focus: the insight's See customers behind target scrolls to the table, sorted by gap; Customer A
+  // opens to its opportunities, and an opportunity's name underlines under the cursor.
+  focus: [
+    { img: 'land-2', wait: 0.4, at: [423, 421], lit: [[313, 405, 533, 436, 6, 'btn']], cam: [[0.2, [460, 300, 1.6]]] },
+    { img: 'focus-1', wait: 0.6, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'focus-tall', sy: 514, dy: 514 }],
+      hover: [450, 385], at: [309, 385], lit: [[289, 361, 1407, 409, 0, 'row']], cam: [[0.1, [760, 420, 1.3]]] },
+    { img: 'focus-2', wait: 0.4, hover: [[700, 504], [700, 545]], drift: [0.8, 0.8], at: [408, 465],
+      lit: [[330, 444, 1392, 484, 4, 'row'], [330, 485, 1392, 525, 4, 'row'], [330, 526, 1392, 566, 4, 'row'], [349, 455, 469, 475, 0, 'ul']],
+      cam: [[0.1, [720, 470, 1.5]]] },
+  ],
+  // Product pitches: the opportunity's product ideas, See ideas, then its pitched products and the products recommended for it, each with why it fits.
+  opp: [
+    { img: 'opp-0', wait: 0.6, hover: [[800, 548], [1200, 548]], drift: [0.9, 0.9], at: [1354, 530], cam: [[0.2, [840, 430, 1.2]]] },
+    { img: 'opp-1', wait: 0.5, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'opp-tall', sy: 232, dy: 232 }],
+      hover: [[700, 620], [700, 705], [700, 790], [1300, 790]], drift: [1.1, 1.2], cam: [[0.1, [840, 560, 1.2]]] },
+  ],
+  // Moving to Pitch: the next step, Move to Pitch's drawer from its first step through to its impact, confirmed, and the opportunity moves from Plan to Pitch.
+  move: [
+    { img: 'move-pre', wait: 0.6, hover: [[700, 335], [560, 186]], drift: [0.9, 0.9], at: [382, 391], cam: [[0.2, [640, 300, 1.5]]] },
+    { img: 'move-land', open: { x: 880, dim: true }, wait: 1.1, hover: [[1150, 228], [1250, 240]], at: [1380, 870], cam: [[0.1, [720, 450, 1]]] },
+    { img: 'move-4', wait: 0.45, at: [1380, 870] },
+    { img: 'move-5', wait: 2.4, hover: [[1300, 250], [1300, 290]], drift: [0.7, 0.8], at: [1362, 870],
+      cam: [[0.15, [1160, 280, 1.6]], [2.3, [1100, 525, 1.2], 0.6]] },
+    { img: 'move-6', base: 'move-pre', close: { x: 880, dim: true }, wait: 0.6, hover: [470, 186], at: [600, 186],
+      bands: [
+        { y: [112, 214], x: [284, 1412], t: 0.7, d: 1.0, fx: 'wipe' },
+        { y: [52, 88], x: [484, 880], t: 1.5, d: 0.35, fx: 'fade' },
+        { y: [226, 900], x: [256, 1440], t: 1.8, d: 0.5, fx: 'rise' },
+      ],
+      cam: [[0.3, [700, 300, 1.45]]] },
+  ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
 /** `pace` stretches the cursor's timing (looks, moves, presses, lingers, the final hold) and the camera's moves. */
-const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number; clear?: boolean; clip?: [number, number, number, number] }>> = {
+/** TrueCRM Pipeline's prototype: its backdrop behind drawers and its teal for hover states. */
+const TRUECRM = { w: 1440, h: 900, dir: '/work/microsoft-ai/demo', start: [760, 760] as [number, number], pace: 1.15, dim: 'rgb(20 25 25 / 0.277)', lit: '29 90 115' };
+const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number; clear?: boolean; clip?: [number, number, number, number]; dim?: string; lit?: string }>> = {
   shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
+  ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move'] as const).map((k) => [k, TRUECRM])),
   context: { ...CHROME, start: [760, 300], pace: 1.4 },
   summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
   hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },
@@ -445,6 +503,8 @@ const bandFrames = (b: Band, s: number, out: string) => {
         ${p(t1)} { opacity: 1; ${edge(tr[0][1])} transform: ${tx(tr[0][1])}; }
         ${steps.join(' ')} ${out}`;
     }
+    // scroll: the band switches on at once; its picture glides (a rule of its own, on the img).
+    case 'scroll': return `${before} { opacity: 0; animation-timing-function: step-end; } ${p(t0 + 0.01)} { opacity: 1; } ${out}`;
     case 'slide': return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 0)}); ${ease} }
       ${p(t0 + 0.01)} { opacity: 1; } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
     // Text streaming in: a soft-edged mask sweeps left to right.
@@ -542,7 +602,10 @@ const layers = frames.slice(1).flatMap((f, k) => {
   } else if (f.bands) {
     // The screen comes in as its base, then band by band; the whole screen settles in once they're all in.
     if (f.base) css.push(rule(`${i}b`, `b${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.3)} { opacity: 1; } ${out}`));
-    f.bands.forEach((b, j) => css.push(rule(`${i}n${j}`, `n${i}-${j}`, bandFrames(b, s, out))));
+    f.bands.forEach((b, j) => {
+      css.push(rule(`${i}n${j}`, `n${i}-${j}`, bandFrames(b, s, out)));
+      if (b.fx === 'scroll') css.push(rule(`${i}n${j}i`, `n${i}-${j}i`, `0%, ${p(s + b.t)} { transform: translateY(${((b.dy ?? 0) / W * 100).toFixed(3)}cqw); animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); } ${p(s + b.t + (b.d ?? BAND))}, 100% { transform: none; }`));
+    });
     const done = s + Math.max(...f.bands.map(bandEnd));
     css.push(rule(`${i}`, `l${i}`, `0%, ${p(done)} { opacity: 0; } ${p(done + 0.01)} { opacity: 1; } ${out}`));
   } else {
@@ -590,7 +653,7 @@ const placeholders = typed.filter(({ ty }) => ty.ph).map(({ i, j, t0 }) =>
 const cursorFrames = cur.map((c) =>
   `${p(c.t)} { left: ${lx(c.x)}; top: ${ty(c.y)};${c.s ? ` scale: ${c.s};` : ''}${c.ease ? ` animation-timing-function: cubic-bezier(${CURSOR_EASE.join(', ')});` : ''} }`).join(' ');
 const css = `@media (prefers-reduced-motion: no-preference) {
-  .deck .slide.on .${id} :is(.fd-l, .fd-ph, .fd-cur) { animation: ${T}s linear infinite both; }
+  .deck .slide.on .${id} :is(.fd-l, .fd-ph, .fd-cur, .fd-sc) { animation: ${T}s linear infinite both; }
   ${layers}
   ${litRules(frames[0], 0, 0, starts[1] ?? end).join('\n')}
   ${typing}
@@ -611,7 +674,7 @@ const sizes = W < H ? '(min-width: 900px) 30vw, 70vw' : frames.some((f) => f.cam
 /** The cursor is 24.75px of the screen wide, whatever the canvas. */
 const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
 ---
-<div class={`fd ${id}${SIZE[flow]?.clear ? ' clear' : ''}`} style={`--ar: ${(W / H).toFixed(3)}`}>
+<div class={`fd ${id}${SIZE[flow]?.clear ? ' clear' : ''}`} style={`--ar: ${(W / H).toFixed(3)}${SIZE[flow]?.dim ? `;--dim:${SIZE[flow]!.dim}` : ''}${SIZE[flow]?.lit ? `;--lit:${SIZE[flow]!.lit}` : ''}`}>
   <div class="win" style={`aspect-ratio: ${W} / ${H}`}><div class="cam">
     <img class="fd-base" src={`${DIR}/${frames[0].img}-${W}.webp`} srcset={set(frames[0].img)} sizes={sizes}
       width={W} height={H} alt={alt} loading="lazy" decoding="async" data-lazy />
@@ -655,7 +718,7 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
         {(f.bands ?? []).map((b, j) => (
           <div class={`fd-l bd${b.fx === 'wipe' ? ' wp' : ''} n${k + 1}-${j}`} aria-hidden="true"
             style={`${rect(b.x[0], b.y[0], b.x[1], b.y[1])}${b.origin ? `;transform-origin:${b.origin}` : ''}${b.fx === 'grow' ? ';transform-origin:top' : ''}`}>
-            <img src={`${DIR}/${b.src ?? f.img}-${W}.webp`} srcset={set(b.src ?? f.img)} sizes={sizes} width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy
+            <img class={b.fx === 'scroll' ? `fd-sc n${k + 1}-${j}i` : undefined} src={`${DIR}/${b.src ?? f.img}-${W}.webp`} srcset={set(b.src ?? f.img)} sizes={sizes} width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy
               style={`left:${(-(b.x[0] / W) * 100).toFixed(3)}cqw;top:${(-((b.sy ?? b.y[0]) / W) * 100).toFixed(3)}cqw`} />
           </div>
         ))}
@@ -733,17 +796,18 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
   .fd .fx i { display: inline-block; overflow: hidden; max-width: 0; font-style: normal; }
   .fd .fx b { display: inline-block; width: 0.09cqw; height: 1.15em; margin-left: 0.04cqw; background: #1c1d1f; }
   /* A hover state: a teal tint and outline over a white bubble (multiplied, so its text stays). */
-  .fd .lit { position: absolute; background: rgb(0 153 149 / 0.07); box-shadow: inset 0 0 0 0.06cqw rgb(0 153 149 / 0.55); mix-blend-mode: multiply; opacity: 0; }
-  .fd .lit.l-btn { background: rgb(0 153 149 / 0.16); box-shadow: none; }
+  .fd .lit { position: absolute; background: rgb(var(--lit, 0 153 149) / 0.07); box-shadow: inset 0 0 0 0.06cqw rgb(var(--lit, 0 153 149) / 0.55); mix-blend-mode: multiply; opacity: 0; }
+  .fd .lit.l-btn { background: rgb(var(--lit, 0 153 149) / 0.16); box-shadow: none; }
   .fd .lit.l-row { background: rgb(0 0 0 / 0.055); box-shadow: none; }
   .fd .lit.l-icon { background: rgb(237 244 244); box-shadow: none; }
+  .fd .lit.l-ul { background: none; box-shadow: inset 0 -0.08cqw 0 rgb(31 41 46); mix-blend-mode: normal; }
   /* Pressed: over the hover state, darker still. */
-  .fd .lit.lk { background: rgb(0 153 149 / 0.22); box-shadow: none; }
+  .fd .lit.lk { background: rgb(var(--lit, 0 153 149) / 0.22); box-shadow: none; }
   .fd .lit.lk.l-row { background: rgb(0 0 0 / 0.1); }
   /* The typing indicator: three dots taking turns, over the screen's still ones. */
   .fd .dt { position: absolute; background: #fff; opacity: 0; }
   .fd .dt i { position: absolute; aspect-ratio: 1; border-radius: 50%; background: #9aa0a6; transform: translate(-50%, -50%); }
-  .fd .dim { position: absolute; inset: 0; background: rgb(56 55 55 / 0.25); opacity: 0; }
+  .fd .dim { position: absolute; inset: 0; background: var(--dim, rgb(56 55 55 / 0.25)); opacity: 0; }
   /* Typing covers (white, as the fields); the caret is their left edge (CARET). */
   .fd .tp { position: absolute; background: #fff; opacity: 0; }
   /* A resize's cover: the canvas right of the panel, its left side the panel's rounded edge. */

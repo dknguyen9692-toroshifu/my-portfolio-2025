@@ -133,7 +133,17 @@ MuleSoft Anypoint Monitoring connects the scattered systems of large enterprises
 
 The legacy Anypoint Monitoring product made that hard. It only showed data one service at a time, so nobody could see the health of the whole network. And it had metrics and logs but no traces, so following a problem across services meant digging by hand.
 
-<Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764403284/no-traces_hxqlz1.png" alt={"Before: no network view, and no traces for troubleshooting"} caption={"Before: no network view, and no traces for troubleshooting"} width={2063} height={1098} />
+<PillarSketch
+  role="DevOps engineer"
+  missing="Missing"
+  items={[
+    { name: "Metrics", says: "“How my apps, APIs, and requests are performing”", em: "How" },
+    { name: "Logs", says: "“What my apps, APIs, and requests did”", em: "What" },
+    { name: "Traces", says: "“The E2E lifecycle of a specific API request call”", em: "lifecycle" },
+  ]}
+  caption="Before: no network view, and no traces for troubleshooting"
+  label="Before: a DevOps engineer beside metrics, logs and traces. Metrics answer how apps, APIs and requests are performing, and logs what they did; both are ticked. Traces, the end-to-end lifecycle of one API request, are missing."
+/>
 
 The product was not meeting its business goals.
 

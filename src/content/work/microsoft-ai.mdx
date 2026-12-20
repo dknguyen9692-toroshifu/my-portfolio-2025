@@ -8,6 +8,152 @@ year: "2026–present"
 tenure: "2026–present"
 summary: "This story is still being written."
 soon: true
+glance:
+  rows:
+    - [Role, "Design lead, TrueCRM Pipeline"]
+    - [Org, "Microsoft Advertising"]
+    - [Team, "1 PM, 1 UXR, 5 engineers, along with Business and Sales Ops stakeholders"]
+    - [Timeline, "November 2026 to now"]
+  stats: []
+needs:
+  - title: "Sellers"
+    items:
+      - icon: hierarchy
+        title: "A number they can trust"
+        text: "Money already billed, money still to bill and hope, each shown for what it is."
+      - icon: flow
+        title: "One place to work"
+        text: "Pipeline, projection and actions together, with nothing to stitch by hand."
+      - icon: decide
+        title: "A clear next step"
+        text: "Pipeline tied to engagements and the client’s context, pointing to what to do next."
+  - title: "Leaders"
+    items:
+      - icon: forecast
+        title: "Forecast with confidence"
+        text: "Accurate seller pipelines roll up into a forecast leaders can commit to."
+      - icon: risk
+        title: "See risk early"
+        text: "Gaps and slippage show up in time to redirect coverage, partner support or investment."
+      - icon: coach
+        title: "Coach and allocate"
+        text: "Leaders see which sellers, accounts and opportunities need attention."
+      - icon: review
+        title: "Run credible business reviews"
+        text: "What moved is explained by real drivers, not numbers reconciled by hand."
+pains:
+  - icon: money
+    title: "The wrong metrics"
+    text: "Nothing separated money already billed from hope, so the outlook didn’t show how money was actually moving."
+  - icon: tools
+    title: "Fragmented across tools"
+    text: "Pipeline and outlook lived in several tools, and sellers stitched the data together by hand."
+  - icon: link
+    title: "Disconnected from the work"
+    text: "Pipeline wasn’t tied to client engagements or the client’s context, so it never pointed to a next step."
+bet:
+  money:
+    title: "How money actually moves"
+    items: ["Billed", "Projected to bill", "Weighted pipeline"]
+  seller:
+    title: "One place, one honest projection per seller"
+  leaders:
+    title: "A forecast leaders can run on"
+  data:
+    title: "Connected to the work"
+    items: ["Engagements", "Client objectives", "Product priorities"]
+  next:
+    title: "Next best actions, ranked by how much they move the projection"
+build:
+  parts:
+    - { label: "Billed revenue", value: 38 }
+    - { label: "Projected billed revenue", value: 50 }
+    - { label: "Weighted pipeline", value: 15 }
+  sums:
+    - { label: "Expected billed revenue", upTo: 2 }
+    - { label: "Pipeline based projection", upTo: 3 }
+  quota: { label: "Quota", value: 120 }
+  gap: "Gap to quota"
+  ofQuota: "of quota"
+  stages:
+    - { label: "Accepted", value: 4 }
+    - { label: "Pitch", value: 8 }
+    - { label: "Plan", value: 3 }
+rollup:
+  title: "Business review · every seller’s pipeline"
+  seller: "Seller"
+  total: "All sellers"
+  columns: { billed: "Billed", projected: "Projected billed", weighted: "Weighted pipeline", projection: "Projection", gap: "Gap to quota" }
+  rows:
+    - { name: "Maya", billed: 38, projected: 50, weighted: 15, quota: 120 }
+    - { name: "Jonah", billed: 52, projected: 40, weighted: 20, quota: 110 }
+    - { name: "Priya", billed: 30, projected: 35, weighted: 10, quota: 100 }
+    - { name: "Luis", billed: 61, projected: 30, weighted: 18, quota: 115 }
+    - { name: "Hana", billed: 45, projected: 48, weighted: 22, quota: 105 }
+    - { name: "Omar", billed: 26, projected: 31, weighted: 12, quota: 95 }
+paths:
+  place:
+    - { q: "Am I on track?", a: "One projection against quota" }
+    - { q: "Where should I focus?", a: "Customers ranked by their gap" }
+    - { q: "What can I do about it?", a: "Each customer’s moves, with what they add" }
+    - { q: "What if I add this deal?", a: "Its impact, shown before it’s saved" }
+    - { q: "Did my number move?", a: "The projection updates in place" }
+  next:
+    - { q: "What’s going on with this client?", a: "Engagements and the client’s objectives, beside the pipeline" }
+    - { q: "What should I do next?", a: "Next best actions, ranked by what they’re worth" }
+    - { q: "What should I pitch?", a: "Products that fit the client’s objectives and performance, with why" }
+    - { q: "I just met with them.", a: "Log the engagement, and the opportunity moves to its next step" }
+tour:
+  - kicker: "1 · Where you’ll land"
+    title: "Insights first, then the number"
+    text: "Insights open the page with what matters now. The projection sits beside them, and hovering any part of the bar says what it is and how it’s counted."
+    shots:
+      - src: /work/microsoft-ai/demo/land-hwpg-2880.webp
+        width: 2880
+        height: 1800
+        alt: "On the Pipeline page, the cursor steps through four insights: where Maya will land, advance or build, which customers to prioritize, and slippage risks. It then moves over the projection, 64% of quota, and hovers the bar’s parts in turn: projected billed revenue, weighted pipeline with its stages, and the gap to quota."
+        caption: "Insights, the projection and the bar"
+        demo: land
+  - kicker: "2 · What to do next"
+    title: "Next best actions, ranked by what they add"
+    text: "Three actions sit under the number. See all ranks every suggested move across the book by what it adds to the projection, and filters it to advance, build or protect."
+    shots:
+      - src: /work/microsoft-ai/demo/act-2-2880.webp
+        width: 2880
+        height: 1800
+        alt: "The cursor reads the three next best actions on the Pipeline page, then opens See all: a panel of every suggested move, ranked by what it adds to the projection, filtered to Build, with ideas such as pitching Gaming product 2 to Customer A, up to $11K if accepted."
+        caption: "Next best actions"
+        demo: act
+  - kicker: "3 · Where to focus"
+    title: "Customers ranked by their gap"
+    text: "An insight names the customers furthest behind target. See customers behind target takes Maya to the table, sorted by gap, where each customer opens to the opportunities behind its number."
+    shots:
+      - src: /work/microsoft-ai/demo/focus-2-2880.webp
+        width: 2880
+        height: 1800
+        alt: "In the insights carousel, Prioritize your book names Customer A, Customer S and Customer F as furthest behind target. See customers behind target scrolls down to the customers table, sorted by gap to target with Customer A first at −$16K. Customer A expands to its three opportunities, Search expansion in Plan and two accepted and spending, and the cursor rests on Search expansion, its name underlined."
+        caption: "Prioritizing customers"
+        demo: focus
+  - kicker: "4 · What to pitch"
+    title: "Pitches, with why they fit"
+    text: "Each opportunity suggests the products that fit it. Its Product pitches show what’s already being pitched, then the products recommended for this opportunity, each matched to its objective, to what’s already in it and to a recent engagement."
+    shots:
+      - src: /work/microsoft-ai/demo/opp-1-2880.webp
+        width: 2880
+        height: 1800
+        alt: "On Search expansion’s details, its next best actions end with 3 product ideas for this opportunity, up to $11K estimated budget. See ideas opens the Product pitches tab: Search product 1 being pitched, last discussed in a media plan review, then Recommended for this opportunity: Search product 3, Gaming product 2 and Gaming product 1, each with an estimated budget, the objective it fits, how it performs or pairs with what’s pitched, the engagement where it came up, and Add to this opportunity."
+        caption: "Product pitches"
+        demo: opp
+  - kicker: "5 · Moving forward"
+    title: "See the impact, then move"
+    text: "With the walkthrough logged, Move to Pitch is the next step. Before anything changes, the move shows its impact on the projection; confirmed, the opportunity moves from Plan to Pitch."
+    shots:
+      - src: /work/microsoft-ai/demo/move-6-2880.webp
+        width: 2880
+        height: 1800
+        alt: "On Search expansion, with the proposal walkthrough logged, the next step is Move to Pitch. Its panel shows the impact: weighted pipeline from $19K to $35K and the Pipeline based projection from 64% to 78% of quota. Confirmed, the lifecycle moves from Plan to Pitch and the next step becomes getting sign-off from Tom Becker."
+        caption: "Moving to Pitch"
+        demo: move
 launch:
   header: "TrueCRM Pipeline"
   tag: "Sneak peek"
@@ -35,12 +181,81 @@ launch:
 
 <ComingSoon />
 
-## Coming soon
+## At a glance
 
-For now: designing the CRM platform for Microsoft Advertising, and helping our designers build with AI.
+<Glance {...frontmatter.glance} />
 
-<NowSketch label="The site’s stick figure at a whiteboard, drawing a pipeline chart whose last bar, in orange, rises past a dashed quota line, while two designers beside them work on laptops, an orange spark above each screen." />
+## What TrueCRM Pipeline is
+
+TrueCRM Pipeline is where Microsoft Advertising’s sellers manage their pipeline day to day: how their money is moving, where they’ll land against quota, and which customers in their book to prioritize. For leaders, every seller’s pipeline adds up to one view of the business: it’s how they keep a pulse on it, find the gaps and the drivers behind them, and make strategic business development decisions.
+
+<PipeRollup build={frontmatter.build} {...frontmatter.rollup} label="One seller’s Pipeline based projection builds up on a bar against a $120K quota: billed revenue, $38K, projected billed revenue, $50K, and weighted pipeline, $15K, making $103K, $17K short. Then it zooms out into the leaders’ business review, a table of six sellers, sample data, each with the same parts against their quota and their gap; together $583K against $645K, $62K short." />
 
 ## TrueCRM Pipeline, a sneak peek
 
 <LaunchClip {...frontmatter.launch} alt="A sneak peek of TrueCRM Pipeline. A seller’s pipeline projection fills in at 64% of quota, insights suggest what to do next, she creates an opportunity, and by Day 45 her projection reaches 103% of quota and she’s pacing ahead. She then opens one of her opportunities, reviews its next best actions and product pitches, and logs an engagement, which moves the opportunity on to its next step." />
+
+## The problem for leaders
+
+**Leaders couldn’t run the business.** Microsoft Advertising’s sales org had no reliable way to manage pipeline or project the outlook. Forecasts were calculated by hand and pulled from several systems, and they didn’t reflect what was really happening, seller by seller, client by client. Leaders couldn’t see what was driving the business.
+
+<GapSketch label="The site’s stick figure in front of a wall of numbers, scratching their head under an orange question mark." />
+
+## The problem for sellers
+
+**Sellers couldn’t trust or act on their pipeline.** They manage opportunities with advertisers and agencies over half-year cycles, and three things got in their way.
+
+<IconList items={frontmatter.pains} />
+
+## What sellers and leaders needed
+
+Pipeline had become a logging chore for sellers and a number leaders couldn’t commit to. Each needed something different from it, and the leaders’ forecast could only be as good as the sellers’ numbers.
+
+<IconList groups={frontmatter.needs} />
+
+## The bet
+
+The bet had three parts: rebuild pipeline on how money actually moves, bring it into one place, and connect it to the work behind it. Then the numbers can tell a seller what to do next, and roll up into a forecast leaders can trust.
+
+<MoneyFlow {...frontmatter.bet} />
+
+## The bet, part 1: Pipeline built on real money
+
+The bet started with the numbers. Our mission was to redefine pipeline’s underlying concepts and metrics, so sellers get an accurate picture of how money moves through their pipeline: what’s already billed, what’s still to bill, and what’s only hope.
+
+<PipeBar {...frontmatter.build} label="The Pipeline based projection bar as the product draws it, built up one part at a time against a $120K quota, from the prototype’s composition simulator with sample data: billed revenue, $38K; plus projected billed revenue, $50K, making expected billed revenue of $88K; plus weighted pipeline, $15K (Accepted $4K, Pitch $8K, Plan $3K), making a Pipeline based projection of $103K, 86% of quota, $17K short." />
+
+## The bet, part 2: One place, no stitching
+
+Every question a seller asks has its answer one step away, and every action feeds back into the number. No exports, and no second tool to stitch together.
+
+<ThinkPath steps={frontmatter.paths.place} label="A seller’s path through Pipeline: Am I on track? One projection against quota. Where should I focus? Customers ranked by their gap. What can I do about it? Each customer’s moves, with what they add. What if I add this deal? Its impact, shown before it’s saved. Did my number move? The projection updates in place." />
+
+## The bet, part 3: Connected data becomes the next move
+
+Engagements, the client’s context and the projection come together, so pipeline stops being a log and starts pointing to the next move.
+
+<ThinkPath steps={frontmatter.paths.next} label="A seller’s path with one client: What’s going on with this client? Engagements and the client’s objectives, beside the pipeline. What should I do next? Next best actions, ranked by what they’re worth. What should I pitch? Products that fit the client’s objectives and performance, with why. I just met with them: log the engagement, and the opportunity moves to its next step." />
+
+## In the product
+
+One seller’s path through TrueCRM Pipeline: from where she’ll land, to what to do next, to moving an opportunity on.
+
+<ProductTour groups={frontmatter.tour} />
+
+## This story is still being written
+
+TrueCRM Pipeline is still taking shape, and so is this case study. Come back soon for more updates.
+
+<ComingSoon />
+
+{/* What I learned, held back for now (restore when the story is ready):
+
+**One number, honestly labeled.** Most debates came down to which number leads, and whose it is.
+
+**Connect the data, and the insight follows.** Pipeline became useful once it was tied to engagements and the client’s context.
+
+**Less is the feature.** Every round of feedback got better by removing words.
+
+<LinkSketch label="The site's stick figure on the line, pencil raised, having drawn lines from a page, a speech bubble and a coin into one bar, whose last segment is orange." />
+*/}
