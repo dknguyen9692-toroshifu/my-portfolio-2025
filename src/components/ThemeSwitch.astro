@@ -12,11 +12,8 @@
 <style>
   .theme-switch { padding: 0; width: 44px; justify-content: center; flex: none; }
   svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .sun { display: none; }
-  :global(:root[data-theme='dark']) .sun { display: block; }
-  :global(:root[data-theme='dark']) .moon { display: none; }
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .sun { display: block; }
-    :global(:root:not([data-theme='light'])) .moon { display: none; }
-  }
+  /* Dark is the default, so the switch shows the sun (switch to light) unless light is saved. */
+  .moon { display: none; }
+  :global(:root[data-theme='light']) .sun { display: none; }
+  :global(:root[data-theme='light']) .moon { display: block; }
 </style>
