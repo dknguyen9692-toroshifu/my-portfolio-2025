@@ -71,6 +71,8 @@ const work = defineCollection({
     year: z.string(),
     tenure: z.string(),
     summary: z.string(),
+    /** Search and link-preview text (about 120–160 characters); the summary is used when absent. */
+    description: z.string().optional(),
     // width/height: the image's real pixel size (prevents layout shift).
     // hero.scene: an animated hero instead of the plain image (query: QueryHero.astro; flow:
     // FlowDemo.astro's `hero` flow, TikTok's; screens: ScreenStack.astro, Domino's), whose layers live in public/, so src may also be a site path.

@@ -56,7 +56,7 @@ const d = entry.data;
 // below. The article stays in the HTML for search, link previews and no-JS visitors; with
 // JavaScript it is hidden before first paint and the deck opens instead.
 ---
-<Base title={`${d.title} · Khiem Nguyen`} description={d.summary} type="article">
+<Base title={`${d.title} · Khiem Nguyen`} description={d.description ?? d.summary} type="article">
   <link slot="head" rel="preconnect" href="https://res.cloudinary.com" />
   <script is:inline slot="head">document.documentElement.classList.add('deck-on')</script>
   <main class="col case" data-case>
