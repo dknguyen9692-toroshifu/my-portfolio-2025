@@ -18,30 +18,30 @@ const top = { x: X0 + STEPS * W, y: Y0 - STEPS * H };
 ---
 <figure class="reuse-sketch">
   <svg viewBox="0 0 480 300" role="img" aria-label={label}>
-    <path class="stairs pencil-part" d={stairs} pathLength="1" />
-    <g class="new pencil-part">
+    <path class="stairs paper-part" d={stairs} pathLength="1" />
+    <g class="new paper-part">
       <rect x={top.x - 4} y={top.y - 36} width="50" height="32" rx="4" />
       <path d={`M${top.x + 6} ${top.y - 24} H${top.x + 30} M${top.x + 6} ${top.y - 15} H${top.x + 22}`} />
     </g>
-    <path class="line pencil-part" d="M16 250 H464" />
+    <path class="line paper-part" d="M16 250 H464" />
     {SHELF.map((x, k) => (
-      <g class={`env pencil-part${k === FOUND ? ' found' : ''}`} style={`--k: ${k}`}>
+      <g class={`env paper-part${k === FOUND ? ' found' : ''}`} style={`--k: ${k}`}>
         <rect x={x} y="214" width="46" height="36" rx="4" />
         <path class="tag" d={`M${x + 9} 227 H${x + 33}`} />
         <path d={`M${x + 9} 237 H${x + 25}`} />
       </g>
     ))}
-    <g class="tick pencil-part"><circle cx={SHELF[FOUND] + 23} cy="196" r="10" /><path d={`M${SHELF[FOUND] + 18} 196.5 l3.5 3.5 l6.5 -7`} /></g>
+    <g class="tick paper-part"><circle cx={SHELF[FOUND] + 23} cy="196" r="10" /><path d={`M${SHELF[FOUND] + 18} 196.5 l3.5 3.5 l6.5 -7`} /></g>
     <g class="post">
-      <path class="pencil-part" d="M176 250 V112" />
-      <path class="board pencil-part" d="M180 142 H238 L246 151 L238 160 H180 Z" />
+      <path class="paper-part" d="M176 250 V112" />
+      <path class="board paper-part" d="M180 142 H238 L246 151 L238 160 H180 Z" />
       <g transform="rotate(-22 176 126)">
-        <path class="board up pencil-part" d="M180 117 H238 L246 126 L238 135 H180 Z" />
+        <path class="board up paper-part" d="M180 117 H238 L246 126 L238 135 H180 Z" />
         <text class="dim" x="208" y="130">{create}</text>
       </g>
       <text x="208" y="155">{reuse}</text>
     </g>
-    <g class="who pencil-part">
+    <g class="who paper-part">
       <g transform="translate(96 250) scale(1.6)">
         <path d="M0 -39 V-18 M0 -18 L-9 0 M0 -18 L7 0 M0 -32 L-8 -23 M0 -32 L12 -27" />
         <circle cx="0" cy="-46" r="7" />

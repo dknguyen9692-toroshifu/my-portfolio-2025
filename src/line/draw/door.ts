@@ -27,6 +27,9 @@ function builder({ ctx, C, t }: Scene, p: Pen): void {
   ctx.restore();
 }
 
+/** Cut paper: how strongly a door's paper is tinted, unlit (ink) and lit (accent). */
+const DOOR_SHEET = { DARK: 0.92, LIT: 1 } as const;
+
 /** Mouse hover (desktop): eases in/out at this rate per second. */
 const HOVER_RATE = 10;
 const hovers = new Map<string, number>();
@@ -41,15 +44,11 @@ export const drawDoor: Drawer = (s, o, p) => {
   const hk = h0 + ((s.hover === o.id ? 1 : 0) - h0) * (sim.reduce ? 1 : Math.min(1, dt * HOVER_RATE));
   hovers.set(o.id, hk);
   const lit = at || hk > 0.5;
-  // Pencil: light hatching across the foot of the door, in the accent once it's lit.
-  if (s.hatch) {
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    ctx.fillStyle = s.hatch(lit ? C.acc : C.ink);
+  // Cut paper: the door is a sheet of paper, in the accent once it's lit.
+  if (s.sheet) {
     ctx.beginPath();
-    ctx.rect(p.sx - 23, p.gy - 16, 46, 16);
-    ctx.fill();
-    ctx.restore();
+    ctx.rect(p.sx - 24, p.gy - 76, 48, 76);
+    s.sheet(lit ? C.acc : C.ink, lit ? DOOR_SHEET.LIT : DOOR_SHEET.DARK);
   }
   ctx.strokeStyle = lit ? C.acc : C.ink;
   if (o.soon) ctx.setLineDash([5, 4]);

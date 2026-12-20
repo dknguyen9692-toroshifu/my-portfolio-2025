@@ -11,7 +11,7 @@ const { label } = Astro.props;
 const LINES: [number, number][] = [[78, 404], [100, 384], [122, 300]];
 ---
 <figure class="reason-sketch">
-  <svg class="pencil" viewBox="0 0 480 300" role="img" aria-label={label}>
+  <svg class="paper" viewBox="0 0 480 300" role="img" aria-label={label}>
     <g class="bubble">
       <path class="sheet" d="M160 40 H424 a14 14 0 0 1 14 14 V136 a14 14 0 0 1 -14 14 H196 L170 172 L176 150 H160 a14 14 0 0 1 -14 -14 V54 a14 14 0 0 1 14 -14 Z" />
       {LINES.map(([y, x], k) => (

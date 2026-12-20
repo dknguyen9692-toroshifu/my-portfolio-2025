@@ -54,8 +54,8 @@ export interface Scene {
   ui: UiCopy;
   /** Id of the door under the mouse pointer (desktop only), if any. */
   hover: string | null;
-  /** Pencil hatching in a colour (see pencil.ts). */
-  hatch?: (col: string) => CanvasPattern | string;
+  /** Fills the current path as torn paper, `col` at `k` strength (see paper.ts). */
+  sheet?: (col: string, k: number) => void;
 }
 
 /** A small filled heart centred at (x, y), r about half its width, in the current fill. */

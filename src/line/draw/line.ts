@@ -8,7 +8,11 @@ export const LINE_WIDTH = 2.5;
 /** The pre-design stretch, archway → Vietnam. */
 const PAST = { width: 1.5, dash: [7, 6], alpha: 0.55 } as const;
 
-export function drawLine(ctx: CanvasRenderingContext2D, sim: Sim, world: World, C: Palette, W: number, by: number): void {
+/** `strip` (cut paper) lays each solid stretch down as a torn strip of ink, in place of a stroke. */
+export function drawLine(
+  ctx: CanvasRenderingContext2D, sim: Sim, world: World, C: Palette, W: number, by: number,
+  strip?: (col: string, w: number) => void,
+): void {
   const { camX } = sim;
   const end = world.maxX + 40;
   ctx.lineCap = 'round';
@@ -47,7 +51,8 @@ export function drawLine(ctx: CanvasRenderingContext2D, sim: Sim, world: World, 
       const wy = by + dip(sim, sx + camX);
       if (sx === a) ctx.moveTo(sx, wy); else ctx.lineTo(sx, wy);
     }
-    ctx.stroke();
+    if (strip && !dash.length) strip(C.ink, w);
+    else ctx.stroke();
     ctx.restore();
   };
   seg(x0, Math.min(x1, g), LINE_WIDTH, [], 1);

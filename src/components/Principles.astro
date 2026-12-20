@@ -19,7 +19,7 @@ const seller = (x: number, y: number) => `M${x - 13} ${y + 22} a13 11 0 0 1 26 0
   {lead && <p class="lead">{lead}</p>}
   <ul>
     <li style="--k: 0">
-      <svg class="pencil" viewBox="0 0 220 180" aria-hidden="true">
+      <svg class="paper" viewBox="0 0 220 180" aria-hidden="true">
         <circle class="d ring r2" cx="110" cy="88" r="66" pathLength="1" />
         <circle class="d ring r1" cx="110" cy="88" r="38" pathLength="1" />
         {[[44, 88], [157, 41], [157, 135]].map(([x, y]) => (
@@ -30,7 +30,7 @@ const seller = (x: number, y: number) => `M${x - 13} ${y + 22} a13 11 0 0 1 26 0
       <b>{items[0]}</b>
     </li>
     <li style="--k: 1">
-      <svg class="pencil" viewBox="0 0 220 180" aria-hidden="true">
+      <svg class="paper" viewBox="0 0 220 180" aria-hidden="true">
         <path class="mark spark" d={spark(36, 58, 13)} />
         <path class="d soft" d="M52 66 C60 70 64 76 66 84" pathLength="1" />
         <rect class="d sheet" x="68" y="38" width="82" height="102" rx="8" pathLength="1" />
@@ -45,7 +45,7 @@ const seller = (x: number, y: number) => `M${x - 13} ${y + 22} a13 11 0 0 1 26 0
       <b>{items[1]}</b>
     </li>
     <li style="--k: 2">
-      <svg class="pencil" viewBox="0 0 220 180" aria-hidden="true">
+      <svg class="paper" viewBox="0 0 220 180" aria-hidden="true">
         <path class="d sheet" d="M30 22 H190 a10 10 0 0 1 10 10 V82 a10 10 0 0 1 -10 10 H72 L56 106 L58 92 H30 a10 10 0 0 1 -10 -10 V32 a10 10 0 0 1 10 -10 Z" pathLength="1" />
         {[[42, 160], [60, 150], [76, 120]].map(([y, x]) => <path class="d ln" d={`M36 ${y} H${x}`} pathLength="1" />)}
         <g class="mark cite"><rect x="128" y="67" width="22" height="18" rx="4" /><path d="M139 71.5 V80.5 M136.5 73.5 L139 71.5" /></g>
