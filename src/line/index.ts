@@ -3,7 +3,7 @@
 import { createWorld, doorAt, type LineStop } from './world.ts';
 import { createSim, step, stepFlex, stepInk } from './physics.ts';
 import { drawAtmosphere } from './atmosphere.ts';
-import { drawShadows, drawSun, halation } from './light.ts';
+import { halation } from './halation.ts';
 import { attachInput, goTo } from './input.ts';
 import { watchPalette } from './colors.ts';
 import { drawLine } from './draw/line.ts';
@@ -83,7 +83,6 @@ export function mountLine(root: HTMLElement): void {
   // Bfcache restore after leaving through a door: zoom back out instead of staying zoomed in.
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
-    document.querySelector('[data-line-leak]')?.classList.remove('on');
     takeReturn(world);
     if (sim.door && sim.mode === 'leaving') standAtDoor(sim, sim.door, VW);
   });
@@ -118,7 +117,6 @@ export function mountLine(root: HTMLElement): void {
     hint.poke();
     enterDoor(sim, door);
     if (sim.mode === 'leaving') leave(door); // reduced motion: no zoom
-    else leak?.classList.add('on');
   };
   /** The door drawn under a stage point (CSS px), if any. */
   const doorUnder = (px: number, py: number): LineStop | undefined => {
@@ -175,8 +173,6 @@ export function mountLine(root: HTMLElement): void {
   addEventListener('pointerdown', () => root.classList.remove('kbd'));
 
   const halo = halation(ctx, () => devicePixelRatio || 1);
-  // Going through a door: a warm light leak floods in over the zoom (the next page fades in from it).
-  const leak = root.querySelector<HTMLElement>('[data-line-leak]');
   const scene: Scene = { ctx, C, sim, world, W: VW, t: 0, dt: 0, touchy, ui: data.ui, hover: null };
   let last = performance.now();
   let raf = 0;
@@ -208,9 +204,7 @@ export function mountLine(root: HTMLElement): void {
     applyZoom(ctx, sim, by);
     ctx.translate(0, sim.camY);
     halo.update(C);
-    drawSun(ctx, C, VW, by);
     drawAtmosphere(ctx, sim, C, VW, by, scene.t);
-    drawShadows(ctx, sim, world, C, VW, by);
     drawLine(ctx, sim, world, C, VW, by);
     drawObjects(scene, by);
     drawFigure(ctx, sim, world, C, by, reduce ? 0 : now);
