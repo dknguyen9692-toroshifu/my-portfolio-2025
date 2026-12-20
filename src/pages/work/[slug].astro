@@ -12,6 +12,7 @@ import Glance from '../../components/Glance.astro';
 import ProductTour from '../../components/ProductTour.astro';
 import NetworkStory from '../../components/NetworkStory.astro';
 import Deck from '../../components/Deck.astro';
+import PencilFilter from '../../components/PencilFilter.astro';
 import Results from '../../components/Results.astro';
 import Signals from '../../components/Signals.astro';
 import PathSketch from '../../components/PathSketch.astro';
@@ -80,6 +81,7 @@ const d = entry.data;
     <p class="end"><a class="btn" href="/">← Back to the line</a></p>
   </main>
   <Deck title={d.title} />
+  <PencilFilter />
 </Base>
 <style>
   /* With JavaScript the deck replaces the article (which stays in the HTML as its source). */

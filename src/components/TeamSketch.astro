@@ -15,8 +15,8 @@ const PEOPLE = [{ x: 126, face: 1 }, { x: 360, face: -1 }, { x: 56, face: 1 }];
 ---
 <figure class="team-sketch">
   <svg viewBox="0 0 480 300" role="img" aria-label={label}>
-    <path class="line" d="M16 250 H464" />
-    <g class="board">
+    <path class="line pencil-part" d="M16 250 H464" />
+    <g class="board pencil-part">
       <path class="easel" d="M212 180 L198 250 M272 180 L286 250 M242 180 V242" />
       <rect class="sheet" x="160" y="68" width="164" height="112" rx="6" />
       {ROWS.map(([y, x], k) => (
@@ -30,7 +30,7 @@ const PEOPLE = [{ x: 126, face: 1 }, { x: 360, face: -1 }, { x: 56, face: 1 }];
     </g>
     {PEOPLE.map(({ x, face }, k) => (
       <g class={`who w${k}`} style={`--k:${k}`}>
-        <g transform={`translate(${x} 250) scale(${face * 1.6} 1.6)`}>
+        <g class="pencil-part"><g transform={`translate(${x} 250) scale(${face * 1.6} 1.6)`}>
           <path d="M0 -39 V-18 M0 -18 L-8 0 M0 -18 L8 0" />
           {k === 0 && <path d="M0 -32 L-9 -24 M0 -32 L11 -40 L24 -50" />}
           {k === 0 && <path class="marker" d="M24 -50 L29 -56" />}
@@ -40,7 +40,7 @@ const PEOPLE = [{ x: 126, face: 1 }, { x: 360, face: -1 }, { x: 56, face: 1 }];
           {k === 2 && <path class="laptop" d="M9 -27 H24 L28 -39" />}
           <circle cx="0" cy="-46" r="7" />
           <path d="M7 -45.5 L9.5 -44.2" />
-        </g>
+        </g></g>
         {roles[k] && <text x={x} y="274">{roles[k]}</text>}
       </g>
     ))}
