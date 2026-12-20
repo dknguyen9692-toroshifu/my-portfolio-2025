@@ -9,7 +9,7 @@
 //              explore or pin; 5.0–6.0 s the cursor comes to rest on "Pin to custom dashboard"
 //   hold, then reset at 10 s
 // Without JavaScript or with reduced motion it shows the last frame (the dialog). The deck
-// leaves these images lazy (data-lazy), so they load when the slide is first shown.
+// loads these images once their slide is near (deck.ts, `warm`).
 // Layer boxes are in the screen's own 1440×900 coordinates.
 interface Props { alt: string }
 const { alt } = Astro.props;
