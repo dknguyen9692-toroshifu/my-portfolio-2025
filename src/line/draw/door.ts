@@ -4,6 +4,7 @@
 import { drawThumb } from './thumbs.ts';
 import { type Drawer, type Scene, type Pen } from './kit.ts';
 import { DOOR_REACH } from '../world.ts';
+import { RISO } from '../riso.ts';
 
 function builder({ ctx, C, t }: Scene, p: Pen): void {
   // A second designer, same proportions as the main figure, kneeling and building.
@@ -41,6 +42,18 @@ export const drawDoor: Drawer = (s, o, p) => {
   const hk = h0 + ((s.hover === o.id ? 1 : 0) - h0) * (sim.reduce ? 1 : Math.min(1, dt * HOVER_RATE));
   hovers.set(o.id, hk);
   const lit = at || hk > 0.5;
+  // Risograph: the door is a slab of the accent ink, a touch out of register with its frame;
+  // halftone dots until you stand at it or hover it, then solid.
+  if (s.dots) {
+    ctx.save();
+    ctx.translate(RISO.MIS[0], RISO.MIS[1]);
+    ctx.globalAlpha = lit ? 0.9 : o.soon ? 0.7 : 0.85;
+    ctx.fillStyle = lit ? C.acc : s.dots(C.acc);
+    ctx.beginPath();
+    ctx.rect(p.sx - 22, p.gy - 74, 44, 74);
+    ctx.fill();
+    ctx.restore();
+  }
   ctx.strokeStyle = lit ? C.acc : C.ink;
   if (o.soon) ctx.setLineDash([5, 4]);
   p.R(-24, -76, 48, 76);

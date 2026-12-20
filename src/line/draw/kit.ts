@@ -54,6 +54,8 @@ export interface Scene {
   ui: UiCopy;
   /** Id of the door under the mouse pointer (desktop only), if any. */
   hover: string | null;
+  /** Risograph halftone fill in a colour (see riso.ts). */
+  dots?: (col: string) => CanvasPattern | string;
 }
 
 /** A small filled heart centred at (x, y), r about half its width, in the current fill. */

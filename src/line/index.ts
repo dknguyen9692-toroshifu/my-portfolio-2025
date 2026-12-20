@@ -2,8 +2,9 @@
 // JSON and this owns the canvas, the loop, input and the HUD.
 import { createWorld, doorAt, type LineStop } from './world.ts';
 import { createSim, step, stepFlex, stepInk } from './physics.ts';
-import { drawAtmosphere } from './atmosphere.ts';
+import { ATMOS, drawAtmosphere } from './atmosphere.ts';
 import { halation } from './halation.ts';
+import { riso } from './riso.ts';
 import { attachInput, goTo } from './input.ts';
 import { watchPalette } from './colors.ts';
 import { drawLine } from './draw/line.ts';
@@ -172,8 +173,10 @@ export function mountLine(root: HTMLElement): void {
   addEventListener('keydown', (e) => { if (e.key === 'Tab') root.classList.add('kbd'); });
   addEventListener('pointerdown', () => root.classList.remove('kbd'));
 
+  // Riso wraps the context first, so halation (wrapping it after) still sees the accent colour.
+  const print = riso(ctx);
   const halo = halation(ctx, () => devicePixelRatio || 1);
-  const scene: Scene = { ctx, C, sim, world, W: VW, t: 0, dt: 0, touchy, ui: data.ui, hover: null };
+  const scene: Scene = { ctx, C, sim, world, W: VW, t: 0, dt: 0, touchy, ui: data.ui, hover: null, dots: print.dots };
   let last = performance.now();
   let raf = 0;
   const frame = (now: number) => {
@@ -204,7 +207,11 @@ export function mountLine(root: HTMLElement): void {
     applyZoom(ctx, sim, by);
     ctx.translate(0, sim.camY);
     halo.update(C);
-    drawAtmosphere(ctx, sim, C, VW, by, scene.t);
+    print.frame();
+    print.inks(C.ink, C.acc);
+    print.anchor(sim.camX * ATMOS.PARALLAX);
+    drawAtmosphere(ctx, sim, C, VW, by, scene.t, print.dots);
+    print.anchor(sim.camX);
     drawLine(ctx, sim, world, C, VW, by);
     drawObjects(scene, by);
     drawFigure(ctx, sim, world, C, by, reduce ? 0 : now);
