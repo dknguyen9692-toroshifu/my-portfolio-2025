@@ -1,14 +1,20 @@
 /* Tokens from the approved prototype (reference/the-line-prototype.html). */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f6f6f4, #121212);
-  --ink: light-dark(#151515, #ececea);
-  /* Prototype grays, darkened just enough for WCAG AA (4.5:1) on --bg. */
-  --mute: light-dark(#71716d, #7d7d79);
-  --acc: #ff5a1f;
-  /* Orange for text and focus rings: #ff5a1f is 2.9:1 on the light background. */
-  --acc-text: light-dark(#c64618, #ff5a1f);
-  --panel: light-dark(#ffffff, #1a1a1a);
+  /* A palette after a negative film stock: yellowed paper, teal-black ink, a red-orange accent;
+     in dark, teal shadows and cream. Every text colour passes WCAG AA (4.5:1) on --bg and --panel. */
+  --bg: light-dark(#eee7d9, #13201f);
+  --ink: light-dark(#172a2c, #ede3d0);
+  --mute: light-dark(#566461, #8fa19b);
+  /* The accent for strokes and fills; for text and focus rings use --acc-text. */
+  --acc: light-dark(#d2492c, #e8603f);
+  --acc-text: light-dark(#ae3a22, #f07858);
+  --panel: light-dark(#f6f1e6, #1a2928);
+}
+/* Film grain: a faint, still noise over the whole page (no colour, no motion). */
+html::after {
+  content: ''; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }

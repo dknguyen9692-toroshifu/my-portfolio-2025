@@ -65,7 +65,7 @@ export function mountLine(root: HTMLElement): void {
 
   const { palette: C } = watchPalette({
     ink: el(root, '[data-probe=ink]'), mute: el(root, '[data-probe=mute]'),
-    bg: el(root, '[data-probe=bg]'), accText: el(root, '[data-probe=acc-text]'),
+    bg: el(root, '[data-probe=bg]'), accText: el(root, '[data-probe=acc-text]'), acc: root.querySelector<HTMLElement>('[data-probe=acc]'),
   });
 
   const sim = createSim({ reduce, viewWidth: VW });
