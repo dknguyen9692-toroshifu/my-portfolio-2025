@@ -2,7 +2,7 @@
 // JSON and this owns the canvas, the loop, input and the HUD.
 import { createWorld, doorAt, type LineStop } from './world.ts';
 import { createSim, step, stepFlex, stepInk } from './physics.ts';
-import { ATMOS, drawAtmosphere } from './atmosphere.ts';
+import { ATMOS, drawAtmosphere, drawFar, drawNear } from './atmosphere.ts';
 import { halation, isDark } from './halation.ts';
 import { paper } from './paper.ts';
 import { attachInput, goTo } from './input.ts';
@@ -65,7 +65,7 @@ export function mountLine(root: HTMLElement): void {
   resize();
   new ResizeObserver(resize).observe(stage);
 
-  const { palette: C } = watchPalette({
+  const { palette: C, read: readPalette } = watchPalette({
     ink: el(root, '[data-probe=ink]'), mute: el(root, '[data-probe=mute]'),
     bg: el(root, '[data-probe=bg]'), accText: el(root, '[data-probe=acc-text]'), acc: root.querySelector<HTMLElement>('[data-probe=acc]'),
   });
@@ -173,6 +173,19 @@ export function mountLine(root: HTMLElement): void {
   addEventListener('keydown', (e) => { if (e.key === 'Tab') root.classList.add('kbd'); });
   addEventListener('pointerdown', () => root.classList.remove('kbd'));
 
+  // Paper colour by era: the page warms and fades as the figure walks back in time. Stepped,
+  // so the palette (and the paper tones made from it) is re-read only now and then.
+  const ERA_STEPS = 40;
+  let era = -1;
+  const updateEra = () => {
+    const f = Math.min(1, Math.max(0, (sim.fig.x - world.minX) / (world.maxX - world.minX || 1)));
+    const q = Math.round(f * ERA_STEPS) / ERA_STEPS;
+    if (q === era) return;
+    era = q;
+    root.style.setProperty('--era', String(q));
+    readPalette();
+  };
+
   // Paper wraps the context first, so halation (wrapping it after) still sees the accent colour.
   const print = paper(ctx, () => devicePixelRatio || 1);
   const halo = halation(ctx, () => devicePixelRatio || 1);
@@ -192,6 +205,7 @@ export function mountLine(root: HTMLElement): void {
     scene.hover = hovered?.id ?? null;
     stage.style.cursor = hovered ? 'pointer' : '';
     hoverHead(!!pointer && sim.mode === 'walk' && !index.open && overHead(pointer.x / S, pointer.y / S - sim.camY));
+    updateEra();
     hint.update(dt, sim);
     map.update(sim);
     announcer.update(sim);
@@ -208,8 +222,13 @@ export function mountLine(root: HTMLElement): void {
     ctx.translate(0, sim.camY);
     halo.update(C);
     print.inks(C.ink, C.acc, C.bg, isDark(C));
+    // Layered paper: far ridge, the scenery, then the near mounds, each pinned to its own depth.
+    print.anchor(sim.camX * ATMOS.FAR.PARALLAX);
+    drawFar(ctx, sim, C, VW, by, print.sheet);
     print.anchor(sim.camX * ATMOS.PARALLAX);
     drawAtmosphere(ctx, sim, C, VW, by, scene.t, print.sheet);
+    print.anchor(sim.camX * ATMOS.NEAR.PARALLAX);
+    drawNear(ctx, sim, C, VW, by, print.sheet);
     print.anchor(sim.camX);
     drawLine(ctx, sim, world, C, VW, by, print.strip);
     drawObjects(scene, by);

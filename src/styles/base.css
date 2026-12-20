@@ -1,9 +1,16 @@
 /* Tokens from the approved prototype (reference/the-line-prototype.html). */
 :root {
-  color-scheme: light dark;
+  /* Dark is the default; the theme switch can save light (data-theme='light'). */
+  color-scheme: dark;
   /* A palette after Classic Chrome-style film: muted, cool slate shadows, soft grey paper and a
      brick accent; in dark, cool charcoal and warm grey. Every text colour passes WCAG AA (4.5:1) on --bg and --panel. */
-  --bg: light-dark(#ecebe6, #1b1e20);
+  /* Headings: a soft serif (Fraunces); body text stays in Inter. */
+  --serif: 'Fraunces Variable', Georgia, serif;
+  --bg-now: light-dark(#ecebe6, #1b1e20);
+  --bg: var(--bg-now);
+  /* The Line's paper warms and fades toward the past (The Line sets --era, 0 now → 1 Vietnam).
+     Text colours still pass WCAG AA on it. */
+  --bg-old: light-dark(#efe4cf, #24201b);
   --ink: light-dark(#1e2427, #e2e0d9);
   --mute: light-dark(#5e6466, #8e9391);
   /* The accent for strokes and fills; for text and focus rings use --acc-text. */
@@ -12,17 +19,20 @@
   --panel: light-dark(#f5f4f0, #232729);
   /* Cut paper: the tone a sketch's shapes are cut from (PaperFilter.astro). */
   --paper: color-mix(in srgb, var(--ink) 15%, var(--bg));
+  /* Paper texture: faint fibres, soft clouding and a fine grain, as on the cut paper The Line is
+     laid out on. A warm mid tone at low strength, so it reads on light and dark paper (fainter on dark). It is laid
+     under the page (body, the deck, the Quick menu), never over it, so product screens keep
+     their true colours. */
+  --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014 0.16' numOctaves='3' seed='21' stitchTiles='stitch' result='a'/%3E%3CfeColorMatrix in='a' values='0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .12 -.065' result='f'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='4' seed='3' stitchTiles='stitch' result='b'/%3E%3CfeColorMatrix in='b' values='0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .07 -.03' result='c'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5' stitchTiles='stitch' result='g'/%3E%3CfeColorMatrix in='g' values='0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .14 -.05' result='n'/%3E%3CfeMerge%3E%3CfeMergeNode in='c'/%3E%3CfeMergeNode in='f'/%3E%3CfeMergeNode in='n'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E") fixed;
 }
-/* Film grain: a faint, still noise over the whole page (no colour, no motion). */
-html::after {
-  content: ''; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; opacity: 0.1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-}
+
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
+/* Dark is the default, so the stronger texture for light paper comes with a saved light theme. */
+:root[data-theme='light'] { --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014 0.16' numOctaves='3' seed='21' stitchTiles='stitch' result='a'/%3E%3CfeColorMatrix in='a' values='0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .28 -.15' result='f'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='4' seed='3' stitchTiles='stitch' result='b'/%3E%3CfeColorMatrix in='b' values='0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .16 -.07' result='c'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5' stitchTiles='stitch' result='g'/%3E%3CfeColorMatrix in='g' values='0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .22 -.075' result='n'/%3E%3CfeMerge%3E%3CfeMergeNode in='c'/%3E%3CfeMergeNode in='f'/%3E%3CfeMergeNode in='n'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E") fixed; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
+body { margin: 0; background: var(--texture), var(--bg); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
 a { color: inherit; }
 button, .btn {
   font: inherit; color: inherit; background: none; text-decoration: none;
@@ -32,7 +42,7 @@ button, .btn {
 :focus-visible { outline: 2px solid var(--acc-text); outline-offset: 2px; }
 .meta { font-size: 14px; color: var(--mute); }
 .col { max-width: 680px; margin: 0 auto; padding: clamp(32px, 7vw, 88px) 20px; }
-.col h1, .col .h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.02em; margin: 8px 0 16px; text-wrap: balance; }
+.col h1, .col .h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.01em; margin: 8px 0 16px; text-wrap: balance; }
 .col p { max-width: 62ch; }
 /* Case studies: images get a wider lane than the text on large screens (see Figure.astro).
    The text column (.col) is 640px wide. Without JavaScript this is the case-study layout. */

@@ -26,6 +26,9 @@ export const PAPER = {
   STRIP_TEAR: 0.8,
   /** Every stroke in the ink or the accent is cut this much bolder. */
   BOLD: 1.5,
+  /** A raised sheet (a door you hover): its shadow drops and softens this much more at full lift. */
+  RAISE_DROP: 6,
+  RAISE_BLUR: 7,
 } as const;
 
 type Pt = [number, number];
@@ -163,11 +166,11 @@ export function paper(ctx: CanvasRenderingContext2D, dpr: () => number) {
     tones.set(key, out);
     return out;
   };
-  const cast = (c: CanvasRenderingContext2D) => {
+  const cast = (c: CanvasRenderingContext2D, raise = 0) => {
     const d = dpr();
     c.shadowColor = shade;
-    c.shadowBlur = PAPER.BLUR * d;
-    c.shadowOffsetY = PAPER.DROP * d;
+    c.shadowBlur = (PAPER.BLUR + raise * PAPER.RAISE_BLUR) * d;
+    c.shadowOffsetY = (PAPER.DROP + raise * PAPER.RAISE_DROP) * d;
   };
   const lift = (c: CanvasRenderingContext2D) => {
     c.shadowColor = 'transparent';
@@ -202,8 +205,8 @@ export function paper(ctx: CanvasRenderingContext2D, dpr: () => number) {
      *  tears stay put as the camera moves. */
     anchor(x: number) { ax = x; },
     /** Fills the current path as a sheet of torn paper: `col` at `k` strength on the page,
-     *  with a soft shadow. */
-    sheet(col: string, k: number) {
+     *  with a soft shadow; `raise` (0–1) lifts it off the page, lengthening the shadow. */
+    sheet(col: string, k: number, raise = 0) {
       const path = new Path2D();
       for (const s of subs) {
         if (s.length < 2) continue;
@@ -216,7 +219,7 @@ export function paper(ctx: CanvasRenderingContext2D, dpr: () => number) {
       ctx.save();
       ctx.globalAlpha = 1;
       ctx.fillStyle = tone(col, k);
-      cast(ctx);
+      cast(ctx, raise);
       ctx.fill(path);
       ctx.restore();
     },

@@ -55,7 +55,7 @@ export interface Scene {
   /** Id of the door under the mouse pointer (desktop only), if any. */
   hover: string | null;
   /** Fills the current path as torn paper, `col` at `k` strength (see paper.ts). */
-  sheet?: (col: string, k: number) => void;
+  sheet?: (col: string, k: number, raise?: number) => void;
 }
 
 /** A small filled heart centred at (x, y), r about half its width, in the current fill. */
