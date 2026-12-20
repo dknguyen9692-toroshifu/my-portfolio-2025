@@ -68,12 +68,23 @@ export function openDeck(start: number): void {
     el.append(...kids);
     return el;
   };
-  /** A copy for the deck: images stay, their zoom links go. Images load eagerly unless marked
-   *  data-lazy (product demo screens), which then load when their slide is shown. */
+  /** Moves an image's address between `from` and `to` (e.g. src ↔ data-src). */
+  const swap = (img: Element, from: string, to: string) => {
+    for (const a of ['srcset', 'src']) {
+      const v = img.getAttribute(from + a);
+      if (v !== null) { img.setAttribute(to + a, v); img.removeAttribute(from + a); }
+    }
+  };
+  /** A copy for the deck: images stay, their zoom links go. A copied image starts loading the
+   *  moment it's made, lazy or not, so the original's address is moved to data-src/data-srcset
+   *  for the copy and put back (the original is hidden and lazy, so it stays unloaded); the copy
+   *  loads when `warm` reaches its slide. */
   const copy = (el: Element) => {
+    const imgs = el.querySelectorAll('img');
+    imgs.forEach((i) => swap(i, '', 'data-'));
     const c = el.cloneNode(true) as HTMLElement;
+    imgs.forEach((i) => swap(i, 'data-', ''));
     for (const a of c.querySelectorAll('a[data-zoom]')) a.replaceWith(...a.childNodes);
-    for (const img of c.querySelectorAll('img')) if (!img.hasAttribute('data-lazy')) img.loading = 'eager';
     return c;
   };
   const add = (kind: string, title: string | null, body: Node[], step?: number) => {
@@ -130,12 +141,26 @@ export function openDeck(start: number): void {
   // The At a glance box and results animate in when their slide is shown (draw in, count up).
   for (const el of host.querySelectorAll<HTMLElement>('[data-glance],[data-results]')) mountGlance(el);
 
+  // Images load for the slide shown and its neighbours (WARM behind, WARM_AHEAD ahead), so a
+  // demo is ready when you reach it but opening a case study doesn't fetch every slide's screens.
+  const WARM = 1;
+  const WARM_AHEAD = 2;
+  const warm = (to: number) => {
+    for (let k = Math.max(0, to - WARM); k <= Math.min(slides.length - 1, to + WARM_AHEAD); k++) {
+      for (const img of slides[k].el.querySelectorAll('img[data-src]')) {
+        (img as HTMLImageElement).loading = 'eager';
+        swap(img, 'data-', '');
+      }
+    }
+  };
+
   let cur = -1;
   const go = (n: number) => {
     const to = Math.max(0, Math.min(slides.length - 1, n));
     const s = slides[to];
     s.el.style.setProperty('--dir', to < cur ? '-1' : '1');
     slides.forEach((x, k) => x.el.classList.toggle('on', k === to));
+    warm(to);
     if (story && s.story !== undefined) {
       s.el.querySelector('.hold')!.append(story);
       story.dataset.present = String(s.story);

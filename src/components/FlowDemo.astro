@@ -5,7 +5,7 @@
 // point (via `hover` first, if given), clicks, and the next screen appears; the last screen holds,
 // then the loop starts over. Pure CSS, generated here from the timeline below, run while the
 // slide is shown. Without JavaScript or with reduced motion it shows the last screen. The deck
-// leaves these images lazy (data-lazy), so they load when the slide is first shown.
+// loads these images once their slide is near (deck.ts, `warm`).
 // Points are in the screen's own 1375×800 coordinates.
 // Drawers slide: a frame with `open` brings its drawer (the screen right of x) in over the one
 // before, as the page behind dims. With `reflow` (Chrome's side panel) the drawer pushes the page

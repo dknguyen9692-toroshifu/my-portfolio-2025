@@ -10,7 +10,7 @@
 //   13.0–14.0 s it rests on the top client ID, and its tooltip shows; hold, reset at 17.5 s
 // Each screen sits on the one before and fades in; the reset fades them all back to the
 // overview. Without JavaScript or with reduced motion it shows the last frame. The deck
-// leaves these images lazy (data-lazy), so they load when the slide is first shown.
+// loads these images once their slide is near (deck.ts, `warm`).
 // Positions are in the screen's own 1440×900 coordinates.
 interface Props { alt: string }
 const { alt } = Astro.props;
