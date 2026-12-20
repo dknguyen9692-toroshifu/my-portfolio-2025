@@ -24,9 +24,9 @@ const WORD = items.map((_, k) => CY + (k - (items.length - 1) / 2) * 34);
 ---
 <figure class="pillar-sketch">
   <svg viewBox="0 0 480 300" role="img" aria-label={label}>
-    <path class="line pencil-part" d="M16 270 H464" />
-    <circle class="pool pencil-part" cx={CX} cy={CY} r={R} />
-    <g class="who pencil-part"><g transform="translate(52 270) scale(1.6)">
+    <path class="line paper-part" d="M16 270 H464" />
+    <circle class="pool paper-part" cx={CX} cy={CY} r={R} />
+    <g class="who paper-part"><g transform="translate(52 270) scale(1.6)">
       <path d="M0 -39 V-18 M0 -18 L-8 0 M0 -18 L8 0 M0 -32 L-8 -22 M0 -32 L9 -24 L16 -28" />
       <circle cx="0" cy="-46" r="7" />
       <path d="M7 -45.5 L9.5 -44.2" />
@@ -38,9 +38,9 @@ const WORD = items.map((_, k) => CY + (k - (items.length - 1) / 2) * 34);
       return (
         <g class={`pillar p${k}${lack ? ' lack' : ''}`} style={`--k:${k}`}>
           <text class="name" x={CX} y={WORD[k] + 6}>{it.name}</text>
-          <path class="wire pencil-part" d={`M${CX + 48} ${WORD[k]} H${CX + 62} C${X0 - 20} ${WORD[k]} ${X0 - 30} ${y} ${X0} ${y}`} pathLength="1" />
+          <path class="wire paper-part" d={`M${CX + 48} ${WORD[k]} H${CX + 62} C${X0 - 20} ${WORD[k]} ${X0 - 30} ${y} ${X0} ${y}`} pathLength="1" />
           <g class="card">
-            <rect class="pencil-part" x={X0} y={ROW[k]} width={X1 - X0} height={H} rx="6" />
+            <rect class="paper-part" x={X0} y={ROW[k]} width={X1 - X0} height={H} rx="6" />
             <text class="says" x={X0 + 12} y={y - 3}>
               {lines(it.says).map((ln, j) => (
                 <tspan x={X0 + 12} dy={j ? 15 : 0}>
@@ -51,11 +51,11 @@ const WORD = items.map((_, k) => CY + (k - (items.length - 1) / 2) * 34);
           </g>
           {lack ? (
             <g class="tag">
-              <rect class="pencil-part" x={X1 - 54} y={ROW[k] - 10} width="58" height="18" rx="9" />
+              <rect class="paper-part" x={X1 - 54} y={ROW[k] - 10} width="58" height="18" rx="9" />
               <text x={X1 - 25} y={ROW[k] + 3}>{missing}</text>
             </g>
           ) : (
-            <g class="tick pencil-part">
+            <g class="tick paper-part">
               <circle cx={X1} cy={ROW[k]} r="10" />
               <path d={`M${X1 - 4.5} ${ROW[k] + 0.5} l3 3 l6 -6.5`} />
             </g>
@@ -82,7 +82,8 @@ const WORD = items.map((_, k) => CY + (k - (items.length - 1) / 2) * 34);
   .says { fill: var(--ink); font-size: 11px; }
   .em { font-weight: 700; }
   .lack .wire { stroke: var(--acc); }
-  .lack .card rect { stroke: var(--acc); stroke-dasharray: 6 5; }
+  /* The missing piece was never cut: no paper, so its grey words keep their contrast. */
+  .lack .card rect { fill: transparent; stroke: var(--acc); stroke-dasharray: 6 5; }
   .lack .says { fill: var(--mute); }
   .lack .em { fill: var(--acc-text); }
   .tick circle { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }

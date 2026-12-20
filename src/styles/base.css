@@ -10,6 +10,8 @@
   --acc: light-dark(#b85c3c, #c96f4e);
   --acc-text: light-dark(#9c4a2e, #d88566);
   --panel: light-dark(#f5f4f0, #232729);
+  /* Cut paper: the tone a sketch's shapes are cut from (PaperFilter.astro). */
+  --paper: color-mix(in srgb, var(--ink) 15%, var(--bg));
 }
 /* Film grain: a faint, still noise over the whole page (no colour, no motion). */
 html::after {
