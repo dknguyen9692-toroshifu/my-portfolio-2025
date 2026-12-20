@@ -9,13 +9,13 @@ export interface Palette {
   accText: string;
 }
 
-export const ACCENT = '#e0401f';
+export const ACCENT = '#b85c3c';
 
 export function watchPalette(
   probes: { ink: HTMLElement; mute: HTMLElement; bg: HTMLElement; accText: HTMLElement; acc?: HTMLElement | null },
   onChange?: () => void,
 ) {
-  const palette: Palette = { ink: '#111e1a', mute: '#4c5a54', bg: '#eef0ea', acc: ACCENT, accText: '#b8321a' };
+  const palette: Palette = { ink: '#1e2427', mute: '#5e6466', bg: '#ecebe6', acc: ACCENT, accText: '#9c4a2e' };
   const read = () => {
     palette.ink = getComputedStyle(probes.ink).color;
     palette.mute = getComputedStyle(probes.mute).color;

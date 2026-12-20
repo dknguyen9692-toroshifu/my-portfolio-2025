@@ -1,15 +1,15 @@
 /* Tokens from the approved prototype (reference/the-line-prototype.html). */
 :root {
   color-scheme: light dark;
-  /* A palette after Japanese street film, pushed for punch: bright paper, deep green-black ink,
-     a loud vermilion; in dark, near-black green and cool off-white. Every text colour passes WCAG AA (4.5:1) on --bg and --panel. */
-  --bg: light-dark(#eef0ea, #0d1512);
-  --ink: light-dark(#111e1a, #eef2ea);
-  --mute: light-dark(#4c5a54, #8c9b93);
+  /* A palette after Classic Chrome-style film: muted, cool slate shadows, soft grey paper and a
+     brick accent; in dark, cool charcoal and warm grey. Every text colour passes WCAG AA (4.5:1) on --bg and --panel. */
+  --bg: light-dark(#ecebe6, #1b1e20);
+  --ink: light-dark(#1e2427, #e2e0d9);
+  --mute: light-dark(#5e6466, #8e9391);
   /* The accent for strokes and fills; for text and focus rings use --acc-text. */
-  --acc: light-dark(#e0401f, #f0502b);
-  --acc-text: light-dark(#b8321a, #ff6e4d);
-  --panel: light-dark(#f7f8f4, #151f1b);
+  --acc: light-dark(#b85c3c, #c96f4e);
+  --acc-text: light-dark(#9c4a2e, #d88566);
+  --panel: light-dark(#f5f4f0, #232729);
 }
 /* Film grain: a faint, still noise over the whole page (no colour, no motion). */
 html::after {
