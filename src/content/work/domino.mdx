@@ -27,11 +27,10 @@ glance:
     - { to: 35, suf: "%", label: more environment reuse }
     - { to: 40, pre: "~", suf: "%", label: faster setup }
 # "The problem": the warning signs before the redesign (<Signals />).
-# PLACEHOLDER numbers, to replace with the real ones: "1 in 3" and "~25 min".
 signals:
-  - { group: Cost, value: "1 in 3", label: "New environments never used after their build", trend: up }
+  - { group: Cost, value: Common, label: "New environments never used after their build", trend: up }
   - { group: Admins, value: Manual, label: Cleanup of abandoned environments, trend: up }
-  - { group: Product, value: "~25 min", label: "From \"create\" to a working build", trend: up }
+  - { group: Product, value: Slow, label: "From \"create\" to a working build", trend: up }
   - { group: Product, value: Low, label: Reuse of existing environments, trend: down }
 # "What we learned": three research insights, each with the decision it led to (<Insights />).
 insights:
