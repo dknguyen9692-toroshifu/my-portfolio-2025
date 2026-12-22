@@ -1,8 +1,9 @@
-// Atmosphere (BUILD_BRIEF.md §4): faint line drawings behind the line, moving at half
+// Atmosphere (BUILD_BRIEF.md §4): pale cut paper scenery behind the line, moving at half
 // speed (parallax), changing by era. Scenery, not copy, so it lives here with the
 // prototype's positions rather than in content.
 import type { Sim } from './physics.ts';
 import type { Palette } from './colors.ts';
+import { box, limb } from './draw/kit.ts';
 
 export const ATMOS = {
   WIDTH: 1.2,
@@ -15,6 +16,9 @@ export const ATMOS = {
   /** Buildings and towers are cut from a darker sheet. */
   BLOCK_SHEET: 0.24,
   SUN_SHEET: 0.7,
+  /** Landmarks (Suzzallo, the Space Needle, Bitexco): pale as the hills, with their nearer
+   *  parts a shade darker, and torn more finely, since they're detailed. */
+  LANDMARK: { SHEET: 0.15, EDGE: 0.21, TEAR: 0.4 },
   /** Layered paper: a far ridge behind everything, slower and paler, and a near row of low
    *  mounds in front of the scenery, faster and darker, so the page has three depths. */
   FAR: { PARALLAX: 0.25, SHEET: 0.08, H: 58, STEP: 36 },
@@ -121,9 +125,82 @@ function atHeight(c: Pt[], h: number): Pt {
   return best;
 }
 
+type Sheet = (col: string, k: number, raise?: number, rough?: number) => void;
+type Landmark = 'needle' | 'bitexco' | 'suzzallo';
+const isLandmark = (k: Piece['k']): k is Landmark => k === 'needle' || k === 'bitexco' || k === 'suzzallo';
+
+/** A landmark standing at (x, y), laid down in two or three pieces of paper. */
+function drawLandmark(ctx: CanvasRenderingContext2D, k: Landmark, x: number, y: number, ink: string, sheet: Sheet): void {
+  const { SHEET, EDGE, TEAR } = ATMOS.LANDMARK;
+  const lay = (tone: number) => sheet(ink, tone, 0, TEAR);
+  /** Adds outlines ([x, y, x, y, …] from the landmark's foot) to the path. */
+  const add = (...shapes: number[][]) => {
+    for (const q of shapes) {
+      for (let i = 0; i < q.length; i += 2) ctx[i ? 'lineTo' : 'moveTo'](x + q[i], y + q[i + 1]);
+      ctx.closePath();
+    }
+  };
+  ctx.beginPath();
+  if (k === 'needle') {
+    // legs pinching in at the waist and out again under the saucer, a core between them
+    add(limb(0, 0, 0, -120, 2.4), ...[-1, 1].flatMap((s) => [limb(s * 10, 0, s * 3, -78, 4.5, 3), limb(s * 3, -78, s * 6, -121, 3)]));
+    lay(SHEET);
+    ctx.beginPath();
+    add(limb(0, -130, 0, -162, 2.6, 1.2), [-13, -126, -6, -134, 6, -134, 13, -126]);
+    ctx.moveTo(x + 24, y - 125);
+    ctx.ellipse(x, y - 125, 24, 4.6, 0, 0, Math.PI * 2);
+    lay(EDGE);
+  } else if (k === 'bitexco') {
+    // Tapered "lotus bud": straight-ish left face, right face bulging then leaning in to a
+    // slanted crown with a needle; a helipad deck cantilevered off the right side.
+    const top = y - 150;
+    add(limb(6, -148, 7, -166, 2.4, 1.2), limb(12, -96, 24, -101, 3));
+    ctx.moveTo(x - 15, y);
+    ctx.bezierCurveTo(x - 15, y - 60, x - 12, y - 120, x - 6, top + 6);
+    ctx.lineTo(x + 6, top);
+    ctx.bezierCurveTo(x + 18, y - 110, x + 20, y - 50, x + 15, y);
+    ctx.closePath();
+    lay(SHEET);
+    // the right face, a shade darker, and the helipad
+    ctx.beginPath();
+    ctx.moveTo(x - 1, y);
+    ctx.bezierCurveTo(x - 1, y - 60, x + 1, y - 120, x, top + 3);
+    ctx.lineTo(x + 6, top);
+    ctx.bezierCurveTo(x + 18, y - 110, x + 20, y - 50, x + 15, y);
+    ctx.closePath();
+    ctx.moveTo(x + 47, y - 102);
+    ctx.ellipse(x + 33, y - 102, 14, 3, 0, 0, Math.PI * 2);
+    lay(EDGE);
+  } else {
+    // Collegiate Gothic front: tall pointed reading-room windows between spired buttresses, a
+    // steep roof, and three arched doors. The openings are cut right through: they're wound the
+    // other way from the wall, so the fill leaves them out.
+    const half = 78, wall = 58, bays = 5, bay = (half * 2) / bays;
+    add(box(-half, -wall, half * 2, wall), [-half, -wall + 2, -half + 14, -wall - 22, half - 14, -wall - 22, half, -wall + 2]);
+    for (let i = 0; i < bays; i++) {
+      const wx = x - half + (i + 0.5) * bay;
+      ctx.moveTo(wx + 6, y - 22); ctx.lineTo(wx + 6, y - 40);
+      ctx.quadraticCurveTo(wx + 6, y - 47, wx, y - 51);
+      ctx.quadraticCurveTo(wx - 6, y - 47, wx - 6, y - 40);
+      ctx.lineTo(wx - 6, y - 22); ctx.closePath();
+    }
+    for (const dx of [-14, 0, 14]) {
+      ctx.moveTo(x + dx + 4, y); ctx.lineTo(x + dx + 4, y - 9);
+      ctx.arc(x + dx, y - 9, 4, 0, Math.PI, true); ctx.lineTo(x + dx - 4, y); ctx.closePath();
+    }
+    lay(SHEET);
+    ctx.beginPath();
+    for (let i = 0; i <= bays; i++) {
+      const bx = -half + i * bay;
+      add(box(bx - 2.5, -wall - 26, 5, wall + 26), [bx - 4.5, -wall - 25, bx, -wall - 40, bx + 4.5, -wall - 25]);
+    }
+    lay(EDGE);
+  }
+}
+
 export function drawAtmosphere(
   ctx: CanvasRenderingContext2D, sim: Sim, C: Palette, W: number, by: number, t: number,
-  sheet?: (col: string, k: number) => void,
+  sheet: Sheet,
 ): void {
   const still = sim.reduce; // no drifting clouds or moving waves
   ctx.save();
@@ -136,6 +213,7 @@ export function drawAtmosphere(
     const x = onScreen(b.x, sim.camX, W, ATMOS.PARALLAX);
     const y = by - 1;
     if (x < -ATMOS.CULL || x > W + ATMOS.CULL) continue;
+    if (isLandmark(b.k)) { drawLandmark(ctx, b.k, x, y, C.ink, sheet); continue; }
     ctx.beginPath();
     switch (b.k) {
       case 'hills':
@@ -146,54 +224,6 @@ export function drawAtmosphere(
       case 'block': {
         let bx = x - b.hs.length * 13;
         for (const h of b.hs) { ctx.rect(bx, y - h, 24, h); bx += 26; }
-        break;
-      }
-      case 'needle':
-        ctx.moveTo(x - 6, y); ctx.lineTo(x - 2, y - 120);
-        ctx.moveTo(x + 6, y); ctx.lineTo(x + 2, y - 120);
-        ctx.ellipse(x, y - 126, 22, 5, 0, 0, Math.PI * 2);
-        ctx.moveTo(x, y - 131); ctx.lineTo(x, y - 160);
-        break;
-      case 'bitexco': {
-        // Tapered "lotus bud": straight-ish left face, right face bulging then leaning in to a
-        // slanted crown; a helipad deck cantilevered off the right side.
-        const top = y - 150;
-        ctx.moveTo(x - 15, y);
-        ctx.bezierCurveTo(x - 15, y - 60, x - 12, y - 120, x - 6, top + 6);
-        ctx.lineTo(x + 6, top);
-        ctx.moveTo(x + 15, y);
-        ctx.bezierCurveTo(x + 20, y - 50, x + 18, y - 110, x + 6, top);
-        ctx.moveTo(x - 1, y); ctx.bezierCurveTo(x - 1, y - 60, x + 1, y - 120, x, top + 3);
-        // helipad
-        ctx.moveTo(x + 17, y - 98); ctx.lineTo(x + 20, y - 102);
-        ctx.moveTo(x + 46, y - 102); ctx.ellipse(x + 33, y - 102, 13, 3, 0, 0, Math.PI * 2);
-        // a needle on the crown
-        ctx.moveTo(x + 6, top); ctx.lineTo(x + 7, top - 14);
-        break;
-      }
-      case 'suzzallo': {
-        // Collegiate Gothic front: tall pointed reading-room windows between spired
-        // buttresses, a steep roof, and three arched doors at the base.
-        const half = 78, wall = 58, bays = 5, bay = (half * 2) / bays;
-        ctx.rect(x - half, y - wall, half * 2, wall);
-        ctx.moveTo(x - half, y - wall); ctx.lineTo(x - half + 14, y - wall - 22);
-        ctx.lineTo(x + half - 14, y - wall - 22); ctx.lineTo(x + half, y - wall);
-        for (let i = 0; i <= bays; i++) {
-          const bx = x - half + i * bay;
-          ctx.moveTo(bx, y - wall); ctx.lineTo(bx, y - wall - 26);
-          ctx.moveTo(bx - 3, y - wall - 26); ctx.lineTo(bx, y - wall - 38); ctx.lineTo(bx + 3, y - wall - 26); ctx.lineTo(bx - 3, y - wall - 26);
-        }
-        for (let i = 0; i < bays; i++) {
-          const wx = x - half + (i + 0.5) * bay;
-          ctx.moveTo(wx - 6, y - 22); ctx.lineTo(wx - 6, y - 40);
-          ctx.quadraticCurveTo(wx - 6, y - 47, wx, y - 51);
-          ctx.quadraticCurveTo(wx + 6, y - 47, wx + 6, y - 40);
-          ctx.lineTo(wx + 6, y - 22); ctx.lineTo(wx - 6, y - 22);
-        }
-        for (const dx of [-14, 0, 14]) {
-          ctx.moveTo(x + dx - 4, y); ctx.lineTo(x + dx - 4, y - 9);
-          ctx.arc(x + dx, y - 9, 4, Math.PI, 0); ctx.lineTo(x + dx + 4, y);
-        }
         break;
       }
       case 'rainier': {
@@ -259,7 +289,7 @@ export function drawAtmosphere(
         break;
     }
     // Cut paper: closed shapes are sheets with no outline (and the sun has no rays).
-    if (sheet && FILLED.has(b.k)) {
+    if (FILLED.has(b.k)) {
       const sun = b.k === 'sun';
       const block = b.k === 'block' || b.k === 'tower';
       sheet(sun ? C.acc : C.ink, sun ? ATMOS.SUN_SHEET : block ? ATMOS.BLOCK_SHEET : ATMOS.SHEET);
