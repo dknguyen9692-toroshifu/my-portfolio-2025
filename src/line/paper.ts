@@ -205,19 +205,20 @@ export function paper(ctx: CanvasRenderingContext2D, dpr: () => number) {
      *  tears stay put as the camera moves. */
     anchor(x: number) { ax = x; },
     /** Fills the current path as a sheet of torn paper: `col` at `k` strength on the page,
-     *  with a soft shadow; `raise` (0–1) lifts it off the page, lengthening the shadow. */
-    sheet(col: string, k: number, raise = 0) {
+     *  with a soft shadow; `raise` (0–1) lifts it off the page, lengthening the shadow; `rough`
+     *  scales the tear (small pieces need less); `alpha` fades the whole piece. */
+    sheet(col: string, k: number, raise = 0, rough = 1, alpha = 1) {
       const path = new Path2D();
       for (const s of subs) {
         if (s.length < 2) continue;
         s.forEach(([x, y], i) => {
-          const [dx, dy] = tear(x, y);
+          const [dx, dy] = tear(x, y, rough);
           if (i) path.lineTo(x + dx, y + dy); else path.moveTo(x + dx, y + dy);
         });
         path.closePath();
       }
       ctx.save();
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = alpha;
       ctx.fillStyle = tone(col, k);
       cast(ctx, raise);
       ctx.fill(path);

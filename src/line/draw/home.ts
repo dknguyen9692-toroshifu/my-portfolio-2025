@@ -1,8 +1,8 @@
 // Family: a partner cradling the baby (blowing the walker a kiss, a heart flying to him, as he
-// comes near, so the walker completes the family) and a house about the figure's height. The two
+// comes near, so the walker completes the family) and a paper house about the figure's height. The two
 // corgis beside it are drawn by dogs.ts, since they come along. The partner is also at the end (contact.ts).
 import { waving } from '../figure.ts';
-import { heart, near, type Drawer, type Scene } from './kit.ts';
+import { TONE, box, disc, heart, near, type Drawer, type Scene } from './kit.ts';
 import { wool } from '../wool.ts';
 
 /** The partner blows the walker a kiss when he comes near: her free hand goes to her lips
@@ -58,7 +58,10 @@ const PARTNER = -60;
 
 export const drawHome: Drawer = (s, o, p) => {
   partner(s, o.x + PARTNER, p.gy);
-  p.L([[-28, 0, -28, -42, 0, -68, 28, -42, 28, 0], [-7, 0, -7, -20, 7, -20, 7, 0]]);
+  p.cut(TONE.DEEP, [box(13, -66, 7, 20)]); // chimney
+  p.cut(TONE.SOFT, [[-27, 0, -27, -42, 0, -66, 27, -42, 27, 0]]);
+  p.cut(TONE.DEEP, [[-34, -39, 0, -70, 34, -39, 29.5, -35, 0, -61.5, -29.5, -35]]);
+  p.cut(TONE.HOLE, [box(-7, -22, 14, 22), disc(0, -41, 5)], { rough: 0.3 });
   p.below(o.title, o.meta);
   p.story(68, near(s.sim, o, 40), o.story, o.story2);
 };

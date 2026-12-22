@@ -1,5 +1,6 @@
 // Shared drawing kit (BUILD_BRIEF.md §4 "Drawing system" + "Text system").
-// One 2px stroke, round caps, no fills; title + meta below the line; story above
+// Props are pieces of torn paper in tones of the ink (`cut`, TONE); marks are a 2px stroke with
+// round caps; title + meta below the line; story above
 // the object, fading in on approach.
 import type { Sim } from '../physics.ts';
 import type { LineStop, World } from '../world.ts';
@@ -55,7 +56,25 @@ export interface Scene {
   /** Id of the door under the mouse pointer (desktop only), if any. */
   hover: string | null;
   /** Fills the current path as torn paper, `col` at `k` strength (see paper.ts). */
-  sheet?: (col: string, k: number, raise?: number) => void;
+  sheet?: (col: string, k: number, raise?: number, rough?: number, alpha?: number) => void;
+}
+
+/** Paper tones for the props, as strengths of the ink on the page. Doors are near-solid ink
+ *  (door.ts), so every prop stays quieter than the things you can open. HOLE is a cut-out. */
+export const TONE = { HOLE: 0.07, FAINT: 0.36, SOFT: 0.48, MID: 0.6, DEEP: 0.74 } as const;
+/** How much a prop's edges tear, against scenery's 1: props are small. */
+const PROP_TEAR = 0.45;
+
+/** Shapes for `cut`, in object space, as flat [x, y, x, y, …] outlines. */
+export const box = (x: number, y: number, w: number, h: number): number[] => [x, y, x + w, y, x + w, y + h, x, y + h];
+export const disc = (x: number, y: number, r: number): number[] =>
+  Array.from({ length: 20 }, (_, i) => (i / 20) * Math.PI * 2).flatMap((a) => [x + Math.cos(a) * r, y + Math.sin(a) * r]);
+/** A round-ended strip from one point to another, w0 wide at the start and w1 at the end. */
+export function limb(x0: number, y0: number, x1: number, y1: number, w0: number, w1 = w0): number[] {
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  const cap = (x: number, y: number, r: number, from: number) =>
+    [0, 1, 2, 3, 4].flatMap((i) => { const b = from + (i / 4) * Math.PI; return [x + Math.cos(b) * r, y + Math.sin(b) * r]; });
+  return [...cap(x0, y0, w0 / 2, a + Math.PI / 2), ...cap(x1, y1, w1 / 2, a - Math.PI / 2)];
 }
 
 /** A small filled heart centred at (x, y), r about half its width, in the current fill. */
@@ -96,6 +115,22 @@ export function pen(s: Scene, sx: number, gy: number) {
         for (let i = 2; i < seg.length; i += 2) ctx.lineTo(sx + seg[i], gy + seg[i + 1]);
       }
       ctx.stroke();
+    },
+    /** Lays the outlines down as one piece of torn paper, at `k` strength of the ink (or `col`). */
+    cut(k: number, shapes: number[][], { col = C.ink, rough = PROP_TEAR, alpha = 1 } = {}) {
+      ctx.beginPath();
+      for (const q of shapes) {
+        // all wound the same way, so overlapping shapes join instead of cutting each other out
+        let area = 0;
+        const n = q.length;
+        for (let i = 0; i < n; i += 2) area += q[i] * q[(i + 3) % n] - q[(i + 2) % n] * q[i + 1];
+        for (let i = 0; i < n; i += 2) {
+          const j = area < 0 ? n - 2 - i : i;
+          if (i) ctx.lineTo(sx + q[j], gy + q[j + 1]); else ctx.moveTo(sx + q[j], gy + q[j + 1]);
+        }
+        ctx.closePath();
+      }
+      s.sheet?.(col, k, 0, rough, alpha);
     },
     R(x: number, y: number, w: number, h: number) { ctx.strokeRect(sx + x, gy + y, w, h); },
     circle(x: number, y: number, r: number) {

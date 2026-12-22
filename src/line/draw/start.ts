@@ -1,7 +1,7 @@
 // The opening signpost and intro: eyebrow, headline, prompt (headline sizes,
 // the one exception to the text system). The `*word*` in the headline is drawn in the
 // accent with a tangled stroke under it that unwinds into a straight line.
-import { FONT, near, type Drawer, type Scene } from './kit.ts';
+import { FONT, TONE, box as rect, near, type Drawer, type Scene } from './kit.ts';
 import { OPENING } from '../physics.ts';
 import { CAM } from '../camera.ts';
 
@@ -75,8 +75,8 @@ function scribble(s: Scene, box: HiBox, size: number, progress: number) {
 
 export const drawStart: Drawer = (s, o, p) => {
   const { ctx, C, sim, W, t } = s;
-  p.L([[0, 0, 0, -44]]);
-  p.R(-11, -60, 22, 16);
+  p.cut(TONE.MID, [rect(-2, -48, 4, 48)]);
+  p.cut(TONE.DEEP, [rect(-14, -62, 28, 18)]);
 
   const narrow = W < NARROW;
   const m = narrow ? MARGIN.NARROW : MARGIN.WIDE;

@@ -1,7 +1,7 @@
-// A stack of three books, and a younger Khiem beside it on graduation day, a crochet doll:
+// A stack of three paper books, and a younger Khiem beside it on graduation day, a crochet doll:
 // cap and gown, diploma held up. As the
 // walker comes by, the graduate jumps and clicks their heels, twice.
-import { near, SW, type Drawer, type Scene } from './kit.ts';
+import { TONE, box, near, SW, type Drawer, type Scene } from './kit.ts';
 import { wool } from '../wool.ts';
 
 /** When the walker comes within NEAR px the graduate does HOPS heel-click jumps, each HOP s,
@@ -48,9 +48,11 @@ export const drawBooks: Drawer = (s, o, p) => {
   const e = cheerAt >= 0 ? s.t - cheerAt : -1;
   if (e > CHEER.HOPS * CHEER.HOP) cheerAt = -1;
   graduate(s, p.sx - 58, p.gy, e);
-  p.R(-20, -10, 40, 10);
-  p.R(-16, -20, 34, 10);
-  p.R(-22, -30, 38, 10);
+  // each a cover with its pages showing at one end
+  for (const [x, y, w, k, end] of [[-20, -10.5, 40, TONE.DEEP, 1], [-16, -20.5, 34, TONE.SOFT, -1], [-22, -30.5, 38, TONE.MID, 1]]) {
+    p.cut(k, [box(x, y, w, 10.5)]);
+    p.cut(TONE.HOLE, [box(end > 0 ? x + w - 9 : x - 1, y + 2.8, 10, 5)], { rough: 0.2 });
+  }
   p.below(o.title, o.meta);
   p.story(40, near(s.sim, o, 40), o.story, o.story2);
 };

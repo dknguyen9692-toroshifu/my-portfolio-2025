@@ -1,7 +1,7 @@
 // The sales desk: desk at ~0.45x height, chair at seat height, and a younger Khiem as the
 // sleepy sales rep, a crochet doll in headset and tie. When the walker comes by he jolts awake, looks around,
 // and nods back off.
-import { near, type Drawer } from './kit.ts';
+import { TONE, box, limb, near, type Drawer } from './kit.ts';
 import { wool } from '../wool.ts';
 
 /** The rep wakes when the walker is within NEAR px (once per pass; re-armed past RESET px):
@@ -16,10 +16,12 @@ const SEAT = -48;
 const HEAD = [-46, -65];
 
 export const drawDesk: Drawer = ({ ctx, C, sim, t }, o, p) => {
-  p.L([[-24, -30, 42, -30], [-18, -30, -18, 0], [36, -30, 36, 0]]);
-  p.R(14, -45, 20, 13);
-  p.L([[10, -32, 38, -32]]);
-  p.L([[-58, -20, -38, -20], [-56, -20, -56, 0], [-40, -20, -40, 0], [-58, -20, -60, -46]]);
+  // the chair, then the desk with a laptop on it
+  p.cut(TONE.SOFT, [box(-61, -22, 24, 4.5), box(-59, -20, 4, 20), box(-42, -20, 4, 20), limb(-59, -20, -61, -47, 4.5)]);
+  p.cut(TONE.MID, [box(-20, -30, 5, 30), box(33, -30, 5, 30)]);
+  p.cut(TONE.DEEP, [box(-26, -32, 70, 5.5)]);
+  p.cut(TONE.DEEP, [box(12, -48, 24, 16)]);
+  p.cut(TONE.HOLE, [box(14.5, -45.5, 19, 11)], { rough: 0.2 });
 
   const d = Math.abs(sim.fig.x - o.x);
   if (d > WAKE.RESET) armed = true;
