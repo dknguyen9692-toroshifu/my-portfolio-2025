@@ -11,7 +11,7 @@ import { drawLine } from './draw/line.ts';
 import { drawDust } from './draw/dust.ts';
 import { drawObjects } from './draw/objects.ts';
 import { STAMP_FONT, type Scene, type UiCopy } from './draw/kit.ts';
-import { drawFigure, hoverHead, overHead } from './figure.ts';
+import { drawFigure } from './figure.ts';
 import { createAnnouncer, createContactLink, createHint, createMap } from './hud.ts';
 import { applyZoom, enterDoor, saveReturn, standAtDoor, stepDoor, takeReturn } from './doors.ts';
 
@@ -204,7 +204,6 @@ export function mountLine(root: HTMLElement): void {
     const hovered = pointer && sim.mode === 'walk' && !index.open ? doorUnder(pointer.x, pointer.y) : undefined;
     scene.hover = hovered?.id ?? null;
     stage.style.cursor = hovered ? 'pointer' : '';
-    hoverHead(!!pointer && sim.mode === 'walk' && !index.open && overHead(pointer.x / S, pointer.y / S - sim.camY));
     updateEra();
     hint.update(dt, sim);
     map.update(sim);
@@ -232,7 +231,7 @@ export function mountLine(root: HTMLElement): void {
     print.anchor(sim.camX);
     drawLine(ctx, sim, world, C, VW, by, print.strip);
     drawObjects(scene, by);
-    drawFigure(ctx, sim, world, C, by, reduce ? 0 : now);
+    drawFigure(ctx, sim, world, by, reduce ? 0 : now);
     drawDust(ctx, sim, C, by);
     ctx.restore();
     raf = requestAnimationFrame(frame);

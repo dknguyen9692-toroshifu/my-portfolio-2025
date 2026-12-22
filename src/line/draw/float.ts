@@ -2,7 +2,8 @@
 // found rings turn orange and reveal their caption. On a wedding float, finding the rings
 // also brings in the bride beside them and puts the walking figure in a tuxedo (figure.ts);
 // the bride hops for joy and tosses her bouquet, little hearts popping up as she catches it.
-import { heart, near, SW, type Drawer, type Scene } from './kit.ts';
+import { heart, near, type Drawer, type Scene } from './kit.ts';
+import { wool } from '../wool.ts';
 
 /** Caption fade-in rate once found (prototype: 0.04 per 60 Hz frame). */
 const SEEN_RATE = 2.4;
@@ -17,7 +18,7 @@ const foundAt = new Map<string, number>();
 
 const ease = (q: number) => (q <= 0 ? 0 : q >= 1 ? 1 : q * q * (3 - 2 * q));
 
-/** The bride: long hair, a veil, a full-length gown, and a bouquet (accent). `e` is seconds
+/** The bride: a crochet doll in a veil and full-length gown, with a bouquet. `e` is seconds
  * into the current toss (negative: standing still). */
 function bride({ ctx, C }: Scene, x: number, gy: number, e: number): void {
   // pose: crouch before the hop, a hop with arms up, a bounce on the catch
@@ -27,53 +28,20 @@ function bride({ ctx, C }: Scene, x: number, gy: number, e: number): void {
   const bounceQ = (e - TOSS.CATCH) / 0.25;
   const bounce = bounceQ > 0 && bounceQ < 1 ? Math.sin(bounceQ * Math.PI) * 2.5 : 0;
   const arms = e < TOSS.DIP ? 0 : e < TOSS.UP ? ease((e - TOSS.DIP) / (TOSS.UP - TOSS.DIP)) : e < TOSS.CATCH ? 1 : 1 - ease((e - TOSS.CATCH) / (TOSS.REST - TOSS.CATCH));
-  const lift = hop + bounce - Math.max(0, dip);
+  const lift = hop + bounce;
   const Y = (dy: number) => gy + dy - lift;
   const mix = (a: number, b: number) => a + (b - a) * arms;
   ctx.save();
-  ctx.strokeStyle = C.ink;
-  ctx.lineWidth = SW;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  // gown: fitted to the waist, then flared to the ground with a small train behind
-  ctx.moveTo(x, Y(-49)); ctx.lineTo(x, Y(-30));
-  ctx.moveTo(x - 3, Y(-30));
-  ctx.quadraticCurveTo(x - 8, Y(-14), x - 19, Y(0));
-  ctx.lineTo(x + 13, Y(0));
-  ctx.quadraticCurveTo(x + 7, Y(-14), x + 3, Y(-30));
-  ctx.closePath();
-  // arms: at rest one at the side and one holding the bouquet in front; both thrown up for the toss
-  ctx.moveTo(x, Y(-44)); ctx.lineTo(x + mix(-6, -9), Y(mix(-36, -53))); ctx.lineTo(x + mix(-7, -17), Y(mix(-28, -64)));
-  ctx.moveTo(x, Y(-44)); ctx.lineTo(x + mix(7, 9), Y(mix(-37, -53))); ctx.lineTo(x + mix(11, 17), Y(mix(-33, -64)));
-  ctx.stroke();
-  // head, hair, veil
-  ctx.beginPath();
-  ctx.arc(x, Y(-56), 7, 0, Math.PI * 2);
-  for (const side of [-1, 1]) {
-    ctx.moveTo(x, Y(-63));
-    ctx.quadraticCurveTo(x + side * 12, Y(-63), x + side * 9.5, Y(-47));
-  }
-  ctx.moveTo(x - 2, Y(-64));
-  ctx.quadraticCurveTo(x - 20, Y(-58), x - 22, Y(-24));
-  ctx.quadraticCurveTo(x - 16, Y(-26), x - 11, Y(-36));
-  ctx.stroke();
+  wool(ctx, `b${arms < 0.3 ? 0 : arms < 0.8 ? 1 : 2}`, x, Y(0), { drop: lift, tall: 1 - Math.max(0, dip) * 0.02 });
   // bouquet: in her hand, or spinning up and back down between the throw and the catch
-  let bx = x + mix(12, 18), by = Y(mix(-33, -67)), spin = 0;
+  let bx = x + mix(9.5, 19.5), by = Y(mix(-33, -58)), spin = 0;
   if (e > TOSS.UP && e < TOSS.CATCH) {
     const q = (e - TOSS.UP) / (TOSS.CATCH - TOSS.UP);
-    by = Y(-67) - Math.sin(q * Math.PI) * TOSS.HIGH;
-    bx = x + 18 - Math.sin(q * Math.PI) * 6;
+    by = Y(-58) - Math.sin(q * Math.PI) * TOSS.HIGH;
+    bx = x + 19.5 - Math.sin(q * Math.PI) * 6;
     spin = q * Math.PI * 4;
   }
-  ctx.strokeStyle = C.acc;
-  ctx.beginPath();
-  for (const [ox, oy] of [[0, -2], [3, 2], [-2, 2.5]]) {
-    const rx = bx + ox * Math.cos(spin) - oy * Math.sin(spin), ry = by + ox * Math.sin(spin) + oy * Math.cos(spin);
-    ctx.moveTo(rx + 2.6, ry);
-    ctx.arc(rx, ry, 2.6, 0, Math.PI * 2);
-  }
-  ctx.stroke();
+  wool(ctx, 'bq', bx, by, { rot: spin, shadow: 0 });
   // hearts popping up from her as she catches it
   const h = (e - TOSS.CATCH) / TOSS.HEARTS;
   if (h > 0 && h < 1) {
@@ -83,7 +51,7 @@ function bride({ ctx, C }: Scene, x: number, gy: number, e: number): void {
       const k = (h - delay) / (1 - 0.24);
       if (k <= 0 || k >= 1) continue;
       ctx.globalAlpha = base * Math.sin(k * Math.PI);
-      heart(ctx, x + dx + Math.sin(k * 8 + dx) * 2, Y(-70) - k * 26, r * (0.6 + 0.4 * Math.min(1, k * 4)));
+      heart(ctx, x + dx + Math.sin(k * 8 + dx) * 2, Y(-78) - k * 26, r * (0.6 + 0.4 * Math.min(1, k * 4)));
     }
   }
   ctx.restore();
