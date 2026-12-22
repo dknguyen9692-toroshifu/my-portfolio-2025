@@ -1,4 +1,4 @@
-// The crochet characters: Khiem, his partner and baby, the bride and the corgis are pictures of
+// The crochet characters: Khiem (and his younger selves), his partner and baby, the bride and the corgis are pictures of
 // wool dolls, one per pose, packed into two sheets (modelled and rendered by reference/wool/). Frames
 // face right and are mirrored to face left. Drawing only: the physics knows nothing about them.
 import atlas from './wool-atlas.json';
@@ -8,10 +8,11 @@ const K = 4;
 /** Each kind's frame, world px: [left, bottom, width, height] around the point it stands on. */
 const BOX: Record<string, number[]> = {
   m: [-30, -5, 60, 94], t: [-30, -5, 60, 94], c: [-26, -4, 52, 40],
+  r: [-20, -4, 68, 90], g: [-30, -4, 62, 94], gc: [-20, -16, 40, 26],
   p: [-30, -4, 60, 82], b: [-30, -4, 60, 82], bq: [-9, -9, 18, 18],
 };
-/** The wedding's sheet (tuxedo, bride) is fetched this long after the first one, in ms. */
-const WEDDING_DELAY = 1500;
+/** The past's sheet (tuxedo, bride, sales rep, graduate) is fetched this long after the first one, in ms. */
+const PAST_DELAY = 1500;
 
 const sheets = new Map<string, HTMLImageElement>();
 function load(name: keyof typeof atlas, then?: () => void): void {
@@ -20,8 +21,8 @@ function load(name: keyof typeof atlas, then?: () => void): void {
   // decoded first, so the first draw doesn't stall a frame
   img.decode().then(() => { for (const f of Object.keys(atlas[name])) sheets.set(f, img); then?.(); }, () => {});
 }
-if (typeof document !== 'undefined') load('wool', () => setTimeout(load, WEDDING_DELAY, 'wool-wedding'));
-const at: Record<string, number[]> = { ...atlas.wool, ...atlas['wool-wedding'] };
+if (typeof document !== 'undefined') load('wool', () => setTimeout(load, PAST_DELAY, 'wool-past'));
+const at: Record<string, number[]> = { ...atlas.wool, ...atlas['wool-past'] };
 
 export interface Pose {
   /** Mirror it to face left. */
@@ -40,7 +41,7 @@ export interface Pose {
 export function wool(ctx: CanvasRenderingContext2D, frame: string, x: number, y: number, p: Pose = {}): boolean {
   const img = sheets.get(frame);
   if (!img) return false;
-  const [l, b, w, h] = BOX[frame === 'bq' ? frame : frame[0]];
+  const [l, b, w, h] = BOX[frame] ?? BOX[frame[0]];
   const { flip, rot = 0, scale = 1, tall = 1, shadow = 1, drop = 0 } = p;
   ctx.save();
   ctx.shadowColor = 'transparent';

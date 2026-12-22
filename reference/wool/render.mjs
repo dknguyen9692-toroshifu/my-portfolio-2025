@@ -1,4 +1,4 @@
-// Redraws the crochet characters: public/line/wool.webp, wool-wedding.webp and src/line/wool-atlas.json.
+// Redraws the crochet characters: public/line/wool.webp, wool-past.webp, khiem-yarn.webp, the share card and src/line/wool-atlas.json.
 // Needs Chrome started with --headless=new --remote-debugging-port=9944. Then: node reference/wool/render.mjs
 import { writeFileSync } from 'node:fs';
 const root = new URL('../../', import.meta.url);
@@ -17,7 +17,7 @@ await send('Runtime.enable');
 await send('Page.navigate', { url: new URL('characters.html', import.meta.url).href });
 await new Promise((r) => setTimeout(r, 1500));
 const atlas = {};
-for (const name of ['wool', 'wool-wedding']) {
+for (const name of ['wool', 'wool-past']) {
   const r = await send('Runtime.evaluate', { expression: `sheet('${name}')`, returnByValue: true });
   if (!r.result?.value) throw new Error(JSON.stringify(r).slice(0, 500));
   const o = JSON.parse(r.result.value);
@@ -26,6 +26,17 @@ for (const name of ['wool', 'wool-wedding']) {
   atlas[name] = o.at;
   console.log(name, `${o.w}x${o.h}`, `${Math.round(bytes.length / 1024)} KB`);
 }
+for (const [name, dir] of [['khiem-yarn', 'public/line'], ['cast', 'reference/wool']]) {
+  const r = await send('Runtime.evaluate', { expression: `still('${name}')`, returnByValue: true });
+  const o = JSON.parse(r.result.value);
+  const bytes = Buffer.from(o.png.split(',')[1], 'base64');
+  writeFileSync(new URL(`${dir}/${name}.webp`, root), bytes);
+  console.log(name, `${o.w}x${o.h}`, `${Math.round(bytes.length / 1024)} KB`);
+}
 writeFileSync(new URL('src/line/wool-atlas.json', root), `${JSON.stringify(atlas)}\n`);
+await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
+await send('Page.navigate', { url: new URL('share-card.html', import.meta.url).href });
+await new Promise((r) => setTimeout(r, 1200));
+writeFileSync(new URL('public/og/share-card.png', root), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
 await fetch(`http://127.0.0.1:9944/json/close/${tab.id}`);
 process.exit(0);
