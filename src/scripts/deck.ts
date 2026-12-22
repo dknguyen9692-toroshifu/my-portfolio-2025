@@ -12,6 +12,7 @@
 //     text             → one slide (text after the last figure gets its own)
 //     blockquote       → a slide of its own
 // Images are not links in the deck. ?slide=N links to a slide (the first has a clean URL).
+// The counter, or O, opens the list of slides (deck-list.ts).
 import { mountGlance } from './glance';
 
 /** A horizontal swipe at least this long (px) changes slide. */
@@ -59,6 +60,7 @@ export function openDeck(start: number): void {
   const prog = $<HTMLElement>('[data-deck-prog]');
   const prev = $<HTMLButtonElement>('[data-deck-prev]');
   const next = $<HTMLButtonElement>('[data-deck-next]');
+  const list = $<HTMLDialogElement>('[data-deck-list]');
   const story = main.querySelector<HTMLElement>('[data-story]');
   const slides: Slide[] = [];
 
@@ -177,14 +179,18 @@ export function openDeck(start: number): void {
 
   prev.addEventListener('click', () => go(cur - 1));
   next.addEventListener('click', () => go(cur + 1));
+  // The slide list's code loads the first time it's opened.
+  const open = async () => (await import('./deck-list')).openList(list, slides, cur, go, next);
+  $('[data-deck-open]').addEventListener('click', open);
   document.addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (list.open || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (k === ' ' && (e.target as Element).closest('button,a')) return; // Space presses buttons
     if (['ArrowRight', 'PageDown', ' '].includes(k)) go(cur + 1);
     else if (['ArrowLeft', 'PageUp'].includes(k)) go(cur - 1);
     else if (k === 'Home') go(0);
     else if (k === 'End') go(slides.length - 1);
+    else if (k === 'o' || k === 'O') open();
     else return;
     e.preventDefault();
   });
