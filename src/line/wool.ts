@@ -8,10 +8,10 @@ const K = 4;
 /** Each kind's frame, world px: [left, bottom, width, height] around the point it stands on. */
 const BOX: Record<string, number[]> = {
   m: [-30, -5, 60, 94], t: [-30, -5, 60, 94], c: [-26, -4, 52, 40],
-  r: [-20, -4, 68, 90], g: [-30, -4, 62, 94], gc: [-20, -16, 40, 26],
+  s: [-30, -4, 60, 92], r: [-20, -4, 68, 90], g: [-30, -4, 62, 94], gc: [-20, -16, 40, 26],
   p: [-30, -4, 60, 82], b: [-30, -4, 60, 82], bq: [-9, -9, 18, 18],
 };
-/** The past's sheet (tuxedo, bride, sales rep, graduate) is fetched this long after the first one, in ms. */
+/** The past's sheet (tuxedo, bride, grad student, sales rep, graduate) is fetched this long after the first one, in ms. */
 const PAST_DELAY = 1500;
 
 const sheets = new Map<string, HTMLImageElement>();
