@@ -321,44 +321,42 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   ],
   // Microsoft AI · Where you'll land: the insights carousel, the numbers, then hovering the bar's parts.
   land: [
-    { img: 'land-0', at: [587, 471], wait: 0.6, cam: [[0.2, [560, 300, 1.55]]] },
-    { img: 'land-1', at: [587, 471], wait: 1.4 },
-    { img: 'land-2', at: [587, 471], wait: 1.4 },
-    { img: 'land-3', wait: 1.0, hover: [[720, 160], [1140, 160]], drift: [0.8, 0.7], at: [860, 319], arrive: true, cam: [[0.6, [1010, 230, 1.55]]] },
-    { img: 'land-hprj', wait: 1.3, at: [1050, 319], arrive: true },
-    { img: 'land-hwpg', wait: 1.8, at: [1220, 319], arrive: true },
-    { img: 'land-hgz', at: [1220, 319] },
+    { img: 'land-0', at: [587, 472], wait: 0.6, cam: [[0.2, [560, 300, 1.55]]] },
+    { img: 'land-1', at: [587, 472], wait: 1.4 },
+    { img: 'land-2', at: [587, 472], wait: 1.4 },
+    { img: 'land-3', wait: 1.0, hover: [[720, 160], [1140, 160]], drift: [0.8, 0.7], at: [860, 320], arrive: true, cam: [[0.6, [1010, 230, 1.55]]] },
+    { img: 'land-hprj', wait: 1.3, at: [1050, 320], arrive: true },
+    { img: 'land-hwpg', wait: 1.8, at: [1220, 320], arrive: true },
+    { img: 'land-hgz', at: [1220, 320] },
   ],
   // Next best actions: the three on the page, then See all, filtered to Build.
   act: [
-    { img: 'act-0', hover: [[480, 640], [850, 640], [1210, 640]], drift: [0.8, 0.8], at: [1360, 553],
-      lit: [[305, 593, 660, 701, 8], [670, 593, 1026, 701, 8], [1036, 593, 1391, 701, 8]], cam: [[0.2, [848, 560, 1.25]]] },
-    { img: 'act-1', open: { x: 920, dim: true }, wait: 0.4, hover: [[1180, 200], [1180, 340]], drift: [0.8, 0.8], at: [1144, 103],
-      lit: [[937, 140, 1421, 268, 8], [937, 276, 1421, 402, 8]], cam: [[0.1, [1180, 300, 1.5]]] },
-    { img: 'act-2', wait: 0.4, hover: [1180, 200], at: [1180, 280], lit: [[937, 140, 1421, 250, 8], [937, 259, 1421, 369, 8]] },
+    { img: 'act-0', hover: [[500, 612], [850, 600], [1210, 612]], drift: [0.8, 0.8], at: [1360, 554], cam: [[0.2, [848, 540, 1.25]]] },
+    { img: 'act-1', open: { x: 920, dim: true }, wait: 0.4, hover: [[1180, 200], [1180, 336]], drift: [0.8, 0.8], at: [1144, 104], cam: [[0.1, [1180, 300, 1.5]]] },
+    { img: 'act-2', wait: 0.4, hover: [1180, 200], at: [1180, 315] },
   ],
-  // Where to focus: the insight's See customers behind target scrolls to the table, sorted by gap; Customer A
-  // opens to its opportunities, and an opportunity's name underlines under the cursor.
+  // Where to focus: the insight's See customers behind target scrolls to the table, filtered to them and sorted by gap;
+  // Customer A opens to its opportunities, and an opportunity's name underlines under the cursor.
   focus: [
-    { img: 'land-2', wait: 0.4, at: [423, 421], lit: [[313, 405, 533, 436, 6, 'btn']], cam: [[0.2, [460, 300, 1.6]]] },
-    { img: 'focus-1', wait: 0.6, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'focus-tall', sy: 514, dy: 514 }],
-      hover: [450, 385], at: [309, 385], lit: [[289, 361, 1407, 409, 0, 'row']], cam: [[0.1, [760, 420, 1.3]]] },
-    { img: 'focus-2', wait: 0.4, hover: [[700, 504], [700, 545]], drift: [0.8, 0.8], at: [408, 465],
-      lit: [[330, 444, 1392, 484, 4, 'row'], [330, 485, 1392, 525, 4, 'row'], [330, 526, 1392, 566, 4, 'row'], [349, 455, 469, 475, 0, 'ul']],
-      cam: [[0.1, [720, 470, 1.5]]] },
+    { img: 'land-2', wait: 0.4, at: [423, 422], lit: [[313, 405, 533, 437, 6, 'btn']], cam: [[0.2, [460, 300, 1.6]]] },
+    { img: 'focus-1', wait: 0.6, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'focus-tall', sy: 416, dy: 416 }],
+      hover: [450, 434], at: [309, 434], lit: [[289, 410, 1407, 458, 0, 'row']], cam: [[0.1, [760, 480, 1.3]]] },
+    { img: 'focus-2', wait: 0.4, hover: [[700, 553], [700, 594]], drift: [0.8, 0.8], at: [408, 514],
+      lit: [[341, 493, 1387, 533, 4, 'row'], [341, 534, 1387, 574, 4, 'row'], [341, 575, 1387, 615, 4, 'row'], [349, 504, 469, 524, 0, 'ul']],
+      cam: [[0.1, [720, 510, 1.5]]] },
   ],
-  // Product pitches: the opportunity's product ideas, See ideas, then its pitched products and the products recommended for it, each with why it fits.
+  // Product pitches: the opportunity's next step and what it adds, See ideas, then its pitched products and the ideas to strengthen the proposal, each with why it fits.
   opp: [
-    { img: 'opp-0', wait: 0.6, hover: [[800, 548], [1200, 548]], drift: [0.9, 0.9], at: [1354, 530], cam: [[0.2, [840, 430, 1.2]]] },
-    { img: 'opp-1', wait: 0.5, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'opp-tall', sy: 232, dy: 232 }],
-      hover: [[700, 620], [700, 705], [700, 790], [1300, 790]], drift: [1.1, 1.2], cam: [[0.1, [840, 560, 1.2]]] },
+    { img: 'opp-0', wait: 0.6, hover: [[620, 345], [1190, 310]], drift: [0.9, 0.9], at: [1354, 387], cam: [[0.2, [860, 370, 1.22]]] },
+    { img: 'opp-1', wait: 0.5, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'opp-tall', sy: 104, dy: 104 }],
+      hover: [[700, 504], [760, 640], [760, 719], [760, 797], [1350, 797]], drift: [1.1, 1.2], cam: [[0.1, [860, 560, 1.2]]] },
   ],
-  // Moving to Pitch: the next step, Move to Pitch's drawer from its first step through to its impact, confirmed, and the opportunity moves from Plan to Pitch.
+  // Moving to Pitch: every step is done, so Move to Pitch lights up; its drawer goes from the engagement through to the impact, confirmed, and the opportunity moves from Plan to Pitch.
   move: [
-    { img: 'move-pre', wait: 0.6, hover: [[700, 335], [560, 186]], drift: [0.9, 0.9], at: [382, 391], cam: [[0.2, [640, 300, 1.5]]] },
-    { img: 'move-land', open: { x: 880, dim: true }, wait: 1.1, hover: [[1150, 228], [1250, 240]], at: [1380, 870], cam: [[0.1, [720, 450, 1]]] },
+    { img: 'move-pre', wait: 0.6, hover: [[560, 340], [560, 385]], drift: [0.9, 0.9], at: [1333, 135], cam: [[0.2, [860, 370, 1.22]]] },
+    { img: 'move-land', open: { x: 880, dim: true }, wait: 1.1, hover: [[1150, 224], [1250, 236]], at: [1380, 870], cam: [[0.1, [720, 450, 1]]] },
     { img: 'move-4', wait: 0.45, at: [1380, 870] },
-    { img: 'move-5', wait: 2.4, hover: [[1300, 250], [1300, 290]], drift: [0.7, 0.8], at: [1362, 870],
+    { img: 'move-5', wait: 2.4, hover: [[1300, 250], [1300, 280]], drift: [0.7, 0.8], at: [1362, 870],
       cam: [[0.15, [1160, 280, 1.6]], [2.3, [1100, 525, 1.2], 0.6]] },
     { img: 'move-6', base: 'move-pre', close: { x: 880, dim: true }, wait: 0.6, hover: [470, 186], at: [600, 186],
       bands: [
@@ -366,7 +364,7 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
         { y: [52, 88], x: [484, 880], t: 1.5, d: 0.35, fx: 'fade' },
         { y: [226, 900], x: [256, 1440], t: 1.8, d: 0.5, fx: 'rise' },
       ],
-      cam: [[0.3, [700, 300, 1.45]]] },
+      cam: [[0.3, [860, 370, 1.22]]] },
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
