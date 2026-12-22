@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><!-- The share card (1200×630). render.mjs photographs it into public/og/share-card.png. --><style>
+@font-face{font-family:Inter;src:url(../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Inter;src:url(../../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2);font-weight:700}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#ecebe6;font-family:Inter}
+.t{position:absolute;left:96px;top:92px;color:#1e2427}
+h1{margin:0;font-size:88px;font-weight:700;letter-spacing:-0.02em;line-height:1}
+p{margin:26px 0 0;font-size:31px;line-height:1.32}
+.m{margin-top:28px;font-size:21px;color:#5e6466}
+svg{position:absolute;left:0;top:0}
+</style></head><body>
+<div class="t"><h1>Khiem</h1><p>I make technical systems intuitive,<br>functional, and delightful.</p><div class="m">Principal product designer · khiemisme.com</div></div>
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<filter id="torn" filterUnits="userSpaceOnUse" x="0" y="250" width="1200" height="320" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="12" result="t"/>
+<feDisplacementMap in="SourceGraphic" in2="t" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feDropShadow in="d" dx="0" dy="2.2" stdDeviation="1.8" flood-color="rgb(40,32,16)" flood-opacity="0.3"/></filter>
+<filter id="sh" filterUnits="userSpaceOnUse" x="0" y="250" width="1200" height="320"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="rgb(40,32,16)" flood-opacity="0.3"/></filter>
+<filter id="soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<g filter="url(#torn)">
+ <path d="M380 512 C 470 470, 560 468, 640 495 C 700 470, 800 440, 900 470 C 980 448, 1100 452, 1210 480 L1210 512 Z" fill="#d6d6d2"/>
+ <rect x="760" y="432" width="34" height="80" fill="#c4c5c2"/><rect x="798" y="398" width="34" height="114" fill="#c4c5c2"/><rect x="836" y="446" width="34" height="66" fill="#c4c5c2"/>
+ <path d="M1040 512 L1045 356 L1051 356 L1056 512 Z" fill="#c4c5c2"/><ellipse cx="1048" cy="354" rx="28" ry="7" fill="#c4c5c2"/><path d="M1048 348 V316" stroke="#c4c5c2" stroke-width="3"/>
+ <path d="M886 512 V440 A44 44 0 0 1 974 440 V512 H958 V442 A28 28 0 0 0 902 442 V512 Z" fill="#c4c5c2"/>
+ <rect x="640" y="404" width="70" height="108" fill="#2a3134"/>
+ <rect x="-10" y="506" width="940" height="8" fill="#1e2427"/>
+</g>
+<path d="M940 510 H1200" stroke="#5e6466" stroke-width="2.4" stroke-dasharray="10 9"/>
+<rect x="686" y="450" width="4" height="13" rx="1" fill="#b85c3c"/>
+<g fill="#000" opacity=".28" filter="url(#soft)"><ellipse cx="575" cy="508" rx="34" ry="5"/><ellipse cx="479" cy="508" rx="30" ry="4.5"/><ellipse cx="401" cy="508" rx="30" ry="4.5"/></g>
+<!-- the cast: Khiem at x 575 with the corgis behind him, 1.85px to a world px, standing on y 507 -->
+<image href="cast.webp" x="353" y="344" width="296" height="174"/>
+</svg>
+</body></html>

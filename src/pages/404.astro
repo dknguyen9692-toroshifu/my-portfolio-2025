@@ -1,17 +1,14 @@
 ---
-// Off the line: the line runs out under the figure, drawn in the site's stroke style.
+// Off the line: the line runs out under crochet Khiem, who holds the end of the yarn it's made of.
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Off the line · Khiem Nguyen" noindex>
   <main class="col">
-    <svg class="end" viewBox="0 0 360 110" aria-hidden="true">
-      <path class="ln" d="M6 96 H230" />
-      <path class="gap" d="M246 96 H300" />
-      <g class="who">
-        <circle cx="216" cy="38" r="8" />
-        <path d="M216 46 V70 M216 54 L206 62 M216 54 L227 50 M216 70 L209 94 M216 70 L224 94" />
-        <path class="pen" d="M227 50 L233 39" />
-      </g>
+    <svg class="end" viewBox="0 0 360 132" aria-hidden="true">
+      <path class="ln" d="M6 112 H172" />
+      <image href="/line/khiem-yarn.webp" x="118" y="22" width="92" height="96" />
+      <path class="yarn" d="M167 66 C 176 84, 178 104, 190 100" />
+      <path class="gap" d="M216 112 H300" />
     </svg>
     <p class="meta">404</p>
     <h1>This part of the line hasn't been drawn.</h1>
@@ -20,7 +17,7 @@ import Base from '../layouts/Base.astro';
   </main>
 </Base>
 <style>
-  .end { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 0 24px; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .end { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 0 24px; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .gap { stroke-dasharray: 2 10; opacity: 0.45; }
-  .pen { stroke: var(--acc); }
+  .yarn { stroke: var(--acc); stroke-width: 1.8; }
 </style>

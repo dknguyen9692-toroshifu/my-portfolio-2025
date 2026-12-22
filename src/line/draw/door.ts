@@ -1,30 +1,33 @@
 // Doors: the case studies. Orange handle; the whole door turns orange and opens a
 // crack when you stand at it or hover it with the mouse. A preview card fades in on
-// approach or hover. "Soon" doors are dashed, with a lighter builder figure hammering beside them.
+// approach or hover. "Soon" doors are dashed, with a faint paper silhouette hammering beside them.
 import { drawThumb } from './thumbs.ts';
-import { type Drawer, type Scene, type Pen } from './kit.ts';
+import { TONE, box, disc, limb, type Drawer, type Scene, type Pen } from './kit.ts';
 import { DOOR_REACH } from '../world.ts';
 
+/** A second designer, kneeling and hammering: one plain paper silhouette, faint, with the main
+ *  figure's big head and hair, so it stays in the background. */
 function builder({ ctx, C, t }: Scene, p: Pen): void {
-  // A second designer, same proportions as the main figure, kneeling and building.
   const sw = Math.sin(t * 7);
-  const hx = 58;
-  const hy = -20 + sw * 6;
-  ctx.save();
-  ctx.globalAlpha = 0.45;
-  ctx.lineWidth = 1.5;
-  p.L([[44, -18, 45, -44], [44, -18, 36, -6, 44, 0], [44, -18, 52, 0], [45, -38, hx, hy], [45, -38, 38, -26]]);
-  p.circle(46, -53, 8);
-  ctx.strokeStyle = C.acc;
-  p.L([[hx, hy, hx + 4, hy - 8], [hx, hy - 8, hx + 8, hy - 6]]);
-  ctx.strokeStyle = C.ink;
-  p.R(60, -10, 16, 10);
+  const hx = 60;
+  const hy = -21 + sw * 6;
+  p.cut(TONE.FAINT, [
+    limb(43, -14, 34, -4, 7, 6), limb(34, -4, 44, -3, 6), // back leg, kneeling
+    limb(44, -14, 53, -14, 7, 6), limb(53, -14, 53, -3, 6), limb(53, -3, 57, -3, 6), // front leg
+    limb(44, -15, 45, -32, 13, 10), // body
+    limb(46, -32, hx, hy, 5.5, 4.5), // the arm that swings
+    disc(46, -47, 10.5), limb(39, -52, 50, -57, 9, 7), // head, and hair swept up at the front
+  ]);
+  p.cut(TONE.SOFT, [box(63, -11, 17, 11)]); // what they're building
+  // the hammer
+  p.cut(1, [limb(hx, hy, hx + 5, hy - 9, 2.6), limb(hx + 1.5, hy - 9.5, hx + 9.5, hy - 7, 4.6)], { col: C.acc, rough: 0.2 });
   if (sw > 0.85) {
+    ctx.save();
     ctx.strokeStyle = C.acc;
-    p.L([[66, -14, 64, -19], [71, -14, 74, -18]]);
-    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 1.5;
+    p.L([[69, -15, 67, -20], [75, -15, 78, -19]]);
+    ctx.restore();
   }
-  ctx.restore();
 }
 
 /** Cut paper: how strongly a door's paper is tinted, unlit (ink) and lit (accent). */

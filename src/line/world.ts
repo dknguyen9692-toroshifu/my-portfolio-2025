@@ -38,6 +38,8 @@ export interface World {
   /** Leftmost / rightmost position the figure can stand. */
   minX: number;
   maxX: number;
+  /** Where the drawn line stops, past the last place he can stand. */
+  lineEnd: number;
   /** Total drawn length (progress map scale, camera clamp). */
   len: number;
   /** The UW archway: where the line changes (milestone 5). */
@@ -65,14 +67,17 @@ function xOf(stops: LineStop[], type: StopType): number {
 export function createWorld(input: LineStop[]): World {
   const stops = [...input].sort((a, b) => a.x - b.x);
   const contactX = xOf(stops, 'contact');
-  const maxX = contactX + 80;
+  // he stops by the flag, short of his family on its far side; the line runs on under them
+  const maxX = contactX + 22;
+  const lineEnd = contactX + 124;
   return {
     stops,
     doors: stops.filter((s) => s.type === 'door'),
     floats: stops.filter((s) => s.type === 'float'),
     minX: MINX,
     maxX,
-    len: maxX + 140,
+    lineEnd,
+    len: lineEnd + 100,
     gate: xOf(stops, 'gate'),
     tlEnd: xOf(stops, 'end'),
     contactX,
