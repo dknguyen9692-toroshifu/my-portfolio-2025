@@ -319,7 +319,8 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       // ...and down again as the answer streams in, to its follow-up prompts.
       cam: [[1.0, [1660, 400, 2.2], 2.4], [3.4, [1660, 500, 2.2], 1.0]] },
   ],
-  // Microsoft AI · Where you'll land: the insights carousel, the numbers, then hovering the bar's parts.
+  // Microsoft AI · Where you'll land: the insights carousel, the numbers, then hovering the bar's parts,
+  // ending on the gap's own link to the customers behind target (focus picks that table up).
   land: [
     { img: 'land-0', at: [587, 472], wait: 0.6, cam: [[0.2, [560, 300, 1.55]]] },
     { img: 'land-1', at: [587, 472], wait: 1.4 },
@@ -327,7 +328,8 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'land-3', wait: 1.0, hover: [[720, 160], [1140, 160]], drift: [0.8, 0.7], at: [860, 320], arrive: true, cam: [[0.6, [1010, 230, 1.55]]] },
     { img: 'land-hprj', wait: 1.3, at: [1050, 320], arrive: true },
     { img: 'land-hwpg', wait: 1.8, at: [1220, 320], arrive: true },
-    { img: 'land-hgz', at: [1220, 320] },
+    { img: 'land-hgz', wait: 1.5, at: [1160, 264], arrive: true },
+    { img: 'land-hgzl', at: [1160, 264] },
   ],
   // Next best actions: the three on the page, then See all, filtered to Build.
   act: [
