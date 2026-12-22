@@ -54,8 +54,10 @@ type Cam = [x: number, y: number, z: number];
  * from another screen. */
 interface Band {
   y: [number, number]; x: [number, number]; t: number; d?: number;
-  fx: 'rise' | 'wipe' | 'grow' | 'pop' | 'fly' | 'fade' | 'slide' | 'unroll' | 'follow' | 'scroll';
-  src?: string; dy?: number; origin?: string;
+  fx: 'rise' | 'wipe' | 'grow' | 'pop' | 'fly' | 'fade' | 'slide' | 'unroll' | 'follow' | 'scroll' | 'glow';
+  src?: string; dy?: number;
+  /** For rise and fade: sideways travel (px), the curve; for glow (a ring that swells and goes): its corner radius. */
+  dx?: number; ease?: string; r?: number; origin?: string;
   /** Where the band's picture starts in `src`, when not at the band's own y. */
   sy?: number;
   /** For unroll (a box whose bottom edge moves down as its content arrives) and follow (the box's
@@ -100,6 +102,20 @@ const HOME_WIDE: Reflow = { top: 80, bands: [
   [80, 144, [[1000, 380]]], [144, 174, [[1200, 380]]], [174, 273, [[850, 380]]], [273, 338, [[1300, 380]]],
   [338, 632, [[235, 126.5], [760, 126.5], [1250, 127]]], [632, 648, [[1000, 380]]], [648, 980, [[450, 190], [710, 190]]],
 ] };
+/** Cowork's landing, as the prototype animates it (its kUp, kLeft, kFade and kGlow, delays and curve): its panel's
+ * items slide in from the left, the greeting and the day's jobs rise, then the composer, which glows once. The last
+ * job has no delay there either. */
+const FLUENT = 'cubic-bezier(0.1, 0.9, 0.2, 1)';
+const LANDING: Band[] = [
+  { y: [0, 56], x: [505, 1440], t: 0, d: 0.3, fx: 'fade', ease: 'ease-out' },
+  ...([[20, 52], [54, 86], [88, 120], [122, 154], [156, 188], [207, 225], [229, 261], [280, 298], [302, 334], [353, 371], [375, 407], [409, 457], [459, 507]] as Pt[])
+    .map((y, k): Band => ({ y, x: [266, 494], t: Math.min(k + 1, 6) * 0.02, d: 0.32, fx: 'rise', dx: -8, dy: 0, ease: FLUENT })),
+  { y: [92, 303], x: [558, 882], t: 0.06, d: 0.5, fx: 'rise', dy: 10, ease: FLUENT },
+  ...([[116, 214, 0.14], [214, 291, 0.2], [291, 384, 0.26], [384, 499.5, 0.32], [499.5, 598, 0]])
+    .map(([y0, y1, t]): Band => ({ y: [y0, y1], x: [934, 1386], t, d: 0.45, fx: 'rise', dy: 10, ease: FLUENT })),
+  { y: [768, 899], x: [620, 1324], t: 0.24, d: 0.5, fx: 'rise', dy: 10, ease: FLUENT },
+  { y: [775, 888], x: [632, 1312], t: 0.7, d: 1.1, fx: 'glow', r: 16 },
+];
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
   find: [
@@ -372,8 +388,8 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // The north star, Cowork: from the Pipeline page, a click on Cowork in the nav; today's jobs, Begin on the gap; the agents pull in the numbers and lay out the steps; Maya
   // reads the drafted opportunities down to Create 8 in Plan, approves them, then confirms the meeting worth the most.
   cowork: [
-    { img: 'cw-pipe', wait: 0.4, hover: [470, 200], at: [96, 417], lit: [[8, 399, 247, 435, 8, 'row']], cam: [[0.3, [480, 300, 1.5]]] },
-    { img: 'cw-home', wait: 1.3, hover: [1130, 160], at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[0.5, [900, 330, 1.35]]] },
+    { img: 'cw-pipe', wait: 0.4, hover: [470, 200], at: [96, 417], lit: [[8, 399, 247, 435, 8, 'row']], cam: [[0.3, [480, 300, 1.5]], [2.5, [720, 450, 1]]] },
+    { img: 'cw-home', base: 'cw-bare', fade: 0.01, bands: LANDING, wait: 2.3, hover: [1130, 160], at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[1.6, [900, 330, 1.35]]] },
     { img: 'cw-load', wait: 0.9, at: [560, 440], arrive: true, dots: { cover: [270, 186, 306, 201], c: [[278, 193.3], [288, 193.3], [298, 193.3]], r: 3, t: 0, bg: 'rgb(251 251 252)' }, cam: [[0.1, [848, 380, 1.2]]] },
     { img: 'cw-brief', base: 'cw-load', wait: 2.6, at: [446, 529], lit: [[275, 503, 618, 555, 8]],
       bands: [
@@ -540,8 +556,10 @@ const bandFrames = (b: Band, s: number, out: string) => {
       ${p(t0 + 0.15)} { opacity: 1; } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
     case 'grow': return `${before} { opacity: 0; transform: scaleY(0.9); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
     case 'pop': return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 0)}) scale(0.94); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
-    case 'fade': return `${before} { opacity: 0; } ${p(t1)} { opacity: 1; } ${out}`;
-    default: return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 8)}); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+    case 'glow': return `${before} { opacity: 1; box-shadow: 0 0 0 0 rgb(15 108 189 / 0); animation-timing-function: ease-out; }
+      ${p(t0 + (t1 - t0) * 0.4)} { box-shadow: 0 0 0 ${cw(4)} rgb(15 108 189 / 0.14); animation-timing-function: ease-out; } ${p(t1)} { opacity: 1; box-shadow: 0 0 0 0 rgb(15 108 189 / 0); } ${out}`;
+    case 'fade': return `${before} { opacity: 0;${b.ease ? ` animation-timing-function: ${b.ease};` : ''} } ${p(t1)} { opacity: 1; } ${out}`;
+    default: return `${before} { opacity: 0; transform: translate(${cw(b.dx ?? 0)}, ${cw(b.dy ?? 8)}); ${b.ease ? `animation-timing-function: ${b.ease};` : ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
   }
 };
 /** The cursor's easing between points, and where it is at a time (canvas px), for hover states. */
@@ -629,7 +647,7 @@ const layers = frames.slice(1).flatMap((f, k) => {
     css.push(rule(`${i}`, `l${i}`, `0%, ${p(e - 0.12)} { opacity: 0; } ${p(e + 0.06)} { opacity: 1; } ${out}`));
   } else if (f.bands) {
     // The screen comes in as its base, then band by band; the whole screen settles in once they're all in.
-    if (f.base) css.push(rule(`${i}b`, `b${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.3)} { opacity: 1; } ${out}`));
+    if (f.base) css.push(rule(`${i}b`, `b${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + (f.fade ?? 0.3))} { opacity: 1; } ${out}`));
     f.bands.forEach((b, j) => {
       css.push(rule(`${i}n${j}`, `n${i}-${j}`, bandFrames(b, s, out)));
       if (b.fx === 'scroll') css.push(rule(`${i}n${j}i`, `n${i}-${j}i`, `0%, ${p(s + b.t)} { transform: translateY(${((b.dy ?? 0) / W * 100).toFixed(3)}cqw); animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); } ${p(s + b.t + (b.d ?? BAND))}, 100% { transform: none; }`));
@@ -745,9 +763,9 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
         )}
         {(f.bands ?? []).map((b, j) => (
           <div class={`fd-l bd${b.fx === 'wipe' ? ' wp' : ''} n${k + 1}-${j}`} aria-hidden="true"
-            style={`${rect(b.x[0], b.y[0], b.x[1], b.y[1])}${b.origin ? `;transform-origin:${b.origin}` : ''}${b.fx === 'grow' ? ';transform-origin:top' : ''}`}>
-            <img class={b.fx === 'scroll' ? `fd-sc n${k + 1}-${j}i` : undefined} src={`${DIR}/${b.src ?? f.img}-${W}.webp`} srcset={set(b.src ?? f.img)} sizes={sizes} width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy
-              style={`left:${(-(b.x[0] / W) * 100).toFixed(3)}cqw;top:${(-((b.sy ?? b.y[0]) / W) * 100).toFixed(3)}cqw`} />
+            style={`${rect(b.x[0], b.y[0], b.x[1], b.y[1])}${b.origin ? `;transform-origin:${b.origin}` : ''}${b.fx === 'grow' ? ';transform-origin:top' : ''}${b.r ? `;border-radius:${((b.r / W) * 100).toFixed(3)}cqw` : ''}`}>
+            {b.fx !== 'glow' && <img class={b.fx === 'scroll' ? `fd-sc n${k + 1}-${j}i` : undefined} src={`${DIR}/${b.src ?? f.img}-${W}.webp`} srcset={set(b.src ?? f.img)} sizes={sizes} width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy
+              style={`left:${(-(b.x[0] / W) * 100).toFixed(3)}cqw;top:${(-((b.sy ?? b.y[0]) / W) * 100).toFixed(3)}cqw`} />}
           </div>
         ))}
         <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} style={(f.open && clip(f.open)) || only} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
