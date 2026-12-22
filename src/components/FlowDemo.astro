@@ -336,20 +336,21 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'act-2', wait: 0.4, hover: [1180, 200], at: [1180, 315] },
   ],
   // Where to focus: the insight's See customers behind target scrolls to the table, filtered to them and sorted by gap;
-  // Customer A opens to its opportunities, and an opportunity's name underlines under the cursor.
+  // Customer A opens to its opportunities, and an opportunity's name underlines under the cursor. The camera holds still
+  // while the page scrolls (here and in `opp`), so only the page moves.
   focus: [
-    { img: 'land-2', wait: 0.4, at: [423, 422], lit: [[313, 405, 533, 437, 6, 'btn']], cam: [[0.2, [460, 300, 1.6]]] },
+    { img: 'land-2', wait: 0.4, at: [423, 422], lit: [[313, 405, 533, 437, 6, 'btn']], cam: [[0.2, [554, 346, 1.3]]] },
     { img: 'focus-1', wait: 0.6, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'focus-tall', sy: 416, dy: 416 }],
-      hover: [450, 434], at: [309, 434], lit: [[289, 410, 1407, 458, 0, 'row']], cam: [[0.1, [760, 480, 1.3]]] },
-    { img: 'focus-2', wait: 0.4, hover: [[700, 553], [700, 594]], drift: [0.8, 0.8], at: [408, 514],
-      lit: [[341, 493, 1387, 533, 4, 'row'], [341, 534, 1387, 574, 4, 'row'], [341, 575, 1387, 615, 4, 'row'], [349, 504, 469, 524, 0, 'ul']],
+      hover: [450, 434], at: [309, 434], lit: [[289, 410, 1407, 458, 0, 'row']] },
+    { img: 'focus-2', fade: 0.01, wait: 0.4, hover: [[700, 553], [700, 594]], drift: [0.8, 0.8], at: [408, 514],
+      lit: [[289, 410, 1407, 458, 0, 'row'], [341, 493, 1387, 533, 4, 'row'], [341, 534, 1387, 574, 4, 'row'], [341, 575, 1387, 615, 4, 'row'], [349, 504, 469, 524, 0, 'ul']],
       cam: [[0.1, [720, 510, 1.5]]] },
   ],
   // Product pitches: the opportunity's next step and what it adds, See ideas, then its pitched products and the ideas to strengthen the proposal, each with why it fits.
   opp: [
-    { img: 'opp-0', wait: 0.6, hover: [[620, 345], [1190, 310]], drift: [0.9, 0.9], at: [1354, 387], cam: [[0.2, [860, 370, 1.22]]] },
+    { img: 'opp-0', wait: 0.6, hover: [[620, 345], [1190, 310]], drift: [0.9, 0.9], at: [1354, 387], cam: [[0.2, [860, 450, 1.15]]] },
     { img: 'opp-1', wait: 0.5, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'opp-tall', sy: 104, dy: 104 }],
-      hover: [[700, 504], [760, 640], [760, 719], [760, 797], [1350, 797]], drift: [1.1, 1.2], cam: [[0.1, [860, 560, 1.2]]] },
+      hover: [[700, 504], [760, 640], [760, 719], [760, 797], [1350, 797]], drift: [1.1, 1.2] },
   ],
   // Moving to Pitch: every step is done, so Move to Pitch lights up; its drawer goes from the engagement through to the impact, confirmed, and the opportunity moves from Plan to Pitch.
   move: [
@@ -541,14 +542,16 @@ const pressesIn = (i: number, [x0, y0, x1, y1]: number[]) => {
 /** Hover and pressed states for frame `i` (shown from `s`, covered at `next`). */
 const litRules = (f: Frame, i: number, s: number, next: number) => {
   const css: string[] = [];
+  // While the page scrolls under the cursor nothing is lit: hover states wait until it settles.
+  const settled = s + Math.max(0, ...(f.bands ?? []).filter((b) => b.fx === 'scroll').map((b) => b.t + (b.d ?? BAND)));
   // A hover state: on the moment the cursor crosses into its box, off the moment it leaves (or as
   // the next screen covers it). Sampled along the cursor's own path and easing.
-  (f.lit ?? []).forEach(([x0, y0, x1, y1], j) => {
+  (f.lit ?? []).forEach(([x0, y0, x1, y1, , kind], j) => {
     const keys: string[] = [];
     let inside = false, from = 0;
     const stop = Math.min(next + 0.35, end);
     for (let tt = s; tt <= stop + 0.005; tt += 0.01) {
-      const [x, y] = cursorAt(tt), now = tt <= stop && x >= x0 && x <= x1 && y >= y0 && y <= y1;
+      const [x, y] = cursorAt(tt), now = tt >= settled && tt <= stop && x >= x0 && x <= x1 && y >= y0 && y <= y1;
       if (now && !inside) { from = tt; keys.push(`${p(tt)} { opacity: 0; } ${p(tt + (tt <= s + 0.005 ? 0.01 : HOVER_IN))} { opacity: 1; }`); }
       if (!now && inside) keys.push(`${p(Math.max(from + HOVER_IN, tt - 0.01))} { opacity: 1; } ${p(Math.max(from + HOVER_IN, tt - 0.01) + HOVER_OUT)} { opacity: 0; }`);
       inside = now;
@@ -557,7 +560,8 @@ const litRules = (f: Frame, i: number, s: number, next: number) => {
     if (inside) keys.push(i === last ? `${p(end)} { opacity: 1; }` : `${p(stop)} { opacity: 1; } ${p(stop + 0.01)} { opacity: 0; }`);
     if (keys.length) css.push(rule(`${i}h${j}`, `h${i}-${j}`, `0% { opacity: 0; } ${keys.join(' ')} 100% { opacity: 0; }`));
     // Pressed: darker, and a touch smaller, while the click goes down and comes back up.
-    const pr = pressesIn(i, [x0, y0, x1, y1]);
+    // Not a table's row: shrinking something that wide makes its ends jump.
+    const pr = kind === 'row' && x1 - x0 > W / 2 ? [] : pressesIn(i, [x0, y0, x1, y1]);
     if (pr.length) css.push(rule(`${i}k${j}`, `k${i}-${j}`, `0% { opacity: 0; transform: none; } ${pr.map((m) =>
       `${p(m - PRESS / 2)} { opacity: 0; transform: none; } ${p(m - PRESS / 2 + 0.05)} { opacity: 1; transform: scale(0.94); } ${p(m + PRESS / 2)} { opacity: 1; transform: none; } ${p(m + PRESS / 2 + 0.15)} { opacity: 0; transform: none; }`).join(' ')} 100% { opacity: 0; }`));
   });
