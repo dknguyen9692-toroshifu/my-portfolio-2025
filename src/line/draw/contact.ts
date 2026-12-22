@@ -1,5 +1,5 @@
-// The closing flag and message (headline sizes), with the family waiting beside it. The LinkedIn link is a real DOM
-// link positioned by hud.ts, so it stays clickable and focusable.
+// The closing flag and message (headline sizes), with the family waiting beside it. The links (LinkedIn, the résumé) are real DOM
+// links positioned by hud.ts, so they stay clickable and focusable.
 import { TONE, box, near, type Drawer } from './kit.ts';
 import { partner } from './home.ts';
 

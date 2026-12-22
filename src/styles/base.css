@@ -75,6 +75,7 @@ button, .btn {
 .idx li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
 .idx li small { display: block; font-size: 13px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
+li > .row { justify-content: flex-end; }
 
 /* Page changes (door → case study → back) crossfade with a native cross-document
    View Transition: no JavaScript, and browsers without support just navigate. */

@@ -55,9 +55,11 @@ export function createMap(el: HTMLElement, world: World, travel: (x: number) => 
   };
 }
 
-/** The contact stop's link: follows the stop on screen, fades in on approach. */
+/** The contact stop's links (`el` holds them): follow the stop on screen, fade in on approach. */
 export function createContactLink(el: HTMLElement, world: World) {
   const stop = world.stops.find((s) => s.type === 'contact');
+  const links = [...el.querySelectorAll('a')];
+  const reach = (on: boolean) => { el.classList.toggle('on', on); for (const a of links) a.tabIndex = on ? 0 : -1; };
   let visible = true;
   return {
     /** W and by are in world units; scale maps them to CSS px. */
@@ -65,17 +67,15 @@ export function createContactLink(el: HTMLElement, world: World) {
       if (!stop) return;
       const sx = stop.x - sim.camX;
       if (sx < -CULL || sx > W + CULL) {
-        if (visible) { el.style.opacity = '0'; el.classList.remove('on'); el.tabIndex = -1; visible = false; }
+        if (visible) { el.style.opacity = '0'; reach(false); visible = false; }
         return;
       }
       visible = true;
       const a = near(sim, stop, 60);
-      const on = a > 0.3 && sim.mode === 'walk';
       el.style.left = `${sx * scale}px`;
       el.style.top = `${(by + dip(sim, stop.x) + 26) * scale}px`;
       el.style.opacity = String(a);
-      el.classList.toggle('on', on);
-      el.tabIndex = on ? 0 : -1;
+      reach(a > 0.3 && sim.mode === 'walk');
     },
   };
 }

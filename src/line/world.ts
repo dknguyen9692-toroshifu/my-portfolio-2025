@@ -23,7 +23,8 @@ export interface LineStop {
   headline?: string;
   tagline?: string;
   prompt?: string;
-  link?: { label: string; href: string };
+  /** Contact only: LinkedIn and the résumé. */
+  links?: { label: string; href: string }[];
 }
 
 /** Headline without its `*` markers, for text that isn't drawn (screen readers, lists). */

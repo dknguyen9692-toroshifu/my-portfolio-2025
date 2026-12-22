@@ -116,6 +116,9 @@
   x: 5780
   title: That's the line so far.
   meta: Let's draw the next part together.
-  link:
-    label: LinkedIn ↗
-    href: https://www.linkedin.com/in/kylekhiemnguyen/
+  links:
+    - label: LinkedIn ↗
+      href: https://www.linkedin.com/in/kylekhiemnguyen/
+    # A file in public/. Its email address is public with it; keep the phone number off.
+    - label: Résumé ↗
+      href: /Khiem-Nguyen-Resume.pdf
