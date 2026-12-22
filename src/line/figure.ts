@@ -21,7 +21,9 @@ const TUX = { FULL: 70, FADE: 50 };
 /** Standing still he's nudged by hand, as in stop-motion: a tilt (rad) at RATE a second. */
 const NUDGE = { TILT: 0.006, RATE: 3 };
 
-const pose = { sit: 0, last: 0, waved: false, waveAt: -1 };
+const pose = { sit: 0, last: 0, waved: false, waveAt: -1, raise: 0 };
+/** Is he waving goodbye right now? The family at the end of the line waves with him. */
+export const waving = (): boolean => pose.raise > 0.25;
 const ease = (q: number) => (q <= 0 ? 0 : q >= 1 ? 1 : q * q * (3 - 2 * q));
 
 export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World, by: number, now: number): void {
@@ -45,6 +47,7 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
   const w = sim.reduce ? (toEnd < WAVE.NEAR ? 0.5 : -1) : pose.waveAt >= 0 ? (t - pose.waveAt) / WAVE.DUR : -1;
   const raise = w <= 0 || w >= 1 ? 0 : ease(Math.min(1, w / 0.15, (1 - w) / 0.15));
   if (w >= 1) pose.waveAt = -1;
+  pose.raise = raise;
 
   let flip = fig.fs < 0;
   let frame = 'stand';

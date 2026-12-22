@@ -12,6 +12,7 @@ import { drawDust } from './draw/dust.ts';
 import { drawObjects } from './draw/objects.ts';
 import { STAMP_FONT, type Scene, type UiCopy } from './draw/kit.ts';
 import { drawFigure } from './figure.ts';
+import { drawDogs } from './draw/dogs.ts';
 import { createAnnouncer, createContactLink, createHint, createMap } from './hud.ts';
 import { applyZoom, enterDoor, saveReturn, standAtDoor, stepDoor, takeReturn } from './doors.ts';
 
@@ -231,6 +232,7 @@ export function mountLine(root: HTMLElement): void {
     print.anchor(sim.camX);
     drawLine(ctx, sim, world, C, VW, by, print.strip);
     drawObjects(scene, by);
+    drawDogs(scene, by);
     drawFigure(ctx, sim, world, by, reduce ? 0 : now);
     drawDust(ctx, sim, C, by);
     ctx.restore();

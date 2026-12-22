@@ -14,7 +14,7 @@ export function drawLine(
   strip?: (col: string, w: number) => void,
 ): void {
   const { camX } = sim;
-  const end = world.maxX + 40;
+  const end = world.lineEnd;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
