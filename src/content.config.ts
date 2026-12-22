@@ -58,7 +58,7 @@ const results = z.array(z.object({
 
 // A list item with a small drawing (IconList.astro); `icon` picks the drawing.
 const iconItems = z.array(z.object({
-  icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent', 'money', 'tools', 'link']), title: z.string(), text: z.string(),
+  icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent', 'money', 'tools', 'link', 'week', 'moved']), title: z.string(), text: z.string(),
 })).min(1);
 
 const work = defineCollection({
@@ -118,6 +118,8 @@ const work = defineCollection({
     // Microsoft AI's What sellers and leaders needed (<IconList groups={frontmatter.needs} />) and the sellers' pains (<IconList items={…} />).
     needs: z.array(z.object({ title: z.string(), items: iconItems })).min(2).optional(),
     pains: iconItems.optional(),
+    // Microsoft AI's How we'll know it worked: what will be measured after launch (<IconList items={…} />).
+    measures: iconItems.optional(),
     // Microsoft AI's The bet (<MoneyFlow {...frontmatter.bet} />): money states → one projection → leaders, and the data that makes it a next move.
     // Microsoft AI's seller paths (<ThinkPath steps={frontmatter.paths.place} />): a seller's questions and the concept answering each.
     paths: z.record(z.string(), z.array(z.object({ q: z.string(), a: z.string() })).min(2)).optional(),
