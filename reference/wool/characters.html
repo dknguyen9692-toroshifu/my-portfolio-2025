@@ -88,8 +88,9 @@ void woman(vec3 p){
   if(d<1.5){float c=atan(h.x,h.z+3.)*14.+sin(h.y*.35)*.8;c=mix(c,abs(h.x)*1.3-h.y*.5,smoothstep(5.,11.,h.y));d-=.32*(abs(sin(c*1.3))-.5)+.2*ns(h*1.4);}put(d*.8,7.);}
  if(G>.5){float d=ell(h-vec3(0,-14.,-7.5),vec3(16.,29.,9.),2.6);d=max(d,h.z+3.5);put(d,19.);
   for(float a=-3.;a<4.;a++){float t=a*.36;put(length(h-vec3(sin(t)*13.4,cos(t)*13.2+.6,2.2))-2.,mod(a,2.)==0.?8.:17.);}}
- else{vec3 b=p-vec3(12.,35.+uRock,9.5);b.xy=rot(.2)*b.xy;put(ell(b,vec3(8.6,5.1,5.),2.),19.);put(abs(b.x-1.5+b.y*.4)<4.?ell(b,vec3(8.7,5.4,5.3),0.)+step(.9,abs(b.x-1.5+b.y*.4))*.8:9.,17.);
-  vec3 k=p-vec3(3.,39.8+uRock,11.);put(ell(k,vec3(4.7,4.6,4.5),1.7),0.);float d=ell(k-vec3(0,.3,-.4),vec3(5.4,5.4,5.2),1.7);d=max(d,-ell(k-vec3(0,-.6,5.),vec3(3.9,3.8,4.),0.));put(d,17.);
+ else{// the baby lies across her chest, head in the crook of her arm
+  vec3 b=p-vec3(-.5,32.2+uRock,10.4);b.xy=rot(-.2)*b.xy;put(ell(b,vec3(8.8,4.6,4.4),2.),19.);put(abs(b.x+2.+b.y*.4)<4.?ell(b,vec3(8.9,4.9,4.7),0.)+step(.9,abs(b.x+2.+b.y*.4))*.8:9.,17.);
+  vec3 k=p-vec3(7.6,35.8+uRock,11.2);k.xy=rot(.6)*k.xy;put(ell(k,vec3(4.7,4.6,4.5),1.7),0.);float d=ell(k-vec3(0,.3,-.4),vec3(5.4,5.4,5.2),1.7);d=max(d,-ell(k-vec3(0,-.6,5.),vec3(3.9,3.8,4.),0.));put(d,17.);
   for(float s=-1.;s<2.;s+=2.)put(caps(k,vec3(1.1*s,-.1,4.5),vec3(2.3*s,-.1,4.1),.3,.3,0.),5.);put(ell(k-vec3(0,-1.6,4.5),vec3(.9,.5,.5),0.),8.);}
 }
 void bouquet(vec3 p){put(caps(p,vec3(0,-7.,0),vec3(0,0,0),1.3,1.8,1.4),20.);
@@ -147,7 +148,7 @@ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,n
 const u=n=>gl.getUniformLocation(P,n);
 // box: [x0,y0,w,h] in world px; k: pixels per world px
 const F={phase:0,walk:0,yaw:0,stitch:1,wag:0,bark:0,sit:0,swing:0,air:0,wave:0,sway:0,tux:0,head:0,rock:0,gown:0};
-const V={e1:[-9,31,2],h1:[-10,23.5,3],e2:[15,33,4],h2:[10,31,14.5]};
+const V={e1:[-11.5,31.5,4],h1:[-5.5,29.5,14.5],e2:[13.5,30.5,6],h2:[-1,26.8,14]};
 const U=(n)=>u('u'+n[0].toUpperCase()+n.slice(1));
 // box: [x0,y0,w,h] in world px; k: pixels per world px
 function paint(o){const {who=0,box,k}=o;c.width=box[2]*k;c.height=box[3]*k;gl.viewport(0,0,c.width,c.height);gl.uniform2f(u('uRes'),c.width,c.height);gl.uniform2f(u('uMin'),box[0],box[1]);gl.uniform2f(u('uSize'),box[2],box[3]);gl.uniform1i(u('uWho'),who);
@@ -163,7 +164,7 @@ const SHEETS={
   p0:{...her,head:.12},p1:{...her,head:.12,rock:.7},
   pl1:wife([-11.5,35,8],[-9,42,13],.5),pl2:wife([-11.5,38,9],[-6,49,14],.5),pl3:wife([-13,43,6],[-21,51,8],.5),
   pr1:wife([-10,35,9],[-5,42,14],-.5),pr2:wife([-9.5,38,11],[-1,49,15.5],-.5),pr3:wife([-5,41,13],[8,49,17],-.5)},
- 'wool-wedding':{...man('t',1),b0:{...her,gown:1,head:-.2,e2:[11,33,5],h2:[9,31,13]},b1:{...her,gown:1,head:-.2,e1:[-13,39,4],h1:[-18,40,6],e2:[13,39,5],h2:[18,40,8]},b2:{...her,gown:1,head:-.2,e1:[-13.5,45,2],h1:[-19,54,3],e2:[13.5,45,2],h2:[19,54,3]},bq:{who:4,box:BQ}}};
+ 'wool-wedding':{...man('t',1),b0:{...her,gown:1,head:-.2,e1:[-9,31,2],h1:[-10,23.5,3],e2:[11,33,5],h2:[9,31,13]},b1:{...her,gown:1,head:-.2,e1:[-13,39,4],h1:[-18,40,6],e2:[13,39,5],h2:[18,40,8]},b2:{...her,gown:1,head:-.2,e1:[-13.5,45,2],h1:[-19,54,3],e2:[13.5,45,2],h2:[19,54,3]},bq:{who:4,box:BQ}}};
 window.sheet=(name,k=4,q=.7,W=2048)=>{const P=2,a=document.createElement('canvas'),at={};let x=0,y=0,row=0;const l=SHEETS[name],pos=[];
  for(const [n,o] of Object.entries(l)){const w=o.box[2]*k+P,h=o.box[3]*k+P;if(x+w>W){x=0;y+=row;row=0;}pos.push([n,o,x,y]);x+=w;row=Math.max(row,h);}
  a.width=W;a.height=y+row;const g=a.getContext('2d');for(const [n,o,X,Y] of pos){paint({...o,k});g.drawImage(c,X,Y);at[n]=[X,Y];}

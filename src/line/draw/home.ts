@@ -72,7 +72,7 @@ function partner(s: Scene, sx: number, gy: number, o: Parameters<Drawer>[1]): vo
   // Poses: hand halfway up (1), at her lips (2), flung toward him (3), then back down past halfway.
   const step = e < 0 || e >= KISS.BACK ? 0
     : e < KISS.TO_LIPS / 2 ? 1 : e < KISS.HOLD ? 2 : e < (KISS.FLING + KISS.BACK) / 2 ? 3 : 1;
-  // Otherwise the arm hangs at her side while she rocks the baby.
+  // Otherwise both arms cradle the baby while she rocks it.
   wool(ctx, kiss && step ? `p${kiss.dir < 0 ? 'l' : 'r'}${step}` : `p${!sim.reduce && Math.sin(t * 2) > 0 ? 1 : 0}`, px, gy);
   ctx.save();
   // The heart: from her hand at the fling to the walker's head, homing in as he moves, then a pop.
