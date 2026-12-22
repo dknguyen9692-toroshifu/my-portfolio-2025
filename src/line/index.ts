@@ -21,8 +21,8 @@ const BASE = 0.6;
 /** Longest frame step; avoids tunnelling after a stall. */
 const MAX_DT = 0.033;
 /** A click or tap on a door runs there and goes in: within TAP.X world px of the door,
- * from TAP.ABOVE px above the line (covers the preview card) to TAP.BELOW px under it (its title). */
-const TAP = { X: 44, ABOVE: 190, BELOW: 45 };
+ * from TAP.ABOVE px above the line (covers the preview card and its two lines) to TAP.BELOW px under it (its title). */
+const TAP = { X: 44, ABOVE: 230, BELOW: 45 };
 /** Touch: a swipe that coasts to a stop within SETTLE.REACH px of a door glides into it
  * (once the figure is slower than SETTLE.SPEED), at SETTLE.GLIDE px/s. */
 const SETTLE = { REACH: 90, SPEED: 140, GLIDE: 220 };

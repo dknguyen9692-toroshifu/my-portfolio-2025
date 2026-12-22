@@ -33,6 +33,11 @@ function builder({ ctx, C, t }: Scene, p: Pen): void {
 /** Cut paper: how strongly a door's paper is tinted, unlit (ink) and lit (accent). */
 const DOOR_SHEET = { DARK: 0.92, LIT: 1 } as const;
 
+/** The preview card's top edge, above the line. */
+const CARD_TOP = 180;
+/** Height the two lines over the card need. */
+const LINES = 54;
+
 /** Mouse hover (desktop): eases in/out at this rate per second. */
 const HOVER_RATE = 10;
 const hovers = new Map<string, number>();
@@ -83,11 +88,15 @@ export const drawDoor: Drawer = (s, o, p) => {
     const cy = -114 - (1 - a) * 8;
     const tw = 120;
     const th = 70;
-    ctx.globalAlpha = a;
-    p.R(-tw / 2, cy - th, tw, th);
-    drawThumb(s, o.thumb, p.sx, p.gy + cy - th / 2);
-    p.text(o.story ?? '', 0, cy - th - 14, 14, C.ink, 500);
-    ctx.globalAlpha = 1;
+    // no room for the lines above the card (a phone on its side): they take its place
+    const short = p.gy < CARD_TOP + LINES;
+    if (!short) {
+      ctx.globalAlpha = a;
+      p.R(-tw / 2, cy - th, tw, th);
+      drawThumb(s, o.thumb, p.sx, p.gy + cy - th / 2);
+    }
+    // what the project was to him, and a result from it (kept inside the viewport on phones)
+    p.story(short ? 100 : CARD_TOP, a, o.story, o.story2);
   }
   if (at) p.text(touchy ? ui.tapEnter : ui.enter, 0, -90, 13, C.accText, 600);
   else if (hk > 0.01) {

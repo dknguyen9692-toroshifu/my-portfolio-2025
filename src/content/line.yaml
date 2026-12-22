@@ -39,6 +39,8 @@
   title: TikTok
   meta: Staff product designer · 2024–26
   story: My first agentic AI feature
+  # Doors: one result from the case study, under the story on the preview card.
+  story2: ~80% of sellers used it in its first quarter
   slug: tiktok
   thumb: chat
 
@@ -48,6 +50,7 @@
   title: Domino AI
   meta: Lead product designer · 2023–24
   story: My first foray into AI/ML tech
+  story2: 61% fewer environments built and never used
   slug: domino
   thumb: containers
 
@@ -64,6 +67,7 @@
   title: Salesforce · MuleSoft
   meta: Lead product designer · 2021–23
   story: Learning to tame technical complexity
+  story2: Issues resolved ~34% faster
   slug: salesforce
   thumb: network
 
