@@ -31,12 +31,12 @@
 // `hero` (TikTok's title slide) has no window: the mock's own page and panel on a transparent
 // canvas (`clear`). Its screens differ only inside the panel, so every layer after the first is
 // clipped to it (`clip`), or the shadows at the edges would darken as layers stack.
-// Microsoft AI (TrueCRM Pipeline, `land`, `act`, `focus`, `opp`, `move`): captures of the prototype
+// Microsoft AI (TrueCRM Pipeline, `land`, `act`, `focus`, `opp`, `move`, and its north star, `cowork`): captures of the prototype
 // (1440×900, public/work/microsoft-ai/demo/). Scrolling is a band with `scroll`: the region (the page
 // or a drawer's body) shows a tall capture (`src`) from `sy`, its picture gliding up by `dy` px.
 // Drawers dim the page behind with the prototype's own backdrop (`dim` in SIZE), hover states take the
 // product's colour (`lit`).
-interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'land' | 'act' | 'focus' | 'opp' | 'move'; alt: string }
+interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'land' | 'act' | 'focus' | 'opp' | 'move' | 'cowork'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -65,8 +65,8 @@ interface Band {
 /** A text field typed into: click `at`, the field (`box`, canvas px) takes focus (`ring`: its outline
  * and radius) and `text` is typed into it at `size` px, scrolling left once it runs past the field. */
 interface Field { at: Pt; box: [number, number, number, number]; ring: [number, number, number, number, number]; text: string; size: number }
-/** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s. */
-interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number }
+/** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s, on `bg` (white). */
+interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number; bg?: string }
 /** Hover states: boxes (x0, y0, x1, y1, radius; canvas px) lit while the cursor is in them: a tint
  * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row), with 'icon' the light teal of an icon button,
  * with 'ul' an underline along the box's bottom (a link's text).
@@ -369,6 +369,29 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       ],
       cam: [[0.3, [860, 370, 1.22]]] },
   ],
+  // The north star, Cowork: today's jobs, Begin on the gap; the agents pull in the numbers and lay out the steps; Maya
+  // reads the drafted opportunities down to Create 8 in Plan, approves them, then confirms the meeting worth the most.
+  cowork: [
+    { img: 'cw-home', wait: 1.0, hover: [1130, 160], at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[0.2, [900, 330, 1.35]]] },
+    { img: 'cw-load', wait: 0.9, at: [560, 440], arrive: true, dots: { cover: [270, 186, 306, 201], c: [[278, 193.3], [288, 193.3], [298, 193.3]], r: 3, t: 0, bg: 'rgb(251 251 252)' }, cam: [[0.1, [848, 380, 1.2]]] },
+    { img: 'cw-brief', base: 'cw-load', wait: 2.6, at: [446, 529], lit: [[275, 503, 618, 555, 8]],
+      bands: [
+        { y: [176, 350], x: [258, 636], t: 0, d: 0.5, fx: 'rise' },
+        { y: [74, 512], x: [637, 1440], t: 0.35, d: 0.5, fx: 'rise' },
+        { y: [350, 620], x: [258, 636], t: 0.6, d: 0.5, fx: 'rise' },
+        { y: [512, 900], x: [637, 1440], t: 0.75, d: 0.5, fx: 'rise' },
+        { y: [620, 700], x: [258, 636], t: 1.0, d: 0.5, fx: 'rise' },
+      ] },
+    { img: 'cw-drafts', wait: 1.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 855, dy: 855 }],
+      hover: [[900, 380], [1330, 380]], drift: [0.8, 0.9], at: [1000, 520], arrive: true, cam: [[1.0, [1028, 331, 1.75]]] },
+    { img: 'cw-create', wait: 0.9, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 1208, dy: 353 }],
+      at: [760, 762], lit: [[694, 745, 826, 779, 6, 'btn']], cam: [[0.95, [1028, 640, 1.75]]] },
+    { img: 'cw-busy', wait: 0.9, at: [700, 640], arrive: true, cam: [[0, [848, 440, 1.2], 0.5]] },
+    { img: 'cw-made', wait: 1.2, at: [446, 587], lit: [[275, 561, 618, 613, 8]] },
+    { img: 'cw-meet', wait: 1.6, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-b', sy: 879, dy: 879 }],
+      hover: [900, 640], at: [769, 713], lit: [[709, 698, 829, 728, 6, 'btn']], cam: [[1.0, [1028, 640, 1.75]]] },
+    { img: 'cw-logged', wait: 0.6, at: [1000, 740] },
+  ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
 /** `pace` stretches the cursor's timing (looks, moves, presses, lingers, the final hold) and the camera's moves. */
@@ -377,7 +400,7 @@ const TRUECRM = { w: 1440, h: 900, dir: '/work/microsoft-ai/demo', start: [760, 
 const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number; clear?: boolean; clip?: [number, number, number, number]; dim?: string; lit?: string }>> = {
   shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
-  ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move'] as const).map((k) => [k, TRUECRM])),
+  ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move', 'cowork'] as const).map((k) => [k, TRUECRM])),
   context: { ...CHROME, start: [760, 300], pace: 1.4 },
   summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
   hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },
@@ -755,7 +778,7 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
           </Fragment>
         ))}
         {f.dots && (
-          <div class={`fd-l dt dt${k + 1}`} aria-hidden="true" style={rect(...f.dots.cover)}>
+          <div class={`fd-l dt dt${k + 1}`} aria-hidden="true" style={`${rect(...f.dots.cover)}${f.dots.bg ? `;background:${f.dots.bg}` : ''}`}>
             {f.dots.c.map(([x, y], n) => (
               <i style={`left:${(((x - f.dots!.cover[0]) / (f.dots!.cover[2] - f.dots!.cover[0])) * 100).toFixed(2)}%;top:${(((y - f.dots!.cover[1]) / (f.dots!.cover[3] - f.dots!.cover[1])) * 100).toFixed(2)}%;width:${((2 * f.dots!.r / W) * 100).toFixed(3)}cqw;animation-delay:${n * 0.16}s`}></i>
             ))}

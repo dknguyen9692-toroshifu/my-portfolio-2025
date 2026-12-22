@@ -56,6 +56,33 @@ const results = z.array(z.object({
   max: z.number().positive().optional(),
 }));
 
+// Product screens for <ProductTour />: groups of a kicker, a title, a short text and screenshots or demos.
+const tourGroups = z
+  .array(z.object({
+    kicker: z.string(),
+    title: z.string(),
+    text: z.string(),
+    shots: z.array(z.object({
+      src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(), caption: z.string(),
+      width: z.number().int().positive(), height: z.number().int().positive(),
+      // x, y: % of the image's width/height; r: % of its width; side: where the label sits.
+      callout: z.object({
+        x: z.number().min(0).max(100), y: z.number().min(0).max(100), r: z.number().positive().max(50),
+        label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
+      }).optional(),
+      // demo: a looping product demo instead of the screenshot: query (OverviewDemo.astro,
+      // building a filter query), drill (DrillDemo.astro, from the network to one API's
+      // callers), preview (PreviewDemo.astro, a chart opened in Metric preview) or spike
+      // (SpikeDemo.astro, hovering a latency spike) or trace (TraceDemo.astro, from a failing trace
+      // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
+      // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
+      // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card);
+      // for Microsoft AI, land, act, focus, opp, move or cowork (FlowDemo.astro: TrueCRM Pipeline's
+      // prototype, from the insights to creating an opportunity). A shot has a callout or a demo.
+      demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'land', 'act', 'focus', 'opp', 'move', 'cowork']).optional(),
+    }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
+  }));
+
 // A list item with a small drawing (IconList.astro); `icon` picks the drawing.
 const iconItems = z.array(z.object({
   icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent', 'money', 'tools', 'link', 'week', 'moved']), title: z.string(), text: z.string(),
@@ -163,32 +190,9 @@ const work = defineCollection({
     }).optional(),
     // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
     // each with one to three product screenshots carrying one callout each.
-    tour: z
-      .array(z.object({
-        kicker: z.string(),
-        title: z.string(),
-        text: z.string(),
-        shots: z.array(z.object({
-          src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(), caption: z.string(),
-          width: z.number().int().positive(), height: z.number().int().positive(),
-          // x, y: % of the image's width/height; r: % of its width; side: where the label sits.
-          callout: z.object({
-            x: z.number().min(0).max(100), y: z.number().min(0).max(100), r: z.number().positive().max(50),
-            label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
-          }).optional(),
-          // demo: a looping product demo instead of the screenshot: query (OverviewDemo.astro,
-          // building a filter query), drill (DrillDemo.astro, from the network to one API's
-          // callers), preview (PreviewDemo.astro, a chart opened in Metric preview) or spike
-          // (SpikeDemo.astro, hovering a latency spike) or trace (TraceDemo.astro, from a failing trace
-          // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
-          // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
-          // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card);
-          // for Microsoft AI, land, act, focus, opp or move (FlowDemo.astro: TrueCRM Pipeline's
-          // prototype, from the insights to creating an opportunity). A shot has a callout or a demo.
-          demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'land', 'act', 'focus', 'opp', 'move']).optional(),
-        }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
-      }))
-      .optional(),
+    tour: tourGroups.optional(),
+    // Where the product goes next, on the closing slide: the same groups (Microsoft AI's Cowork).
+    northStar: tourGroups.optional(),
     // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).
     product: z.string().optional(),
     team: z.string().optional(),
