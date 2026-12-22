@@ -39,6 +39,8 @@
   title: TikTok
   meta: Staff product designer · 2024–26
   story: My first agentic AI feature
+  # Doors: one result from the case study, under the story on the preview card.
+  story2: ~80% of sellers used it in its first quarter
   slug: tiktok
   thumb: chat
 
@@ -48,6 +50,7 @@
   title: Domino AI
   meta: Lead product designer · 2023–24
   story: My first foray into AI/ML tech
+  story2: 61% fewer environments built and never used
   slug: domino
   thumb: containers
 
@@ -64,6 +67,7 @@
   title: Salesforce · MuleSoft
   meta: Lead product designer · 2021–23
   story: Learning to tame technical complexity
+  story2: Issues resolved ~34% faster
   slug: salesforce
   thumb: network
 
@@ -71,7 +75,7 @@
   type: office
   x: 3260
   title: Oracle
-  meta: Sr. product designer · 2017–20
+  meta: Sr. product designer · 2017–21
   story: First real design gig, post grad school
 
 - id: uw-graduate
@@ -112,6 +116,9 @@
   x: 5780
   title: That's the line so far.
   meta: Let's draw the next part together.
-  link:
-    label: LinkedIn ↗
-    href: https://www.linkedin.com/in/kylekhiemnguyen/
+  links:
+    - label: LinkedIn ↗
+      href: https://www.linkedin.com/in/kylekhiemnguyen/
+    # A file in public/. Its email address is public with it; keep the phone number off.
+    - label: Résumé ↗
+      href: /Khiem-Nguyen-Resume.pdf

@@ -32,7 +32,7 @@ const line = defineCollection({
       tagline: z.string().optional(),
       prompt: z.string().optional(),
       // contact only
-      link: z.object({ label: z.string(), href: z.url() }).optional(),
+      links: z.array(z.object({ label: z.string(), href: z.union([z.url(), z.string().regex(/^\/[\w.-]+$/, 'a URL, or /file in public/')]) })).min(1).optional(),
     })
     .superRefine((s, ctx) => {
       const issue = (message: string) => ctx.addIssue({ code: 'custom', message: `${s.id}: ${message}` });
@@ -41,7 +41,7 @@ const line = defineCollection({
       if (s.type !== 'door' && (s.slug || s.soon || s.thumb)) issue('only doors take slug/soon/thumb');
       if (s.type === 'start' && (!s.headline || !s.tagline || !s.prompt)) issue('start needs headline, tagline and prompt');
       if (s.headline && (s.headline.match(/\*/g) ?? []).length % 2) issue('headline has an unclosed *');
-      if (s.type === 'contact' && !s.link) issue('contact needs a link');
+      if (s.type === 'contact' && !s.links) issue('contact needs links');
       if (s.story2 && !s.story) issue('story2 needs story');
       if (s.wedding && s.type !== 'float') issue('only floats take wedding');
     }),
