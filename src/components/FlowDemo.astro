@@ -369,10 +369,11 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       ],
       cam: [[0.3, [860, 370, 1.22]]] },
   ],
-  // The north star, Cowork: today's jobs, Begin on the gap; the agents pull in the numbers and lay out the steps; Maya
+  // The north star, Cowork: from the Pipeline page, a click on Cowork in the nav; today's jobs, Begin on the gap; the agents pull in the numbers and lay out the steps; Maya
   // reads the drafted opportunities down to Create 8 in Plan, approves them, then confirms the meeting worth the most.
   cowork: [
-    { img: 'cw-home', wait: 1.0, hover: [1130, 160], at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[0.2, [900, 330, 1.35]]] },
+    { img: 'cw-pipe', wait: 0.4, hover: [470, 200], at: [96, 417], lit: [[8, 399, 247, 435, 8, 'row']], cam: [[0.3, [480, 300, 1.5]]] },
+    { img: 'cw-home', wait: 1.3, hover: [1130, 160], at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[0.5, [900, 330, 1.35]]] },
     { img: 'cw-load', wait: 0.9, at: [560, 440], arrive: true, dots: { cover: [270, 186, 306, 201], c: [[278, 193.3], [288, 193.3], [298, 193.3]], r: 3, t: 0, bg: 'rgb(251 251 252)' }, cam: [[0.1, [848, 380, 1.2]]] },
     { img: 'cw-brief', base: 'cw-load', wait: 2.6, at: [446, 529], lit: [[275, 503, 618, 555, 8]],
       bands: [
