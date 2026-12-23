@@ -1,19 +1,19 @@
 ---
-// "At a glance" box (reference/salesforce-network-prototype.html): label/value rows and
-// key numbers. In the slide deck the box draws itself in and the numbers count up when its
-// slide is shown (deck.ts mounts src/scripts/glance.ts on its copy). The final numbers are
-// in the HTML, so without JavaScript or with reduced motion they simply show. With no stats
-// (Microsoft AI, before it has results) the box is the rows alone.
+// "At a glance" box (reference/salesforce-network-prototype.html): the short version (`story`:
+// problem, what I did, result), the key numbers under it, then label/value rows. In the slide
+// deck the box draws itself in and the numbers count up when its slide is shown (deck.ts mounts
+// src/scripts/glance.ts on its copy). The final numbers are in the HTML, so without JavaScript or with reduced motion they simply show. With no stats
+// (Microsoft AI, before it has results) the box has no numbers.
 interface Stat { to: number; from?: number; dec?: number; pre?: string; suf?: string; label: string }
 /** statsTitle: a heading over the numbers, e.g. "Impact". */
-interface Props { rows: [string, string][]; stats: Stat[]; statsTitle?: string }
-const { rows, stats, statsTitle } = Astro.props;
+interface Props { story?: [string, string][]; rows: [string, string][]; stats: Stat[]; statsTitle?: string }
+const { story = [], rows, stats, statsTitle } = Astro.props;
 const show = (s: Stat) => `${s.pre ?? ''}${s.to.toFixed(s.dec ?? 0)}${s.suf ?? ''}`;
 ---
 <div class="glance" data-glance>
-  <dl>
-    {rows.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
-  </dl>
+  {story.length > 0 && <dl class="story">
+    {story.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+  </dl>}
   {stats.length > 0 && statsTitle && <div class="nums-h">{statsTitle}</div>}
   {stats.length > 0 && <div class={statsTitle ? 'nums titled' : 'nums'}>
     {stats.map((s) => (
@@ -23,6 +23,9 @@ const show = (s: Stat) => `${s.pre ?? ''}${s.to.toFixed(s.dec ?? 0)}${s.suf ?? '
       </div>
     ))}
   </div>}
+  <dl class="facts">
+    {rows.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+  </dl>
 </div>
 <style>
   .glance { margin-top: 16px; border: 2px solid var(--ink); padding: 22px 24px; }
@@ -31,10 +34,17 @@ const show = (s: Stat) => `${s.pre ?? ''}${s.to.toFixed(s.dec ?? 0)}${s.suf ?? '
   dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; margin: 0; font-size: 15px; }
   dt { color: var(--mute); }
   dd { margin: 0; }
-  .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
-  .nums-h { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
+  .story { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; font-size: 16px; line-height: 1.45; }
+  .story dt { margin-bottom: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
+  .nums-h, .nums, .facts { margin-top: 20px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+  .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; }
+  .nums-h { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
   .nums.titled { margin-top: 10px; padding-top: 0; border-top: 0; }
   b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   span { font-size: 13px; color: var(--mute); }
-  @media (max-width: 520px) { .nums { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) {
+    .story { grid-template-columns: 1fr; }
+    .nums { gap: 10px; }
+    .nums span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; }
+  }
 </style>
