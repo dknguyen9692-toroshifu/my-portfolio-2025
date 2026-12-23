@@ -385,9 +385,9 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       ],
       cam: [[0.3, [860, 370, 1.22]]] },
   ],
-  // The north star, Cowork: from the Pipeline page, a click on Cowork in the nav; today's jobs, Begin on the gap; the agents pull in the numbers and lay out the steps; Maya
-  // reads the drafted opportunities down to Create 8 in Plan, approves them, then confirms the meeting worth the most and
-  // asks the chat to prep her for that customer's call (the prototype's own answer).
+  // The north star, Cowork: from the Pipeline page, a click on Cowork in the nav; today's jobs, Begin on the gap; the
+  // agents pull in the numbers and lay out the steps; Maya reviews the drafted opportunities, the meetings they found and
+  // where it leaves her (nothing is created or logged), then asks the chat to prep her for a call (the prototype's own answer).
   cowork: [
     { img: 'cw-pipe', wait: 0.4, hover: [470, 200], at: [96, 417], lit: [[8, 399, 247, 435, 8, 'row']], cam: [[0.3, [480, 300, 1.5]], [2.5, [720, 450, 1]]] },
     { img: 'cw-home', base: 'cw-bare', fade: 0.01, bands: LANDING, wait: 2.3, hover: [1130, 160], at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[1.6, [900, 330, 1.35]]] },
@@ -402,15 +402,12 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       ] },
     { img: 'cw-drafts', wait: 1.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 855, dy: 855 }],
       hover: [[900, 380], [1330, 380]], drift: [0.8, 0.9], at: [1000, 520], arrive: true, cam: [[1.0, [1028, 331, 1.75]]] },
-    { img: 'cw-create', wait: 0.9, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 1208, dy: 353 }],
-      at: [760, 762], lit: [[694, 745, 826, 779, 6, 'btn']], cam: [[0.95, [1028, 640, 1.75]]] },
-    { img: 'cw-busy', wait: 0.9, at: [700, 640], arrive: true, cam: [[0, [848, 440, 1.2], 0.5]] },
-    { img: 'cw-made', wait: 1.2, at: [446, 587], lit: [[275, 561, 618, 613, 8]] },
-    { img: 'cw-meet', wait: 1.6, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-b', sy: 879, dy: 879 }],
-      hover: [900, 640], at: [769, 713], lit: [[709, 698, 829, 728, 6, 'btn']], cam: [[1.0, [1028, 640, 1.75]]] },
-    { img: 'cw-logged', wait: 1.1, hover: [980, 838], drift: [0.7, 1.3], at: [420, 815], cam: [[3.0, [447, 640, 1.75]]] },
+    { img: 'cw-create', wait: 1.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 1208, dy: 353 }],
+      hover: [930, 762], drift: [0.7, 0.9], at: [1000, 560], arrive: true, cam: [[0.95, [1028, 640, 1.75]]] },
+    { img: 'cw-meet', wait: 1.6, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 1.1, fx: 'scroll', src: 'cw-tall-a', sy: 1978, dy: 770 }],
+      hover: [[900, 262], [900, 676], [980, 838]], drift: [0.7, 0.9], at: [420, 815], cam: [[0.1, [1028, 331, 1.75]], [3.4, [1028, 640, 1.75]], [6.5, [447, 640, 1.75]]] },
     // Her question, typed: the send button turns blue with the first letters.
-    { img: 'cw-ask', base: 'cw-logged', fade: 0.01, bands: [{ y: [845, 881], x: [577, 613], t: 0.5, d: 0.1, fx: 'fade' }],
+    { img: 'cw-ask', base: 'cw-meet', fade: 0.01, bands: [{ y: [845, 881], x: [577, 613], t: 0.5, d: 0.1, fx: 'fade' }],
       type: [{ x0: 283, x1: 552, y0: 795, y1: 815, right: 611, chars: 40, ph: 'cw-ph' }], at: [595, 863] },
     { img: 'cw-wait', wait: 0.7, at: [700, 640], arrive: true, dots: { cover: [270, 740, 306, 758], c: [[278, 749], [288, 749], [298, 749]], r: 3, t: 0, bg: 'rgb(251 251 252)' } },
     // The answer comes in as the chat scrolls up to it.
