@@ -44,11 +44,11 @@ const pct = (v: number) => `${((v / max) * 100).toFixed(1)}%`;
 </figure>
 <style>
   .miss-next { margin: 24px 0; width: 100%; max-width: 620px; display: grid; gap: 40px; }
-  .kick { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .kick { display: block; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
   .miss .kick { color: var(--acc-text); }
   .miss b { display: block; margin-top: 10px; font-size: clamp(36px, 4.4vw, 60px); font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .miss .lbl { display: block; margin-top: 8px; font-size: 17px; font-weight: 600; }
-  .bars { margin-top: 16px; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; font-size: 13px; color: var(--mute); }
+  .bars { margin-top: 16px; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; font-size: var(--t-small); color: var(--mute); }
   .bars em { font-style: normal; font-variant-numeric: tabular-nums; }
   .track { height: 12px; }
   .track i { display: block; height: 100%; width: var(--w); border-radius: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
@@ -62,10 +62,10 @@ const pct = (v: number) => `${((v / max) * 100).toFixed(1)}%`;
   /* Dots sit on the line's centre (top 10px + half its 2.5px stroke): later steps centred on their start, today's starting at the line's left end. */
   .dot { position: absolute; left: 0; top: 11.25px; box-sizing: border-box; width: 11px; height: 11px; translate: -50% -50%; border-radius: 50%; background: var(--bg); border: 2.5px solid color-mix(in srgb, var(--ink) 55%, transparent); }
   li:first-child .dot { width: 16px; height: 16px; translate: 0 -50%; border: 0; background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
-  .when { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .when { font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
   li:first-child .when { color: var(--acc-text); }
   strong { font-size: clamp(17px, 1.5vw, 21px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
-  .txt { font-size: clamp(14px, 1.1vw, 16px); line-height: 1.45; color: var(--mute); }
+  .txt { font-size: var(--t-support); line-height: 1.45; color: var(--mute); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (prefers-reduced-motion: no-preference) {
     :global(.deck .slide.on) .miss-next .track i { animation: mn-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.3s + var(--k, 0) * 0.35s); }

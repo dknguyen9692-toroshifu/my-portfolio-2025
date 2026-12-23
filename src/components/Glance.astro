@@ -35,16 +35,16 @@ const show = (s: Stat) => `${s.pre ?? ''}${s.to.toFixed(s.dec ?? 0)}${s.suf ?? '
   dt { color: var(--mute); }
   dd { margin: 0; }
   .story { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; font-size: 16px; line-height: 1.45; }
-  .story dt { margin-bottom: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
+  .story dt { margin-bottom: 6px; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
   .nums-h, .nums, .facts { margin-top: 20px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
   .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; }
-  .nums-h { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
+  .nums-h { font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
   .nums.titled { margin-top: 10px; padding-top: 0; border-top: 0; }
   b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  span { font-size: 13px; color: var(--mute); }
+  span { font-size: var(--t-small); color: var(--mute); }
   @media (max-width: 520px) {
     .story { grid-template-columns: 1fr; }
     .nums { gap: 10px; }
-    .nums span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; }
+    .nums span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; }
   }
 </style>

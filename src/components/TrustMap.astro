@@ -31,7 +31,7 @@ const { surface, layers, label } = Astro.props;
 </figure>
 <style>
   .trust-map { margin: 24px 0; width: 100%; max-width: 560px; display: grid; gap: 14px; }
-  .tag { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+  .tag { margin: 0; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
   .tag span { margin-left: 6px; font-weight: 400; letter-spacing: 0.02em; text-transform: none; color: var(--mute); }
   .surface { display: grid; grid-template-columns: minmax(120px, 0.9fr) minmax(0, 1.1fr); gap: 10px 20px; align-items: center; }
   .surface .tag { grid-column: 1 / -1; }
@@ -42,15 +42,15 @@ const { surface, layers, label } = Astro.props;
   .cite rect { fill: color-mix(in srgb, var(--acc) 14%, transparent); stroke: var(--acc); stroke-width: 2; }
   .cite path { stroke: var(--acc-text); stroke-width: 2; }
   .act { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 1.6; }
-  .txt { margin: 0; font-size: clamp(14px, 1.1vw, 15px); line-height: 1.45; color: var(--mute); max-width: none; }
+  .txt { margin: 0; font-size: var(--t-support); line-height: 1.45; color: var(--mute); max-width: none; }
   .water { height: 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); margin: 6px 0 4px; transform-origin: left; }
   .trust-map ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: none; }
   .trust-map ol { gap: 0; }
   li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 11px 0; max-width: none;
     border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
   li:last-child { border-bottom: 0; }
-  b { font-size: clamp(14px, 1.15vw, 16px); font-weight: 600; }
-  li span { font-size: clamp(13px, 1.05vw, 15px); line-height: 1.4; color: var(--mute); }
+  b { font-size: var(--t-support); font-weight: 600; }
+  li span { font-size: var(--t-support); line-height: 1.4; color: var(--mute); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (prefers-reduced-motion: no-preference) {
     :global(.deck .slide.on) .trust-map .surface { animation: tm-in 0.5s ease-out 0.2s both; }

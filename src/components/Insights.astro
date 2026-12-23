@@ -27,12 +27,12 @@ const parts = (t: string) => t.split('`').map((s, i) => ({ s, code: i % 2 === 1 
   .insights { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; max-width: none; }
   /* Each card spans four shared rows (number, insight, finding, decision), so the decision rules line up across cards. */
   li { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 10px; margin: 0; padding: 22px 24px 24px; border: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--ink) 3%, var(--bg)); max-width: none; }
-  .n { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .n { font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; color: var(--mute); font-variant-numeric: tabular-nums; }
   b { font-size: clamp(18px, 1.55vw, 22px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
-  p { margin: 0; max-width: none; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.5; color: var(--mute); }
+  p { margin: 0; max-width: none; font-size: var(--t-support); line-height: 1.5; color: var(--mute); }
   code { font-size: 0.92em; padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
   .dec { align-self: start; margin-top: 6px; padding-top: 14px; border-top: 1.5px solid color-mix(in srgb, var(--ink) 12%, transparent); display: grid; gap: 6px; }
-  .lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
+  .lbl { font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
   .what { display: flex; gap: 8px; font-size: clamp(15px, 1.3vw, 18px); font-weight: 600; line-height: 1.35; }
   .arrow { color: var(--acc); }
   @media (prefers-reduced-motion: no-preference) {

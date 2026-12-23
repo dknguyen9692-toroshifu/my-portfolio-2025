@@ -8,6 +8,8 @@ import type { Palette } from '../colors.ts';
 
 export const SW = 2;
 export const FONT = 'Inter, system-ui, sans-serif';
+/** The headline's serif, as --serif in base.css. */
+export const SERIF = '"Fraunces Variable", Georgia, serif';
 /** The years under a stop, set like a film camera's date imprint. */
 export const STAMP_FONT = '"Share Tech Mono", ui-monospace, monospace';
 
@@ -141,18 +143,18 @@ export function pen(s: Scene, sx: number, gy: number) {
     },
     /** (1) title and (2) meta, always, below the line. */
     below(title: string, meta?: string) {
-      p.text(title, 0, 30, 14, C.ink, 600);
+      p.text(title, 0, 30, 15, C.ink, 600);
       if (!meta) return;
       const st = stampOf(meta);
-      if (!st) { p.text(meta, 0, 48, 13, C.mute); return; }
+      if (!st) { p.text(meta, 0, 49, 14, C.mute); return; }
       // The lead in Inter, then the years as an imprint in the accent with a faint glow.
       const lead = st.lead ? `${st.lead}  ` : '';
-      ctx.font = `400 13px ${FONT}`;
+      ctx.font = `400 14px ${FONT}`;
       const lw = ctx.measureText(lead).width;
       ctx.font = `400 15px ${STAMP_FONT}`;
       const sw = ctx.measureText(st.stamp).width;
       const x0 = sx - (lw + sw) / 2;
-      text(ctx, lead, x0, gy + 48, 13, C.mute, 400, 'left');
+      text(ctx, lead, x0, gy + 49, 14, C.mute, 400, 'left');
       ctx.save();
       ctx.font = `400 15px ${STAMP_FONT}`;
       ctx.fillStyle = C.accText;
@@ -174,8 +176,8 @@ export function pen(s: Scene, sx: number, gy: number) {
         const hi = s.W - STORY_MARGIN - half - sx;
         p.text(str, lo > hi ? 0 : Math.min(Math.max(0, lo), hi), dy, size, col, weight);
       };
-      if (l2) { line(l1, y - 20, 14, C.ink, 500); line(l2, y, 13, C.mute, 400); }
-      else line(l1, y, 14, C.ink, 500);
+      if (l2) { line(l1, y - 20, 15, C.ink, 500); line(l2, y, 14, C.mute, 400); }
+      else line(l1, y, 15, C.ink, 500);
       ctx.globalAlpha = 1;
     },
   };

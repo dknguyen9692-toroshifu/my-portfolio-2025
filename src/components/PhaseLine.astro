@@ -35,10 +35,10 @@ const { phases, label } = Astro.props;
   /* The milestone, where phase 1 ends. */
   .mile { position: absolute; left: 0; top: 0; }
   .mile i { position: absolute; left: -9px; top: 27px; width: 18px; height: 18px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
-  .mile em { position: absolute; left: 0; top: 0; translate: -50% 0; white-space: nowrap; font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--acc-text); }
-  .when { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .mile em { position: absolute; left: 0; top: 0; translate: -50% 0; white-space: nowrap; font-style: normal; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.04em; color: var(--acc-text); }
+  .when { font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
   b { font-size: clamp(17px, 1.5vw, 21px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
-  .txt { font-size: clamp(14px, 1.1vw, 16px); line-height: 1.45; color: var(--mute); }
+  .txt { font-size: var(--t-support); line-height: 1.45; color: var(--mute); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (prefers-reduced-motion: no-preference) {
     :global(.deck .slide.on) .phase-line li:first-child .track { animation: pl-draw 0.9s cubic-bezier(0.45, 0, 0.25, 1) 0.3s both; }

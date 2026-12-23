@@ -80,7 +80,7 @@ export const drawFloat: Drawer = (s, o, p) => {
     p.story(-fy + 9, seen, [o.title, o.meta].filter(Boolean).join(' · '));
   } else {
     ctx.globalAlpha = near(sim, o, 40) * 0.7;
-    p.text(touchy ? ui.tapJump : ui.jump, 0, fy + 34, 12, C.mute);
+    p.text(touchy ? ui.tapJump : ui.jump, 0, fy + 34, 14, C.mute);
     ctx.globalAlpha = 1;
   }
 };

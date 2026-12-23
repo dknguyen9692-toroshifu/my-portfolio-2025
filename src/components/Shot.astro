@@ -54,7 +54,7 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
   line { stroke-width: 1.5; }
   .label {
     position: absolute; padding: 2px 7px; border-radius: 4px; white-space: nowrap;
-    font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--acc-text); background: var(--bg);
+    font-size: var(--t-small); font-weight: 500; line-height: 1.4; color: var(--acc-text); background: var(--bg);
     opacity: calc(1 - var(--draw, 0));
   }
   .label[data-x='-1'] { translate: calc(-100% - 2px) 0; }
