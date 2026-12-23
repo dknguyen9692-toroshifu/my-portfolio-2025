@@ -31,12 +31,12 @@
 // `hero` (TikTok's title slide) has no window: the mock's own page and panel on a transparent
 // canvas (`clear`). Its screens differ only inside the panel, so every layer after the first is
 // clipped to it (`clip`), or the shadows at the edges would darken as layers stack.
-// Microsoft AI (TrueCRM Pipeline, `land`, `act`, `focus`, `opp`, `move`): captures of the prototype
+// Microsoft AI (TrueCRM Pipeline, `land`, `act`, `focus`, `opp`, `move`, and its north star, `cowork`): captures of the prototype
 // (1440×900, public/work/microsoft-ai/demo/). Scrolling is a band with `scroll`: the region (the page
 // or a drawer's body) shows a tall capture (`src`) from `sy`, its picture gliding up by `dy` px.
 // Drawers dim the page behind with the prototype's own backdrop (`dim` in SIZE), hover states take the
 // product's colour (`lit`).
-interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'land' | 'act' | 'focus' | 'opp' | 'move'; alt: string }
+interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'land' | 'act' | 'focus' | 'opp' | 'move' | 'cowork'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -54,8 +54,10 @@ type Cam = [x: number, y: number, z: number];
  * from another screen. */
 interface Band {
   y: [number, number]; x: [number, number]; t: number; d?: number;
-  fx: 'rise' | 'wipe' | 'grow' | 'pop' | 'fly' | 'fade' | 'slide' | 'unroll' | 'follow' | 'scroll';
-  src?: string; dy?: number; origin?: string;
+  fx: 'rise' | 'wipe' | 'grow' | 'pop' | 'fly' | 'fade' | 'slide' | 'unroll' | 'follow' | 'scroll' | 'glow';
+  src?: string; dy?: number;
+  /** For rise and fade: sideways travel (px), the curve; for glow (a ring that swells and goes): its corner radius. */
+  dx?: number; ease?: string; r?: number; origin?: string;
   /** Where the band's picture starts in `src`, when not at the band's own y. */
   sy?: number;
   /** For unroll (a box whose bottom edge moves down as its content arrives) and follow (the box's
@@ -65,8 +67,8 @@ interface Band {
 /** A text field typed into: click `at`, the field (`box`, canvas px) takes focus (`ring`: its outline
  * and radius) and `text` is typed into it at `size` px, scrolling left once it runs past the field. */
 interface Field { at: Pt; box: [number, number, number, number]; ring: [number, number, number, number, number]; text: string; size: number }
-/** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s. */
-interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number }
+/** A typing indicator over a screen's static dots: `cover` hides them; dots at `c`, radius `r`, from `t` s, on `bg` (white). */
+interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t: number; bg?: string }
 /** Hover states: boxes (x0, y0, x1, y1, radius; canvas px) lit while the cursor is in them: a tint
  * and outline (a card), with 'btn' a darker fill (a button), with 'row' a grey fill (a menu row), with 'icon' the light teal of an icon button,
  * with 'ul' an underline along the box's bottom (a link's text).
@@ -100,6 +102,20 @@ const HOME_WIDE: Reflow = { top: 80, bands: [
   [80, 144, [[1000, 380]]], [144, 174, [[1200, 380]]], [174, 273, [[850, 380]]], [273, 338, [[1300, 380]]],
   [338, 632, [[235, 126.5], [760, 126.5], [1250, 127]]], [632, 648, [[1000, 380]]], [648, 980, [[450, 190], [710, 190]]],
 ] };
+/** Cowork's landing, as the prototype animates it (its kUp, kLeft, kFade and kGlow, delays and curve): its panel's
+ * items slide in from the left, the greeting and the day's jobs rise, then the composer, which glows once. The last
+ * job has no delay there either. */
+const FLUENT = 'cubic-bezier(0.1, 0.9, 0.2, 1)';
+const LANDING: Band[] = [
+  { y: [0, 56], x: [505, 1440], t: 0, d: 0.3, fx: 'fade', ease: 'ease-out' },
+  ...([[20, 52], [54, 86], [88, 120], [122, 154], [156, 188], [207, 225], [229, 261], [280, 298], [302, 334], [353, 371], [375, 407], [409, 457], [459, 507]] as Pt[])
+    .map((y, k): Band => ({ y, x: [266, 494], t: Math.min(k + 1, 6) * 0.02, d: 0.32, fx: 'rise', dx: -8, dy: 0, ease: FLUENT })),
+  { y: [92, 303], x: [558, 882], t: 0.06, d: 0.5, fx: 'rise', dy: 10, ease: FLUENT },
+  ...([[116, 214, 0.14], [214, 291, 0.2], [291, 384, 0.26], [384, 499.5, 0.32], [499.5, 598, 0]])
+    .map(([y0, y1, t]): Band => ({ y: [y0, y1], x: [934, 1386], t, d: 0.45, fx: 'rise', dy: 10, ease: FLUENT })),
+  { y: [768, 899], x: [620, 1324], t: 0.24, d: 0.5, fx: 'rise', dy: 10, ease: FLUENT },
+  { y: [775, 888], x: [632, 1312], t: 0.7, d: 1.1, fx: 'glow', r: 16 },
+];
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
   find: [
@@ -369,6 +385,34 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       ],
       cam: [[0.3, [860, 370, 1.22]]] },
   ],
+  // The north star, Cowork: from the Pipeline page, a click on Cowork in the nav; today's jobs, Begin on the gap; the
+  // agents pull in the numbers and lay out the steps; Maya reviews the drafted opportunities, the meetings they found and
+  // where it leaves her (nothing is created or logged), then asks the chat to prep her for a call (the prototype's own answer).
+  cowork: [
+    { img: 'cw-pipe', wait: 0.4, hover: [470, 200], at: [96, 417], lit: [[8, 399, 247, 435, 8, 'row']], cam: [[0.3, [480, 300, 1.5]], [2.5, [720, 450, 1]]] },
+    { img: 'cw-home', base: 'cw-bare', fade: 0.01, bands: LANDING, wait: 2.3, hover: [1130, 160], at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[1.6, [900, 330, 1.35]]] },
+    { img: 'cw-load', wait: 0.9, at: [560, 440], arrive: true, dots: { cover: [270, 186, 306, 201], c: [[278, 193.3], [288, 193.3], [298, 193.3]], r: 3, t: 0, bg: 'rgb(251 251 252)' }, cam: [[0.1, [848, 380, 1.2]]] },
+    { img: 'cw-brief', base: 'cw-load', wait: 2.6, at: [446, 529], lit: [[275, 503, 618, 555, 8]],
+      bands: [
+        { y: [176, 350], x: [258, 636], t: 0, d: 0.5, fx: 'rise' },
+        { y: [74, 512], x: [637, 1440], t: 0.35, d: 0.5, fx: 'rise' },
+        { y: [350, 620], x: [258, 636], t: 0.6, d: 0.5, fx: 'rise' },
+        { y: [512, 900], x: [637, 1440], t: 0.75, d: 0.5, fx: 'rise' },
+        { y: [620, 700], x: [258, 636], t: 1.0, d: 0.5, fx: 'rise' },
+      ] },
+    { img: 'cw-drafts', wait: 1.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 855, dy: 855 }],
+      hover: [[900, 380], [1330, 380]], drift: [0.8, 0.9], at: [1000, 520], arrive: true, cam: [[1.0, [1028, 331, 1.75]]] },
+    { img: 'cw-create', wait: 1.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 1208, dy: 353 }],
+      hover: [930, 762], drift: [0.7, 0.9], at: [1000, 560], arrive: true, cam: [[0.95, [1028, 640, 1.75]]] },
+    { img: 'cw-meet', wait: 1.6, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 1.1, fx: 'scroll', src: 'cw-tall-a', sy: 1978, dy: 770 }],
+      hover: [[900, 262], [900, 676], [980, 838]], drift: [0.7, 0.9], at: [420, 815], cam: [[0.1, [1028, 331, 1.75]], [3.4, [1028, 640, 1.75]], [6.5, [447, 640, 1.75]]] },
+    // Her question, typed: the send button turns blue with the first letters.
+    { img: 'cw-ask', base: 'cw-meet', fade: 0.01, bands: [{ y: [845, 881], x: [577, 613], t: 0.5, d: 0.1, fx: 'fade' }],
+      type: [{ x0: 283, x1: 552, y0: 795, y1: 815, right: 611, chars: 40, ph: 'cw-ph' }], at: [595, 863] },
+    { img: 'cw-wait', wait: 0.7, at: [700, 640], arrive: true, dots: { cover: [270, 740, 306, 758], c: [[278, 749], [288, 749], [298, 749]], r: 3, t: 0, bg: 'rgb(251 251 252)' } },
+    // The answer comes in as the chat scrolls up to it.
+    { img: 'cw-answer', wait: 3.4, bands: [{ y: [124, 770], x: [257, 636], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-c', sy: 140, dy: 140 }], at: [700, 640] },
+  ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
 /** `pace` stretches the cursor's timing (looks, moves, presses, lingers, the final hold) and the camera's moves. */
@@ -377,7 +421,7 @@ const TRUECRM = { w: 1440, h: 900, dir: '/work/microsoft-ai/demo', start: [760, 
 const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number; clear?: boolean; clip?: [number, number, number, number]; dim?: string; lit?: string }>> = {
   shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
-  ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move'] as const).map((k) => [k, TRUECRM])),
+  ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move', 'cowork'] as const).map((k) => [k, TRUECRM])),
   context: { ...CHROME, start: [760, 300], pace: 1.4 },
   summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
   hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },
@@ -516,8 +560,10 @@ const bandFrames = (b: Band, s: number, out: string) => {
       ${p(t0 + 0.15)} { opacity: 1; } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
     case 'grow': return `${before} { opacity: 0; transform: scaleY(0.9); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
     case 'pop': return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 0)}) scale(0.94); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
-    case 'fade': return `${before} { opacity: 0; } ${p(t1)} { opacity: 1; } ${out}`;
-    default: return `${before} { opacity: 0; transform: translateY(${cw(b.dy ?? 8)}); ${ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
+    case 'glow': return `${before} { opacity: 1; box-shadow: 0 0 0 0 rgb(15 108 189 / 0); animation-timing-function: ease-out; }
+      ${p(t0 + (t1 - t0) * 0.4)} { box-shadow: 0 0 0 ${cw(4)} rgb(15 108 189 / 0.14); animation-timing-function: ease-out; } ${p(t1)} { opacity: 1; box-shadow: 0 0 0 0 rgb(15 108 189 / 0); } ${out}`;
+    case 'fade': return `${before} { opacity: 0;${b.ease ? ` animation-timing-function: ${b.ease};` : ''} } ${p(t1)} { opacity: 1; } ${out}`;
+    default: return `${before} { opacity: 0; transform: translate(${cw(b.dx ?? 0)}, ${cw(b.dy ?? 8)}); ${b.ease ? `animation-timing-function: ${b.ease};` : ease} } ${p(t1)} { opacity: 1; transform: none; } ${out}`;
   }
 };
 /** The cursor's easing between points, and where it is at a time (canvas px), for hover states. */
@@ -605,7 +651,7 @@ const layers = frames.slice(1).flatMap((f, k) => {
     css.push(rule(`${i}`, `l${i}`, `0%, ${p(e - 0.12)} { opacity: 0; } ${p(e + 0.06)} { opacity: 1; } ${out}`));
   } else if (f.bands) {
     // The screen comes in as its base, then band by band; the whole screen settles in once they're all in.
-    if (f.base) css.push(rule(`${i}b`, `b${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.3)} { opacity: 1; } ${out}`));
+    if (f.base) css.push(rule(`${i}b`, `b${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + (f.fade ?? 0.3))} { opacity: 1; } ${out}`));
     f.bands.forEach((b, j) => {
       css.push(rule(`${i}n${j}`, `n${i}-${j}`, bandFrames(b, s, out)));
       if (b.fx === 'scroll') css.push(rule(`${i}n${j}i`, `n${i}-${j}i`, `0%, ${p(s + b.t)} { transform: translateY(${((b.dy ?? 0) / W * 100).toFixed(3)}cqw); animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); } ${p(s + b.t + (b.d ?? BAND))}, 100% { transform: none; }`));
@@ -721,9 +767,9 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
         )}
         {(f.bands ?? []).map((b, j) => (
           <div class={`fd-l bd${b.fx === 'wipe' ? ' wp' : ''} n${k + 1}-${j}`} aria-hidden="true"
-            style={`${rect(b.x[0], b.y[0], b.x[1], b.y[1])}${b.origin ? `;transform-origin:${b.origin}` : ''}${b.fx === 'grow' ? ';transform-origin:top' : ''}`}>
-            <img class={b.fx === 'scroll' ? `fd-sc n${k + 1}-${j}i` : undefined} src={`${DIR}/${b.src ?? f.img}-${W}.webp`} srcset={set(b.src ?? f.img)} sizes={sizes} width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy
-              style={`left:${(-(b.x[0] / W) * 100).toFixed(3)}cqw;top:${(-((b.sy ?? b.y[0]) / W) * 100).toFixed(3)}cqw`} />
+            style={`${rect(b.x[0], b.y[0], b.x[1], b.y[1])}${b.origin ? `;transform-origin:${b.origin}` : ''}${b.fx === 'grow' ? ';transform-origin:top' : ''}${b.r ? `;border-radius:${((b.r / W) * 100).toFixed(3)}cqw` : ''}`}>
+            {b.fx !== 'glow' && <img class={b.fx === 'scroll' ? `fd-sc n${k + 1}-${j}i` : undefined} src={`${DIR}/${b.src ?? f.img}-${W}.webp`} srcset={set(b.src ?? f.img)} sizes={sizes} width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy
+              style={`left:${(-(b.x[0] / W) * 100).toFixed(3)}cqw;top:${(-((b.sy ?? b.y[0]) / W) * 100).toFixed(3)}cqw`} />}
           </div>
         ))}
         <img class={`fd-l l${k + 1}${k + 1 === last ? ' last' : ''}`} style={(f.open && clip(f.open)) || only} src={`${DIR}/${f.img}-${W}.webp`} srcset={set(f.img)} sizes={sizes}
@@ -755,7 +801,7 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
           </Fragment>
         ))}
         {f.dots && (
-          <div class={`fd-l dt dt${k + 1}`} aria-hidden="true" style={rect(...f.dots.cover)}>
+          <div class={`fd-l dt dt${k + 1}`} aria-hidden="true" style={`${rect(...f.dots.cover)}${f.dots.bg ? `;background:${f.dots.bg}` : ''}`}>
             {f.dots.c.map(([x, y], n) => (
               <i style={`left:${(((x - f.dots!.cover[0]) / (f.dots!.cover[2] - f.dots!.cover[0])) * 100).toFixed(2)}%;top:${(((y - f.dots!.cover[1]) / (f.dots!.cover[3] - f.dots!.cover[1])) * 100).toFixed(2)}%;width:${((2 * f.dots!.r / W) * 100).toFixed(3)}cqw;animation-delay:${n * 0.16}s`}></i>
             ))}
