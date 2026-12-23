@@ -1,6 +1,7 @@
 ---
 // Every stop in order, as plain HTML. Used by the hidden nav on `/` (screen readers, no-JS),
 // the Quick menu page, and the Quick menu overlay on `/`.
+// In the menu each project has a small picture and its result (`story2`; its `story` until it has one).
 // In the menu, Contact shows only its second line ("Let's draw…"); the line still shows both.
 import { getStops, INDEX_GROUPS } from '../lib/content';
 
@@ -21,9 +22,10 @@ const label = (s: (typeof stops)[number]) => [s.title, s.meta].filter(Boolean).j
       <ul>
         {stops.filter((s) => g.types.includes(s.type)).map((s) => (
           <li>
+            {s.type === 'door' && <img src={`/work/${s.slug}/thumb.webp`} alt="" width="320" height="200" loading="lazy" decoding="async" />}
             {s.type === 'contact'
               ? <span>{s.meta ?? s.title}</span>
-              : <span>{s.title}{s.meta && <small class="meta">{s.meta}</small>}</span>}
+              : <span>{s.title}{s.meta && <small class="meta">{s.meta}</small>}{(s.story2 ?? s.story) && <small class="res">{s.story2 ?? s.story}</small>}</span>}
             <span class="row">
               {s.type === 'door' && <a class="btn" href={`/work/${s.slug}/`}>Open</a>}
               {s.links?.map((l) => <a class="btn" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}

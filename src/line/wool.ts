@@ -1,4 +1,4 @@
-// The crochet characters: Khiem (and his younger selves), his partner and baby, the bride and the corgis are pictures of
+// The crochet characters: Khiem (and his younger selves), his partner and baby, the bride, the corgis and the worker by the unfinished door are pictures of
 // wool dolls, one per pose, packed into two sheets (modelled and rendered by reference/wool/). Frames
 // face right and are mirrored to face left. Drawing only: the physics knows nothing about them.
 import atlas from './wool-atlas.json';
@@ -9,7 +9,7 @@ const K = 4;
 const BOX: Record<string, number[]> = {
   m: [-30, -5, 60, 94], t: [-30, -5, 60, 94], c: [-26, -4, 52, 40],
   s: [-30, -4, 60, 92], r: [-20, -4, 68, 90], g: [-30, -4, 62, 94], gc: [-20, -16, 40, 26],
-  p: [-30, -4, 60, 82], b: [-30, -4, 60, 82], bq: [-9, -9, 18, 18],
+  p: [-30, -4, 60, 82], b: [-30, -4, 60, 82], bq: [-9, -9, 18, 18], w: [-22, -4, 68, 78],
 };
 /** The past's sheet (tuxedo, bride, grad student, sales rep, graduate) is fetched this long after the first one, in ms. */
 const PAST_DELAY = 1500;
