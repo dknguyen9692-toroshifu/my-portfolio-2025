@@ -113,7 +113,7 @@ const spark = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x + r * 0.
 <style>
   .icons { margin: 0; }
   .groups { margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px clamp(32px, 5vw, 72px); }
-  :global(.deck .body) .lbl, .lbl { margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); max-width: none; }
+  :global(.deck .body) .lbl, .lbl { margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); max-width: none; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(14px, 2.6cqh, 26px); }
   :global(.deck .body) .icons li, li { margin: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 18px; row-gap: 3px; align-items: start; max-width: none; }
   svg { grid-row: span 2; width: 64px; height: 48px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -124,7 +124,7 @@ const spark = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x + r * 0.
   circle.acc[r="3.5"], .acc.fill { fill: color-mix(in srgb, var(--acc) 30%, transparent); }
   circle.acc[r="3.5"] { fill: var(--acc); }
   b { font-size: clamp(16px, 1.45vw, 20px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; padding-top: 4px; }
-  span { font-size: clamp(14px, 1.15vw, 16px); line-height: 1.4; color: var(--mute); }
+  span { font-size: var(--t-support); line-height: 1.4; color: var(--mute); }
   @media (prefers-reduced-motion: no-preference) {
     :global(.deck .slide.on) .icons li { animation: il-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.22s); }
     :global(.deck .slide.on) .icons .acc { transform-box: fill-box; transform-origin: center; animation: il-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(1.3s + var(--k) * 0.2s); }

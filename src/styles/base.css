@@ -12,10 +12,15 @@
      Text colours still pass WCAG AA on it. */
   --bg-old: light-dark(#efe4cf, #24201b);
   --ink: light-dark(#1e2427, #e2e0d9);
-  --mute: light-dark(#5e6466, #8e9391);
+  --mute: light-dark(#4f5558, #abb0ad);
   /* The accent for strokes and fills; for text and focus rings use --acc-text. */
   --acc: light-dark(#b85c3c, #c96f4e);
   --acc-text: light-dark(#9c4a2e, #d88566);
+  /* Small text, one size per job: labels and kickers; captions, meta and details; and the
+     supporting lines under a title. Sized to read on a shared screen; a step smaller on phones. */
+  --t-label: 14px;
+  --t-small: 16px;
+  --t-support: clamp(16px, 1.25vw, 19px);
   --panel: light-dark(#f5f4f0, #232729);
   /* Cut paper: the tone a sketch's shapes are cut from (PaperFilter.astro). */
   --paper: color-mix(in srgb, var(--ink) 15%, var(--bg));
@@ -26,6 +31,7 @@
   --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014 0.16' numOctaves='3' seed='21' stitchTiles='stitch' result='a'/%3E%3CfeColorMatrix in='a' values='0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .12 -.065' result='f'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='4' seed='3' stitchTiles='stitch' result='b'/%3E%3CfeColorMatrix in='b' values='0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .07 -.03' result='c'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5' stitchTiles='stitch' result='g'/%3E%3CfeColorMatrix in='g' values='0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .14 -.05' result='n'/%3E%3CfeMerge%3E%3CfeMergeNode in='c'/%3E%3CfeMergeNode in='f'/%3E%3CfeMergeNode in='n'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E") fixed;
 }
 
+@media (max-width: 700px) { :root { --t-label: 13px; --t-small: 14px; --t-support: 15px; } }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
 /* Dark is the default, so the stronger texture for light paper comes with a saved light theme. */
@@ -40,7 +46,7 @@ button, .btn {
   display: inline-flex; align-items: center; cursor: pointer;
 }
 :focus-visible { outline: 2px solid var(--acc-text); outline-offset: 2px; }
-.meta { font-size: 14px; color: var(--mute); }
+.meta { font-size: var(--t-small); color: var(--mute); }
 .col { max-width: 680px; margin: 0 auto; padding: clamp(32px, 7vw, 88px) 20px; }
 .col h1, .col .h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.01em; margin: 8px 0 16px; text-wrap: balance; }
 .col p { max-width: 62ch; }
@@ -70,10 +76,10 @@ button, .btn {
 /* The Index (page and overlay on `/`). */
 .idx-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .idx-head :is(h1, h2) { margin: 0; }
-.idx section > :is(h2, h3) { font-size: 14px; font-weight: 500; color: var(--mute); margin: 32px 0 8px; }
+.idx section > :is(h2, h3) { font-size: var(--t-small); font-weight: 500; color: var(--mute); margin: 32px 0 8px; }
 .idx ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
 .idx li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
-.idx li small { display: block; font-size: 13px; }
+.idx li small { display: block; font-size: 15px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 li > .row { justify-content: flex-end; }
 

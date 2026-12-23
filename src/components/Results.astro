@@ -36,9 +36,9 @@ const show = (r: Result) => `${r.pre ?? ''}${r.to.toFixed(r.dec ?? 0)}${r.suf ??
   .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 40px; margin: 24px 0; }
   b { display: block; font-size: clamp(36px, 4.4vw, 60px); font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .lbl { margin: 8px 0 0; font-size: 17px; font-weight: 600; max-width: none; }
-  .det { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--mute); max-width: none; }
+  .det { margin: 4px 0 0; font-size: var(--t-small); line-height: 1.4; color: var(--mute); max-width: none; }
   .bars { margin-top: 16px; display: grid; gap: 8px; }
-  .row { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13px; color: var(--mute); }
+  .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; font-size: var(--t-small); color: var(--mute); }
   .track { height: 12px; }
   i { display: block; height: 100%; width: var(--w); border-radius: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
   /* After: green, so the change reads as an improvement (orange would read as an alert). */

@@ -10,7 +10,7 @@ import { watchPalette } from './colors.ts';
 import { drawLine } from './draw/line.ts';
 import { drawDust } from './draw/dust.ts';
 import { drawObjects } from './draw/objects.ts';
-import { STAMP_FONT, type Scene, type UiCopy } from './draw/kit.ts';
+import { SERIF, STAMP_FONT, type Scene, type UiCopy } from './draw/kit.ts';
 import { drawFigure } from './figure.ts';
 import { drawDogs } from './draw/dogs.ts';
 import { createAnnouncer, createContactLink, createHint, createMap } from './hud.ts';
@@ -75,6 +75,7 @@ export function mountLine(root: HTMLElement): void {
   // Back from a case study: start in its doorway and zoom out.
   // The years' date-stamp font: load it now, so the canvas draws with it from the first frames.
   document.fonts?.load(`15px ${STAMP_FONT}`).catch(() => {});
+  document.fonts?.load(`600 36px ${SERIF}`).catch(() => {});
   const back = takeReturn(world);
   if (back) standAtDoor(sim, back, VW);
 

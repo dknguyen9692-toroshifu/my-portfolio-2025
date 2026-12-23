@@ -148,8 +148,8 @@ const loopCss = `@media (prefers-reduced-motion: no-preference) { ${[...frames, 
   .one, .sheet { grid-area: 1 / 1; }
   /* Without motion: the table alone. */
   .one { visibility: hidden; }
-  .ttl { margin: 0 0 12px; max-width: none; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
-  .tbl { display: grid; font-size: clamp(11px, 0.92vw, 13.5px); font-variant-numeric: tabular-nums; }
+  .ttl { margin: 0 0 12px; max-width: none; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .tbl { display: grid; font-size: clamp(11px, 1.05vw, 16px); font-variant-numeric: tabular-nums; }
   .tr { display: grid; grid-template-columns: minmax(70px, 1.1fr) minmax(70px, 1.3fr) repeat(3, minmax(0, 0.7fr)) minmax(0, 1fr) minmax(0, 0.75fr); align-items: center; column-gap: 10px; padding: 8px 8px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
   .tr > span:nth-child(n + 3) { text-align: right; }
   .th { color: var(--mute); font-size: 0.9em; line-height: 1.25; align-items: end; border-bottom-color: color-mix(in srgb, var(--ink) 30%, transparent); }

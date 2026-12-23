@@ -1,18 +1,23 @@
-// The opening signpost and intro: eyebrow, headline, prompt (headline sizes,
-// the one exception to the text system). The `*word*` in the headline is drawn in the
-// accent with a tangled stroke under it that unwinds into a straight line.
-import { FONT, TONE, box as rect, near, type Drawer, type Scene } from './kit.ts';
+// The opening signpost and intro: eyebrow, headline, prompt (the headline's serif and sizes are
+// the one exception to the text system). The `*word*` in the headline is cut from accent paper,
+// with a tangled strip under it that unwinds into a straight line; both cast a paper shadow
+// instead of the accent's film glow.
+import { FONT, SERIF, TONE, box as rect, near, type Drawer, type Scene } from './kit.ts';
 import { OPENING } from '../physics.ts';
 import { CAM } from '../camera.ts';
+import { PAPER } from '../paper.ts';
+import { isDark } from '../halation.ts';
 
 /** The intro block stays this far inside the viewport edges (world px; phones, wider screens). */
 const MARGIN = { NARROW: 20, WIDE: 64 };
 /** Below this viewport width (world px) the intro uses its small sizes. */
 const NARROW = 560;
 /** Headline sizes to try, largest first. */
-const HEAD_SIZES = [36, 32, 28];
+const HEAD_SIZES = [40, 36, 32, 28];
 /** The intro fades out once the figure is FROM px past the signpost, over OVER px (gone before the first door). */
 const FADE = { FROM: 160, OVER: 200 };
+/** The walk-in coasts a little past its mark, and the camera with it (world px). */
+const COAST = 14;
 /** The camera's leftmost position (camera.ts clamps to -40). */
 const CAM_MIN = -40;
 /** Scribble: draws on after DELAY s over DRAW s, once (instant under reduced motion). */
@@ -47,6 +52,15 @@ function wrap(ctx: CanvasRenderingContext2D, toks: Token[], maxW: number): Token
 
 const width = (ctx: CanvasRenderingContext2D, line: Token[]) => ctx.measureText(line.map((t) => t.word).join(' ')).width;
 
+/** Lays what's drawn next on the page as cut paper. With a shadow already set, halation and
+ *  paper both leave the drawing alone, so the accent doesn't glow. */
+function cutPaper({ ctx, C }: Scene) {
+  const k = ctx.getTransform().a;
+  ctx.shadowColor = isDark(C) ? PAPER.SHADOW_DARK : PAPER.SHADOW;
+  ctx.shadowBlur = PAPER.BLUR * k;
+  ctx.shadowOffsetY = PAPER.DROP * k;
+}
+
 /** Tangled loops that shrink to nothing: a ball of yarn unwinding into a line. */
 function scribble(s: Scene, box: HiBox, size: number, progress: number) {
   const { ctx, C } = s;
@@ -55,7 +69,9 @@ function scribble(s: Scene, box: HiBox, size: number, progress: number) {
   if (n < 2) return;
   ctx.save();
   ctx.strokeStyle = C.acc;
-  ctx.lineWidth = Math.max(2, size / 16);
+  ctx.lineWidth = Math.max(2, size / 16) * PAPER.BOLD;
+  ctx.lineCap = 'round';
+  cutPaper(s);
   ctx.beginPath();
   for (let i = 0; i <= n; i++) {
     const u = i / SCRIBBLE.SAMPLES;
@@ -91,11 +107,11 @@ export const drawStart: Drawer = (s, o, p) => {
   const toks = tokens(o.headline ?? '');
   let H = HEAD_SIZES[HEAD_SIZES.length - 1];
   for (const size of HEAD_SIZES) {
-    ctx.font = `600 ${size}px ${FONT}`;
+    ctx.font = `600 ${size}px ${SERIF}`;
     if (wrap(ctx, toks, maxW).length <= 2) { H = size; break; }
   }
   const HL = Math.round(H * 1.15);
-  const hFont = `600 ${H}px ${FONT}`;
+  const hFont = `600 ${H}px ${SERIF}`;
   ctx.font = hFont;
   const head = wrap(ctx, toks, maxW);
   const headW = Math.max(0, ...head.map((l) => width(ctx, l)));
@@ -109,7 +125,7 @@ export const drawStart: Drawer = (s, o, p) => {
   // The opening view: where the camera rests once the figure has walked in. That is the
   // leftmost position on wide screens; on phones the camera has followed the figure further.
   // While the camera is left of that (the walk-in, or walking back), the block stays in view.
-  const openCam = Math.max(CAM_MIN, (sim.reduce ? OPENING.STILL : OPENING.TO) - W * (0.5 - CAM.LEAD));
+  const openCam = Math.max(CAM_MIN, (sim.reduce ? OPENING.STILL : OPENING.TO) - W * (0.5 - CAM.LEAD) + (sim.reduce ? 0 : COAST));
   const home = o.x - Math.min(Math.max(CAM_MIN, sim.camX), openCam);
   const lo = m + half - home, hi = W - m - half - home;
   const cx = p.sx + (lo > hi ? 0 : Math.min(Math.max(0, lo), hi));
@@ -139,8 +155,11 @@ export const drawStart: Drawer = (s, o, p) => {
     let x = cx - width(ctx, line) / 2;
     for (const tk of line) {
       const w = ctx.measureText(tk.word).width;
+      ctx.save();
       ctx.fillStyle = tk.hi ? C.accText : C.ink;
+      if (tk.hi) cutPaper(s);
       ctx.fillText(tk.word, x, y);
+      ctx.restore();
       if (tk.hi) box = box && box.y === y + H * 0.24 ? { ...box, w: x + w - box.x } : { x, y: y + H * 0.24, w };
       x += w + space;
     }
@@ -155,7 +174,7 @@ export const drawStart: Drawer = (s, o, p) => {
 
   ctx.globalAlpha = fade * (0.4 + 0.6 * near(sim, o, 60));
   if (o.prompt) {
-    ctx.font = `400 14px ${FONT}`;
+    ctx.font = `400 ${narrow ? 15 : 16}px ${FONT}`;
     ctx.fillStyle = C.mute;
     ctx.fillText(o.prompt, cx, yPrompt);
   }

@@ -17,7 +17,7 @@ const { places, label } = Astro.props;
       </li>
     ))}
   </ol>
-  <figcaption>{label}</figcaption>
+  <figcaption class="sr-only">{label}</figcaption>
 </figure>
 <style>
   .journey { margin: 24px 0; }
@@ -26,10 +26,9 @@ const { places, label } = Astro.props;
   ol::before { content: ''; position: absolute; left: 19px; top: 20px; bottom: 20px; width: 2px; background: var(--ink); border-radius: 1px; transform-origin: top; }
   li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 18px; row-gap: 3px; align-items: baseline; max-width: none; }
   .dot { grid-row: span 2; align-self: start; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
-    background: var(--bg); border: 2px solid var(--ink); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+    background: var(--bg); border: 2px solid var(--ink); font-size: var(--t-small); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
   b { font-size: clamp(16px, 1.45vw, 20px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; padding-top: 8px; }
-  .txt { font-size: clamp(14px, 1.15vw, 16px); line-height: 1.4; color: var(--mute); }
-  .journey figcaption { margin-top: 18px; padding-left: 58px; text-align: start; font-size: 14px; color: var(--mute); }
+  .txt { font-size: var(--t-support); line-height: 1.4; color: var(--mute); }
   @media (prefers-reduced-motion: no-preference) {
     :global(.deck .slide.on) .journey ol::before { animation: jm-draw 1.6s cubic-bezier(0.45, 0, 0.25, 1) 0.2s both; }
     :global(.deck .slide.on) .journey li { animation: jm-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.2s + var(--k) * 0.27s); }

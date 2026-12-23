@@ -98,10 +98,10 @@ export const drawDoor: Drawer = (s, o, p) => {
     // what the project was to him, and a result from it (kept inside the viewport on phones)
     p.story(short ? 100 : CARD_TOP, a, o.story, o.story2);
   }
-  if (at) p.text(touchy ? ui.tapEnter : ui.enter, 0, -90, 13, C.accText, 600);
+  if (at) p.text(touchy ? ui.tapEnter : ui.enter, 0, -90, 14, C.accText, 600);
   else if (hk > 0.01) {
     ctx.globalAlpha = hk;
-    p.text(ui.clickEnter, 0, -90, 13, C.accText, 600);
+    p.text(ui.clickEnter, 0, -90, 14, C.accText, 600);
     ctx.globalAlpha = 1;
   }
 };
