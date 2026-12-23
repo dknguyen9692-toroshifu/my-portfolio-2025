@@ -148,6 +148,8 @@ const work = defineCollection({
     quality: results.optional(),
     // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
     insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
+    // Microsoft AI's The hard calls: decisions, each with its trade-off (<Insights items={frontmatter.calls} />).
+    calls: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
     // Microsoft AI's What sellers and leaders needed (<IconList groups={frontmatter.needs} />) and the sellers' pains (<IconList items={…} />).
     needs: z.array(z.object({ title: z.string(), items: iconItems })).min(2).optional(),
     pains: iconItems.optional(),

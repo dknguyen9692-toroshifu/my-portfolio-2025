@@ -63,6 +63,17 @@ pains:
     title: "Disconnected from the work"
     text: "Pipeline wasn’t tied to client engagements or the client’s context, so it never pointed to a next step."
 # "What sellers told us": the seller validation's three findings and where each shows in the design (<Insights />).
+# "The hard calls": three decisions, each with what it gave up (Khiem's pick, from the project's decision log).
+calls:
+  - title: "One number leads: the projection."
+    text: "The quota outlook could have shared the headline. We led with the projection alone, so what the system expects never mixes with assumptions."
+    decision: "The quota outlook became a secondary mark on the bar."
+  - title: "No guessing at spending pace."
+    text: "TrueCRM can’t track daily spend yet, so projected billed revenue counts the budget that’s left, not how fast it’s being spent."
+    decision: "A pace-based forecast has to wait for the data."
+  - title: "Top three actions, three different jobs."
+    text: "An early version only suggested advancing existing opportunities. Now there’s one action each to advance, build, and fix or protect."
+    decision: "Every other ranked move sits one click away, in See all."
 insights:
   - title: "Seeing what’s real builds trust."
     text: "Sellers trusted the projection more once they could see what was real and what was still hoped for."
@@ -286,6 +297,12 @@ Engagements, the client’s context and the projection come together, so pipelin
 One seller’s path through TrueCRM Pipeline: from where she’ll land, to what to do next, to moving an opportunity on.
 
 <ProductTour groups={frontmatter.tour} />
+
+## The hard calls
+
+Three decisions shaped the design, and each one meant giving something up.
+
+<Insights items={frontmatter.calls} decisionLabel="The trade-off" />
 
 ## What sellers told us
 
