@@ -115,6 +115,8 @@ const work = defineCollection({
     // "At a glance" box (<Glance {...frontmatter.glance} />): label/value rows and count-up numbers.
     glance: z
       .object({
+        // The short version, in three lines: [label, text].
+        story: z.array(z.tuple([z.string(), z.string()])).optional(),
         rows: z.array(z.tuple([z.string(), z.string()])),
         statsTitle: z.string().optional(),
         stats: z.array(z.object({
