@@ -154,7 +154,7 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'create-environment-5', at: [958, 152] },
     // The Dockerfile before typing (the "U" and its suggestions painted out), then after.
     { img: 'create-environment-7-0', at: [700, 530] },
-    { img: 'create-environment-7', hover: [730, 561], at: [1304, 774] },
+    { img: 'create-environment-7', wait: 0.5, at: [1304, 774] },
     { img: 'create-environment-9', at: [1320, 125], type: [
       { at: [700, 125], x0: 610, x1: 627, y0: 115, y1: 137, right: 926, chars: 2, ph: 'ph-tag-name' },
       { at: [1050, 125], x0: 952, x1: 1006, y0: 115, y1: 137, right: 1274, chars: 6, ph: 'ph-tag-value' },
@@ -167,8 +167,6 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     // isn't in the design files: it's the list with its rows moved down one and a new first row
     // (composed from the list and the success toast of the details screen).
     { img: 'global-environments-created', close: { x: 367, dim: true }, at: [330, 479] },
-    // Opening it: the details screen, its success toast painted out (the list already showed it).
-    { img: 'global-environment-details', at: [720, 640], fade: 0.3 },
   ],
   // The new navigation shell: the product switcher (opened, then closed), Recents, a search (results on Enter), the
   // account menu, then collapsed to its compact rail and expanded again. Screens built from the
@@ -203,40 +201,40 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'ask-0', at: [1698, 60] },
     // The seller reads SalesAlly's greeting, runs the cursor down its suggestions (each lights up),
     // then types their own question and sends it.
-    { img: 'ask-1', open: { x: 1440, reflow: HOME_WIDE }, wait: 1.4, at: [1776, 938],
-      hover: [[1600, 524], [1620, 592], [1610, 660]], drift: [1.1, 1.0],
+    { img: 'ask-1', open: { x: 1440, reflow: HOME_WIDE }, wait: 0.8, at: [1776, 938],
+      hover: [[1600, 524], [1620, 592]], drift: [0.9, 0.6],
       lit: [[1460, 496, 1800, 552, 14], [1460, 564, 1800, 620, 14], [1460, 632, 1800, 688, 14], SEND],
       field: { at: [1560, 938], box: [1476, 924, 1756, 952], ring: [1460, 916, 1800, 960, 22], text: 'Suggest the best next step for my inactive accounts', size: 14 },
-      cam: [[0.3, [1630, 210, 2.4]], [1.2, [1630, 560, 2.4], 1.3], [7.6, [1630, 800, 2.4]]] },
+      cam: [[0.2, [1630, 210, 2.4], 0.8], [1.1, [1630, 560, 2.4], 1.0], [4.0, [1630, 800, 2.4]]] },
     // Sent: the intro clears and the question settles into its bubble as the view moves up to it.
-    { img: 'ask-q', base: 'ask-g', wait: 0.9, lit: [SEND], bands: [{ y: [218, 294], x: [1474, 1806], t: 0.3, d: 0.5, fx: 'pop', dy: 24, origin: 'right bottom' }],
+    { img: 'ask-q', base: 'ask-g', wait: 0.7, lit: [SEND], bands: [{ y: [218, 294], x: [1474, 1806], t: 0.3, d: 0.5, fx: 'pop', dy: 24, origin: 'right bottom' }],
       cam: [[0, [1630, 330, 2.4], 0.95]] },
     // SalesAlly is typing...
-    { img: 'ask-2', wait: 1.6, lit: [SEND], bands: [{ y: [300, 356], x: [1456, 1538], t: 0.1, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
+    { img: 'ask-2', wait: 1.0, lit: [SEND], bands: [{ y: [300, 356], x: [1456, 1538], t: 0.1, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
       dots: { cover: [1470, 318, 1524, 340], c: [[1482.5, 328], [1497.5, 328], [1511.5, 328]], r: 3, t: 0.25 } },
-    { img: 'ask-4', base: 'ask-q', wait: 8.89, hover: [1600, 653], at: [1750, 748], bands: [
-        { y: [300, 826], x: [1456, 1804], t: 0.20, fx: 'unroll', src: 'ask-c', d: 0.25, track: [[0.2, 352], [0.75, 385], [1.1, 420], [1.56, 437], [2.02, 457], [2.83, 497], [3.17, 517], [3.63, 537], [4.09, 557], [4.55, 577], [4.89, 597], [5.23, 617], [5.92, 647], [6.26, 682], [6.72, 702], [7.18, 736], [7.79, 780], [8.09, 826]] },
-        { y: [805, 826], x: [1456, 1804], t: 0.20, fx: 'follow', src: 'ask-c', d: 0.25, track: [[0.2, 352], [0.75, 385], [1.1, 420], [1.56, 437], [2.02, 457], [2.83, 497], [3.17, 517], [3.63, 537], [4.09, 557], [4.55, 577], [4.89, 597], [5.23, 617], [5.92, 647], [6.26, 682], [6.72, 702], [7.18, 736], [7.79, 780], [8.09, 826]] },
-        { y: [321, 338], x: [1462, 1800], t: 0.35, fx: 'wipe', d: 0.4 },
-        { y: [363, 377], x: [1462, 1800], t: 0.75, fx: 'wipe', d: 0.3 },
-        { y: [383, 397], x: [1462, 1800], t: 1.10, fx: 'wipe', d: 0.42 },
-        { y: [403, 417], x: [1462, 1800], t: 1.56, fx: 'wipe', d: 0.42 },
-        { y: [423, 437], x: [1462, 1800], t: 2.02, fx: 'wipe', d: 0.42 },
-        { y: [463, 477], x: [1462, 1800], t: 2.83, fx: 'wipe', d: 0.3 },
-        { y: [483, 497], x: [1462, 1800], t: 3.17, fx: 'wipe', d: 0.42 },
-        { y: [503, 517], x: [1462, 1800], t: 3.63, fx: 'wipe', d: 0.42 },
-        { y: [523, 537], x: [1462, 1800], t: 4.09, fx: 'wipe', d: 0.42 },
-        { y: [543, 557], x: [1462, 1800], t: 4.55, fx: 'wipe', d: 0.3 },
-        { y: [563, 577], x: [1462, 1800], t: 4.89, fx: 'wipe', d: 0.3 },
-        { y: [583, 597], x: [1462, 1800], t: 5.23, fx: 'wipe', d: 0.3 },
-        { y: [614, 627], x: [1462, 1800], t: 5.92, fx: 'wipe', d: 0.3 },
-        { y: [645, 662], x: [1462, 1800], t: 6.26, fx: 'wipe', d: 0.42 },
-        { y: [666, 682], x: [1462, 1800], t: 6.72, fx: 'wipe', d: 0.42 },
-        { y: [693, 716], x: [1462, 1800], t: 7.18, fx: 'wipe', d: 0.42 },
-        { y: [722, 760], x: [1462, 1800], t: 7.79, fx: 'rise' },
-        { y: [773, 808], x: [1462, 1800], t: 8.09, fx: 'rise' },
-        { y: [836, 856], x: [1440, 1820], t: 8.49, fx: 'rise' }],
-      cam: [[1.9, [1630, 720, 2.4], 6.63]] },
+    { img: 'ask-4', base: 'ask-q', wait: 5.6, hover: [1600, 653], at: [1750, 748], bands: [
+        { y: [300, 826], x: [1456, 1804], t: 0.12, fx: 'unroll', src: 'ask-c', d: 0.25, track: [[0.12, 352], [0.46, 385], [0.68, 420], [0.97, 437], [1.25, 457], [1.75, 497], [1.97, 517], [2.25, 537], [2.54, 557], [2.82, 577], [3.03, 597], [3.24, 617], [3.67, 647], [3.88, 682], [4.17, 702], [4.45, 736], [4.83, 780], [5.02, 826]] },
+        { y: [805, 826], x: [1456, 1804], t: 0.12, fx: 'follow', src: 'ask-c', d: 0.25, track: [[0.12, 352], [0.46, 385], [0.68, 420], [0.97, 437], [1.25, 457], [1.75, 497], [1.97, 517], [2.25, 537], [2.54, 557], [2.82, 577], [3.03, 597], [3.24, 617], [3.67, 647], [3.88, 682], [4.17, 702], [4.45, 736], [4.83, 780], [5.02, 826]] },
+        { y: [321, 338], x: [1462, 1800], t: 0.22, fx: 'wipe', d: 0.30 },
+        { y: [363, 377], x: [1462, 1800], t: 0.46, fx: 'wipe', d: 0.22 },
+        { y: [383, 397], x: [1462, 1800], t: 0.68, fx: 'wipe', d: 0.32 },
+        { y: [403, 417], x: [1462, 1800], t: 0.97, fx: 'wipe', d: 0.32 },
+        { y: [423, 437], x: [1462, 1800], t: 1.25, fx: 'wipe', d: 0.32 },
+        { y: [463, 477], x: [1462, 1800], t: 1.75, fx: 'wipe', d: 0.22 },
+        { y: [483, 497], x: [1462, 1800], t: 1.97, fx: 'wipe', d: 0.32 },
+        { y: [503, 517], x: [1462, 1800], t: 2.25, fx: 'wipe', d: 0.32 },
+        { y: [523, 537], x: [1462, 1800], t: 2.54, fx: 'wipe', d: 0.32 },
+        { y: [543, 557], x: [1462, 1800], t: 2.82, fx: 'wipe', d: 0.22 },
+        { y: [563, 577], x: [1462, 1800], t: 3.03, fx: 'wipe', d: 0.22 },
+        { y: [583, 597], x: [1462, 1800], t: 3.24, fx: 'wipe', d: 0.22 },
+        { y: [614, 627], x: [1462, 1800], t: 3.67, fx: 'wipe', d: 0.22 },
+        { y: [645, 662], x: [1462, 1800], t: 3.88, fx: 'wipe', d: 0.32 },
+        { y: [666, 682], x: [1462, 1800], t: 4.17, fx: 'wipe', d: 0.32 },
+        { y: [693, 716], x: [1462, 1800], t: 4.45, fx: 'wipe', d: 0.32 },
+        { y: [722, 760], x: [1462, 1800], t: 4.83, fx: 'rise' },
+        { y: [773, 808], x: [1462, 1800], t: 5.02, fx: 'rise' },
+        { y: [836, 856], x: [1440, 1820], t: 5.26, fx: 'rise' }],
+      cam: [[1.2, [1630, 720, 2.4], 4.1]] },
     { img: 'ask-5', at: [1700, 672], bands: [{ y: [560, 766], x: [1544, 1788], t: 0, d: 0.25, fx: 'pop', dy: 6, origin: '85% 100%' }], cam: [[0, [1630, 690, 2.5], 0.8]] },
   ],
   // Context: the panel stays open across tabs; on an account's page, Ask AI about this account
@@ -389,29 +387,27 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // agents pull in the numbers and lay out the steps; Maya reviews the drafted opportunities, the meetings they found and
   // where it leaves her (nothing is created or logged), then asks the chat to prep her for a call (the prototype's own answer).
   cowork: [
-    { img: 'cw-pipe', wait: 0.4, hover: [470, 200], at: [96, 417], lit: [[8, 399, 247, 435, 8, 'row']], cam: [[0.3, [480, 300, 1.5]], [2.5, [720, 450, 1]]] },
-    { img: 'cw-home', base: 'cw-bare', fade: 0.01, bands: LANDING, wait: 2.3, hover: [1130, 160], at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[1.6, [900, 330, 1.35]]] },
-    { img: 'cw-load', wait: 0.9, at: [560, 440], arrive: true, dots: { cover: [270, 186, 306, 201], c: [[278, 193.3], [288, 193.3], [298, 193.3]], r: 3, t: 0, bg: 'rgb(251 251 252)' }, cam: [[0.1, [848, 380, 1.2]]] },
-    { img: 'cw-brief', base: 'cw-load', wait: 2.6, at: [446, 529], lit: [[275, 503, 618, 555, 8]],
+    { img: 'cw-pipe', at: [96, 417], lit: [[8, 399, 247, 435, 8, 'row']] },
+    { img: 'cw-home', base: 'cw-bare', fade: 0.01, bands: LANDING, wait: 1.4, at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[1.0, [900, 330, 1.35]]] },
+    { img: 'cw-load', wait: 0.5, at: [560, 440], arrive: true, dots: { cover: [270, 186, 306, 201], c: [[278, 193.3], [288, 193.3], [298, 193.3]], r: 3, t: 0, bg: 'rgb(251 251 252)' }, cam: [[0.1, [848, 380, 1.2]]] },
+    { img: 'cw-brief', base: 'cw-load', wait: 1.6, at: [446, 529], lit: [[275, 503, 618, 555, 8]],
       bands: [
         { y: [176, 350], x: [258, 636], t: 0, d: 0.5, fx: 'rise' },
-        { y: [74, 512], x: [637, 1440], t: 0.35, d: 0.5, fx: 'rise' },
-        { y: [350, 620], x: [258, 636], t: 0.6, d: 0.5, fx: 'rise' },
-        { y: [512, 900], x: [637, 1440], t: 0.75, d: 0.5, fx: 'rise' },
-        { y: [620, 700], x: [258, 636], t: 1.0, d: 0.5, fx: 'rise' },
+        { y: [74, 512], x: [637, 1440], t: 0.2, d: 0.5, fx: 'rise' },
+        { y: [350, 620], x: [258, 636], t: 0.35, d: 0.5, fx: 'rise' },
+        { y: [512, 900], x: [637, 1440], t: 0.45, d: 0.5, fx: 'rise' },
+        { y: [620, 700], x: [258, 636], t: 0.6, d: 0.5, fx: 'rise' },
       ] },
-    { img: 'cw-drafts', wait: 1.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 855, dy: 855 }],
-      hover: [[900, 380], [1330, 380]], drift: [0.8, 0.9], at: [1000, 520], arrive: true, cam: [[1.0, [1028, 331, 1.75]]] },
-    { img: 'cw-create', wait: 1.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 1208, dy: 353 }],
-      hover: [930, 762], drift: [0.7, 0.9], at: [1000, 560], arrive: true, cam: [[0.95, [1028, 640, 1.75]]] },
-    { img: 'cw-meet', wait: 1.6, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 1.1, fx: 'scroll', src: 'cw-tall-a', sy: 1978, dy: 770 }],
-      hover: [[900, 262], [900, 676], [980, 838]], drift: [0.7, 0.9], at: [420, 815], cam: [[0.1, [1028, 331, 1.75]], [3.4, [1028, 640, 1.75]], [6.5, [447, 640, 1.75]]] },
+    { img: 'cw-drafts', wait: 1.2, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 855, dy: 855 }],
+      hover: [1330, 380], drift: [0.7, 0.8], at: [1000, 520], arrive: true, cam: [[0.9, [1028, 331, 1.75]]] },
+    { img: 'cw-meet', wait: 2.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 1.1, fx: 'scroll', src: 'cw-tall-a', sy: 1978, dy: 1123 }],
+      hover: [980, 838], drift: [0.7, 1.0], at: [420, 815], cam: [[0.1, [1028, 331, 1.75]], [2.2, [1028, 640, 1.75]], [3.9, [447, 640, 1.75]]] },
     // Her question, typed: the send button turns blue with the first letters.
     { img: 'cw-ask', base: 'cw-meet', fade: 0.01, bands: [{ y: [845, 881], x: [577, 613], t: 0.5, d: 0.1, fx: 'fade' }],
       type: [{ x0: 283, x1: 552, y0: 795, y1: 815, right: 611, chars: 40, ph: 'cw-ph' }], at: [595, 863] },
-    { img: 'cw-wait', wait: 0.7, at: [700, 640], arrive: true, dots: { cover: [270, 740, 306, 758], c: [[278, 749], [288, 749], [298, 749]], r: 3, t: 0, bg: 'rgb(251 251 252)' } },
+    { img: 'cw-wait', wait: 0.4, at: [700, 640], arrive: true, dots: { cover: [270, 740, 306, 758], c: [[278, 749], [288, 749], [298, 749]], r: 3, t: 0, bg: 'rgb(251 251 252)' } },
     // The answer comes in as the chat scrolls up to it.
-    { img: 'cw-answer', wait: 3.4, bands: [{ y: [124, 770], x: [257, 636], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-c', sy: 140, dy: 140 }], at: [700, 640] },
+    { img: 'cw-answer', wait: 1.2, bands: [{ y: [124, 770], x: [257, 636], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-c', sy: 140, dy: 140 }], at: [700, 640] },
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
@@ -419,9 +415,11 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
 /** TrueCRM Pipeline's prototype: its backdrop behind drawers and its teal for hover states. */
 const TRUECRM = { w: 1440, h: 900, dir: '/work/microsoft-ai/demo', start: [760, 760] as [number, number], pace: 1.15, dim: 'rgb(20 25 25 / 0.277)', lit: '29 90 115' };
 const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number; clear?: boolean; clip?: [number, number, number, number]; dim?: string; lit?: string }>> = {
+  create: { w: 1375, h: 800, start: [690, 760], pace: 0.8, dir: '/work/domino' }, // brisker: it has the most steps
   shell: { w: 502, h: 856, start: [420, 640] },
-  ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
+  ask: { ...CHROME, start: [1250, 560], pace: 1.15 },
   ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move', 'cowork'] as const).map((k) => [k, TRUECRM])),
+  cowork: { ...TRUECRM, pace: 1 }, // brisker: it has the most steps
   context: { ...CHROME, start: [760, 300], pace: 1.4 },
   summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
   hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },
@@ -444,7 +442,7 @@ const cur: { t: number; x: number; y: number; s?: number; ease?: boolean }[] = [
 let t = 0.5, pos = START;
 cur.push({ t: 0, x: pos[0], y: pos[1] });
 /** Seconds per typed character, and the longest a field takes to type. */
-const CHAR = 0.045, MAX_TYPE = 1.4;
+const CHAR = 0.045, MAX_TYPE = flow === 'create' ? 1 : 1.4;
 const typed: { i: number; j: number; ty: Typing; t0: number; dur: number }[] = [];
 /** Seconds per character typed into a Field. */
 const FCHAR = 0.05;

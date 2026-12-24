@@ -180,17 +180,6 @@ const work = defineCollection({
       data: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), next: z.object({ title: z.string() }),
     }).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
-    // Microsoft AI's sneak peek (<LaunchClip {...frontmatter.launch} />): the film's copy. Six scenes, in
-    // order: projection, insights, new opportunity, Day 1 to Day 45 (shown at rest), customers, opportunity details.
-    launch: z.object({
-      header: z.string(), tag: z.string(),
-      change: z.string(), // the Day 7 callout: what moved the numbers again
-      intro: z.object({ title: z.string(), italic: z.string() }),
-      scenes: z.array(z.object({
-        title: z.string(), italic: z.string(),
-      })).length(6),
-      end: z.object({ title: z.string(), italic: z.string() }),
-    }).optional(),
     next: z.object({
       kicker: z.string(),
       miss: z.object({ kicker: z.string(), label: z.string(), pre: z.string().optional(), actual: z.number().positive(), target: z.number().positive(), unit: z.string(), bars: z.tuple([z.string(), z.string()]) }),
