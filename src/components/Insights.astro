@@ -34,7 +34,7 @@ const parts = (t: string) => t.split('`').map((s, i) => ({ s, code: i % 2 === 1 
   .dec { align-self: start; margin-top: 6px; padding-top: 14px; border-top: 1.5px solid color-mix(in srgb, var(--ink) 12%, transparent); display: grid; gap: 6px; }
   .lbl { font-size: var(--t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc-text); }
   .what { display: flex; gap: 8px; font-size: clamp(15px, 1.3vw, 18px); font-weight: 600; line-height: 1.35; }
-  .arrow { color: var(--acc); }
+  .arrow { flex: none; color: var(--acc); }
   @media (prefers-reduced-motion: no-preference) {
     :global(.deck .slide.on) .insights li { animation: in-up 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.18s); }
     :global(.deck .slide.on) .insights .what { animation: in-side 0.45s ease-out both; animation-delay: calc(1s + var(--k) * 0.25s); }
