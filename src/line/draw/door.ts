@@ -1,31 +1,23 @@
 // Doors: the case studies. Orange handle; the whole door turns orange and opens a
 // crack when you stand at it or hover it with the mouse. A preview card fades in on
-// approach or hover. "Soon" doors are dashed, with a faint paper silhouette hammering beside them.
+// approach or hover. "Soon" doors are dashed, with a wool worker hammering beside them.
 import { drawThumb } from './thumbs.ts';
-import { TONE, box, disc, limb, type Drawer, type Scene, type Pen } from './kit.ts';
+import { wool } from '../wool.ts';
+import { TONE, box, type Drawer, type Scene, type Pen } from './kit.ts';
 import { DOOR_REACH } from '../world.ts';
 
-/** A second designer, kneeling and hammering: one plain paper silhouette, faint, with the main
- *  figure's big head and hair, so it stays in the background. */
+/** The worker by a "soon" door: a crochet doll in a hard hat, kneeling and hammering (stop-motion,
+ *  three pictures), a little smaller than the main figure. X: px right of the door. */
+const WORKER = { X: 48, SCALE: 0.82, RATE: 7, FRAMES: ['w0', 'w0', 'w1', 'w2', 'w2', 'w1'] } as const;
 function builder({ ctx, C, t }: Scene, p: Pen): void {
-  const sw = Math.sin(t * 7);
-  const hx = 60;
-  const hy = -21 + sw * 6;
-  p.cut(TONE.FAINT, [
-    limb(43, -14, 34, -4, 7, 6), limb(34, -4, 44, -3, 6), // back leg, kneeling
-    limb(44, -14, 53, -14, 7, 6), limb(53, -14, 53, -3, 6), limb(53, -3, 57, -3, 6), // front leg
-    limb(44, -15, 45, -32, 13, 10), // body
-    limb(46, -32, hx, hy, 5.5, 4.5), // the arm that swings
-    disc(46, -47, 10.5), limb(39, -52, 50, -57, 9, 7), // head, and hair swept up at the front
-  ]);
-  p.cut(TONE.SOFT, [box(63, -11, 17, 11)]); // what they're building
-  // the hammer
-  p.cut(1, [limb(hx, hy, hx + 5, hy - 9, 2.6), limb(hx + 1.5, hy - 9.5, hx + 9.5, hy - 7, 4.6)], { col: C.acc, rough: 0.2 });
-  if (sw > 0.85) {
+  const frame = WORKER.FRAMES[Math.floor(t * WORKER.RATE) % WORKER.FRAMES.length];
+  p.cut(TONE.SOFT, [box(60, -9, 19, 9)]); // what they're building
+  wool(ctx, frame, p.sx + WORKER.X, p.gy, { scale: WORKER.SCALE });
+  if (frame === 'w2') {
     ctx.save();
     ctx.strokeStyle = C.acc;
     ctx.lineWidth = 1.5;
-    p.L([[69, -15, 67, -20], [75, -15, 78, -19]]);
+    p.L([[74, -13, 78, -18], [77, -11, 83, -13]]);
     ctx.restore();
   }
 }

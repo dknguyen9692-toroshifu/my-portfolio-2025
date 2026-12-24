@@ -83,9 +83,9 @@ const tourGroups = z
     }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
   }));
 
-// A list item with a small drawing (IconList.astro); `icon` picks the drawing.
+// A list item with a small drawing (IconList.astro); `icon` picks the drawing (PaperIcon.astro).
 const iconItems = z.array(z.object({
-  icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent', 'money', 'tools', 'link', 'week', 'moved']), title: z.string(), text: z.string(),
+  icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent', 'money', 'tools', 'link', 'week', 'moved', 'outreach', 'meeting', 'support', 'team', 'whistle', 'ask']), title: z.string(), text: z.string(),
 })).min(1);
 
 const work = defineCollection({
@@ -110,6 +110,10 @@ const work = defineCollection({
       // scene screens (ScreenStack.astro, Domino's): the screens' names, back to front, in screensDir.
       screens: z.array(z.string()).optional(), screensDir: z.string().startsWith('/').optional(),
     }).optional(),
+    // The case study's own share card (public/og/<slug>.png) and Quick menu picture (public/work/<slug>/thumb.webp),
+    // both made from this by reference/wool/render.mjs; line: the card's sentence, the summary when absent;
+    // side: the part of the image to keep when it's cropped.
+    share: z.object({ image: z.string().startsWith('/'), side: z.enum(['left', 'right']).optional(), line: z.string().optional(), alt: z.string() }),
     soon: z.boolean().optional(),
     order: z.number().int(),
     // "At a glance" box (<Glance {...frontmatter.glance} />): label/value rows and count-up numbers.
@@ -132,8 +136,8 @@ const work = defineCollection({
     trust: z.object({ surface: z.string(), layers: z.array(z.object({ title: z.string(), text: z.string() })) }).optional(),
     // TikTok's Fast first, then unified (<PhaseLine phases={frontmatter.phases} />): two phases and the milestone between them.
     phases: z.object({ milestone: z.string(), items: z.array(z.object({ when: z.string(), title: z.string(), text: z.string() })).length(2) }).optional(),
-    // The places AI could help across a seller's journey (<JourneyMap places={frontmatter.places} />).
-    places: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
+    // The places AI could help across a seller's journey (<IconList items={frontmatter.places} />, then <OneCopilot />).
+    places: iconItems.optional(),
     // "The problem" warning signals before the redesign (<Signals groups={frontmatter.signals} />).
     signals: z.array(z.object({
       group: z.string(), value: z.string(), of: z.string().optional(), label: z.string(), trend: z.enum(['up', 'down']),
@@ -144,6 +148,8 @@ const work = defineCollection({
     quality: results.optional(),
     // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
     insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
+    // Microsoft AI's The hard calls: decisions, each with its trade-off (<Insights items={frontmatter.calls} />).
+    calls: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
     // Microsoft AI's What sellers and leaders needed (<IconList groups={frontmatter.needs} />) and the sellers' pains (<IconList items={…} />).
     needs: z.array(z.object({ title: z.string(), items: iconItems })).min(2).optional(),
     pains: iconItems.optional(),

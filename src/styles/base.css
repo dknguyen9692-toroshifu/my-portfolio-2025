@@ -80,6 +80,15 @@ button, .btn {
 .idx ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
 .idx li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
 .idx li small { display: block; font-size: 15px; }
+.idx li > img { flex: none; width: clamp(84px, 24vw, 128px); height: auto; border-radius: 6px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
+.idx li > img + span { flex: 1; min-width: 0; }
+.idx li small.res { margin-top: 3px; color: var(--ink); }
+.idx li:has(> img) { gap: clamp(12px, 3vw, 20px); }
+@media (max-width: 600px) {
+  .idx li:has(> img) { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 10px 14px; }
+  .idx li > img { margin-top: 4px; }
+  .idx li > img ~ .row { grid-column: 2; justify-self: start; }
+}
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 li > .row { justify-content: flex-end; }
 

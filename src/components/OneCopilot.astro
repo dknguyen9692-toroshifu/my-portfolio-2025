@@ -1,12 +1,13 @@
 ---
-// TikTok's The bet, second slide: "One copilot, not six features". The six places from the journey
-// map (frontmatter `places`, titles only) as dashed feature chips, each line folding into one
+// TikTok's The bet, second slide: "One copilot, not six features". The six places from the slide
+// before (frontmatter `places`, their drawings and titles) as dashed feature chips, each line folding into one
 // copilot card with SalesAlly's orange spark. A <figure>, so its slide shows it beside the text. In
 // the slide deck the chips come in, the lines draw toward the card, then the card and its spark pop
 // in (CSS only); the finished drawing is the default (no JavaScript, reduced motion).
-interface Props { places: { title: string }[]; name: string; note: string; label: string }
+import PaperIcon, { type Icon } from './PaperIcon.astro';
+interface Props { places: { icon: Icon; title: string }[]; name: string; note: string; label: string }
 const { places, name, note, label } = Astro.props;
-const ROW = 44, TOP = 18, CW = 212, CH = 32;
+const ROW = 44, TOP = 18, CW = 248, CH = 32;
 const cy = TOP + ((places.length - 1) * ROW + CH) / 2;
 const spark = (x: number, y: number, s: number) =>
   `M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z`;
@@ -17,9 +18,10 @@ const spark = (x: number, y: number, s: number) =>
       const y = TOP + k * ROW;
       return (
         <g style={`--k: ${k}`}>
-          <path class="wire" pathLength="1" d={`M${CW + 4} ${y + CH / 2} C${CW + 90} ${y + CH / 2} ${CW + 90} ${cy} 392 ${cy}`} />
+          <path class="wire" pathLength="1" d={`M${CW + 4} ${y + CH / 2} C${CW + 74} ${y + CH / 2} ${CW + 74} ${cy} 392 ${cy}`} />
           <rect class="chip" x="2" y={y} width={CW} height={CH} rx="8" />
-          <text class="chip-t" x="16" y={y + CH / 2 + 4.5}>{p.title}</text>
+          <g class="ico"><PaperIcon name={p.icon} x={13} y={y + 4} width={32} height={24} /></g>
+          <text class="chip-t" x="56" y={y + CH / 2 + 4.5}>{p.title}</text>
         </g>
       );
     })}
@@ -44,7 +46,7 @@ const spark = (x: number, y: number, s: number) =>
   .note { fill: var(--mute); font-size: 13px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.deck .slide.on) .one-copilot :is(.chip, .chip-t) { animation: oc-in 0.4s ease-out both; animation-delay: calc(0.2s + var(--k) * 0.12s); }
+    :global(.deck .slide.on) .one-copilot :is(.chip, .chip-t, .ico) { animation: oc-in 0.4s ease-out both; animation-delay: calc(0.2s + var(--k) * 0.12s); }
     :global(.deck .slide.on) .one-copilot .wire { stroke-dasharray: 1; animation: oc-draw 0.7s cubic-bezier(0.45, 0, 0.25, 1) both; animation-delay: calc(1s + var(--k) * 0.08s); }
     :global(.deck .slide.on) .one-copilot .card { transform-box: fill-box; transform-origin: center; animation: oc-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 1.75s both; }
     :global(.deck .slide.on) .one-copilot .mark { transform-box: fill-box; transform-origin: center; animation: oc-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 2.15s both; }

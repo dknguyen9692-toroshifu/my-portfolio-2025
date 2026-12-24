@@ -14,6 +14,11 @@ hero:
   scene: flow
   alt: "SalesAlly, TikTok's CRM AI copilot, in the side panel beside the 3M home page. Asked to summarize revenue this quarter, it answers from the page's cards: 1.45M USD quarter-to-date, up 21.08%, 49.25% of a 2.00M goal, with follow-up questions"
 order: 2
+# The share card, /og/tiktok.png, and the Quick menu's picture: redo with `node reference/wool/render.mjs cards`.
+share:
+  image: /work/tiktok/hero-a-1863.webp
+  side: right
+  alt: "TikTok, a case study by Khiem Nguyen. Khiem walks along a drawn line with two corgis toward a screen of SalesAlly answering a question about revenue."
 glance:
   # The short version: the whole project in three lines, for someone who stops here.
   story:
@@ -31,17 +36,23 @@ glance:
     - { to: 52, pre: "~", suf: "%", label: time saved on critical sales workflows }
 # "The problem": the warning signs before SalesAlly (<Signals />), all from the research.
 places:
-  - title: Outreach
+  - icon: outreach
+    title: Outreach
     text: Personalized emails, cold-call scripts and follow-ups.
-  - title: Client meetings
+  - icon: meeting
+    title: Client meetings
     text: A brief before, nudges during, a summary and next steps after.
-  - title: Support & on-call
+  - icon: support
+    title: Support & on-call
     text: An always-on helpdesk for tools, workflows and policy.
-  - title: Performance management
+  - icon: team
+    title: Performance management
     text: Team visibility, forecast diagnostics and drill-downs for leaders.
-  - title: Sales coach
+  - icon: whistle
+    title: Sales coach
     text: Coaching from top performers' patterns and each seller's own history.
-  - title: Data reporting
+  - icon: ask
+    title: Data reporting
     text: Revenue, pipeline and account health, asked in plain language.
 signals:
   - { group: Sellers, value: "5", of: dashboards, label: "To piece together the full picture of one account", trend: up }
@@ -208,7 +219,7 @@ It showed up for sellers and for their leaders.
 
 Our vision mapped six places AI could help across a seller's journey, from outreach to coaching to reporting.
 
-<JourneyMap places={frontmatter.places} label="Six places AI could help across a seller's journey" />
+<IconList items={frontmatter.places} />
 
 **One copilot, not six features.** A single conversational copilot, SalesAlly, where sellers could ask anything about their book of business, plus AI entry points inside the 3M pages they already used.
 
