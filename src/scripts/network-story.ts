@@ -351,8 +351,10 @@ export function mountNetworkStory(root: HTMLElement): void {
   // Run only while the story is on screen.
   let raf = 0;
   const loop = (now: number) => {
-    progress();
-    if (W) draw(now);
+    if (!root.closest('.paused')) { // the deck's pause button
+      progress();
+      if (W) draw(now);
+    }
     raf = requestAnimationFrame(loop);
   };
   new IntersectionObserver(([e]) => {

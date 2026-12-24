@@ -12,7 +12,8 @@
 //     text             → one slide (text after the last figure gets its own)
 //     blockquote       → a slide of its own
 // Images are not links in the deck. ?slide=N links to a slide (the first has a clean URL).
-// The counter, or O, opens the list of slides (deck-list.ts).
+// The counter, or O, opens the list of slides (deck-list.ts). The pause button, or P, shows on slides
+// with something that loops and freezes it (Deck.astro's `.paused`); the next slide plays again.
 import { mountGlance } from './glance';
 
 /** A horizontal swipe at least this long (px) changes slide. */
@@ -60,6 +61,7 @@ export function openDeck(start: number): void {
   const prog = $<HTMLElement>('[data-deck-prog]');
   const prev = $<HTMLButtonElement>('[data-deck-prev]');
   const next = $<HTMLButtonElement>('[data-deck-next]');
+  const pause = $<HTMLButtonElement>('[data-deck-pause]');
   const list = $<HTMLDialogElement>('[data-deck-list]');
   const story = main.querySelector<HTMLElement>('[data-story]');
   const slides: Slide[] = [];
@@ -156,10 +158,15 @@ export function openDeck(start: number): void {
     }
   };
 
+  const hold = (on: boolean) => {
+    deck.classList.toggle('paused', on);
+    pause.ariaPressed = String(on);
+  };
   let cur = -1;
   const go = (n: number) => {
     const to = Math.max(0, Math.min(slides.length - 1, n));
     const s = slides[to];
+    hold(false);
     s.el.style.setProperty('--dir', to < cur ? '-1' : '1');
     slides.forEach((x, k) => x.el.classList.toggle('on', k === to));
     warm(to);
@@ -174,11 +181,15 @@ export function openDeck(start: number): void {
     next.disabled = to === slides.length - 1;
     history.replaceState(history.state, '', (to ? `?slide=${to + 1}` : location.pathname) + location.hash);
     fit(s.el);
+    // loops in CSS, or the network diagram, which draws itself on a canvas
+    pause.hidden = !s.el.querySelector('canvas') && !s.el.getAnimations({ subtree: true }).some((a) => a.effect!.getTiming().iterations === Infinity);
   };
   new ResizeObserver(() => fit(slides[cur].el)).observe(host);
 
   prev.addEventListener('click', () => go(cur - 1));
   next.addEventListener('click', () => go(cur + 1));
+  const toggle = () => hold(!deck.matches('.paused'));
+  pause.addEventListener('click', toggle);
   // The slide list's code loads the first time it's opened.
   const open = async () => (await import('./deck-list')).openList(list, slides, cur, go, next);
   $('[data-deck-open]').addEventListener('click', open);
@@ -190,6 +201,7 @@ export function openDeck(start: number): void {
     else if (['ArrowLeft', 'PageUp'].includes(k)) go(cur - 1);
     else if (k === 'Home') go(0);
     else if (k === 'End') go(slides.length - 1);
+    else if (k === 'p' || k === 'P') { if (!pause.hidden) toggle(); }
     else if (k === 'o' || k === 'O') open();
     else return;
     e.preventDefault();
