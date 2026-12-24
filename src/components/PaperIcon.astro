@@ -1,5 +1,5 @@
 ---
-// One small cut paper drawing (64 × 48) with one orange mark, for IconList and OneCopilot.
+// One small cut paper drawing (64 × 48) with one orange mark, for IconList, OneCopilot and the Quick menu.
 // forecast: a line rising to a dashed target, ending on it. risk: bars with one slipping, a warning
 // mark. coach: three sellers, one ringed. review: a page with a chart and a check. hierarchy: one big
 // block over smaller lines (at a glance, then on demand). decide: a path forking, one way taken.
@@ -9,8 +9,10 @@
 // engagement with a broken line between them, the gap in orange. week: a calendar page, its week
 // ticked. moved: a deal stepping forward, a customer's speech bubble over it. outreach: a letter on
 // its way. meeting: two speech bubbles, one agreed. support: a headset. team: a leader's list of
-// sellers, one falling short. whistle: a coach's whistle, blown. ask: a chart inside a speech bubble.
-export type Icon = 'forecast' | 'risk' | 'coach' | 'review' | 'hierarchy' | 'decide' | 'flow' | 'agent' | 'money' | 'tools' | 'link' | 'week' | 'moved' | 'outreach' | 'meeting' | 'support' | 'team' | 'whistle' | 'ask';
+// sellers, one falling short. chat, containers, network, sketch: the projects in the Quick menu, by
+// their door's `thumb` (a question and an answer with a spark; stacked containers, one ticked; a
+// network with one service singled out; a frame still being drawn). whistle: a coach's whistle, blown. ask: a chart inside a speech bubble.
+export type Icon = 'forecast' | 'risk' | 'coach' | 'review' | 'hierarchy' | 'decide' | 'flow' | 'agent' | 'money' | 'tools' | 'link' | 'week' | 'moved' | 'outreach' | 'meeting' | 'support' | 'team' | 'whistle' | 'ask' | 'chat' | 'containers' | 'network' | 'sketch';
 /** `rest`: placement when it's nested in another drawing (x, y, width, height). */
 interface Props { name: Icon; x?: number; y?: number; width?: number; height?: number }
 const { name, ...rest } = Astro.props;
@@ -114,6 +116,25 @@ const spark = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x + r * 0.
   {name === 'ask' && <>
     <path class="sheet" d="M8 5 H56 V36 H28 L18 45 V36 H8 Z" />
     <path d="M18 29 V22 M28 29 V17 M38 29 V20" /><path class="acc" d="M48 29 V12" />
+  </>}
+  {name === 'chat' && <>
+    <rect x="22" y="4" width="38" height="14" rx="5" /><path d="M29 11 H51" />
+    <rect x="4" y="22" width="46" height="22" rx="5" /><path d="M25 30 H43 M25 37 H37" />
+    <path class="acc fill" d={spark(14.5, 33, 7.5)} />
+  </>}
+  {name === 'containers' && <>
+    <rect x="18" y="4" width="28" height="17" rx="2" /><path d="M25 9 V16 M32 9 V16 M39 9 V16" />
+    <rect x="3" y="25" width="28" height="19" rx="2" /><path d="M10 30.5 V38.5 M17 30.5 V38.5 M24 30.5 V38.5" />
+    <rect x="34" y="25" width="27" height="19" rx="2" /><path class="acc" d="M41 35 L46 39.5 L55 30" />
+  </>}
+  {name === 'network' && <>
+    <path d="M13 24 L31 10 L51 14 M13 24 L30 38 L51 14 M30 38 L52 36" />
+    <circle cx="12" cy="24" r="6.5" /><circle cx="31" cy="9" r="5" /><circle cx="52" cy="36" r="5.5" /><circle cx="30" cy="38" r="5.5" />
+    <circle class="acc" cx="51" cy="14" r="6.5" />
+  </>}
+  {name === 'sketch' && <>
+    <rect class="dash" x="5" y="6" width="44" height="34" rx="2.5" /><path d="M13 16 H31 M13 24 H25" />
+    <path class="acc fill" d="M35 33 L52 14 L58 19.5 L41 38.5 L33.5 40 Z M48 18.5 L54 24" />
   </>}
 </svg>
 <style>

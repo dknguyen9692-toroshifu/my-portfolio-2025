@@ -110,8 +110,8 @@ const work = defineCollection({
       // scene screens (ScreenStack.astro, Domino's): the screens' names, back to front, in screensDir.
       screens: z.array(z.string()).optional(), screensDir: z.string().startsWith('/').optional(),
     }).optional(),
-    // The case study's own share card (public/og/<slug>.png) and Quick menu picture (public/work/<slug>/thumb.webp),
-    // both made from this by reference/wool/render.mjs; line: the card's sentence, the summary when absent;
+    // The case study's own share card (public/og/<slug>.png),
+    // made from this by reference/wool/render.mjs; line: the card's sentence, the summary when absent;
     // side: the part of the image to keep when it's cropped.
     share: z.object({ image: z.string().startsWith('/'), side: z.enum(['left', 'right']).optional(), line: z.string().optional(), alt: z.string() }),
     soon: z.boolean().optional(),

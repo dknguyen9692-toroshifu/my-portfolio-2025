@@ -1,8 +1,10 @@
 ---
 // Every stop in order, as plain HTML. Used by the hidden nav on `/` (screen readers, no-JS),
 // the Quick menu page, and the Quick menu overlay on `/`.
-// In the menu each project has a small picture and its result (`story2`; its `story` until it has one).
+// In the menu each project has a small cut paper drawing (its door's `thumb`) and its result (`story2`; its `story` until it has one).
 // In the menu, Contact shows only its second line ("Let's draw…"); the line still shows both.
+import PaperFilter from './PaperFilter.astro';
+import PaperIcon from './PaperIcon.astro';
 import { getStops, INDEX_GROUPS } from '../lib/content';
 
 interface Props {
@@ -15,6 +17,7 @@ const H = `h${level}`;
 const stops = await getStops();
 const label = (s: (typeof stops)[number]) => [s.title, s.meta].filter(Boolean).join(' · ');
 ---
+{grouped && <PaperFilter />}
 {grouped ? (
   INDEX_GROUPS.map((g) => (
     <section>
@@ -22,7 +25,7 @@ const label = (s: (typeof stops)[number]) => [s.title, s.meta].filter(Boolean).j
       <ul>
         {stops.filter((s) => g.types.includes(s.type)).map((s) => (
           <li>
-            {s.type === 'door' && <img src={`/work/${s.slug}/thumb.webp`} alt="" width="320" height="200" loading="lazy" decoding="async" />}
+            {s.type === 'door' && <PaperIcon name={s.thumb!} />}
             {s.type === 'contact'
               ? <span>{s.meta ?? s.title}</span>
               : <span>{s.title}{s.meta && <small class="meta">{s.meta}</small>}{(s.story2 ?? s.story) && <small class="res">{s.story2 ?? s.story}</small>}</span>}
