@@ -389,29 +389,27 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   // agents pull in the numbers and lay out the steps; Maya reviews the drafted opportunities, the meetings they found and
   // where it leaves her (nothing is created or logged), then asks the chat to prep her for a call (the prototype's own answer).
   cowork: [
-    { img: 'cw-pipe', wait: 0.4, hover: [470, 200], at: [96, 417], lit: [[8, 399, 247, 435, 8, 'row']], cam: [[0.3, [480, 300, 1.5]], [2.5, [720, 450, 1]]] },
-    { img: 'cw-home', base: 'cw-bare', fade: 0.01, bands: LANDING, wait: 2.3, hover: [1130, 160], at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[1.6, [900, 330, 1.35]]] },
-    { img: 'cw-load', wait: 0.9, at: [560, 440], arrive: true, dots: { cover: [270, 186, 306, 201], c: [[278, 193.3], [288, 193.3], [298, 193.3]], r: 3, t: 0, bg: 'rgb(251 251 252)' }, cam: [[0.1, [848, 380, 1.2]]] },
-    { img: 'cw-brief', base: 'cw-load', wait: 2.6, at: [446, 529], lit: [[275, 503, 618, 555, 8]],
+    { img: 'cw-pipe', at: [96, 417], lit: [[8, 399, 247, 435, 8, 'row']] },
+    { img: 'cw-home', base: 'cw-bare', fade: 0.01, bands: LANDING, wait: 1.4, at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[1.0, [900, 330, 1.35]]] },
+    { img: 'cw-load', wait: 0.5, at: [560, 440], arrive: true, dots: { cover: [270, 186, 306, 201], c: [[278, 193.3], [288, 193.3], [298, 193.3]], r: 3, t: 0, bg: 'rgb(251 251 252)' }, cam: [[0.1, [848, 380, 1.2]]] },
+    { img: 'cw-brief', base: 'cw-load', wait: 1.6, at: [446, 529], lit: [[275, 503, 618, 555, 8]],
       bands: [
         { y: [176, 350], x: [258, 636], t: 0, d: 0.5, fx: 'rise' },
-        { y: [74, 512], x: [637, 1440], t: 0.35, d: 0.5, fx: 'rise' },
-        { y: [350, 620], x: [258, 636], t: 0.6, d: 0.5, fx: 'rise' },
-        { y: [512, 900], x: [637, 1440], t: 0.75, d: 0.5, fx: 'rise' },
-        { y: [620, 700], x: [258, 636], t: 1.0, d: 0.5, fx: 'rise' },
+        { y: [74, 512], x: [637, 1440], t: 0.2, d: 0.5, fx: 'rise' },
+        { y: [350, 620], x: [258, 636], t: 0.35, d: 0.5, fx: 'rise' },
+        { y: [512, 900], x: [637, 1440], t: 0.45, d: 0.5, fx: 'rise' },
+        { y: [620, 700], x: [258, 636], t: 0.6, d: 0.5, fx: 'rise' },
       ] },
-    { img: 'cw-drafts', wait: 1.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 855, dy: 855 }],
-      hover: [[900, 380], [1330, 380]], drift: [0.8, 0.9], at: [1000, 520], arrive: true, cam: [[1.0, [1028, 331, 1.75]]] },
-    { img: 'cw-create', wait: 1.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 1208, dy: 353 }],
-      hover: [930, 762], drift: [0.7, 0.9], at: [1000, 560], arrive: true, cam: [[0.95, [1028, 640, 1.75]]] },
-    { img: 'cw-meet', wait: 1.6, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 1.1, fx: 'scroll', src: 'cw-tall-a', sy: 1978, dy: 770 }],
-      hover: [[900, 262], [900, 676], [980, 838]], drift: [0.7, 0.9], at: [420, 815], cam: [[0.1, [1028, 331, 1.75]], [3.4, [1028, 640, 1.75]], [6.5, [447, 640, 1.75]]] },
+    { img: 'cw-drafts', wait: 1.2, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 855, dy: 855 }],
+      hover: [1330, 380], drift: [0.7, 0.8], at: [1000, 520], arrive: true, cam: [[0.9, [1028, 331, 1.75]]] },
+    { img: 'cw-meet', wait: 2.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 1.1, fx: 'scroll', src: 'cw-tall-a', sy: 1978, dy: 1123 }],
+      hover: [980, 838], drift: [0.7, 1.0], at: [420, 815], cam: [[0.1, [1028, 331, 1.75]], [2.2, [1028, 640, 1.75]], [3.9, [447, 640, 1.75]]] },
     // Her question, typed: the send button turns blue with the first letters.
     { img: 'cw-ask', base: 'cw-meet', fade: 0.01, bands: [{ y: [845, 881], x: [577, 613], t: 0.5, d: 0.1, fx: 'fade' }],
       type: [{ x0: 283, x1: 552, y0: 795, y1: 815, right: 611, chars: 40, ph: 'cw-ph' }], at: [595, 863] },
-    { img: 'cw-wait', wait: 0.7, at: [700, 640], arrive: true, dots: { cover: [270, 740, 306, 758], c: [[278, 749], [288, 749], [298, 749]], r: 3, t: 0, bg: 'rgb(251 251 252)' } },
+    { img: 'cw-wait', wait: 0.4, at: [700, 640], arrive: true, dots: { cover: [270, 740, 306, 758], c: [[278, 749], [288, 749], [298, 749]], r: 3, t: 0, bg: 'rgb(251 251 252)' } },
     // The answer comes in as the chat scrolls up to it.
-    { img: 'cw-answer', wait: 3.4, bands: [{ y: [124, 770], x: [257, 636], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-c', sy: 140, dy: 140 }], at: [700, 640] },
+    { img: 'cw-answer', wait: 1.2, bands: [{ y: [124, 770], x: [257, 636], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-c', sy: 140, dy: 140 }], at: [700, 640] },
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
@@ -422,6 +420,7 @@ const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number
   shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.4 },
   ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move', 'cowork'] as const).map((k) => [k, TRUECRM])),
+  cowork: { ...TRUECRM, pace: 1 }, // brisker: it has the most steps
   context: { ...CHROME, start: [760, 300], pace: 1.4 },
   summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
   hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },
