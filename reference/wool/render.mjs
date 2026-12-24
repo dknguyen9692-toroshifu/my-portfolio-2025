@@ -1,7 +1,7 @@
 // Redraws the crochet characters: public/line/wool.webp, wool-past.webp, khiem-yarn.webp, the share cards (the site's and one per case
-// study, public/og/), the Quick menu's pictures (public/work/<slug>/thumb.webp) and src/line/wool-atlas.json.
+// study, public/og/) and src/line/wool-atlas.json.
 // Needs Chrome started with --headless=new --remote-debugging-port=9944. Then: node reference/wool/render.mjs
-// (add `cards` to redo only the case studies' cards and pictures, after changing their title, line, result or image).
+// (add `cards` to redo only the case studies' cards, after changing their title, line, result or image).
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { parse } from 'yaml';
 const root = new URL('../../', import.meta.url);
@@ -43,7 +43,7 @@ await send('Page.navigate', { url: new URL('share-card.html', import.meta.url).h
 await new Promise((r) => setTimeout(r, 1200));
 writeFileSync(new URL('public/og/share-card.png', root), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
 }
-// One card and one small picture per case study, from its own content: `share` in its frontmatter, and its door's result.
+// One card per case study, from its own content: `share` in its frontmatter, and its door's result.
 const doors = parse(readFileSync(new URL('src/content/line.yaml', root), 'utf8')).filter((s) => s.type === 'door');
 const run = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails)); return r.result.value; };
 await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
@@ -55,9 +55,6 @@ for (const f of readdirSync(new URL('src/content/work/', root)).filter((n) => n.
   const card = { title: d.title, line: d.share.line ?? d.summary, result: doors.find((s) => s.slug === d.slug).story2, src, side: d.share.side };
   const h = await run(`card(${JSON.stringify(card)})`);
   writeFileSync(new URL(`public/og/${d.slug}.png`, root), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
-  await run(`thumb(${JSON.stringify(src)}, ${JSON.stringify(d.share.side ?? 'left')})`);
-  const clip = { x: 0, y: 0, width: 320, height: 200, scale: 1 };
-  writeFileSync(new URL(`public/work/${d.slug}/thumb.webp`, root), Buffer.from((await send('Page.captureScreenshot', { format: 'webp', quality: 82, clip })).data, 'base64'));
   console.log(d.slug, `text ${h}px tall`);
 }
 await fetch(`http://127.0.0.1:9944/json/close/${tab.id}`);

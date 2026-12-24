@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><!-- A case study's share card (1200×630) and Quick menu picture. render.mjs fills it in from the content (card(), thumb()) and photographs it. --><style>
+<!DOCTYPE html><html><head><meta charset="utf-8"><!-- A case study's share card (1200×630). render.mjs fills it in from the content (card()) and photographs it. --><style>
 @font-face{font-family:Inter;src:url(../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2);font-weight:400}
 @font-face{font-family:Inter;src:url(../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2);font-weight:600}
 @font-face{font-family:Fraunces;src:url(../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2);font-weight:100 900}
@@ -10,8 +10,6 @@ p{margin:16px 0 0;font-size:27px;line-height:1.32;text-wrap:balance}
 .r{color:#a04c2f;font-weight:600;font-size:24px}
 .shot{position:absolute;left:650px;top:76px;width:550px;height:430px;border-radius:14px 0 0 0;background-size:cover;background-position:0 0;box-shadow:0 3px 5px rgb(40 32 16/.18),0 14px 34px rgb(40 32 16/.22)}
 svg{position:absolute;left:0;top:0}
-body.thumb>:not(.shot){display:none}
-body.thumb .shot{background-size:200% auto;left:0;top:0;width:320px;height:200px;border-radius:0;box-shadow:none}
 </style></head><body>
 <div class="t"><div class="k"></div><h1></h1><p class="l"></p><p class="r"></p></div>
 <div class="shot"></div>
@@ -32,9 +30,8 @@ body.thumb .shot{background-size:200% auto;left:0;top:0;width:320px;height:200px
 const $=(s)=>document.querySelector(s);
 const ready=async(src)=>{const i=new Image();i.src=src;await i.decode();$('.shot').style.backgroundImage=`url("${src}")`;await document.fonts.ready;};
 // side: which part of the image to keep when it's cropped
-window.card=async({title,line,result,src,side})=>{document.body.className='';$('.shot').style.backgroundPosition=side==='right'?'100% 0':'0 0';$('h1').style.fontSize='';$('.k').textContent='Khiem Nguyen · Case study';$('h1').textContent=title;$('.l').textContent=line;$('.r').textContent=result??'';
+window.card=async({title,line,result,src,side})=>{$('.shot').style.backgroundPosition=side==='right'?'100% 0':'0 0';$('h1').style.fontSize='';$('.k').textContent='Khiem Nguyen · Case study';$('h1').textContent=title;$('.l').textContent=line;$('.r').textContent=result??'';
  await Promise.all([document.fonts.load('600 76px Fraunces'),document.fonts.load('600 24px Inter'),document.fonts.load('400 27px Inter')]);await ready(src);
  for(let s=76;$('h1').offsetWidth>530;s--)$('h1').style.fontSize=s+'px';return $('.t').offsetHeight;};
-window.thumb=async(src,side)=>{document.body.className='thumb';$('.shot').style.backgroundPosition=side==='right'?'100% 0':'32% 0';await ready(src);};
 </script>
 </body></html>
