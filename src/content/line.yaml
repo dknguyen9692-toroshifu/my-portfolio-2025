@@ -75,7 +75,9 @@
   type: office
   x: 3260
   title: Oracle
-  meta: Sr. product designer · 2017–20 & 2021
+  meta: Sr. product designer · 2017–21
+  # Two stretches, as on the résumé. Only the structured data (src/lib/schema.ts) says so.
+  years: 2017–20 & 2021
   story: First real design gig, post grad school
 
 - id: uw-graduate
