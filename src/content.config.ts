@@ -77,9 +77,9 @@ const tourGroups = z
       // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
       // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
       // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card);
-      // for Microsoft AI, land, act, focus, opp, move or cowork (FlowDemo.astro: TrueCRM Pipeline's
+      // for Microsoft AI, land, act, focus, opp, move, brief, call or buffer (FlowDemo.astro: TrueCRM Pipeline's
       // prototype, from the insights to creating an opportunity). A shot has a callout or a demo.
-      demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'land', 'act', 'focus', 'opp', 'move', 'cowork']).optional(),
+      demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'land', 'act', 'focus', 'opp', 'move', 'brief', 'call', 'buffer']).optional(),
     }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
   }));
 
@@ -188,7 +188,7 @@ const work = defineCollection({
     // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
     // each with one to three product screenshots carrying one callout each.
     tour: tourGroups.optional(),
-    // Where the product goes next, on the closing slide: the same groups (Microsoft AI's Cowork).
+    // Where the product goes next, near the end: the same groups (Microsoft AI's Copilot and Cowork).
     northStar: tourGroups.optional(),
     // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).
     product: z.string().optional(),

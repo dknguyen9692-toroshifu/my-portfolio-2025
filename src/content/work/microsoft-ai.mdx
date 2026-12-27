@@ -67,7 +67,7 @@ pains:
 calls:
   - title: "No moving forward without an engagement."
     text: "Leaders want to know what moves opportunities forward, so Sales Ops needed a client engagement linked to every step forward."
-    decision: "It’s one more step for sellers. To keep it quick, the engagement they just logged is pre-selected for them."
+    decision: "It’s one more step for sellers. To keep it quick, they can link an engagement they’ve already logged, or create one right there."
   - title: "No guessing at spending pace."
     text: "TrueCRM can’t track daily spend yet, so projected billed revenue counts the budget that’s left, not how fast it’s being spent."
     decision: "The projection can’t show yet when a customer is spending slower than planned."
@@ -104,7 +104,7 @@ bet:
     title: "Connected to the work"
     items: ["Engagements", "Client objectives", "Product priorities"]
   next:
-    title: "Next best actions, ranked by how much they move the projection"
+    title: "Recommended actions, grouped by what they move"
 build:
   parts:
     - { label: "Billed revenue", value: 38 }
@@ -141,7 +141,7 @@ paths:
     - { q: "Did my number move?", a: "The projection updates in place" }
   next:
     - { q: "What’s going on with this client?", a: "Engagements and the client’s objectives, beside the pipeline" }
-    - { q: "What should I do next?", a: "Next best actions, ranked by what they’re worth" }
+    - { q: "What should I do next?", a: "Recommended actions, grouped by what they move" }
     - { q: "What should I pitch?", a: "Products that fit the client’s objectives and performance, with why" }
     - { q: "I just met with them.", a: "Log the engagement, and the opportunity moves to its next step" }
 tour:
@@ -156,14 +156,14 @@ tour:
         caption: "Insights, the projection and the bar"
         demo: land
   - kicker: "2 · What to do next"
-    title: "Next best actions, ranked by what they add"
-    text: "Three actions sit under the number. See all ranks every suggested move across the book by what it adds to the projection, and filters it to advance, build or protect."
+    title: "Recommended actions, grouped by what they move"
+    text: "Some actions move the projection, some keep the Sales call current, and some point to customers who need attention. Each opens the work already filtered. Here Maya sets her own number for one customer, and the projection stays put."
     shots:
-      - src: /work/microsoft-ai/demo/act-2-2880.webp
+      - src: /work/microsoft-ai/demo/act-5-2880.webp
         width: 2880
         height: 1800
-        alt: "The cursor reads the three next best actions on the Pipeline page, then opens See all: a panel of every suggested move, ranked by what it adds to the projection, filtered to Build, with ideas such as pitching Gaming product 2 to Customer A, up to $11K if accepted."
-        caption: "Next best actions"
+        alt: "The cursor reads the recommended actions on the Pipeline page, in three groups: move your Pipeline based projection, keep your Sales call current and prioritize customers. Set scrolls down to the customers without a Sales call. For Customer A, Maya types $18,000 and a reason, “Tom confirmed extra holiday spend,” and saves. Back at the top, her Sales call reads 68% of quota, $4K above the projection, which stays at 64%."
+        caption: "Recommended actions"
         demo: act
   - kicker: "3 · Where to focus"
     title: "Customers ranked by their gap"
@@ -182,30 +182,50 @@ tour:
       - src: /work/microsoft-ai/demo/opp-1-2880.webp
         width: 2880
         height: 1800
-        alt: "On Search expansion’s details, the next best action is to walk Tom Becker through the proposal, worth $16K to the projection, with 3 product ideas to strengthen it, up to $11K estimated budget. See ideas opens the Product pitches tab: Search product 1 being pitched, last discussed in a media plan review, then Strengthen the proposal: Search product 3, Gaming product 2 and Gaming product 1, each with an estimated budget, why it fits, such as the objective or the engagement where it came up, and an Add button."
+        alt: "On Search expansion, an opportunity in Plan, the cursor opens the Product pitches tab: Search product 1 being pitched, last discussed in a media plan review, then Strengthen the proposal: Search product 3, Gaming product 2 and Gaming product 1, each with an estimated budget, why it fits, such as the objective or the engagement where it came up, and an Add button."
         caption: "Product pitches"
         demo: opp
   - kicker: "5 · Moving forward"
     title: "See the impact, then move"
-    text: "With the walkthrough logged, every step is done and Move to Pitch lights up. Before anything changes, the move shows its impact on the projection; confirmed, the opportunity moves from Plan to Pitch."
+    text: "To move an opportunity forward, Maya links the engagement behind it. Before anything changes, the move shows its impact on the projection; confirmed, the opportunity moves from Plan to Pitch."
     shots:
       - src: /work/microsoft-ai/demo/move-6-2880.webp
         width: 2880
         height: 1800
-        alt: "On Search expansion, with the proposal walkthrough logged, every step is checked off and Move to Pitch is highlighted. Its panel confirms the engagement and the details, then shows the impact: weighted pipeline from $19K to $35K and the Pipeline based projection from 64% to 78% of quota. Confirmed, the lifecycle moves from Plan to Pitch and the next step becomes getting sign-off from Tom Becker."
+        alt: "On Search expansion, Move to Pitch opens a panel that asks for an engagement. Maya searches for “measurement” and links the Measurement check-in, checks the details, then sees the impact: weighted pipeline from $19K to $35K and the Pipeline based projection from 64% to 78% of quota. Confirmed, the lifecycle moves from Plan to Pitch."
         caption: "Moving to Pitch"
         demo: move
 northStar:
-  - kicker: "Where Pipeline goes next · a concept"
-    title: "Agents do the legwork, sellers make the call"
-    text: "Pipeline shows sellers where they stand. Cowork, the AI workspace I’m exploring for TrueCRM, helps them act on it: agents pull in the numbers, draft opportunities and find meetings that were never logged. Nothing is created or logged until the seller approves."
+  - kicker: "Before the call · a concept"
+    title: "The day starts in Teams, not in the CRM"
+    text: "Pipeline shows sellers where they stand. Next, agents help them act on it, where they already work. In Teams, Copilot tells Maya she’s $5K short and which customer needs her. Cowork, the AI workspace in TrueCRM, suggests what to cover, and she picks what to bring."
     shots:
-      - src: /work/microsoft-ai/demo/cw-answer-2880.webp
+      - src: /work/microsoft-ai/demo/ns-prep3-2880.webp
         width: 2880
         height: 1800
-        alt: "On the Pipeline page, Maya is on track for 64% of quota, $43K short. She opens Cowork from the navigation, where her day starts with her top job: close that gap. She clicks Begin, and Cowork pulls in her pipeline, book, product pitches and engagements, then lays out four steps. She reviews eight opportunities its agents drafted for customers behind target, then four meetings they found that were never logged, and sees that together these would leave $5.1K of her $43K gap. Nothing is created or logged. Last, she types “Prep me for my next call with Customer A” in the chat, and Cowork answers with where they stand, what’s running, their recent meetings and three things to go in with."
-        caption: "Closing the gap with Cowork"
-        demo: cowork
+        alt: "In Teams at 8:30, Copilot tells Maya she’s $5K short of her $120K quota, that Customer B’s spend fell 18% last week and that their review is at 10:00. She clicks Prep for review, and Cowork opens in TrueCRM with three points to cover: ask why spend fell, get sign-off on Shopping campaigns and agree a new start date. She ticks all three and saves them to her meeting notes, and they show up in the meeting’s chat in Teams, visible only to her."
+        caption: "Copilot’s morning brief, then prep in Cowork"
+        demo: brief
+  - kicker: "During the call · a concept"
+    title: "Agents do the legwork, sellers make the call"
+    text: "While Maya talks with her customer, Copilot follows her talking points and takes the notes. After the call it drafts the updates to TrueCRM, with what the customer said behind them. Nothing changes until she approves."
+    shots:
+      - src: /work/microsoft-ai/demo/ns-card-2880.webp
+        width: 2880
+        height: 1800
+        alt: "Maya joins the Customer B review in Teams. As Ana Ruiz talks, Copilot’s side panel takes four notes under her talking points. When Maya leaves, a notification says three updates are ready to approve: log the business review, move Shopping campaigns from Pitch to Accepted and update its start date to August 24, with Ana’s words beside them. She approves, and Copilot confirms the updates are in TrueCRM: she went from $5K short to $3K above quota."
+        caption: "Copilot on the call, then three updates to approve"
+        demo: call
+  - kicker: "After the call · a concept"
+    title: "Above quota, and already on what’s next"
+    text: "The approved updates put Maya $3K above quota. Cowork then looks ahead: it drafts an opportunity for each customer still behind target, and she decides which ones to create."
+    shots:
+      - src: /work/microsoft-ai/demo/ns-buf-2880.webp
+        width: 2880
+        height: 1800
+        alt: "From Teams, See it in Pipeline opens TrueCRM, where Maya’s projection is now 103% of her $120K quota. She clicks Build a buffer, and Cowork drafts seven opportunities, one for each customer behind target, that together would put her $6K above quota. Nothing is created until she approves. She clicks Create 7 in Plan, and Cowork says it will track them in tomorrow’s Teams brief."
+        caption: "Building a buffer with Cowork"
+        demo: buffer
 ---
 
 <ComingSoon />
@@ -260,7 +280,7 @@ Every question a seller asks has its answer one step away, and every action feed
 
 Engagements, the client’s context and the projection come together, so pipeline stops being a log and starts pointing to the next move.
 
-<ThinkPath steps={frontmatter.paths.next} label="A seller’s path with one client: What’s going on with this client? Engagements and the client’s objectives, beside the pipeline. What should I do next? Next best actions, ranked by what they’re worth. What should I pitch? Products that fit the client’s objectives and performance, with why. I just met with them: log the engagement, and the opportunity moves to its next step." />
+<ThinkPath steps={frontmatter.paths.next} label="A seller’s path with one client: What’s going on with this client? Engagements and the client’s objectives, beside the pipeline. What should I do next? Recommended actions, grouped by what they move. What should I pitch? Products that fit the client’s objectives and performance, with why. I just met with them: log the engagement, and the opportunity moves to its next step." />
 
 ## In the product
 
@@ -286,7 +306,7 @@ TrueCRM Pipeline is part of v2, which hasn’t launched yet, so there are no res
 
 <IconList items={frontmatter.measures} />
 
-## The north star: Cowork
+## The north star: Copilot and Cowork
 
 <ProductTour groups={frontmatter.northStar} />
 
