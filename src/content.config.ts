@@ -19,6 +19,8 @@ const line = defineCollection({
       x: z.number().int().nonnegative(),
       title: z.string(),
       meta: z.string().optional(),
+      // The exact years for the structured data, when they differ from the meta's: stretches joined by " & ".
+      years: z.string().optional(),
       story: z.string().optional(),
       story2: z.string().optional(),
       // float only: finding it brings in the bride and puts the walking figure in a tuxedo nearby
