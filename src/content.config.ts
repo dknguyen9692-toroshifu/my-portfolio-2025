@@ -76,12 +76,12 @@ const tourGroups = z
         label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
       }).optional(),
       // demo: a looping product demo instead of the screenshot: trace (TraceDemo.astro, from a failing
-      // trace to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
-      // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
+      // trace to its span, then the logs); for Domino, create (FlowDemo.astro: creating an
+      // environment); for TikTok, ask, context or summarize (FlowDemo.astro:
       // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card);
       // for Microsoft AI, move or call (FlowDemo.astro: moving an opportunity on in TrueCRM Pipeline, and a
       // call with Copilot). pins: a still close-up with numbered dots, [x, y] in % of its width/height.
-      demo: z.enum(['trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'move', 'call']).optional(),
+      demo: z.enum(['trace', 'create', 'ask', 'context', 'summarize', 'move', 'call']).optional(),
       pins: z.array(z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)])).min(1).max(3).optional(),
     }).refine((s) => [s.callout, s.demo, s.pins].filter(Boolean).length === 1, 'A tour shot needs one of: a callout, a demo or pins.')).min(1).max(3),
   }));
@@ -132,7 +132,7 @@ const work = defineCollection({
         })),
       })
       .optional(),
-    // Signature story, five steps (the diagram is drawn by the component; Salesforce's steps may add a
+    // Signature story, five steps (the diagram is drawn by the component; a step may add a
     // `still`, the screen the idea became, whose `pins` match its `notes` in order): Salesforce's
     // <NetworkStory steps={frontmatter.story} /> (BUILD_BRIEF.md §10e) or Domino's <CatalogStory />.
     story: z.array(z.object({

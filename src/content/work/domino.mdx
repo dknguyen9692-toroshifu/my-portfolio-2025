@@ -70,7 +70,7 @@ results:
     label: faster setup
     detail: "Time from starting \"create\" to a successful build"
     compare: [[Before, 100], [After, 60]]
-# "Making reuse the easy path": the catalog diagram (<CatalogStory />). Concept only: no screenshots.
+# "Making reuse the easy path": the catalog diagram (<CatalogStory />). A `still` is the screen the idea became, with numbered `notes`.
 story:
   - kicker: Before
     title: The catalog fed itself
@@ -78,37 +78,37 @@ story:
   - kicker: After · 1 · Find
     title: Narrow it down
     text: Real filters, by tag, owner, package or date, cut the catalog down to the few environments that fit.
+    still:
+      src: /work/domino/still-find.webp
+      width: 1800
+      height: 938
+      alt: "The Environments page, on Custom environments (21), filtered by two chips, Tag: Training and Created: Custom. The list shows the 3 environments that match, each with its owner, version, tags, created date and description."
+      caption: "The Environments page, with two filters on"
+      pins: [[75, 57], [94.3, 57]]
+    notes:
+      - { title: "Filters combine", text: "Each one stays in view as a chip, so it’s clear why the list is short." }
+      - { title: "21 down to 3", text: "A few environments are easy to compare. A whole catalog isn’t." }
   - kicker: After · 2 · Peek
     title: Look before you open
     text: A quick view shows what an environment is made of, its base image and packages, without leaving the list.
+    still:
+      src: /work/domino/still-peek.webp
+      width: 1800
+      height: 938
+      alt: "The same Environments page with python-sdk-v2:44 open in a quick view beside the list. Its Packages tab lists the exact versions: tensorflow 2.11, numpy 1.24.2, pandas 1.5.3, matplotlib 3.7.0, scikit-learn 1.2.1, keras 2.11.0, pytorch 1.13.1 and LightGBM 3.3.5."
+      caption: "The same page, with an environment’s quick view open"
+      pins: [[19, 86.8], [77.9, 13.6]]
+    notes:
+      - { title: "The list stays put", text: "The quick view opens beside it, so the next environment is one click away." }
+      - { title: "What’s inside, exactly", text: "Every package and its version, like tensorflow 2.11, so nobody has to build one to find out." }
   - kicker: After · 3 · Pick a path
     title: Start from how people work
     text: "Three clear ways to start: a requirements.txt or Conda file, the way most people worked; Python packages; and Dockerfile instructions, placed last for the experts who need them."
   - kicker: After · 4 · Review, then build
     title: Build on purpose
     text: A review step comes before anything is built, so a new environment is a decision, not an accident.
-# "In the product": click-through demos rendered from the design files (FlowDemo.astro; public/work/domino/).
+# "In the product": the one demo (FlowDemo.astro, public/work/domino/), because the guided steps are the design.
 tour:
-  - kicker: 1 · Find
-    title: Narrow it down
-    text: "The Environments page leads with what's already there. Filters combine, by tag and creation date for example, and stay visible as chips above the environments list."
-    shots:
-      - src: /work/domino/filter-environments-applied-2750.webp
-        width: 2750
-        height: 1600
-        alt: "Filtering the Environments catalog: opening Filters, choosing Tags equal to Training, adding a second filter for Created after December 1, then Apply, which narrows 21 custom environments to the 3 that match, shown as Tag: Training and Created: Custom chips above the list."
-        caption: Filters
-        demo: find
-  - kicker: 2 · Peek
-    title: Look before you open
-    text: "Clicking an environment opens a quick view beside the list: its base, version, registry, tags, packages and other details."
-    shots:
-      - src: /work/domino/environment-quick-view-2-2750.webp
-        width: 2750
-        height: 1600
-        alt: "Opening python-sdk-v2:44 from the list in a quick view: its description, base environment, version, container registry, owner and tags, then the Packages tab with its requirements: tensorflow, numpy, pandas, matplotlib, scikit-learn, keras, pytorch and LightGBM."
-        caption: Quick view
-        demo: peek
   - kicker: 3–4 · Pick a path, then review
     title: A guided flow instead of a modal
     text: "A multi-step drawer keeps people anchored: pick a base, modify files with syntax suggestions, tag it, choose who can find it, then review before anything builds."
@@ -117,7 +117,7 @@ tour:
         width: 2750
         height: 1600
         alt: "Creating an environment in a five-step drawer: naming it and choosing an existing environment, 5.0 Domino Standard, as the base; on Modify files, a requirements.txt and Dockerfile instructions with an autocomplete suggestion; adding the tag EU: autoML; making it globally discoverable; reviewing every choice; then Create, which brings back the list with the new environment at the top, marked New, and a success message."
-        caption: Create environment
+        caption: "Create environment, opened from the Environments page"
         demo: create
 ---
 
@@ -147,7 +147,7 @@ Over about a dozen interviews and contextual inquiries with data scientists, plu
 
 ## Making reuse the easy path
 
-Every accidental environment started with someone who couldn't find the one they needed. The design goal was to make reuse easier than creation. The next few slides will discuss conceptually what that meant.
+Every accidental environment started with someone who couldn't find the one they needed. The design goal was to make reuse easier than creation. The next few slides show each idea, and the screens the first two became.
 
 <ReuseSketch reuse="Reuse" create="Create" label="The stick figure at a signpost on the line: Reuse points a few steps along to a shelf of tidy environments, the one they need ticked in orange; Create points up a long dashed staircase to an unbuilt environment" />
 
@@ -155,7 +155,7 @@ Every accidental environment started with someone who couldn't find the one they
 
 ## In the product
 
-The same four moves, in Domino.
+The last two ideas, in Domino.
 
 <ProductTour groups={frontmatter.tour} />
 
@@ -181,4 +181,4 @@ Alongside this work, I partnered with another design lead and a brand agency to 
 
 **A design system ships in layers.** We restyled the components teams already used (new type, icons, color tokens) first and kept behavior changes as stretch goals, so teams could adopt the new brand without a rewrite.
 
-<ShellDemo label="The new Domino navigation shell in use: opening the product switcher (Lab, Launchpad, Control Center, Admin), then Recents with recent workspaces, jobs and projects, then searching, which opens a results panel of projects, files and runs, then the account menu with Account settings, Download CLI, Feedback and Logout, and finally collapsing the sidebar to a rail of icons and expanding it again." />
+<Figure src="/work/domino/nav-open-collapsed.webp" alt={"Domino's new global navigation in its two sizes. Open: the product switcher set to Lab, Search, Recents, then Projects, Models, Endpoints, Data, Environments (selected), Tags and Model Monitor, with Documentation, Notifications and the account at the bottom. Collapsed: the same items in the same order, as a narrow rail of icons."} caption={"The new global navigation, open and collapsed to a rail of icons"} width={719} height={1712} />

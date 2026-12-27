@@ -6,12 +6,10 @@
 // numbered reasons (`notes`): text and sketch in the left column, the still and its notes on the right.
 // Behaviour: src/scripts/network-story.ts. Without JavaScript the figure is hidden and the
 // steps read as a list.
-import Still from './Still.astro';
-import Notes from './Notes.astro';
+import Proof, { type StillData, type Note } from './Proof.astro';
 interface Step {
   kicker: string; title: string; text: string;
-  still?: { src: string; alt: string; caption: string; width: number; height: number; pins: [number, number][] };
-  notes?: { title: string; text: string }[];
+  still?: StillData; notes?: Note[];
 }
 interface Props { steps: Step[] }
 const { steps } = Astro.props;
@@ -25,12 +23,7 @@ const { steps } = Astro.props;
           <h3>{s.title}</h3>
           <p>{s.text}</p>
         </div>
-        {s.still && (
-          <div class="proof"><div class="in" style={`--ar: ${s.still.width / s.still.height}`}>
-            <figure><div class="frame"><Still {...s.still} /></div><figcaption>{s.still.caption}</figcaption></figure>
-            {s.notes && <Notes items={s.notes} row />}
-          </div></div>
-        )}
+        {s.still && <Proof still={s.still} notes={s.notes} />}
       </li>
     ))}
   </ol>
@@ -101,25 +94,8 @@ const { steps } = Astro.props;
   .story[data-present] .card { opacity: 1; font-size: clamp(17px, 1.45vw, 22px); }
   .story[data-present] h3 { font-size: clamp(24px, 2.4vw, 36px); }
   .story[data-present] .fig { position: relative; top: 0; height: 100%; }
-  /* A step with a still: text over its sketch on the left; the still, then its reasons, on the right. */
-  .proof { margin-top: 20px; }
-  .proof figure { margin: 0 0 16px; }
-  .proof figcaption { margin-top: 10px; font-size: var(--t-small); color: var(--mute); text-align: center; max-width: none; }
-  .story[data-present]:has(.step.on .proof) {
-    grid-template: 'text proof' auto 'fig proof' minmax(0, 44vh) / minmax(0, 0.55fr) minmax(0, 1.45fr);
-    column-gap: clamp(24px, 4vw, 72px); row-gap: 12px; align-content: center;
-  }
-  .story[data-present]:has(.step.on .proof) :is(.steps, .step.on) { display: contents; }
-  .story[data-present] .step.on:has(.proof) .card { grid-area: text; font-size: clamp(16px, 1.2vw, 19px); }
-  .story[data-present] .step.on:has(.proof) h3 { font-size: clamp(22px, 2vw, 30px); }
-  .story[data-present]:has(.step.on .proof) .fig { grid-area: fig; }
   /* the zoomed-in sketch fades out at its sides rather than being cut */
   .story[data-present]:has(.step.on .proof) canvas { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-  .story[data-present] .proof { grid-area: proof; margin: 0; container-type: size; }
-  .story[data-present] .in { height: 100%; display: grid; grid-template-rows: minmax(0, calc(100cqw / var(--ar) + 34px)) auto; gap: 18px; align-content: center; }
-  .story[data-present] .proof figure { margin: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-  .story[data-present] .frame { min-height: 0; container-type: size; display: grid; place-items: center; }
-  .story[data-present] .frame > :global(.still) { width: min(100cqw, calc(100cqh * var(--ar))); }
   /* Phones: the figure pins to the top half; the text scrolls beneath it. */
   @media (max-width: 820px) {
     .story[data-live] { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -136,14 +112,6 @@ const { steps } = Astro.props;
     .story[data-present] { grid-template-rows: minmax(0, 1fr) auto; }
     .story[data-present] .fig { background: none; box-shadow: none; clip-path: none; border: 0; height: 100%; }
     .story[data-present] .steps { align-items: flex-start; padding-top: 12px; }
-    /* With a still: one column, text, sketch, still, reasons; the slide scrolls. */
-    .story[data-present]:has(.step.on .proof) { height: auto; grid-template: 'text' auto 'fig' 220px 'proof' auto / minmax(0, 1fr); row-gap: 16px; }
-    .story[data-present]:has(.step.on .proof) .fig { height: 220px; }
-    .story[data-present] :is(.proof, .frame) { container-type: normal; }
-    .story[data-present] .in { height: auto; display: block; }
-    .story[data-present] .proof figure { display: block; margin-bottom: 16px; }
-    .story[data-present] .frame { display: block; }
-    .story[data-present] .frame > :global(.still) { width: 100%; }
   }
 </style>
 <script>

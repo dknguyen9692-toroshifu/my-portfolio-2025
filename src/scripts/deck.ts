@@ -175,6 +175,7 @@ export function openDeck(start: number): void {
     if (story && s.story !== undefined) {
       s.el.querySelector('.hold')!.append(story);
       story.dataset.present = String(s.story);
+      story.querySelectorAll('[data-step]').forEach((x, k) => x.classList.toggle('on', k === s.story));
     }
     cur = to;
     count.textContent = `${to + 1} / ${slides.length}`;

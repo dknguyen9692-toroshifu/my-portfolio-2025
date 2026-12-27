@@ -1,5 +1,5 @@
 ---
-// "In the product" for Domino (a tour shot with `demo: find`, `peek` or `create`): a click-through
+// "In the product" for Domino (a tour shot with `demo: create`): a click-through
 // of full screens, as if someone were using the product, on a loop. Each screen was rendered from
 // the design files into public/work/domino/ (1375×800). The cursor glides to each screen's `at`
 // point (via `hover` first, if given), clicks, and the next screen appears; the last screen holds,
@@ -20,14 +20,9 @@
 // suggestions that appear after typing). `right` is where the field's inside ends. `ph` is the
 // empty field's placeholder (a strip cut from the screen where it shows), kept until typing starts.
 // `bg` is the cover's colour where the field isn't white.
-// `shell` (the closing slide) is the design system's navigation shell on its own canvas (SIZE).
 // Camera: a frame with `cam` moves the view there as it comes in (after its drawer lands), as in a
 // product clip: zoomed into where the cursor works, following it step by step; the view pulls
 // back to the whole canvas before the loop starts over. The cursor is inside the camera.
-// Resizing: a frame with `resize` moves the panel's right edge from x `from` to x `to`, with a
-// little spring, before its own screen comes in. `img` (the expanded screen, whose panel shares
-// the rail's left edge, top, bottom and icons) shows under a cover of the canvas that carries the
-// panel's rounded edge; only the cover moves (a transform), so the labels are cut away or revealed.
 // `hero` (TikTok's title slide) has no window: the mock's own page and panel on a transparent
 // canvas (`clear`). Its screens differ only inside the panel, so every layer after the first is
 // clipped to it (`clip`), or the shadows at the edges would darken as layers stack.
@@ -36,7 +31,7 @@
 // or a drawer's body) shows a tall capture (`src`) from `sy`, its picture gliding up by `dy` px.
 // Drawers dim the page behind with the prototype's own backdrop (`dim` in SIZE), hover states take the
 // product's colour (`lit`).
-interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'move' | 'call'; alt: string }
+interface Props { flow: 'create' | 'ask' | 'context' | 'summarize' | 'hero' | 'move' | 'call'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -44,7 +39,6 @@ type Pt = [number, number];
 interface Reflow { top: number; bands: [number, number, [number, number][]][] }
 interface Drawer { x: number; dim?: boolean; reflow?: Reflow }
 interface Typing { at?: Pt; x0: number; x1: number; y0: number; y1: number; right: number; chars: number; caret?: boolean; ph?: string; bg?: string }
-interface Resize { from: number; to: number; img: string }
 /** Camera: zoom (1 = the whole canvas) and the point (canvas px) it centres on, kept inside the canvas. */
 type Cam = [x: number, y: number, z: number];
 /** A frame's `cam` is one shot, or several: [seconds after the frame comes in (after its drawer lands), shot]. */
@@ -74,24 +68,17 @@ interface Dots { cover: [number, number, number, number]; c: Pt[]; r: number; t:
  * with 'ul' an underline along the box's bottom (a link's text).
  * A click inside one also shows it pressed. */
 type Lit = [number, number, number, number, number, ('btn' | 'row' | 'icon' | 'ul')?];
-interface Frame { arrive?: boolean; base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit?: Lit[]; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; resize?: Resize; drift?: [move: number, linger: number]; cam?: Cam | [number, Cam, number?, string?][] }
+interface Frame { arrive?: boolean; base?: string; bands?: Band[]; field?: Field; dots?: Dots; lit?: Lit[]; img: string; at?: Pt; hover?: Pt | Pt[]; open?: Drawer; close?: Drawer; type?: Typing[]; wait?: number; fade?: number; drift?: [move: number, linger: number]; cam?: Cam | [number, Cam, number?, string?][] }
 /** `arrive`: the next screen appears the moment the cursor reaches `at`, with no click (a menu
  * closing as the cursor leaves it); the next frame's click then starts where the cursor already is.
  * The last frame's `at` is where the cursor comes to rest. `drift` slows the cursor through a frame's
  * `hover` points: seconds per move and per stop. */
-/** The shell panel's right edge, expanded and as its rail, and its top and bottom (canvas px). */
 /** TikTok's Ask AI about this account button, and the account's three suggested prompts. */
 const ASK_AI: Lit = [1209, 211, 1416, 248, 4, 'btn'];
 /** SalesAlly's send button (a circle round the icon). */
 const SEND: Lit = [1761, 923, 1791, 953, 15, 'btn'];
 const HERO_SEND: Lit = [1796, 1204, 1826, 1234, 15, 'btn'];
 const SUGGESTIONS: Lit[] = [[1460, 336, 1800, 392, 12], [1460, 405, 1800, 460, 12], [1460, 473, 1800, 548, 12]];
-/** The shell's Recents and username rows, for their gray hover (canvas px). */
-const SHELL_RECENTS: Lit = [43, 159.5, 209, 194, 4, 'row'], SHELL_USER: Lit = [43, 719, 204, 754, 4, 'row'];
-const PANEL = 226.5, RAIL = 82.5, PANEL_Y: Pt = [24.5, 823.5];
-/** The cover's white edge (canvas px): wide enough to hide the labels at the rail's width (they start
- * 16px in from it), narrow enough to miss the icons (they end 18px in) and the rows' trailing icons. */
-const EDGE = 18;
 /** TikTok's SalesAlly is a Chrome extension: its screens are a Chrome window (tab strip and toolbar,
  * 80px) holding 3M (1440×900) and SalesAlly in the side panel (380×900), composed from the design
  * files into public/work/tiktok/. */
@@ -104,30 +91,6 @@ const HOME_WIDE: Reflow = { top: 80, bands: [
 ] };
 /** How far Sales Intelligence's drafts scroll to reach Create (canvas px). */
 const FLOWS: Record<Props['flow'], Frame[]> = {
-  // Filters: Tags = Training, then Created after Dec 1, then Apply.
-  find: [
-    { img: 'global-environments', at: [1155, 380] },
-    { img: 'filter-environments-1', at: [797, 125], open: { x: 676, dim: true } },
-    { img: 'filter-environments-2', at: [726, 321] },
-    { img: 'filter-environments-3', at: [1179, 173] },
-    // The search typed in (its suggestions painted out), then the suggestions arrive.
-    // A frame with no `at` moves on without a click.
-    { img: 'filter-environments-4-0', type: [{ x0: 1115, x1: 1128, y0: 163, y1: 184, right: 1302, chars: 2 }] },
-    { img: 'filter-environments-4', at: [1126, 207] },
-    { img: 'filter-environments-5', at: [761, 169] },
-    { img: 'filter-environments-6', at: [738, 212] },
-    { img: 'filter-environments-7', at: [1004, 173] },
-    { img: 'filter-environments-8', at: [973, 243] },
-    { img: 'filter-environments-9', at: [1005, 283] },
-    { img: 'filter-environments-10', at: [1315, 773] },
-    { img: 'filter-environments-applied', at: [1004, 400], close: { x: 676, dim: true } },
-  ],
-  // Quick view: open an environment from the list, then its packages.
-  peek: [
-    { img: 'global-environments', at: [300, 531] },
-    { img: 'environment-quick-view-1', open: { x: 901 }, hover: [1180, 420], at: [1057, 83] },
-    { img: 'environment-quick-view-2', at: [1180, 500] },
-  ],
   // Create: base from an existing environment, Dockerfile with suggestions, tags, visibility, review.
   create: [
     { img: 'global-environments', at: [342, 380] },
@@ -154,32 +117,6 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     // isn't in the design files: it's the list with its rows moved down one and a new first row
     // (composed from the list and the success toast of the details screen).
     { img: 'global-environments-created', close: { x: 367, dim: true }, at: [330, 479] },
-  ],
-  // The new navigation shell: the product switcher (opened, then closed), Recents, a search (results on Enter), the
-  // account menu, then collapsed to its compact rail and expanded again. Screens built from the
-  // design system's component sheets on one canvas (the compact rail's rows remapped to the
-  // expanded sidebar's, so only the width changes). Environments stays the selected item (light
-  // purple) throughout; Recents and username show a light gray hover while their menus are open.
-  // Search takes the product's input focus (white, 1px blue-violet outline) instead.
-  shell: [
-    { img: 'shell-base', at: [79, 92] },
-    // Lab is clicked again to close the product switcher, before the cursor heads down to Recents.
-    { img: 'shell-switch', at: [79, 92] },
-    // Recents and username open their menus on hover, no click: each lights up (gray) as the cursor
-    // comes in, its menu opens as it arrives, and closes as the cursor moves on.
-    { img: 'shell-base', at: [84, 178], lit: [SHELL_RECENTS], arrive: true },
-    // Moving to Search closes Recents' menu at once; then Search is clicked.
-    { img: 'shell-recents', wait: 0.7, at: [110, 136], arrive: true },
-    { img: 'shell-base', at: [110, 136] },
-    { img: 'shell-search', at: [84, 738], lit: [SHELL_USER], arrive: true, type: [
-      { x0: 71, x1: 140, y0: 126, y1: 146, right: 209, chars: 11, ph: 'shell-ph-search', bg: '#fff' },
-      { x0: 230, x1: 502, y0: 0, y1: 856, right: 502, chars: 1, caret: false, bg: 'rgb(236 234 230)' },
-    ] },
-    // Leaving username closes its menu; then the nav collapses to its rail and expands again.
-    { img: 'shell-user', wait: 0.9, at: [96, 763], arrive: true },
-    { img: 'shell-base', at: [202, 800], wait: -0.25 },
-    { img: 'shell-compact', at: [52, 800], wait: 0.45, resize: { from: PANEL, to: RAIL, img: 'shell-base' } },
-    { img: 'shell-base', at: [300, 560], wait: 0.45, resize: { from: RAIL, to: PANEL, img: 'shell-base' } },
   ],
   // SalesAlly answers: 3M alone, then the toolbar's SalesAlly icon slides the side panel in (the
   // page, widened from the design for the full window, narrows beside it); the seller types a question, the reply
@@ -360,7 +297,6 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
 const TRUECRM = { w: 1440, h: 900, dir: '/work/microsoft-ai/demo', start: [760, 760] as [number, number], pace: 1.15, dim: 'rgb(20 25 25 / 0.277)', lit: '29 90 115' };
 const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number; clear?: boolean; clip?: [number, number, number, number]; dim?: string; lit?: string }>> = {
   create: { w: 1375, h: 800, start: [690, 760], pace: 0.8, dir: '/work/domino' }, // brisker: it has the most steps
-  shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.15 },
   ...Object.fromEntries((['move', 'call'] as const).map((k) => [k, TRUECRM])),
   call: { ...TRUECRM, pace: 1 }, // brisker: it has the most steps
@@ -444,8 +380,6 @@ const last = frames.length - 1;
 const SLIDE_IN = 0.45, SLIDE_OUT = 0.45, DIM_IN = 0.3;
 /** The drawer's close: the mask fades on the same curve, so it clears as the drawer leaves. */
 const CLOSE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
-/** Seconds a panel takes to resize, and how far (canvas px) it runs past its mark before settling. */
-const RESIZE = 0.5, OVERSHOOT = 5;
 /** How far a drawer starting at x travels to leave the screen (% of the image's width). */
 const off = (d: Drawer) => `translateX(${(((W - d.x) / W) * 100).toFixed(2)}%)`;
 const clip = (d: Drawer) => `clip-path: inset(${(((d.reflow?.top ?? 0) / H) * 100).toFixed(2)}% 0 0 ${((d.x / W) * 100).toFixed(2)}%)`;
@@ -577,20 +511,6 @@ const layers = frames.slice(1).flatMap((f, k) => {
         `0%, ${p(s + 0.01)} { left: ${px(pc.from, W)}; width: ${px(pc.w0, W)}; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
         ${p(s + SLIDE_IN)}, 100% { left: ${px(pc.to, W)}; width: ${px(pc.w1, W)}; }`)));
     }
-  } else if (f.resize) {
-    // The expanded screen fades in under the cover, which comes in at once (together they match the
-    // screen before); the cover
-    // glides to the new edge (growing, a few px past it, then settling); then the frame's own screen.
-    // Shrinking doesn't overshoot: the edge would cut into the icons.
-    const r = f.resize, e = s + RESIZE, over = r.to > r.from ? OVERSHOOT : 0;
-    const at = (x: number) => `transform: translateX(${px(x - r.from, W)});`;
-    const gone = `${p(end)} { opacity: 1; } ${p(end + 0.01)}, 100% { opacity: 0; }`;
-    css.push(rule(`${i}c`, `c${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + 0.1)} { opacity: 1; } ${gone}`));
-    css.push(rule(`${i}k`, `k${i}`, `0%, ${p(s)} { opacity: 0; ${at(r.from)} animation-timing-function: step-end; }
-      ${p(s + 0.01)} { opacity: 1; ${at(r.from)} animation-timing-function: ${over ? 'cubic-bezier(0.55, 0, 0.3, 1)' : 'cubic-bezier(0.6, 0, 0.15, 1)'}; }
-      ${over ? `${p(s + RESIZE * 0.7)} { ${at(r.to + over)} animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }` : ''}
-      ${p(e)} { opacity: 1; ${at(r.to)} } ${gone}`));
-    css.push(rule(`${i}`, `l${i}`, `0%, ${p(e - 0.12)} { opacity: 0; } ${p(e + 0.06)} { opacity: 1; } ${out}`));
   } else if (f.bands) {
     // The screen comes in as its base, then band by band; the whole screen settles in once they're all in.
     if (f.base) css.push(rule(`${i}b`, `b${i}`, `0%, ${p(s)} { opacity: 0; } ${p(s + (f.fade ?? 0.3))} { opacity: 1; } ${out}`));
@@ -695,14 +615,6 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
               width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
           </Fragment>
         )}
-        {f.resize && (
-          <Fragment>
-            <img class={`fd-l c${k + 1}`} src={`${DIR}/${f.resize.img}-${W}.webp`} srcset={set(f.resize.img)} sizes={sizes}
-              width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
-            <i class={`fd-l rz k${k + 1}`} aria-hidden="true"
-              style={`left:${px(f.resize.from, W)};--t:${px(PANEL_Y[0], H)};--b:${px(H - PANEL_Y[1], H)};--w:${px(EDGE, W)}`}></i>
-          </Fragment>
-        )}
         {f.base && (
           <img class={`fd-l b${k + 1}`} style={only} src={`${DIR}/${f.base}-${W}.webp`} srcset={set(f.base)} sizes={sizes}
             width={W} height={H} alt="" loading="lazy" decoding="async" data-lazy aria-hidden="true" />
@@ -802,10 +714,6 @@ const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
   .fd .dim { position: absolute; inset: 0; background: var(--dim, rgb(56 55 55 / 0.25)); opacity: 0; }
   /* Typing covers (white, as the fields); the caret is their left edge (CARET). */
   .fd .tp { position: absolute; background: #fff; opacity: 0; }
-  /* A resize's cover: the canvas right of the panel, its left side the panel's rounded edge. */
-  .fd .rz { position: absolute; top: 0; bottom: 0; width: 100%; background: rgb(236 234 230); opacity: 0; will-change: transform; }
-  .fd .rz::before { content: ''; position: absolute; right: 100%; top: var(--t); bottom: var(--b); width: var(--w);
-    background: #fff; border-radius: 0 6px 6px 0; box-shadow: 3px 0 6px -3px rgb(40 30 20 / 0.14); }
   .fd.fd img.fd-ph { position: absolute; display: block; max-width: none; max-height: none; margin: 0; border-radius: 0; opacity: 0; }
   .fd.fd img.fd-cur { position: absolute; display: block; height: auto; max-height: none; border-radius: 0; margin: 0; opacity: 0; }
   .deck .media .fd { width: min(100%, calc((100cqh - 40px) * var(--ar, 1.72))); margin-inline: auto; }
