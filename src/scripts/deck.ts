@@ -6,7 +6,8 @@
 //                        Results wherever it sits)
 //     NetworkStory     → one slide per step; the diagram itself moves into the deck and
 //                        animates from step to step (network-story.ts, data-present)
-//     ProductTour      → one slide per screen, with its move's heading and text
+//     ProductTour      → one slide per screen, with its move's heading and text (after a Storyboard's
+//                        slide, if the section has one)
 //     figures          → each figure beside the text that comes before it (alone, full width,
 //                        when there is none)
 //     text             → one slide (text after the last figure gets its own)
@@ -135,6 +136,7 @@ export function openDeck(start: number): void {
       plain(title, nodes.filter((e) => e !== story));
       story.querySelectorAll('[data-step]').forEach((_, k) => add('story', title, [h('div', 'hold')], k));
     } else if (tour) {
+      if (nodes.some((e) => e.matches('[data-board]'))) plain(title, nodes.filter((e) => e !== tour));
       for (const g of tour.querySelectorAll('.group')) {
         const head = [...g.children].filter((e) => !e.matches('[data-tshot]'));
         for (const shot of g.querySelectorAll('[data-tshot]')) add('shot', title, [text(head), media(shot)]);

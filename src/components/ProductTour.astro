@@ -6,20 +6,19 @@
 // (Deck.astro). Without JavaScript the callouts are simply drawn and the links open the
 // full image.
 import Shot, { type ShotData } from './Shot.astro';
-import OverviewDemo from './OverviewDemo.astro';
-import DrillDemo from './DrillDemo.astro';
-import PreviewDemo from './PreviewDemo.astro';
-import SpikeDemo from './SpikeDemo.astro';
 import TraceDemo from './TraceDemo.astro';
+import Still from './Still.astro';
+import Notes from './Notes.astro';
 import FlowDemo from './FlowDemo.astro';
 import { cld } from '../lib/cloudinary';
 
 /** A shot with `demo` shows a looping product demo instead of the screenshot: Salesforce's
- *  OverviewDemo, DrillDemo, PreviewDemo, SpikeDemo or TraceDemo, a Domino click-through (FlowDemo)
+ *  TraceDemo, a Domino click-through (FlowDemo)
  *  TikTok's SalesAlly in Chrome's side panel (FlowDemo: ask, context, summarize) or Microsoft AI's
- *  TrueCRM Pipeline prototype (FlowDemo: land, act, focus, opp, move, and cowork, its north star). */
-type TourShot = Omit<ShotData, 'callout'> & { callout?: ShotData['callout']; demo?: 'query' | 'drill' | 'preview' | 'spike' | 'trace' | 'find' | 'peek' | 'create' | 'ask' | 'context' | 'summarize' | 'land' | 'act' | 'focus' | 'opp' | 'move' | 'cowork' };
-interface Group { kicker: string; title: string; text: string; shots: TourShot[] }
+ *  TrueCRM Pipeline prototype (FlowDemo: move, and its north star, call). A shot with `pins` is a still close-up:
+ *  numbered dots (% of its width/height) that match the group's `notes`, in order. */
+type TourShot = Omit<ShotData, 'callout'> & { callout?: ShotData['callout']; demo?: 'trace' | 'find' | 'peek' | 'create' | 'ask' | 'context' | 'summarize' | 'move' | 'call'; pins?: [number, number][] };
+interface Group { kicker: string; title: string; text: string; notes?: { title: string; text: string }[]; shots: TourShot[] }
 interface Props { groups: Group[] }
 const { groups } = Astro.props;
 /** Full-size view: the original, capped at this width (as ZoomImage). */
@@ -31,9 +30,10 @@ const FULL = 2880;
       <p class="k">{g.kicker}</p>
       <h3>{g.title}</h3>
       <p class="text">{g.text}</p>
+      {g.notes && <Notes items={g.notes} />}
       {g.shots.map((s) => (
         <figure class="tshot wide" data-tshot>
-          {s.demo === 'query' ? <OverviewDemo alt={s.alt} /> : s.demo === 'drill' ? <DrillDemo alt={s.alt} /> : s.demo === 'preview' ? <PreviewDemo alt={s.alt} /> : s.demo === 'spike' ? <SpikeDemo alt={s.alt} /> : s.demo === 'trace' ? <TraceDemo alt={s.alt} /> : s.demo === 'find' || s.demo === 'peek' || s.demo === 'create' || s.demo === 'ask' || s.demo === 'context' || s.demo === 'summarize' || s.demo === 'land' || s.demo === 'act' || s.demo === 'focus' || s.demo === 'opp' || s.demo === 'move' || s.demo === 'cowork' ? <FlowDemo flow={s.demo} alt={s.alt} /> : s.callout && (
+          {s.demo === 'trace' ? <TraceDemo alt={s.alt} /> : s.demo === 'find' || s.demo === 'peek' || s.demo === 'create' || s.demo === 'ask' || s.demo === 'context' || s.demo === 'summarize' || s.demo === 'move' || s.demo === 'call' ? <FlowDemo flow={s.demo} alt={s.alt} /> : s.pins ? <Still src={s.src} alt={s.alt} width={s.width} height={s.height} pins={s.pins} /> : s.callout && (
             <a href={cld(s.src, { width: Math.min(s.width, FULL) })} data-zoom data-caption={s.caption} aria-label={`Enlarge image: ${s.alt}`}>
               <Shot shot={{ ...s, callout: s.callout }} sizes="(min-width: 900px) min(1100px, 100vw - 144px), 100vw" />
             </a>

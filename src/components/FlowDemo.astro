@@ -31,12 +31,12 @@
 // `hero` (TikTok's title slide) has no window: the mock's own page and panel on a transparent
 // canvas (`clear`). Its screens differ only inside the panel, so every layer after the first is
 // clipped to it (`clip`), or the shadows at the edges would darken as layers stack.
-// Microsoft AI (TrueCRM Pipeline, `land`, `act`, `focus`, `opp`, `move`, and its north star, `cowork`): captures of the prototype
+// Microsoft AI (TrueCRM Pipeline, `move`, and its north star, `call`): captures of the prototype
 // (1440×900, public/work/microsoft-ai/demo/). Scrolling is a band with `scroll`: the region (the page
 // or a drawer's body) shows a tall capture (`src`) from `sy`, its picture gliding up by `dy` px.
 // Drawers dim the page behind with the prototype's own backdrop (`dim` in SIZE), hover states take the
 // product's colour (`lit`).
-interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'land' | 'act' | 'focus' | 'opp' | 'move' | 'cowork'; alt: string }
+interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'move' | 'call'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -102,20 +102,7 @@ const HOME_WIDE: Reflow = { top: 80, bands: [
   [80, 144, [[1000, 380]]], [144, 174, [[1200, 380]]], [174, 273, [[850, 380]]], [273, 338, [[1300, 380]]],
   [338, 632, [[235, 126.5], [760, 126.5], [1250, 127]]], [632, 648, [[1000, 380]]], [648, 980, [[450, 190], [710, 190]]],
 ] };
-/** Cowork's landing, as the prototype animates it (its kUp, kLeft, kFade and kGlow, delays and curve): its panel's
- * items slide in from the left, the greeting and the day's jobs rise, then the composer, which glows once. The last
- * job has no delay there either. */
-const FLUENT = 'cubic-bezier(0.1, 0.9, 0.2, 1)';
-const LANDING: Band[] = [
-  { y: [0, 56], x: [505, 1440], t: 0, d: 0.3, fx: 'fade', ease: 'ease-out' },
-  ...([[20, 52], [54, 86], [88, 120], [122, 154], [156, 188], [207, 225], [229, 261], [280, 298], [302, 334], [353, 371], [375, 407], [409, 457], [459, 507]] as Pt[])
-    .map((y, k): Band => ({ y, x: [266, 494], t: Math.min(k + 1, 6) * 0.02, d: 0.32, fx: 'rise', dx: -8, dy: 0, ease: FLUENT })),
-  { y: [92, 303], x: [558, 882], t: 0.06, d: 0.5, fx: 'rise', dy: 10, ease: FLUENT },
-  ...([[116, 214, 0.14], [214, 291, 0.2], [291, 384, 0.26], [384, 499.5, 0.32], [499.5, 598, 0]])
-    .map(([y0, y1, t]): Band => ({ y: [y0, y1], x: [934, 1386], t, d: 0.45, fx: 'rise', dy: 10, ease: FLUENT })),
-  { y: [768, 899], x: [620, 1324], t: 0.24, d: 0.5, fx: 'rise', dy: 10, ease: FLUENT },
-  { y: [775, 888], x: [632, 1312], t: 0.7, d: 1.1, fx: 'glow', r: 16 },
-];
+/** How far Sales Intelligence's drafts scroll to reach Create (canvas px). */
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
   find: [
@@ -333,81 +320,38 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       // ...and down again as the answer streams in, to its follow-up prompts.
       cam: [[1.0, [1660, 400, 2.2], 2.4], [3.4, [1660, 500, 2.2], 1.0]] },
   ],
-  // Microsoft AI · Where you'll land: the insights carousel, the numbers, then hovering the bar's parts,
-  // ending on the gap's own link to the customers behind target (focus picks that table up).
-  land: [
-    { img: 'land-0', at: [587, 472], wait: 0.6, cam: [[0.2, [560, 300, 1.55]]] },
-    { img: 'land-1', at: [587, 472], wait: 1.4 },
-    { img: 'land-2', at: [587, 472], wait: 1.4 },
-    { img: 'land-3', wait: 1.0, hover: [[720, 160], [1140, 160]], drift: [0.8, 0.7], at: [860, 320], arrive: true, cam: [[0.6, [1010, 230, 1.55]]] },
-    { img: 'land-hprj', wait: 1.3, at: [1050, 320], arrive: true },
-    { img: 'land-hwpg', wait: 1.8, at: [1220, 320], arrive: true },
-    { img: 'land-hgz', wait: 1.5, at: [1160, 264], arrive: true },
-    { img: 'land-hgzl', at: [1160, 264] },
-  ],
-  // Next best actions: the three on the page, then See all, filtered to Build.
-  act: [
-    { img: 'act-0', hover: [[500, 612], [850, 600], [1210, 612]], drift: [0.8, 0.8], at: [1360, 554], cam: [[0.2, [848, 540, 1.25]]] },
-    { img: 'act-1', open: { x: 920, dim: true }, wait: 0.4, hover: [[1180, 200], [1180, 336]], drift: [0.8, 0.8], at: [1144, 104], cam: [[0.1, [1180, 300, 1.5]]] },
-    { img: 'act-2', wait: 0.4, hover: [1180, 200], at: [1180, 315] },
-  ],
-  // Where to focus: the insight's See customers behind target scrolls to the table, filtered to them and sorted by gap;
-  // Customer A opens to its opportunities, and an opportunity's name underlines under the cursor. The camera holds still
-  // while the page scrolls (here and in `opp`), so only the page moves.
-  focus: [
-    { img: 'land-2', wait: 0.4, at: [423, 422], lit: [[313, 405, 533, 437, 6, 'btn']], cam: [[0.2, [554, 346, 1.3]]] },
-    { img: 'focus-1', wait: 0.6, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'focus-tall', sy: 416, dy: 416 }],
-      hover: [450, 434], at: [309, 434], lit: [[289, 410, 1407, 458, 0, 'row']] },
-    { img: 'focus-2', fade: 0.01, wait: 0.4, hover: [[700, 553], [700, 594]], drift: [0.8, 0.8], at: [408, 514],
-      lit: [[289, 410, 1407, 458, 0, 'row'], [341, 493, 1387, 533, 4, 'row'], [341, 534, 1387, 574, 4, 'row'], [341, 575, 1387, 615, 4, 'row'], [349, 504, 469, 524, 0, 'ul']],
-      cam: [[0.1, [720, 510, 1.5]]] },
-  ],
-  // Product pitches: the opportunity's next step and what it adds, See ideas, then its pitched products and the ideas to strengthen the proposal, each with why it fits.
-  opp: [
-    { img: 'opp-0', wait: 0.6, hover: [[620, 345], [1190, 310]], drift: [0.9, 0.9], at: [1354, 387], cam: [[0.2, [860, 450, 1.15]]] },
-    { img: 'opp-1', wait: 0.5, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'opp-tall', sy: 104, dy: 104 }],
-      hover: [[700, 504], [760, 640], [760, 719], [760, 797], [1350, 797]], drift: [1.1, 1.2] },
-  ],
-  // Moving to Pitch: every step is done, so Move to Pitch lights up; its drawer goes from the engagement through to the impact, confirmed, and the opportunity moves from Plan to Pitch.
+  // Moving to Pitch: its drawer asks for an engagement (searched for and linked), checks the details, then shows the impact; confirmed, the opportunity moves from Plan to Pitch.
   move: [
-    { img: 'move-pre', wait: 0.6, hover: [[560, 340], [560, 385]], drift: [0.9, 0.9], at: [1333, 135], cam: [[0.2, [860, 370, 1.22]]] },
-    { img: 'move-land', open: { x: 880, dim: true }, wait: 1.1, hover: [[1150, 224], [1250, 236]], at: [1380, 870], cam: [[0.1, [720, 450, 1]]] },
-    { img: 'move-4', wait: 0.45, at: [1380, 870] },
-    { img: 'move-5', wait: 2.4, hover: [[1300, 250], [1300, 280]], drift: [0.7, 0.8], at: [1362, 870],
-      cam: [[0.15, [1160, 280, 1.6]], [2.3, [1100, 525, 1.2], 0.6]] },
-    { img: 'move-6', base: 'move-pre', close: { x: 880, dim: true }, wait: 0.6, hover: [470, 186], at: [600, 186],
+    { img: 'opp-0', wait: 0.4, at: [1333, 135], lit: [[1279, 121, 1387, 149, 6, 'btn']], cam: [[0.2, [860, 370, 1.22]]] },
+    { img: 'move-1', open: { x: 880, dim: true }, wait: 0.6, at: [1160, 267], cam: [[0.1, [1160, 300, 1.6]]] },
+    { img: 'move-1t', wait: 0, type: [{ x0: 938, x1: 1031, y0: 255, y1: 277, right: 1411, chars: 11, ph: 'move-ph' }] },
+    { img: 'move-2', wait: 0.3, at: [1100, 320], lit: [[905, 302, 1415, 338, 8]] },
+    { img: 'move-3', wait: 1.0, at: [1384, 870], cam: [[1.0, [1100, 525, 1.2]]] },
+    { img: 'move-4', wait: 0.6, at: [1384, 870] },
+    { img: 'move-5', wait: 1.6, hover: [[1300, 250], [1300, 280]], drift: [0.7, 0.8], at: [1362, 870],
+      cam: [[0.15, [1160, 280, 1.6]], [2.6, [1100, 525, 1.2], 0.6]] },
+    { img: 'move-6', base: 'opp-0', close: { x: 880, dim: true }, wait: 0.6, hover: [470, 186], at: [600, 186],
       bands: [
-        { y: [112, 214], x: [284, 1412], t: 0.7, d: 1.0, fx: 'wipe' },
+        { y: [104, 222], x: [284, 1412], t: 0.7, d: 1.0, fx: 'wipe' },
         { y: [52, 88], x: [484, 880], t: 1.5, d: 0.35, fx: 'fade' },
         { y: [226, 900], x: [256, 1440], t: 1.8, d: 0.5, fx: 'rise' },
       ],
       cam: [[0.3, [860, 370, 1.22]]] },
   ],
-  // The north star, Cowork: from the Pipeline page, a click on Cowork in the nav; today's jobs, Begin on the gap; the
-  // agents pull in the numbers and lay out the steps; Maya reviews the drafted opportunities, the meetings they found and
-  // where it leaves her (nothing is created or logged), then asks the chat to prep her for a call (the prototype's own answer).
-  cowork: [
-    { img: 'cw-pipe', at: [96, 417], lit: [[8, 399, 247, 435, 8, 'row']] },
-    { img: 'cw-home', base: 'cw-bare', fade: 0.01, bands: LANDING, wait: 1.4, at: [1350, 165], lit: [[1315, 148, 1384, 182, 6, 'btn']], cam: [[1.0, [900, 330, 1.35]]] },
-    { img: 'cw-load', wait: 0.5, at: [560, 440], arrive: true, dots: { cover: [270, 186, 306, 201], c: [[278, 193.3], [288, 193.3], [298, 193.3]], r: 3, t: 0, bg: 'rgb(251 251 252)' }, cam: [[0.1, [848, 380, 1.2]]] },
-    { img: 'cw-brief', base: 'cw-load', wait: 1.6, at: [446, 529], lit: [[275, 503, 618, 555, 8]],
-      bands: [
-        { y: [176, 350], x: [258, 636], t: 0, d: 0.5, fx: 'rise' },
-        { y: [74, 512], x: [637, 1440], t: 0.2, d: 0.5, fx: 'rise' },
-        { y: [350, 620], x: [258, 636], t: 0.35, d: 0.5, fx: 'rise' },
-        { y: [512, 900], x: [637, 1440], t: 0.45, d: 0.5, fx: 'rise' },
-        { y: [620, 700], x: [258, 636], t: 0.6, d: 0.5, fx: 'rise' },
-      ] },
-    { img: 'cw-drafts', wait: 1.2, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-a', sy: 855, dy: 855 }],
-      hover: [1330, 380], drift: [0.7, 0.8], at: [1000, 520], arrive: true, cam: [[0.9, [1028, 331, 1.75]]] },
-    { img: 'cw-meet', wait: 2.0, bands: [{ y: [74, 900], x: [637, 1440], t: 0, d: 1.1, fx: 'scroll', src: 'cw-tall-a', sy: 1978, dy: 1123 }],
-      hover: [980, 838], drift: [0.7, 1.0], at: [420, 815], cam: [[0.1, [1028, 331, 1.75]], [2.2, [1028, 640, 1.75]], [3.9, [447, 640, 1.75]]] },
-    // Her question, typed: the send button turns blue with the first letters.
-    { img: 'cw-ask', base: 'cw-meet', fade: 0.01, bands: [{ y: [845, 881], x: [577, 613], t: 0.5, d: 0.1, fx: 'fade' }],
-      type: [{ x0: 283, x1: 552, y0: 795, y1: 815, right: 611, chars: 40, ph: 'cw-ph' }], at: [595, 863] },
-    { img: 'cw-wait', wait: 0.4, at: [700, 640], arrive: true, dots: { cover: [270, 740, 306, 758], c: [[278, 749], [288, 749], [298, 749]], r: 3, t: 0, bg: 'rgb(251 251 252)' } },
-    // The answer comes in as the chat scrolls up to it.
-    { img: 'cw-answer', wait: 1.2, bands: [{ y: [124, 770], x: [257, 636], t: 0, d: 0.9, fx: 'scroll', src: 'cw-tall-c', sy: 140, dy: 140 }], at: [700, 640] },
+  // The camera makes one move on each of these: a hold on the whole desktop, then one zoom that every screen after fits in.
+  // The north star: one morning across Teams and TrueCRM, from the agentic workflow's own prototype (a simulated desktop).
+  // During the call: Join; Copilot ticks off her points and takes notes; Leave; its three updates, each with where it came from; Approve.
+  call: [
+    { img: 'ns-chat', wait: 1.5, at: [1136, 114], cam: [[0.9, [840, 405, 1.2], 1.2]] },
+    { img: 'ns-pre', wait: 0.4, fade: 0.25, at: [720, 640] },
+    { img: 'ns-call0', wait: 0.3, fade: 0.25 },
+    { img: 'ns-call1', wait: 1.6, fade: 0.25 },
+    { img: 'ns-call2', wait: 1.4, fade: 0.25 },
+    { img: 'ns-call3', wait: 1.4, fade: 0.25 },
+    { img: 'ns-call4', wait: 0.9, fade: 0.25, at: [1308, 101] },
+    { img: 'ns-note', base: 'ns-type', fade: 0.25, wait: 1.0, bands: [{ y: [30, 192], x: [1064, 1440], t: 0.7, d: 0.35, fx: 'rise', dx: 40, dy: 0 }], at: [1174, 152] },
+    { img: 'ns-card', wait: 1.0, fade: 0.2, hover: [[760, 386], [760, 540], [760, 640]], drift: [0.7, 0.85], at: [579, 699] },
+    { img: 'ns-done', wait: 0.3, fade: 0.2, at: [760, 640], arrive: true },
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
@@ -418,8 +362,8 @@ const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number
   create: { w: 1375, h: 800, start: [690, 760], pace: 0.8, dir: '/work/domino' }, // brisker: it has the most steps
   shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.15 },
-  ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move', 'cowork'] as const).map((k) => [k, TRUECRM])),
-  cowork: { ...TRUECRM, pace: 1 }, // brisker: it has the most steps
+  ...Object.fromEntries((['move', 'call'] as const).map((k) => [k, TRUECRM])),
+  call: { ...TRUECRM, pace: 1 }, // brisker: it has the most steps
   context: { ...CHROME, start: [760, 300], pace: 1.4 },
   summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
   hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },

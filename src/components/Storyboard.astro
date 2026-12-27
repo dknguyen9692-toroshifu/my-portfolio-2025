@@ -1,0 +1,30 @@
+---
+// A few moments side by side, in time order (Microsoft AI's north star, frontmatter `day`): a still
+// close-up, when it happens, a title and a line. In the slide deck the frames rise in one by one;
+// `data-board` tells the deck to give it a slide of its own ahead of the section's tour (deck.ts).
+interface Frame { kicker: string; title: string; text: string; src: string; alt: string; width: number; height: number }
+interface Props { frames: Frame[] }
+const { frames } = Astro.props;
+---
+<ol class="board" data-insights data-board>
+  {frames.map((f, k) => (
+    <li style={`--k: ${k}`}>
+      <img src={f.src} alt={f.alt} width={f.width} height={f.height} loading="lazy" decoding="async" />
+      <span class="k">{f.kicker}</span>
+      <b>{f.title}</b>
+      <p>{f.text}</p>
+    </li>
+  ))}
+</ol>
+<style>
+  .board { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; max-width: none; }
+  li { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 8px; margin: 0; max-width: none; }
+  img { display: block; width: 100%; height: auto; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), 0 14px 40px rgb(0 0 0 / 0.16); }
+  .k { font-size: var(--t-label); font-weight: 600; color: var(--acc-text); }
+  b { font-size: clamp(18px, 1.55vw, 22px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  p { margin: 0; max-width: none; font-size: var(--t-support); line-height: 1.5; color: var(--mute); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .board li { animation: in-up 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.25s); }
+  }
+  @keyframes in-up { from { opacity: 0; translate: 0 16px; } }
+</style>

@@ -56,12 +56,17 @@ const results = z.array(z.object({
   max: z.number().positive().optional(),
 }));
 
+// A still from public/, with its size.
+const still = z.object({ src: z.string().startsWith('/'), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() });
+
 // Product screens for <ProductTour />: groups of a kicker, a title, a short text and screenshots or demos.
 const tourGroups = z
   .array(z.object({
     kicker: z.string(),
     title: z.string(),
     text: z.string(),
+    // notes: numbered, matching the `pins` on a still.
+    notes: z.array(z.object({ title: z.string(), text: z.string() })).max(3).optional(),
     shots: z.array(z.object({
       src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(), caption: z.string(),
       width: z.number().int().positive(), height: z.number().int().positive(),
@@ -70,17 +75,15 @@ const tourGroups = z
         x: z.number().min(0).max(100), y: z.number().min(0).max(100), r: z.number().positive().max(50),
         label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
       }).optional(),
-      // demo: a looping product demo instead of the screenshot: query (OverviewDemo.astro,
-      // building a filter query), drill (DrillDemo.astro, from the network to one API's
-      // callers), preview (PreviewDemo.astro, a chart opened in Metric preview) or spike
-      // (SpikeDemo.astro, hovering a latency spike) or trace (TraceDemo.astro, from a failing trace
-      // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
+      // demo: a looping product demo instead of the screenshot: trace (TraceDemo.astro, from a failing
+      // trace to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
       // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
       // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card);
-      // for Microsoft AI, land, act, focus, opp, move or cowork (FlowDemo.astro: TrueCRM Pipeline's
-      // prototype, from the insights to creating an opportunity). A shot has a callout or a demo.
-      demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'land', 'act', 'focus', 'opp', 'move', 'cowork']).optional(),
-    }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
+      // for Microsoft AI, move or call (FlowDemo.astro: moving an opportunity on in TrueCRM Pipeline, and a
+      // call with Copilot). pins: a still close-up with numbered dots, [x, y] in % of its width/height.
+      demo: z.enum(['trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'move', 'call']).optional(),
+      pins: z.array(z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)])).min(1).max(3).optional(),
+    }).refine((s) => [s.callout, s.demo, s.pins].filter(Boolean).length === 1, 'A tour shot needs one of: a callout, a demo or pins.')).min(1).max(3),
   }));
 
 // A list item with a small drawing (IconList.astro); `icon` picks the drawing (PaperIcon.astro).
@@ -129,9 +132,14 @@ const work = defineCollection({
         })),
       })
       .optional(),
-    // Signature story, five steps, text only (the diagram is drawn by the component): Salesforce's
+    // Signature story, five steps (the diagram is drawn by the component; Salesforce's steps may add a
+    // `still`, the screen the idea became, whose `pins` match its `notes` in order): Salesforce's
     // <NetworkStory steps={frontmatter.story} /> (BUILD_BRIEF.md §10e) or Domino's <CatalogStory />.
-    story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
+    story: z.array(z.object({
+      kicker: z.string(), title: z.string(), text: z.string(),
+      still: z.object({ src: z.string(), alt: z.string(), caption: z.string(), width: z.number(), height: z.number(), pins: z.array(z.tuple([z.number(), z.number()])).max(3) }).optional(),
+      notes: z.array(z.object({ title: z.string(), text: z.string() })).max(3).optional(),
+    }).refine((s) => (s.still?.pins.length ?? 0) === (s.notes?.length ?? 0), 'pins and notes must match')).length(5).optional(),
     // TikTok's Designing trust (<TrustMap {...frontmatter.trust} />): the surface, and the substrate's layers.
     trust: z.object({ surface: z.string(), layers: z.array(z.object({ title: z.string(), text: z.string() })) }).optional(),
     // TikTok's Fast first, then unified (<PhaseLine phases={frontmatter.phases} />): two phases and the milestone between them.
@@ -149,7 +157,7 @@ const work = defineCollection({
     // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
     insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
     // Microsoft AI's The hard calls: decisions, each with its trade-off (<Insights items={frontmatter.calls} />).
-    calls: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
+    calls: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string(), image: still.optional() })).optional(),
     // Microsoft AI's What sellers and leaders needed (<IconList groups={frontmatter.needs} />) and the sellers' pains (<IconList items={…} />).
     needs: z.array(z.object({ title: z.string(), items: iconItems })).min(2).optional(),
     pains: iconItems.optional(),
@@ -188,8 +196,10 @@ const work = defineCollection({
     // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
     // each with one to three product screenshots carrying one callout each.
     tour: tourGroups.optional(),
-    // Where the product goes next, on the closing slide: the same groups (Microsoft AI's Cowork).
+    // Where the product goes next, near the end: the same groups (Microsoft AI's Copilot and Sales Intelligence).
     northStar: tourGroups.optional(),
+    // The day around it, side by side (<Storyboard frames={frontmatter.day} />).
+    day: z.array(still.extend({ kicker: z.string(), title: z.string(), text: z.string() })).min(2).max(3).optional(),
     // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).
     product: z.string().optional(),
     team: z.string().optional(),

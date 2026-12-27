@@ -363,6 +363,8 @@ export function mountNetworkStory(root: HTMLElement): void {
       enterAt = performance.now();
       tween.to = -1; // progress() snaps to the step
     }
+    // The steps' stills load on the first story slide, so they're there when you reach them.
+    if (e.isIntersecting) root.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
     cancelAnimationFrame(raf);
     raf = e.isIntersecting ? requestAnimationFrame(loop) : 0;
   }).observe(root);
