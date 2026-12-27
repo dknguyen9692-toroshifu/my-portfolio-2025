@@ -213,7 +213,10 @@ const site = defineCollection({
     id: z.literal('site'),
     name: z.string(),
     title: z.string(),
+    jobTitle: z.string(),
     description: z.string().max(160),
+    // Notes for AI agents at the top of /llms.txt.
+    guide: z.array(z.string()).min(1),
     share: z.object({ src: z.string(), width: z.number().int(), height: z.number().int(), alt: z.string() }),
   }),
 });

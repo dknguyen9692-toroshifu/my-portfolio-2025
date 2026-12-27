@@ -24,10 +24,14 @@ interface Props {
   type?: 'website' | 'article';
   /** Keep this page out of search results even in production (e.g. 404). */
   noindex?: boolean;
+  /** Structured data (JSON-LD) for this page, from src/lib/schema.ts. */
+  schema?: object;
+  /** This page as plain text, for AI agents: its site path and type. */
+  text?: { href: string; type: 'text/markdown' | 'text/plain' };
 }
 
 const site = (await getEntry('site', 'site'))!.data;
-const { title = site.title, description = site.description, image = site.share, type = 'website', noindex = false } = Astro.props;
+const { title = site.title, description = site.description, image = site.share, type = 'website', noindex = false, schema, text } = Astro.props;
 // Anything not built for the production domain (e.g. a Cloudflare Pages preview) stays out of search results.
 const indexable = Astro.site?.hostname === 'khiemisme.com' && !noindex;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -43,6 +47,8 @@ const imageUrl = new URL(image.src, Astro.site);
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="canonical" href={canonical} />
+    {text && <link rel="alternate" type={text.type} href={text.href} title="Text version" />}
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={site.name} />

@@ -3,6 +3,7 @@ import ThemeSwitch from '../components/ThemeSwitch.astro';
 import Base from '../layouts/Base.astro';
 import StopList from '../components/StopList.astro';
 import { getStops } from '../lib/content';
+import { homeSchema } from '../lib/schema';
 import { createWorld, type LineStop, type StopType } from '../line/world.ts';
 import type { LineData } from '../line/index.ts';
 
@@ -39,7 +40,7 @@ import { getEntry } from 'astro:content';
 // get the site title here.
 const site = (await getEntry('site', 'site'))!.data;
 ---
-<Base>
+<Base schema={await homeSchema(Astro.site!)} text={{ href: '/llms.txt', type: 'text/plain' }}>
   <div class="line-app" data-line>
     <header class="top">
       <span class="name">Khiem</span>
