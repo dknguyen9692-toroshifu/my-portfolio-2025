@@ -56,12 +56,17 @@ const results = z.array(z.object({
   max: z.number().positive().optional(),
 }));
 
+// A still from public/, with its size.
+const still = z.object({ src: z.string().startsWith('/'), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() });
+
 // Product screens for <ProductTour />: groups of a kicker, a title, a short text and screenshots or demos.
 const tourGroups = z
   .array(z.object({
     kicker: z.string(),
     title: z.string(),
     text: z.string(),
+    // notes: numbered, matching the `pins` on a still.
+    notes: z.array(z.object({ title: z.string(), text: z.string() })).max(3).optional(),
     shots: z.array(z.object({
       src: z.union([z.url(), z.string().startsWith('/')]), alt: z.string(), caption: z.string(),
       width: z.number().int().positive(), height: z.number().int().positive(),
@@ -77,10 +82,11 @@ const tourGroups = z
       // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
       // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
       // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card);
-      // for Microsoft AI, land, act, focus, opp, move, brief, call or buffer (FlowDemo.astro: TrueCRM Pipeline's
-      // prototype, from the insights to creating an opportunity). A shot has a callout or a demo.
-      demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'land', 'act', 'focus', 'opp', 'move', 'brief', 'call', 'buffer']).optional(),
-    }).refine((s) => !!s.callout !== !!s.demo, 'A tour shot needs a callout or a demo, not both.')).min(1).max(3),
+      // for Microsoft AI, move or call (FlowDemo.astro: moving an opportunity on in TrueCRM Pipeline, and a
+      // call with Copilot). pins: a still close-up with numbered dots, [x, y] in % of its width/height.
+      demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'move', 'call']).optional(),
+      pins: z.array(z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)])).min(1).max(3).optional(),
+    }).refine((s) => [s.callout, s.demo, s.pins].filter(Boolean).length === 1, 'A tour shot needs one of: a callout, a demo or pins.')).min(1).max(3),
   }));
 
 // A list item with a small drawing (IconList.astro); `icon` picks the drawing (PaperIcon.astro).
@@ -149,7 +155,7 @@ const work = defineCollection({
     // Research insights, each with the decision it led to (<Insights items={frontmatter.insights} />).
     insights: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
     // Microsoft AI's The hard calls: decisions, each with its trade-off (<Insights items={frontmatter.calls} />).
-    calls: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string() })).optional(),
+    calls: z.array(z.object({ title: z.string(), text: z.string(), decision: z.string(), image: still.optional() })).optional(),
     // Microsoft AI's What sellers and leaders needed (<IconList groups={frontmatter.needs} />) and the sellers' pains (<IconList items={…} />).
     needs: z.array(z.object({ title: z.string(), items: iconItems })).min(2).optional(),
     pains: iconItems.optional(),
@@ -190,6 +196,8 @@ const work = defineCollection({
     tour: tourGroups.optional(),
     // Where the product goes next, near the end: the same groups (Microsoft AI's Copilot and Sales Intelligence).
     northStar: tourGroups.optional(),
+    // The day around it, side by side (<Storyboard frames={frontmatter.day} />).
+    day: z.array(still.extend({ kicker: z.string(), title: z.string(), text: z.string() })).min(2).max(3).optional(),
     // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).
     product: z.string().optional(),
     team: z.string().optional(),

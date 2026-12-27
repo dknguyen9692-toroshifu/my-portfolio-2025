@@ -31,12 +31,12 @@
 // `hero` (TikTok's title slide) has no window: the mock's own page and panel on a transparent
 // canvas (`clear`). Its screens differ only inside the panel, so every layer after the first is
 // clipped to it (`clip`), or the shadows at the edges would darken as layers stack.
-// Microsoft AI (TrueCRM Pipeline, `land`, `act`, `focus`, `opp`, `move`, and its north star, `brief`, `call`, `buffer`): captures of the prototype
+// Microsoft AI (TrueCRM Pipeline, `move`, and its north star, `call`): captures of the prototype
 // (1440×900, public/work/microsoft-ai/demo/). Scrolling is a band with `scroll`: the region (the page
 // or a drawer's body) shows a tall capture (`src`) from `sy`, its picture gliding up by `dy` px.
 // Drawers dim the page behind with the prototype's own backdrop (`dim` in SIZE), hover states take the
 // product's colour (`lit`).
-interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'land' | 'act' | 'focus' | 'opp' | 'move' | 'brief' | 'call' | 'buffer'; alt: string }
+interface Props { flow: 'find' | 'peek' | 'create' | 'shell' | 'ask' | 'context' | 'summarize' | 'hero' | 'move' | 'call'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -103,7 +103,6 @@ const HOME_WIDE: Reflow = { top: 80, bands: [
   [338, 632, [[235, 126.5], [760, 126.5], [1250, 127]]], [632, 648, [[1000, 380]]], [648, 980, [[450, 190], [710, 190]]],
 ] };
 /** How far Sales Intelligence's drafts scroll to reach Create (canvas px). */
-const BUFFER = 419.5;
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
   find: [
@@ -321,47 +320,6 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       // ...and down again as the answer streams in, to its follow-up prompts.
       cam: [[1.0, [1660, 400, 2.2], 2.4], [3.4, [1660, 500, 2.2], 1.0]] },
   ],
-  // Microsoft AI · Where you'll land: the insights carousel, the numbers, then hovering the bar's parts,
-  // ending on the gap's own link to the customers behind target (focus picks that table up).
-  land: [
-    { img: 'land-0', at: [587, 472], wait: 0.6, cam: [[0.2, [560, 300, 1.55]]] },
-    { img: 'land-1', at: [587, 472], wait: 1.4 },
-    { img: 'land-2', at: [587, 472], wait: 1.4 },
-    { img: 'land-3', wait: 1.0, hover: [[720, 160], [1140, 160]], drift: [0.8, 0.7], at: [860, 320], arrive: true, cam: [[0.6, [1010, 230, 1.55]]] },
-    { img: 'land-hprj', wait: 1.3, at: [1050, 320], arrive: true },
-    { img: 'land-hwpg', wait: 1.8, at: [1220, 320], arrive: true },
-    { img: 'land-hgz', wait: 1.5, at: [1160, 264], arrive: true },
-    { img: 'land-hgzl', at: [1160, 264] },
-  ],
-  // Recommended actions, grouped by what each one moves: Set opens the customers without a Sales call; Customer A's is
-  // typed in with its reason; back at the top the Sales call has moved and the projection hasn't.
-  act: [
-    { img: 'land-0', wait: 0.2, hover: [[440, 634], [1240, 634]], drift: [0.8, 0.6], at: [1067, 634], lit: [[1031, 620, 1103, 648, 6, 'btn']], cam: [[0.2, [848, 560, 1.25]]] },
-    { img: 'act-1', wait: 0.7, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'act-tall', sy: 491, dy: 491 }], at: [1250, 385], lit: [[1227, 371, 1273, 398, 4, 'btn']] },
-    { img: 'act-3', wait: 0.5, type: [
-      { at: [700, 413], x0: 525, x1: 566, y0: 401, y1: 426, right: 925, chars: 6, ph: 'act-ph-1' },
-      { at: [700, 560], x0: 509, x1: 735, y0: 528, y1: 552, right: 930, chars: 33, ph: 'act-ph-2' },
-    ], at: [908, 660], lit: [[877, 645, 940, 676, 6, 'btn']], cam: [[0.1, [720, 440, 1.6]]] },
-    { img: 'act-4', wait: 2.0, cam: [[0.1, [848, 560, 1.25]]] },
-    { img: 'act-5', wait: 0.7, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'act-tall2', sy: 0, dy: -419 }],
-      hover: [1000, 175], at: [1190, 175], cam: [[0.8, [1010, 230, 1.55]]] },
-  ],
-  // Where to focus: the insight's See customers behind target scrolls to the table, filtered to them and sorted by gap;
-  // Customer A opens to its opportunities, and an opportunity's name underlines under the cursor. The camera holds still
-  // while the page scrolls (here and in `opp`), so only the page moves.
-  focus: [
-    { img: 'land-2', wait: 0.4, at: [423, 422], lit: [[313, 405, 533, 437, 6, 'btn']], cam: [[0.2, [554, 346, 1.3]]] },
-    { img: 'focus-1', wait: 0.6, bands: [{ y: [0, 900], x: [256, 1440], t: 0, d: 0.9, fx: 'scroll', src: 'focus-tall', sy: 442, dy: 442 }],
-      hover: [450, 434], at: [309, 434], lit: [[289, 410, 1407, 458, 0, 'row']] },
-    { img: 'focus-2', fade: 0.01, wait: 0.4, hover: [[700, 553], [700, 594]], drift: [0.8, 0.8], at: [408, 514],
-      lit: [[289, 410, 1407, 458, 0, 'row'], [341, 493, 1387, 533, 4, 'row'], [341, 534, 1387, 574, 4, 'row'], [341, 575, 1387, 615, 4, 'row'], [349, 504, 469, 524, 0, 'ul']],
-      cam: [[0.1, [720, 510, 1.5]]] },
-  ],
-  // Product pitches: from the opportunity's own page to its pitched products and the ideas to strengthen the proposal, each with why it fits.
-  opp: [
-    { img: 'opp-0', wait: 0.8, hover: [460, 195], at: [672, 261], cam: [[0.2, [860, 380, 1.2]]] },
-    { img: 'opp-1', wait: 0.6, hover: [[1120, 417], [760, 578], [640, 657], [1351, 706]], drift: [1.0, 1.3], cam: [[0.3, [848, 520, 1.25]]] },
-  ],
   // Moving to Pitch: its drawer asks for an engagement (searched for and linked), checks the details, then shows the impact; confirmed, the opportunity moves from Plan to Pitch.
   move: [
     { img: 'opp-0', wait: 0.4, at: [1333, 135], lit: [[1279, 121, 1387, 149, 6, 'btn']], cam: [[0.2, [860, 370, 1.22]]] },
@@ -382,16 +340,6 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   ],
   // The camera makes one move on each of these: a hold on the whole desktop, then one zoom that every screen after fits in.
   // The north star: one morning across Teams and TrueCRM, from the agentic workflow's own prototype (a simulated desktop).
-  // Before the call: Copilot's brief in Teams, Prep for review; Sales Intelligence opens in the browser with three points to cover;
-  // she ticks them and saves them to the meeting's notes, back in Teams.
-  brief: [
-    { img: 'ns-brief', wait: 1.5, hover: [[800, 300], [700, 445]], drift: [0.8, 1.2], at: [970, 373], cam: [[0.9, [860, 390, 1.25], 1.2]] },
-    { img: 'ns-prep', base: 'ns-dim', wait: 1.8, bands: [{ y: [48, 840], x: [101, 1418], t: 0.1, d: 0.35, fx: 'pop', dy: 12, r: 10 }], at: [757, 327] },
-    { img: 'ns-prep1', at: [757, 391] },
-    { img: 'ns-prep2', at: [757, 455] },
-    { img: 'ns-prep3', wait: 0.7, at: [815, 518], lit: [[736, 502, 893, 533, 6, 'btn']] },
-    { img: 'ns-chat', wait: 0.8, fade: 0.25, hover: [700, 508], at: [1000, 560] },
-  ],
   // During the call: Join; Copilot ticks off her points and takes notes; Leave; its three updates, each with where it came from; Approve.
   call: [
     { img: 'ns-chat', wait: 1.5, at: [1136, 114], cam: [[0.9, [840, 405, 1.2], 1.2]] },
@@ -405,22 +353,6 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'ns-card', wait: 1.0, fade: 0.2, hover: [[760, 386], [760, 540], [760, 640]], drift: [0.7, 0.85], at: [579, 699] },
     { img: 'ns-done', wait: 0.3, fade: 0.2, at: [760, 640], arrive: true },
   ],
-  // After the call: Pipeline is above quota; Build a buffer; Sales Intelligence's drafts, one for each customer behind target, and Create.
-  buffer: [
-    { img: 'ns-done', wait: 1.9, at: [553, 679], cam: [[1.2, [860, 450, 1.25], 1.2]] },
-    { img: 'ns-pipe', base: 'ns-dim2', wait: 1.2, bands: [{ y: [48, 840], x: [101, 1418], t: 0.1, d: 0.35, fx: 'pop', dy: 12, r: 10 }],
-      hover: [[830, 275], [1200, 404]], drift: [0.8, 0.9], at: [436, 520], lit: [[387, 508, 485, 533, 6, 'btn']] },
-    { img: 'ns-buf0', wait: 0.9 },
-    { img: 'ns-buf', base: 'ns-buf0', wait: 1.4, hover: [1170, 390], at: [1210, 560], arrive: true,
-      bands: [
-        { y: [190, 760], x: [343, 676], t: 0, d: 0.5, fx: 'rise' },
-        { y: [190, 510], x: [684, 1412], t: 0.2, d: 0.5, fx: 'rise' },
-        { y: [510, 834], x: [684, 1412], t: 0.4, d: 0.5, fx: 'rise' },
-      ] },
-    { img: 'ns-bufend', wait: 1.6, bands: [{ y: [188, 833], x: [684, 1412], t: 0, d: 1.1, fx: 'scroll', src: 'ns-buf-tall', sy: 188 + BUFFER, dy: BUFFER }],
-      at: [796, 757], lit: [[736, 742, 856, 773, 6, 'btn']] },
-    { img: 'ns-made', wait: 0.8, fade: 0.2, hover: [560, 285], at: [620, 400] },
-  ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
 /** `pace` stretches the cursor's timing (looks, moves, presses, lingers, the final hold) and the camera's moves. */
@@ -430,7 +362,7 @@ const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number
   create: { w: 1375, h: 800, start: [690, 760], pace: 0.8, dir: '/work/domino' }, // brisker: it has the most steps
   shell: { w: 502, h: 856, start: [420, 640] },
   ask: { ...CHROME, start: [1250, 560], pace: 1.15 },
-  ...Object.fromEntries((['land', 'act', 'focus', 'opp', 'move', 'brief', 'call', 'buffer'] as const).map((k) => [k, TRUECRM])),
+  ...Object.fromEntries((['move', 'call'] as const).map((k) => [k, TRUECRM])),
   call: { ...TRUECRM, pace: 1 }, // brisker: it has the most steps
   context: { ...CHROME, start: [760, 300], pace: 1.4 },
   summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },

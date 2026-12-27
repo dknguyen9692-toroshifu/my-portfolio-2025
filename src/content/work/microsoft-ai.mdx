@@ -68,9 +68,11 @@ calls:
   - title: "No moving forward without an engagement."
     text: "Leaders want to know what moves opportunities forward, so Sales Ops needed a client engagement linked to every step forward."
     decision: "It’s one more step for sellers. To keep it quick, they can link an engagement they’ve already logged, or create one right there."
+    image: { src: /work/microsoft-ai/close-link.webp, width: 1100, height: 428, alt: "Moving forward needs a saved engagement for this opportunity, as evidence for the move. Maya searches her engagements and finds the Measurement check-in." }
   - title: "No guessing at spending pace."
     text: "TrueCRM can’t track daily spend yet, so projected billed revenue counts the budget that’s left, not how fast it’s being spent."
     decision: "The projection can’t show yet when a customer is spending slower than planned."
+    image: { src: /work/microsoft-ai/close-pace.webp, width: 660, height: 257, alt: "An opportunity’s budget: $15,000 in all, $2.9K billed so far and $12.1K projected to bill, which is what’s left." }
 insights:
   - title: "Seeing what’s real builds trust."
     text: "Sellers trusted the projection more once they could see what was real and what was still hoped for."
@@ -147,45 +149,46 @@ paths:
 tour:
   - kicker: "1 · Where you’ll land"
     title: "Insights first, then the number"
-    text: "Insights open the page with what matters now. The projection sits beside them, and hovering any part of the bar says what it is and how it’s counted. The gap links straight to the customers behind target."
+    text: "Everything on the page helps a seller answer one question: will I hit my quota?"
+    notes:
+      - { title: "A place to start", text: "An insight names the customers furthest behind target, and opens the table sorted by their gap." }
+      - { title: "One number leads", text: "The bar beneath it keeps money already billed apart from pipeline that’s still hoped for." }
+      - { title: "Actions, grouped by what they move", text: "Some move the projection, some keep the Sales call current, and some point to customers who need attention." }
     shots:
-      - src: /work/microsoft-ai/demo/land-hwpg-2880.webp
-        width: 2880
-        height: 1800
-        alt: "On the Pipeline page, the cursor steps through four insights: where Maya will land, advance or build, which customers to prioritize, and slippage risks. It then moves over the projection, 64% of quota, and hovers the bar’s parts in turn: projected billed revenue, weighted pipeline with its stages, and the gap to quota, ending on its link, See customers behind target."
-        caption: "Insights, the projection and the bar"
-        demo: land
-  - kicker: "2 · What to do next"
-    title: "Recommended actions, grouped by what they move"
-    text: "Some actions move the projection, some keep the Sales call current, and some point to customers who need attention. Each opens the work already filtered. Here Maya sets her own number for one customer, and the projection stays put."
+      - src: /work/microsoft-ai/close-land.webp
+        width: 1800
+        height: 1001
+        alt: "The top of the Pipeline page. An insight says to start with Customer A, Customer S and Customer F, the furthest behind target. Beside it, the Pipeline based projection is 64% of quota, $77K out of $120K, with a bar split into billed revenue, projected billed revenue and weighted pipeline. Below, recommended actions sit in three groups: move your projection, keep your Sales call current and prioritize customers."
+        caption: "The top of the Pipeline page"
+        pins: [[1.2, 2.2], [32.2, 2.2], [1.2, 72.8]]
+  - kicker: "2 · Whose number it is"
+    title: "The seller’s call, beside the system’s"
+    text: "Sellers wanted their own judgment to count too. Here Maya expects $4K more from one customer than the system does."
+    notes:
+      - { title: "The system’s number", text: "Calculated from what’s in the pipeline. It stays at 64%, whatever Maya expects." }
+      - { title: "The seller’s number", text: "Maya’s own judgment, saved with a reason. It’s the number reported up." }
     shots:
-      - src: /work/microsoft-ai/demo/act-5-2880.webp
-        width: 2880
-        height: 1800
-        alt: "The cursor reads the recommended actions on the Pipeline page, in three groups: move your Pipeline based projection, keep your Sales call current and prioritize customers. Set scrolls down to the customers without a Sales call. For Customer A, Maya types $18,000 and a reason, “Tom confirmed extra holiday spend,” and saves. Back at the top, her Sales call reads 68% of quota, $4K above the projection, which stays at 64%."
-        caption: "Recommended actions"
-        demo: act
-  - kicker: "3 · Where to focus"
-    title: "Customers ranked by their gap"
-    text: "An insight names the customers furthest behind target. See customers behind target takes Maya to the table, filtered to them and sorted by gap, where each customer opens to the opportunities behind its number."
-    shots:
-      - src: /work/microsoft-ai/demo/focus-2-2880.webp
-        width: 2880
-        height: 1800
-        alt: "In the insights carousel, Prioritize your book names Customer A, Customer S and Customer F as furthest behind target. See customers behind target scrolls down to the customers table, filtered to the eight behind target and sorted by gap, with Customer A first at −$16K. Customer A expands to its three opportunities, Search expansion in Plan and two accepted and spending, and the cursor rests on Search expansion, its name underlined."
-        caption: "Prioritizing customers"
-        demo: focus
-  - kicker: "4 · What to pitch"
+      - src: /work/microsoft-ai/close-call.webp
+        width: 1544
+        height: 828
+        alt: "The projection card. The Pipeline based projection reads 64% of quota, $77K out of $120K. Beside it, Maya’s Sales call reads 68%, $81K out of $120K, $4K above the projection."
+        caption: "The projection, and Maya’s Sales call"
+        pins: [[36, 19], [91, 19]]
+  - kicker: "3 · What to pitch"
     title: "Pitches, with why they fit"
-    text: "Each opportunity suggests products that strengthen its proposal. Its Product pitches show what’s already being pitched, then the products that fit, each matched to its objective, to what’s already in it or to a recent engagement."
+    text: "Early versions explained every suggestion in full, and it was too much to read. Now each product carries only its reasons."
+    notes:
+      - { title: "It fits the goal", text: "It matches what the customer set out to do, like driving traffic." }
+      - { title: "It fits the plan", text: "It works with a product already in the proposal." }
+      - { title: "It came up", text: "It was raised in a recent engagement, named so the seller can check." }
     shots:
-      - src: /work/microsoft-ai/demo/opp-1-2880.webp
-        width: 2880
-        height: 1800
-        alt: "On Search expansion, an opportunity in Plan, the cursor opens the Product pitches tab: Search product 1 being pitched, last discussed in a media plan review, then Strengthen the proposal: Search product 3, Gaming product 2 and Gaming product 1, each with an estimated budget, why it fits, such as the objective or the engagement where it came up, and an Add button."
-        caption: "Product pitches"
-        demo: opp
-  - kicker: "5 · Moving forward"
+      - src: /work/microsoft-ai/close-fit.webp
+        width: 1212
+        height: 592
+        alt: "Strengthen the proposal, a list of three products. Search product 3 fits Drive Traffic, pairs with Search product 1 and was raised in the Measurement check-in on June 15. Gaming product 2 fits Increase App Installs and was raised in the same check-in. Gaming product 1 fits Increase App Installs."
+        caption: "Product pitches for one opportunity"
+        pins: [[13, 45], [37, 45], [79, 45]]
+  - kicker: "4 · Moving forward"
     title: "See the impact, then move"
     text: "To move an opportunity forward, Maya links the engagement behind it. Before anything changes, the move shows its impact on the projection; confirmed, the opportunity moves from Plan to Pitch."
     shots:
@@ -195,17 +198,30 @@ tour:
         alt: "On Search expansion, Move to Pitch opens a panel that asks for an engagement. Maya searches for “measurement” and links the Measurement check-in, checks the details, then sees the impact: weighted pipeline from $19K to $35K and the Pipeline based projection from 64% to 78% of quota. Confirmed, the lifecycle moves from Plan to Pitch."
         caption: "Moving to Pitch"
         demo: move
-northStar:
-  - kicker: "Before the call · a concept"
+# The north star’s storyboard: the morning around the call (<Storyboard />).
+day:
+  - kicker: "Before the call"
     title: "The day starts in Teams, not in the CRM"
-    text: "Pipeline shows sellers where they stand. Next, agents help them act on it, where they already work. In Teams, Copilot tells Maya she’s $5K short and which customer needs her. Sales Intelligence, the AI workspace in TrueCRM, suggests what to cover, and she picks what to bring."
-    shots:
-      - src: /work/microsoft-ai/demo/ns-prep3-2880.webp
-        width: 2880
-        height: 1800
-        alt: "In Teams at 8:30, Copilot tells Maya she’s $5K short of her $120K quota, that Customer B’s spend fell 18% last week and that their review is at 10:00. She clicks Prep for review, and Sales Intelligence opens in TrueCRM with three points to cover: ask why spend fell, get sign-off on Shopping campaigns and agree a new start date. She ticks all three and saves them to her meeting notes, and they show up in the meeting’s chat in Teams, visible only to her."
-        caption: "Copilot’s morning brief, then prep in Sales Intelligence"
-        demo: brief
+    text: "Copilot tells Maya she’s $5K short and which customer needs her. Sales Intelligence, the AI workspace in TrueCRM, suggests what to cover."
+    src: /work/microsoft-ai/board-brief.webp
+    width: 1020
+    height: 680
+    alt: "Copilot’s 8:30 message in Teams: Maya is $5K short of her $120K quota, Customer B’s spend fell 18% last week and their review is at 10:00, with a Prep for review button."
+  - kicker: "During the call"
+    title: "Copilot takes the notes"
+    text: "Maya stays with her customer. The notes become updates to TrueCRM, ready for her to approve."
+    src: /work/microsoft-ai/board-call.webp
+    width: 672
+    height: 448
+    alt: "Copilot’s notes during the call: spend fell because two campaigns were paused, Ana signed off on Shopping campaigns, asked to start the week of August 24 and will send new creative by August 14."
+  - kicker: "After the call"
+    title: "Above quota, and already on what’s next"
+    text: "Sales Intelligence drafts an opportunity for each customer still behind target, and she decides which ones to create."
+    src: /work/microsoft-ai/board-buffer.webp
+    width: 744
+    height: 496
+    alt: "Sales Intelligence’s buffer: with seven drafted opportunities Maya would land $6K above quota. The drafts need her approval."
+northStar:
   - kicker: "During the call · a concept"
     title: "Agents do the legwork, sellers make the call"
     text: "While Maya talks with her customer, Copilot follows her talking points and takes the notes. After the call it drafts the updates to TrueCRM, with what the customer said behind them. Nothing changes until she approves."
@@ -216,16 +232,6 @@ northStar:
         alt: "Maya joins the Customer B review in Teams. As Ana Ruiz talks, Copilot’s side panel takes four notes under her talking points. When Maya leaves, a notification says three updates are ready to approve: log the business review, move Shopping campaigns from Pitch to Accepted and update its start date to August 24, with Ana’s words beside them. She approves, and Copilot confirms the updates are in TrueCRM: she went from $5K short to $3K above quota."
         caption: "Copilot on the call, then three updates to approve"
         demo: call
-  - kicker: "After the call · a concept"
-    title: "Above quota, and already on what’s next"
-    text: "The approved updates put Maya $3K above quota. Sales Intelligence then looks ahead: it drafts an opportunity for each customer still behind target, and she decides which ones to create."
-    shots:
-      - src: /work/microsoft-ai/demo/ns-buf-2880.webp
-        width: 2880
-        height: 1800
-        alt: "From Teams, See it in Pipeline opens TrueCRM, where Maya’s projection is now 103% of her $120K quota. She clicks Build a buffer, and Sales Intelligence drafts seven opportunities, one for each customer behind target, that together would put her $6K above quota. Nothing is created until she approves. She clicks Create 7 in Plan, and Sales Intelligence says it will track them in tomorrow’s Teams brief."
-        caption: "Building a buffer with Sales Intelligence"
-        demo: buffer
 ---
 
 <ComingSoon />
@@ -307,6 +313,10 @@ TrueCRM Pipeline is part of v2, which hasn’t launched yet, so there are no res
 <IconList items={frontmatter.measures} />
 
 ## The north star: Copilot and Sales Intelligence
+
+Pipeline shows sellers where they stand. Next, agents help them act on it, where they already work. This is a concept for one seller’s morning.
+
+<Storyboard frames={frontmatter.day} />
 
 <ProductTour groups={frontmatter.northStar} />
 
