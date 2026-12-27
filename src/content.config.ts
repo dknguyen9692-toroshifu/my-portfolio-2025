@@ -188,7 +188,7 @@ const work = defineCollection({
     // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
     // each with one to three product screenshots carrying one callout each.
     tour: tourGroups.optional(),
-    // Where the product goes next, near the end: the same groups (Microsoft AI's Copilot and Cowork).
+    // Where the product goes next, near the end: the same groups (Microsoft AI's Copilot and Sales Intelligence).
     northStar: tourGroups.optional(),
     // Kept from the v1 case-study data; not in the brief's schema (see milestone 1 notes).
     product: z.string().optional(),

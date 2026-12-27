@@ -102,7 +102,7 @@ const HOME_WIDE: Reflow = { top: 80, bands: [
   [80, 144, [[1000, 380]]], [144, 174, [[1200, 380]]], [174, 273, [[850, 380]]], [273, 338, [[1300, 380]]],
   [338, 632, [[235, 126.5], [760, 126.5], [1250, 127]]], [632, 648, [[1000, 380]]], [648, 980, [[450, 190], [710, 190]]],
 ] };
-/** How far Cowork's drafts scroll to reach Create (canvas px). */
+/** How far Sales Intelligence's drafts scroll to reach Create (canvas px). */
 const BUFFER = 419.5;
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Filters: Tags = Training, then Created after Dec 1, then Apply.
@@ -382,10 +382,10 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
   ],
   // The camera makes one move on each of these: a hold on the whole desktop, then one zoom that every screen after fits in.
   // The north star: one morning across Teams and TrueCRM, from the agentic workflow's own prototype (a simulated desktop).
-  // Before the call: Copilot's brief in Teams, Prep for review; Cowork opens in the browser with three points to cover;
+  // Before the call: Copilot's brief in Teams, Prep for review; Sales Intelligence opens in the browser with three points to cover;
   // she ticks them and saves them to the meeting's notes, back in Teams.
   brief: [
-    { img: 'ns-brief', wait: 3.2, hover: [[800, 300], [700, 445]], drift: [0.8, 1.2], at: [970, 373], cam: [[2.4, [860, 390, 1.25], 1.2]] },
+    { img: 'ns-brief', wait: 1.5, hover: [[800, 300], [700, 445]], drift: [0.8, 1.2], at: [970, 373], cam: [[0.9, [860, 390, 1.25], 1.2]] },
     { img: 'ns-prep', base: 'ns-dim', wait: 1.8, bands: [{ y: [48, 840], x: [101, 1418], t: 0.1, d: 0.35, fx: 'pop', dy: 12, r: 10 }], at: [757, 327] },
     { img: 'ns-prep1', at: [757, 391] },
     { img: 'ns-prep2', at: [757, 455] },
@@ -405,7 +405,7 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
     { img: 'ns-card', wait: 1.0, fade: 0.2, hover: [[760, 386], [760, 540], [760, 640]], drift: [0.7, 0.85], at: [579, 699] },
     { img: 'ns-done', wait: 0.3, fade: 0.2, at: [760, 640], arrive: true },
   ],
-  // After the call: Pipeline is above quota; Build a buffer; Cowork's drafts, one for each customer behind target, and Create.
+  // After the call: Pipeline is above quota; Build a buffer; Sales Intelligence's drafts, one for each customer behind target, and Create.
   buffer: [
     { img: 'ns-done', wait: 1.9, at: [553, 679], cam: [[1.2, [860, 450, 1.25], 1.2]] },
     { img: 'ns-pipe', base: 'ns-dim2', wait: 1.2, bands: [{ y: [48, 840], x: [101, 1418], t: 0.1, d: 0.35, fx: 'pop', dy: 12, r: 10 }],
