@@ -17,7 +17,7 @@ import { cld } from '../lib/cloudinary';
  *  TikTok's SalesAlly in Chrome's side panel (FlowDemo: ask, context, summarize) or Microsoft AI's
  *  TrueCRM Pipeline prototype (FlowDemo: move, and its north star, call). A shot with `pins` is a still close-up:
  *  numbered dots (% of its width/height) that match the group's `notes`, in order. */
-type TourShot = Omit<ShotData, 'callout'> & { callout?: ShotData['callout']; demo?: 'trace' | 'find' | 'peek' | 'create' | 'ask' | 'context' | 'summarize' | 'move' | 'call'; pins?: [number, number][] };
+type TourShot = Omit<ShotData, 'callout'> & { callout?: ShotData['callout']; demo?: 'trace' | 'create' | 'ask' | 'context' | 'summarize' | 'move' | 'call'; pins?: [number, number][] };
 interface Group { kicker: string; title: string; text: string; notes?: { title: string; text: string }[]; shots: TourShot[] }
 interface Props { groups: Group[] }
 const { groups } = Astro.props;
@@ -33,7 +33,7 @@ const FULL = 2880;
       {g.notes && <Notes items={g.notes} />}
       {g.shots.map((s) => (
         <figure class="tshot wide" data-tshot>
-          {s.demo === 'trace' ? <TraceDemo alt={s.alt} /> : s.demo === 'find' || s.demo === 'peek' || s.demo === 'create' || s.demo === 'ask' || s.demo === 'context' || s.demo === 'summarize' || s.demo === 'move' || s.demo === 'call' ? <FlowDemo flow={s.demo} alt={s.alt} /> : s.pins ? <Still src={s.src} alt={s.alt} width={s.width} height={s.height} pins={s.pins} /> : s.callout && (
+          {s.demo === 'trace' ? <TraceDemo alt={s.alt} /> : s.demo === 'create' || s.demo === 'ask' || s.demo === 'context' || s.demo === 'summarize' || s.demo === 'move' || s.demo === 'call' ? <FlowDemo flow={s.demo} alt={s.alt} /> : s.pins ? <Still src={s.src} alt={s.alt} width={s.width} height={s.height} pins={s.pins} /> : s.callout && (
             <a href={cld(s.src, { width: Math.min(s.width, FULL) })} data-zoom data-caption={s.caption} aria-label={`Enlarge image: ${s.alt}`}>
               <Shot shot={{ ...s, callout: s.callout }} sizes="(min-width: 900px) min(1100px, 100vw - 144px), 100vw" />
             </a>

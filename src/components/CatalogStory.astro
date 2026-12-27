@@ -1,7 +1,7 @@
 ---
 // Domino's signature diagram ("Making reuse the easy path"), the counterpart of Salesforce's
-// NetworkStory: text steps beside a diagram of the environment catalog. Concept only; the UI
-// follows in "In the product" (ProductTour). In the slide deck each step gets its own slide and
+// NetworkStory: text steps beside a diagram of the environment catalog. A step with a `still` shows
+// the screen it became beside its sketch (Proof.astro). In the slide deck each step gets its own slide and
 // deck.ts sets data-present on this element; everything else is CSS, no script:
 //   0 Before      environments pile up, half of them never used, and more keep arriving
 //   1 Find        the pile sorts into a catalog and a filter leaves the three that fit
@@ -9,7 +9,8 @@
 //   3 Pick a path three ways to start; requirements.txt / Conda, the common one, comes first
 //   4 Review      a review comes before the build; one new environment joins a tidy catalog
 // Without JavaScript the diagram is hidden and the steps read as a list.
-interface Step { kicker: string; title: string; text: string }
+import Proof, { type StillData, type Note } from './Proof.astro';
+interface Step { kicker: string; title: string; text: string; still?: StillData; notes?: Note[] }
 interface Props { steps: Step[] }
 const { steps } = Astro.props;
 
@@ -42,6 +43,7 @@ const slot = { x: 82 + (COLS - 1) * 84, y: 112 + (ROWS - 1) * 64 };
           <h3>{s.title}</h3>
           <p>{s.text}</p>
         </div>
+        {s.still && <Proof still={s.still} notes={s.notes} />}
       </li>
     ))}
   </ol>
@@ -49,7 +51,7 @@ const slot = { x: 82 + (COLS - 1) * 84, y: 112 + (ROWS - 1) * 64 };
     <svg viewBox="24 14 528 364">
       <g class="pill">
         <rect x="140" y="22" width="280" height="34" rx="17" />
-        <text x="280" y="44">tag: <tspan class="a">Training</tspan> · created after <tspan class="a">Dec 1</tspan></text>
+        <text x="280" y="44">tag: <tspan class="a">Training</tspan> · created: <tspan class="a">Custom</tspan></text>
       </g>
       <g class="grid">
         {boxes.map((b) => (
@@ -79,7 +81,7 @@ const slot = { x: 82 + (COLS - 1) * 84, y: 112 + (ROWS - 1) * 64 };
           <g class="layers">
             <rect x="348" y="146" width="174" height="34" rx="4" /><text x="358" y="167">pytorch · keras</text>
             <rect x="348" y="186" width="174" height="34" rx="4" /><text x="358" y="207">tensorflow · pandas</text>
-            <rect class="base" x="348" y="226" width="174" height="34" rx="4" /><text x="358" y="247">Domino Standard 5.0</text>
+            <rect class="base" x="348" y="226" width="174" height="34" rx="4" /><text x="358" y="247">python-sdk-v2</text>
           </g>
           <text class="sub" x="348" y="290">requirements.txt</text>
           <text class="sub" x="348" y="308">over a base image</text>
@@ -117,8 +119,7 @@ const slot = { x: 82 + (COLS - 1) * 84, y: 112 + (ROWS - 1) * 64 };
   .story[data-present] { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 40px; height: 100%; margin: 0; }
   .story[data-present] .steps { display: flex; align-items: center; }
   .story[data-present] .step { display: none; margin: 0; }
-  .story[data-present='0'] .step:nth-child(1), .story[data-present='1'] .step:nth-child(2), .story[data-present='2'] .step:nth-child(3),
-  .story[data-present='3'] .step:nth-child(4), .story[data-present='4'] .step:nth-child(5) { display: flex; }
+  .story[data-present] .step.on { display: flex; }
   .story[data-present] .card { font-size: clamp(17px, 1.45vw, 22px); }
   .story[data-present] h3 { font-size: clamp(24px, 2.4vw, 36px); }
   .story[data-present] .fig { display: flex; align-items: center; min-height: 0; }
@@ -182,6 +183,15 @@ const slot = { x: 82 + (COLS - 1) * 84, y: 112 + (ROWS - 1) * 64 };
   .chk path { fill: none; stroke: var(--acc); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .go rect { fill: var(--acc); }
   .pv .go text { fill: #fff; text-anchor: middle; font-weight: 600; font-size: 14px; }
+
+  /* Beside a still the sketch is small, so its words grow (and Peek's panel, with less in it). */
+  [data-present='1']:has(.step.on .proof) .pill { transform: scale(1.35); transform-origin: 280px 39px; }
+  [data-present='2']:has(.step.on .proof) .grid { transform: translate(-6px, 96px) scale(0.5); }
+  [data-present='2']:has(.step.on .proof) .panel { transform: scale(1.35); transform-origin: 540px 190px; }
+  [data-present='2']:has(.step.on .proof) .sheet { height: 206px; }
+  [data-present='2']:has(.step.on .proof) .p2 .sub { display: none; }
+  [data-present='2']:has(.step.on .proof) .layers { transform: translateY(-22px); }
+  [data-present='2']:has(.step.on .proof) .layers text { font-size: 13px; }
 
   /* Motion, when a step's slide is shown: each step comes in from the one before it. */
   @media (prefers-reduced-motion: no-preference) {

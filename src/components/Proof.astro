@@ -1,0 +1,45 @@
+---
+// A story step's proof (Salesforce's NetworkStory, Domino's CatalogStory): the screen the idea became,
+// with numbered reasons under it. In the deck, a step with one puts its text over its sketch on the
+// left and this on the right. The story needs `.steps > .step > .card` and a `.fig`; deck.ts marks the
+// current step `.on`. Styles are global (tripled `.story`: they beat each story's own).
+import Still from './Still.astro';
+import Notes from './Notes.astro';
+export interface StillData { src: string; alt: string; caption: string; width: number; height: number; pins: [number, number][] }
+export interface Note { title: string; text: string }
+interface Props { still: StillData; notes?: Note[] }
+const { still, notes } = Astro.props;
+---
+<div class="proof"><div class="in" style={`--ar: ${still.width / still.height}`}>
+  <figure><div class="frame"><Still {...still} /></div><figcaption>{still.caption}</figcaption></figure>
+  {notes && <Notes items={notes} row />}
+</div></div>
+<style is:global>
+  /* A step with a still: text over its sketch on the left; the still, then its reasons, on the right. */
+  .proof { margin-top: 20px; }
+  .proof figure { margin: 0 0 16px; }
+  .proof figcaption { margin-top: 10px; font-size: var(--t-small); color: var(--mute); text-align: center; max-width: none; }
+  .story.story.story[data-present]:has(.step.on .proof) {
+    grid-template: 'text proof' auto 'fig proof' minmax(0, 44vh) / minmax(0, 0.55fr) minmax(0, 1.45fr);
+    column-gap: clamp(24px, 4vw, 72px); row-gap: 12px; align-content: center;
+  }
+  .story.story.story[data-present]:has(.step.on .proof) :is(.steps, .step.on) { display: contents; }
+  .story.story.story[data-present] .step.on:has(.proof) .card { grid-area: text; font-size: clamp(16px, 1.2vw, 19px); }
+  .story.story.story[data-present] .step.on:has(.proof) h3 { font-size: clamp(22px, 2vw, 30px); }
+  .story.story.story[data-present]:has(.step.on .proof) .fig { grid-area: fig; }
+  .story.story.story[data-present] .proof { grid-area: proof; margin: 0; container-type: size; }
+  .story.story.story[data-present] .in { height: 100%; display: grid; grid-template-rows: minmax(0, calc(100cqw / var(--ar) + 34px)) auto; gap: 18px; align-content: center; }
+  .story.story.story[data-present] .proof figure { margin: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .story.story.story[data-present] .frame { min-height: 0; container-type: size; display: grid; place-items: center; }
+  .story.story.story[data-present] .frame > .still { width: min(100cqw, calc(100cqh * var(--ar))); }
+  @media (max-width: 820px) {
+    /* With a still: one column, text, sketch, still, reasons; the slide scrolls. */
+    .story.story.story[data-present]:has(.step.on .proof) { height: auto; grid-template: 'text' auto 'fig' 220px 'proof' auto / minmax(0, 1fr); row-gap: 16px; }
+    .story.story.story[data-present]:has(.step.on .proof) .fig { height: 220px; }
+    .story.story.story[data-present] :is(.proof, .frame) { container-type: normal; }
+    .story.story.story[data-present] .in { height: auto; display: block; }
+    .story.story.story[data-present] .proof figure { display: block; margin-bottom: 16px; }
+    .story.story.story[data-present] .frame { display: block; }
+    .story.story.story[data-present] .frame > .still { width: 100%; }
+  }
+</style>
