@@ -4,7 +4,7 @@
 interface Props { src: string; alt: string; width: number; height: number; pins?: [number, number][] }
 const { src, alt, width, height, pins = [] } = Astro.props;
 ---
-<div class="box still" style={`--ar: ${width / height}`}>
+<div class:list={['box still', { tall: height > width }]} style={`--ar: ${width / height}`}>
   <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
   {pins.map(([x, y], k) => <span class="pin" aria-hidden="true" style={`left: ${x}%; top: ${y}%; --k: ${k}`}>{k + 1}</span>)}
 </div>
@@ -17,4 +17,10 @@ const { src, alt, width, height, pins = [] } = Astro.props;
     :global(.deck .slide.on) .pin { animation: pin-in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(0.4s + var(--k) * 0.18s); }
   }
   @keyframes pin-in { from { opacity: 0; scale: 0.4; } }
+  /* Phones: a tall still keeps a readable width, and its slide scrolls. */
+  @media (max-width: 820px) {
+    :global(.deck .media:has(.still.tall)) { height: auto; container-type: normal; }
+    :global(.deck .media) .still.tall.tall { width: min(100%, 290px); }
+    .still.tall.tall img { max-height: none; }
+  }
 </style>

@@ -31,7 +31,7 @@
 // or a drawer's body) shows a tall capture (`src`) from `sy`, its picture gliding up by `dy` px.
 // Drawers dim the page behind with the prototype's own backdrop (`dim` in SIZE), hover states take the
 // product's colour (`lit`).
-interface Props { flow: 'create' | 'ask' | 'context' | 'summarize' | 'hero' | 'move' | 'call'; alt: string }
+interface Props { flow: 'create' | 'ask' | 'hero' | 'move' | 'call'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -73,12 +73,9 @@ interface Frame { arrive?: boolean; base?: string; bands?: Band[]; field?: Field
  * closing as the cursor leaves it); the next frame's click then starts where the cursor already is.
  * The last frame's `at` is where the cursor comes to rest. `drift` slows the cursor through a frame's
  * `hover` points: seconds per move and per stop. */
-/** TikTok's Ask AI about this account button, and the account's three suggested prompts. */
-const ASK_AI: Lit = [1209, 211, 1416, 248, 4, 'btn'];
 /** SalesAlly's send button (a circle round the icon). */
 const SEND: Lit = [1761, 923, 1791, 953, 15, 'btn'];
 const HERO_SEND: Lit = [1796, 1204, 1826, 1234, 15, 'btn'];
-const SUGGESTIONS: Lit[] = [[1460, 336, 1800, 392, 12], [1460, 405, 1800, 460, 12], [1460, 473, 1800, 548, 12]];
 /** TikTok's SalesAlly is a Chrome extension: its screens are a Chrome window (tab strip and toolbar,
  * 80px) holding 3M (1440×900) and SalesAlly in the side panel (380×900), composed from the design
  * files into public/work/tiktok/. */
@@ -152,72 +149,14 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
         { y: [563, 577], x: [1462, 1800], t: 3.03, fx: 'wipe', d: 0.22 },
         { y: [583, 597], x: [1462, 1800], t: 3.24, fx: 'wipe', d: 0.22 },
         { y: [614, 627], x: [1462, 1800], t: 3.67, fx: 'wipe', d: 0.22 },
-        { y: [645, 662], x: [1462, 1800], t: 3.88, fx: 'wipe', d: 0.32 },
-        { y: [666, 682], x: [1462, 1800], t: 4.17, fx: 'wipe', d: 0.32 },
-        { y: [693, 716], x: [1462, 1800], t: 4.45, fx: 'wipe', d: 0.32 },
+        { y: [642, 665], x: [1462, 1800], t: 3.88, fx: 'wipe', d: 0.32 },
+        { y: [675, 696], x: [1462, 1800], t: 4.17, fx: 'wipe', d: 0.32 },
+        { y: [696, 719], x: [1462, 1800], t: 4.45, fx: 'wipe', d: 0.32 },
         { y: [722, 760], x: [1462, 1800], t: 4.83, fx: 'rise' },
         { y: [773, 808], x: [1462, 1800], t: 5.02, fx: 'rise' },
         { y: [836, 856], x: [1440, 1820], t: 5.26, fx: 'rise' }],
       cam: [[1.2, [1630, 720, 2.4], 4.1]] },
     { img: 'ask-5', at: [1700, 672], bands: [{ y: [560, 766], x: [1544, 1788], t: 0, d: 0.25, fx: 'pop', dy: 6, origin: '85% 100%' }], cam: [[0, [1630, 690, 2.5], 0.8]] },
-  ],
-  // Context: the panel stays open across tabs; on an account's page, Ask AI about this account
-  // brings that account into the conversation. The view follows the cursor: up to the tabs, onto
-  // the account's header and its Ask AI button, then over to the panel's new question.
-  context: [
-    { img: 'ctx-1', at: [440, 23], cam: [[0.2, [480, 120, 2.4]]] },
-    { img: 'ctx-2', at: [1312, 230], cam: [[0.1, [1080, 260, 2.2]]], lit: [ASK_AI] },
-    // Clicked: the panel's old prompts clear and SalesAlly is typing...
-    { img: 'ctx-d', base: 'ctx-g', wait: 1.1, lit: [ASK_AI], cam: [[0.1, [1640, 330, 2.2]]],
-      bands: [{ y: [221, 277], x: [1456, 1538], t: 0.25, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
-      dots: { cover: [1470, 239, 1524, 261], c: [[1482.5, 249], [1497.5, 249], [1511.5, 249]], r: 3, t: 0.5 } },
-    // ...then asks about the account, and the prompts for it come in one by one. The cursor reads
-    // down them, each lighting up as it passes.
-    { img: 'ctx-3', base: 'ctx-g', hover: [[1622, 364], [1640, 432]], at: [1640, 510], lit: [ASK_AI, ...SUGGESTIONS],
-      bands: [
-        { y: [218, 294], x: [1456, 1804], t: 0.05, d: 0.35, fx: 'pop', dy: 8, origin: 'left top' },
-        { y: [304, 326], x: [1456, 1804], t: 0.5, fx: 'rise' },
-        { y: [332, 396], x: [1456, 1804], t: 0.62, fx: 'rise' },
-        { y: [401, 464], x: [1456, 1804], t: 0.74, fx: 'rise' },
-        { y: [469, 552], x: [1456, 1804], t: 0.86, fx: 'rise' }] },
-  ],
-  // Summarize: the Forecast card's menu (next to the panel, so both stay in view), Summarize, then
-  // the card is selected as SalesAlly's input: the request goes up as a message, SalesAlly types,
-  // and the summary of that card streams in with follow-up prompts about it.
-  summarize: [
-    { img: 'ctx-1', at: [1391, 372], lit: [[1373, 354, 1409, 390, 4, 'icon']], cam: [[0.2, [1180, 420, 2.0]]] },
-    // The menu opens under the card's ⋮; the cursor runs down its rows to Summarize (Ask AI is the
-    // header of the AI actions, not a row).
-    { img: 'sum-2', at: [1338, 537], hover: [[1342, 417], [1346, 453]], drift: [0.5, 0.3],
-      bands: [{ y: [352, 396], x: [1369, 1411], t: 0, d: 0.12, fx: 'fade' }, { y: [396, 622], x: [1276, 1422], t: 0.03, d: 0.22, fx: 'pop', dy: -6, origin: 'right top' }],
-      lit: [[1293, 399, 1405, 435, 4, 'row'], [1293, 435, 1405, 471, 4, 'row'], [1293, 519, 1405, 555, 4, 'row'], [1293, 557, 1405, 594, 4, 'row']] },
-    // Clicked: the menu closes, the card is selected, the panel's prompts clear, the request goes
-    // up as a message and SalesAlly is typing...
-    { img: 'sum-q', base: 'sum-e', wait: 1.9, cam: [[0.1, [1251, 450, 1.6], 1.1]],
-      bands: [{ y: [220, 272], x: [1568, 1806], t: 0.25, d: 0.4, fx: 'pop', dy: 12, origin: 'right bottom' },
-        { y: [280, 336], x: [1456, 1538], t: 0.8, d: 0.3, fx: 'pop', dy: 10, origin: 'left top' }],
-      dots: { cover: [1470, 299, 1524, 321], c: [[1482.5, 309], [1497.5, 309], [1511.5, 309]], r: 3, t: 1.05 } },
-    // ...then the summary of the card streams in, its sources and actions, and prompts about it.
-    { img: 'sum-3', base: 'sum-b', wait: 4.9, at: [1640, 718],
-      lit: [[1460, 690, 1800, 746, 14], [1460, 758, 1800, 814, 14]],
-      bands: [
-        { y: [284, 641], x: [1456, 1804], t: 0.2, fx: 'unroll', src: 'sum-c', d: 0.25, track: [[0.2, 331], [0.7, 359], [1.05, 379], [1.4, 399], [1.75, 419], [2.1, 439], [2.45, 459], [2.9, 499], [3.25, 519], [3.6, 641]] },
-        { y: [621, 641], x: [1456, 1804], t: 0.2, fx: 'follow', src: 'sum-c', d: 0.25, track: [[0.2, 331], [0.7, 359], [1.05, 379], [1.4, 399], [1.75, 419], [2.1, 439], [2.45, 459], [2.9, 499], [3.25, 519], [3.6, 641]] },
-        { y: [296, 317], x: [1462, 1800], t: 0.3, fx: 'wipe', d: 0.35 },
-        { y: [324, 344], x: [1462, 1800], t: 0.7, fx: 'wipe', d: 0.42 },
-        { y: [344, 364], x: [1462, 1800], t: 1.05, fx: 'wipe', d: 0.42 },
-        { y: [364, 384], x: [1462, 1800], t: 1.4, fx: 'wipe', d: 0.42 },
-        { y: [384, 404], x: [1462, 1800], t: 1.75, fx: 'wipe', d: 0.42 },
-        { y: [404, 424], x: [1462, 1800], t: 2.1, fx: 'wipe', d: 0.42 },
-        { y: [424, 444], x: [1462, 1800], t: 2.45, fx: 'wipe', d: 0.2 },
-        { y: [464, 484], x: [1462, 1800], t: 2.9, fx: 'wipe', d: 0.42 },
-        { y: [484, 504], x: [1462, 1800], t: 3.25, fx: 'wipe', d: 0.3 },
-        { y: [512, 538], x: [1462, 1800], t: 3.6, fx: 'rise' },
-        { y: [540, 636], x: [1462, 1800], t: 3.75, fx: 'rise' },
-        { y: [648, 684], x: [1440, 1820], t: 4.15, fx: 'rise' },
-        { y: [686, 750], x: [1440, 1820], t: 4.3, fx: 'rise' },
-        { y: [754, 818], x: [1440, 1820], t: 4.45, fx: 'rise' }],
-      cam: [[2.2, [1251, 550, 1.6], 2.4]] },
   ],
   // The title slide: the cursor comes over to SalesAlly, reads down its suggestions and asks for a
   // summary of the quarter; SalesAlly types, and the answer streams in with follow-up prompts.
@@ -300,8 +239,6 @@ const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number
   ask: { ...CHROME, start: [1250, 560], pace: 1.15 },
   ...Object.fromEntries((['move', 'call'] as const).map((k) => [k, TRUECRM])),
   call: { ...TRUECRM, pace: 1 }, // brisker: it has the most steps
-  context: { ...CHROME, start: [760, 300], pace: 1.4 },
-  summarize: { ...CHROME, start: [1000, 520], pace: 1.4 },
   hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },
 };
 
