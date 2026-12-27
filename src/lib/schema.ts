@@ -4,18 +4,20 @@ import { getStops } from './content';
 // Structured data (schema.org JSON-LD) from the site's own content: Khiem as a Person on the home
 // page, and each case study as a CreativeWork by the same Person.
 
-/** "Staff product designer · 2024–26" → its role and years ("present" has no end). */
-function tenure(meta = '') {
+/** "Staff product designer · 2024–26" → its role and years, one entry per stretch ("2017–20 & 2021"; "present" has no end). */
+function tenures(meta = '') {
   const [roleName, years = ''] = meta.split(' · ');
-  const [startDate, end] = years.split('–');
-  const endDate = end && /^\d+$/.test(end) ? (end.length === 2 ? startDate.slice(0, 2) + end : end) : undefined;
-  return { roleName, startDate, endDate };
+  return years.split(' & ').map((stretch) => {
+    const [startDate, end = startDate] = stretch.split('–');
+    const endDate = /^\d+$/.test(end) ? (end.length === 2 ? startDate.slice(0, 2) + end : end) : undefined;
+    return { roleName, startDate, endDate };
+  });
 }
 
 export async function personSchema(base: URL) {
   const site = (await getEntry('site', 'site'))!.data;
   const stops = await getStops();
-  const jobs = stops.filter((s) => s.type === 'door' || s.type === 'office').map((s) => ({ name: s.title, ...tenure(s.meta) }));
+  const jobs = stops.filter((s) => s.type === 'door' || s.type === 'office').flatMap((s) => tenures(s.meta).map((t) => ({ name: s.title, ...t })));
   const links = stops.flatMap((s) => s.links ?? []).filter((l) => l.href.startsWith('https:'));
   const schools = new Set(stops.filter((s) => s.type === 'gate' || s.type === 'books').map((s) => s.title.replace(/ \(.*\)$/, '')));
   return {

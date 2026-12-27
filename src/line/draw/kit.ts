@@ -17,10 +17,13 @@ export const STAMP_FONT = '"Share Tech Mono", ui-monospace, monospace';
  *  imprint ('24–'26, '26 → for "present"); null when the meta doesn't end in years. */
 export function stampOf(meta: string): { lead: string; stamp: string } | null {
   const parts = meta.split(' · ');
-  const m = /^(\d{4})(?:–(\d{2}|\d{4}|present))?$/.exec(parts[parts.length - 1].replace(/"/g, ''));
-  if (!m) return null;
+  // Two stretches in one place are joined by "&": 2017–20 & 2021.
+  const spans = parts[parts.length - 1].replace(/"/g, '').split(' & ').map((s) => /^(\d{4})(?:–(\d{2}|\d{4}|present))?$/.exec(s));
   const yy = (y: string) => `'${y.slice(-2)}`;
-  const stamp = !m[2] ? yy(m[1]) : m[2] === 'present' ? `${yy(m[1])} →` : `${yy(m[1])}–${yy(m[2])}`;
+  const one = (m: RegExpExecArray) => (!m[2] ? yy(m[1]) : m[2] === 'present' ? `${yy(m[1])} →` : `${yy(m[1])}–${yy(m[2])}`);
+  const found = spans.filter((m) => m !== null);
+  if (found.length < spans.length) return null;
+  const stamp = found.map(one).join(' & ');
   return { lead: parts.slice(0, -1).join(' · '), stamp };
 }
 /** Objects further than this outside the viewport are skipped. */
