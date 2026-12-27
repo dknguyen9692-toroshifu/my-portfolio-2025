@@ -64,7 +64,7 @@ results:
     compare: [[Before, 2], [After, 4.5]]
     max: 5
 # "Taming the complexity": the scroll-driven network (BUILD_BRIEF.md §10e,
-# reference/salesforce-network-prototype.html). Concept only: no screenshots.
+# reference/salesforce-network-prototype.html). A `still` is the screen the idea became, with numbered `notes`.
 story:
   - kicker: Before
     title: An incident starts in a tangle
@@ -72,64 +72,56 @@ story:
   - kicker: After · 1 · See the whole
     title: Start with the whole, then drill in
     text: A network-level dashboard organizes every service by system and shows its health in real time. The problem surfaces on its own.
+    still:
+      src: /work/salesforce/still-whole.webp
+      width: 1800
+      height: 1044
+      alt: "The Entities overview: 982 active entities, a 24% average error rate, 109 ms p95 latency and 5.7K requests, with errors and latency in red. Below, a list of APIs and apps, each with its status, latency, requests and error rate."
+      caption: "Entities overview, the first page in Anypoint Monitoring"
+      pins: [[24.4, 28.3], [0, 85]]
+    notes:
+      - { title: "The whole network, first", text: "982 APIs and apps in one view. The legacy product showed one at a time." }
+      - { title: "Then one click down", text: "Every row opens that service’s own details." }
   - kicker: After · 2 · Ask precisely
     title: Ask precise questions
     text: A query filter narrows the network to exactly the services that matter, so everything else steps back.
+    still:
+      src: /work/salesforce/still-query.webp
+      width: 1800
+      height: 1044
+      alt: "The Entities overview filtered by a query: production, and average API response time over 100 ms. Total active entities now reads 2, and the list shows the two APIs that match, apiTraffic and api-spec-am."
+      caption: "The same page, filtered to slow services"
+      pins: [[68, 11.8], [24.4, 28.3]]
+    notes:
+      - { title: "A filter is a query", text: "Pick a metric, an operator and a value, like response time over 100 ms." }
+      - { title: "Everything narrows with it", text: "982 services become the 2 that match, in the numbers and in the list." }
   - kicker: After · 3 · Read at a glance
     title: Read health at a glance
     text: Healthy, degraded or failing is visible from the shape of each node, without reading a single number.
+    still:
+      src: /work/salesforce/still-health.webp
+      width: 1800
+      height: 915
+      alt: "The details of one API, apiTraffic, on its Overview tab. In the latency chart, a spike sits in a red band with a message, Latency anomaly detected. Beside it, the slowest traces, with the two failing ones, make-payment and process-payment, in red."
+      caption: "API details, the Overview tab for one service"
+      pins: [[31.3, 49.5], [93, 42.3]]
+    notes:
+      - { title: "A spike is a shape", text: "The anomaly is marked on the chart, so it shows before anyone reads the axis." }
+      - { title: "Red means failing", text: "The slowest requests carry their status, so the failing ones stand out." }
   - kicker: After · 4 · Follow the evidence
     title: Keep the evidence together
     text: Drill into the failing service and follow its trace across the network, with metrics, logs and traces in one place.
-# "In the product": the UI in detail, one group per design move. Callout x/y are % of
-# the screenshot's width/height, r is % of its width; side = where the label sits.
+# "In the product": the one demo (TraceDemo.astro), because following a failure to its cause is a sequence.
 tour:
-  - kicker: 1 · See the whole
-    title: Start with the whole, then drill in
-    text: "The Entities overview opens on the health of the whole network, and any API drills down to who is calling it and from where."
-    shots:
-      # Looping demos (OverviewDemo.astro, DrillDemo.astro; screens in public/work/salesforce/).
-      - src: /work/salesforce/api-clients-2880.webp
-        width: 2880
-        height: 1800
-        alt: "Drilling from the Entities overview, filtered to APIs slower than 100 ms, into the apiTraffic API, where a latency spike is flagged as an anomaly, through its Overview, Performance and Errors tabs, to Client applications: top client IDs and client IPs by requests, a tooltip on the busiest client, and a world map of the top 10 locations by request volume."
-        caption: Client applications
-        demo: drill
-  - kicker: 2 · Ask precisely
-    title: Ask precise questions
-    text: "Filters are queries: type an expression and pick an operator, or compose a metric from chips, then pin it to a dashboard."
-    shots:
-      - src: /work/salesforce/overview-result-2880.webp
-        width: 2880
-        height: 1800
-        alt: "Building a filter query on the Entities overview: typing AVG(api_response_time), picking the greater than operator and a query example, then submitting AVG(api_response_time) > 100ms, which narrows the list to the 2 entities that match."
-        caption: Query filters
-        demo: query
-      - src: /work/salesforce/metric-preview-2880.webp
-        width: 2880
-        height: 1800
-        alt: "On an API's Performance tab, opening the Requests latency by percentiles chart in Metric preview: a response-time chart built from filter chips for metric, dimension and time period, with the spike highlighted, and actions to download, explore or pin it to a dashboard."
-        caption: Metric preview
-        demo: preview
-  - kicker: 3 · Read at a glance
-    title: Read health at a glance
-    text: "An entity's pages lead with visual signals: a latency spike reads as a shape on the chart."
-    shots:
-      - src: /work/salesforce/api-overview-2880.webp
-        width: 2880
-        height: 1800
-        alt: "The apiTraffic API's Overview: a requests latency chart where a p95 spike stands out in a highlighted band; hovering it shows Latency anomaly detected, click to investigate in metric preview mode. Beside it, the slowest traces by response time, and below, total requests, p95 latency, failed requests and alerts."
-        caption: Entity details
-        demo: spike
   - kicker: 4 · Follow the evidence
-    title: Keep the evidence together
-    text: "Traces are ranked by what's failing, and a preview opens the span waterfall in place, so the failing span is one click from the list."
+    title: From a failing request to its cause
+    text: "The legacy product had no traces. Now they’re ranked by what’s failing, and a preview opens in place, so the failing step is one click from the list."
     shots:
       - src: /work/salesforce/trace-preview-2880.webp
         width: 2880
         height: 1800
         alt: "The apiTraffic API's Traces tab, where /api/make-payment and /api/process-payment fail with 502 Bad Gateway and the slowest response times. Preview on /api/make-payment opens the trace preview beside the list: 502 Bad Gateway, 81 ms, and a waterfall of spans where the failing ones are marked in red. Then the Logs tab, where an ERROR line stands out among Info lines."
-        caption: Traces
+        caption: "API details, the Traces tab"
         demo: trace
 ---
 
@@ -171,13 +163,13 @@ The prototype did the convincing. I walked leadership through one real incident 
 
 ## Taming the complexity
 
-The network was not going to get simpler. The design goal was to make it navigable. The next few slides will walk through what that meant, in a nutshell.
+The network was not going to get simpler. The design goal was to make it navigable. The next few slides show each idea and the screen it became.
 
 <NetworkStory steps={frontmatter.story} />
 
 ## In the product
 
-The same four moves, in Anypoint Monitoring 2.0.
+The last idea, in Anypoint Monitoring 2.0.
 
 <ProductTour groups={frontmatter.tour} />
 

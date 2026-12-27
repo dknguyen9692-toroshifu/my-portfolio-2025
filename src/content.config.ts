@@ -75,16 +75,13 @@ const tourGroups = z
         x: z.number().min(0).max(100), y: z.number().min(0).max(100), r: z.number().positive().max(50),
         label: z.string(), side: z.enum(['tl', 'tr', 'bl', 'br']).optional(),
       }).optional(),
-      // demo: a looping product demo instead of the screenshot: query (OverviewDemo.astro,
-      // building a filter query), drill (DrillDemo.astro, from the network to one API's
-      // callers), preview (PreviewDemo.astro, a chart opened in Metric preview) or spike
-      // (SpikeDemo.astro, hovering a latency spike) or trace (TraceDemo.astro, from a failing trace
-      // to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
+      // demo: a looping product demo instead of the screenshot: trace (TraceDemo.astro, from a failing
+      // trace to its span, then the logs); for Domino, find, peek or create (FlowDemo.astro: filtering
       // the catalog, a quick view, creating an environment); for TikTok, ask, context or summarize (FlowDemo.astro:
       // SalesAlly in Chrome's side panel answering, taking an account's context, summarizing a card);
       // for Microsoft AI, move or call (FlowDemo.astro: moving an opportunity on in TrueCRM Pipeline, and a
       // call with Copilot). pins: a still close-up with numbered dots, [x, y] in % of its width/height.
-      demo: z.enum(['query', 'drill', 'preview', 'spike', 'trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'move', 'call']).optional(),
+      demo: z.enum(['trace', 'find', 'peek', 'create', 'ask', 'context', 'summarize', 'move', 'call']).optional(),
       pins: z.array(z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)])).min(1).max(3).optional(),
     }).refine((s) => [s.callout, s.demo, s.pins].filter(Boolean).length === 1, 'A tour shot needs one of: a callout, a demo or pins.')).min(1).max(3),
   }));
@@ -135,9 +132,14 @@ const work = defineCollection({
         })),
       })
       .optional(),
-    // Signature story, five steps, text only (the diagram is drawn by the component): Salesforce's
+    // Signature story, five steps (the diagram is drawn by the component; Salesforce's steps may add a
+    // `still`, the screen the idea became, whose `pins` match its `notes` in order): Salesforce's
     // <NetworkStory steps={frontmatter.story} /> (BUILD_BRIEF.md §10e) or Domino's <CatalogStory />.
-    story: z.array(z.object({ kicker: z.string(), title: z.string(), text: z.string() })).length(5).optional(),
+    story: z.array(z.object({
+      kicker: z.string(), title: z.string(), text: z.string(),
+      still: z.object({ src: z.string(), alt: z.string(), caption: z.string(), width: z.number(), height: z.number(), pins: z.array(z.tuple([z.number(), z.number()])).max(3) }).optional(),
+      notes: z.array(z.object({ title: z.string(), text: z.string() })).max(3).optional(),
+    }).refine((s) => (s.still?.pins.length ?? 0) === (s.notes?.length ?? 0), 'pins and notes must match')).length(5).optional(),
     // TikTok's Designing trust (<TrustMap {...frontmatter.trust} />): the surface, and the substrate's layers.
     trust: z.object({ surface: z.string(), layers: z.array(z.object({ title: z.string(), text: z.string() })) }).optional(),
     // TikTok's Fast first, then unified (<PhaseLine phases={frontmatter.phases} />): two phases and the milestone between them.
