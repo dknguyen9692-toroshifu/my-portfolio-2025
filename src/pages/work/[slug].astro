@@ -5,6 +5,7 @@ import Figure from '../../components/Figure.astro';
 import Stats from '../../components/Stats.astro';
 import ComingSoon from '../../components/ComingSoon.astro';
 import { getStops, getWork } from '../../lib/content';
+import { workSchema } from '../../lib/schema';
 import ZoomImage from '../../components/ZoomImage.astro';
 import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import Glance from '../../components/Glance.astro';
@@ -54,7 +55,7 @@ const d = entry.data;
 // below. The article stays in the HTML for search, link previews and no-JS visitors; with
 // JavaScript it is hidden before first paint and the deck opens instead.
 ---
-<Base title={`${d.title} · Khiem Nguyen`} description={d.description ?? d.summary} image={{ src: `/og/${d.slug}.png`, width: 1200, height: 630, alt: d.share.alt }} type="article">
+<Base title={`${d.title} · Khiem Nguyen`} description={d.description ?? d.summary} image={{ src: `/og/${d.slug}.png`, width: 1200, height: 630, alt: d.share.alt }} type="article" schema={await workSchema(Astro.site!, d)} text={{ href: `/work/${d.slug}.md`, type: 'text/markdown' }}>
   <link slot="head" rel="preconnect" href="https://res.cloudinary.com" />
   <script is:inline slot="head">document.documentElement.classList.add('deck-on')</script>
   <main class="col case" data-case>
