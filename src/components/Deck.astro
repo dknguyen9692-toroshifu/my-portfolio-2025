@@ -39,7 +39,7 @@ const { title } = Astro.props;
   html.deck-on { overflow: hidden; }
   html.deck-on .deck {
     position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto;
-    color: var(--ink); background: var(--texture), var(--bg);
+    color: var(--ink); background: var(--light), var(--texture), var(--bg);
   }
   .deck .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px clamp(20px, 6vw, 96px) 0; }
   .deck .prog { height: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
