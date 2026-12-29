@@ -201,14 +201,12 @@ vec3 col(float m,vec3 p){vec3 q=obj(p);bool sable=uWho==2;vec3 coat=sable?vec3(.
  if(uWho==6){if(m>1.5&&m<2.5)return vec3(.27,.28,.31);if(m>2.5&&m<3.5)return vec3(.22,.18,.16);}
  if(m>20.5)return vec3(.37,.29,.47);
  if(m>16.5&&m<17.5)return vec3(.80,.62,.36);if(m>17.5&&m<18.5)return vec3(.50,.57,.47);if(m>18.5&&m<19.5)return vec3(.96,.94,.89);if(m>19.5)return vec3(.40,.50,.35);
- if(m<.5)return vec3(.98,.78,.62);if(m<1.5)return vec3(.375,.47,.53);if(m<2.5)return vec3(.72,.665,.57);if(m<3.5)return vec3(.93,.89,.81);if(m<4.5)return vec3(.50,.13,.18);if(m<5.5)return vec3(.055);if(m<6.5)return vec3(.33,.395,.43);if(m<7.5)return vec3(.125,.115,.115);if(m<8.5)return vec3(.90,.55,.46);
+ if(m<.5)return vec3(.98,.78,.62);if(m<1.5)return vec3(.40,.47,.505);if(m<2.5)return vec3(.72,.665,.57);if(m<3.5)return vec3(.93,.89,.81);if(m<4.5)return vec3(.69,.315,.205);if(m<5.5)return vec3(.055);if(m<6.5)return vec3(.33,.395,.43);if(m<7.5)return vec3(.125,.115,.115);if(m<8.5)return vec3(.90,.55,.46);
  if(m<10.5){float un=q.y+2.*(ns(q*.35)-.5);vec3 cc=coat;if(sable)cc=mix(coat,dark,smoothstep(11.5-4.*uSit,16.-5.*uSit,q.y+4.*(ns(q*.45+5.)-.5))*(.55+.45*smoothstep(.35,.6,ns(q*vec3(2.6,2.6,.8)))));vec3 c=mix(cream,cc,smoothstep(8.3-5.*uSit,9.1-5.*uSit,un));return mix(c,cream,smoothstep(5.2-1.6*uSit,6.2-1.6*uSit,q.z+2.*(ns(q*.4)-.5)));}
  if(m<11.5)return cream;if(m<12.5)return coat;if(m<13.5)return sable?mix(coat,dark,.35+.6*ns(q*1.6)):coat;
  if(m<14.5){vec3 h=q-dogHead();h.yz=rot(-.05-uBark*.3)*h.yz;float bl=smoothstep(1.7,1.1,abs(h.x)-max(0.,-(h.y-1.))*.7);vec3 c=coat;if(sable)c=mix(coat,dark,.85*smoothstep(1.8,4.4,h.y-max(0.,h.z)*.12+1.6*(ns(h*.8)-.5)));c=mix(c,cream,bl*step(0.,h.z));return mix(c,cream,smoothstep(-2.2,-3.6,h.y));}
  if(m<15.5)return sable?mix(coat,dark,.8):coat;return vec3(.86,.68,.33);}
 vec3 nor(vec3 p){vec2 e=vec2(.05,-.05);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
-// The site's colour grade: shadows lifted to a warm charcoal, highlights held back to cream, a touch less saturation.
-vec3 grade(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,.95);return vec3(.106,.090,.106)+c*(vec3(.941,.871,.808)-vec3(.106,.090,.106))+vec3(.012,.003,-.006)*4.*l*(1.-l);}
 void main(){
  vec4 acc=vec4(0);const int AA=2;
  for(int ai=0;ai<AA*AA;ai++){vec2 off=(vec2(ai%AA,ai/AA)+.5)/float(AA);vec2 xy=uMin+(gl_FragCoord.xy-.5+off)/uRes*uSize;
@@ -216,14 +214,14 @@ void main(){
   float t=0.,md=1e3,mt=0.;vec2 r;bool hit=false;for(int i=0;i<150;i++){r=map(ro+rd*t);if(r.x<md){md=r.x;mt=t;}if(r.x<.02){hit=true;break;}t+=r.x*.62;if(t>140.)break;}
   float felt=1.-uStitch;float fz=mix(.75,1.5,felt);
   if(!hit&&md>fz)continue;vec3 p=ro+rd*(hit?t:mt);float m=map(p).y;bool hard=m>4.5&&m<5.5||m>15.5&&m<16.5;if(!hit&&hard)continue;vec3 c=col(m,p);vec3 n=nor(p);
-  if(!hit){float a=pow(1.-md/fz,1.6);float f=ns(p*vec3(5.,5.,5.))*.6+ns(p*11.)*.4;a*=smoothstep(.38,.72,f)*.75;acc+=vec4(grade(c*.95)*a,a);continue;}
+  if(!hit){float a=pow(1.-md/fz,1.6);float f=ns(p*vec3(5.,5.,5.))*.6+ns(p*11.)*.4;a*=smoothstep(.38,.72,f)*.75;acc+=vec4(c*.95*a,a);continue;}
   if(!hard){vec3 w=vec3(ns(p*4.),ns(p*4.+9.),ns(p*4.+21.))-.5;vec3 w2=vec3(ns(p*vec3(9,3,9)),ns(p*vec3(3,9,9)+7.),ns(p*9.+3.))-.5;n=normalize(n+w*mix(.22,.55,felt)+w2*mix(.25,.6,felt));c*=.88+.24*ns(p*mix(7.,3.,felt))+.10*(ns(p*16.)-.5);}
   vec3 L=normalize(vec3(-.25,.85,.68)),F=normalize(vec3(.8,.15,.5));float df=max(0.,dot(n,L)*.75+.25),fl=max(0.,dot(n,F));
   float sh=1.,s=1.;for(int i=0;i<26;i++){float h=map(p+n*.35+L*s).x;sh=min(sh,7.*h/s);s+=clamp(h,.35,3.);if(sh<.02||s>40.)break;}sh=clamp(sh,0.,1.);sh=mix(.42,1.,sh);
   float ao=0.,sc=1.;for(int i=1;i<6;i++){float d=float(i)*float(i)*.16;ao+=(d-map(p+n*d).x)*sc;sc*=.62;}ao=clamp(1.-ao*.62,.22,1.);
   float rim=pow(1.-max(0.,dot(n,-rd)),2.6);
   vec3 o=c*(vec3(1.06,1.,.92)*df*sh*.92+vec3(.55,.62,.72)*fl*.22+vec3(.62,.62,.64)*ao*.42)*mix(.75,1.,ao);if(m<.5)o=mix(o,c,.30)*1.04;if(!hard)o+=c*rim*.32+vec3(.05)*rim;if(m>6.5&&m<7.5||uWho==2&&m>9.5&&dot(c,vec3(1))<.8)o+=vec3(.34,.33,.33)*rim+vec3(.035);if(hard)o+=pow(max(0.,dot(reflect(rd,n),L)),28.)*.8;
-  acc+=vec4(grade(pow(clamp(o,0.,1.),vec3(.94))),1.);}
+  acc+=vec4(pow(clamp(o,0.,1.),vec3(.94)),1.);}
  O=acc/float(AA*AA);}
 </script><script>
 const c=document.getElementById('c'),gl=c.getContext('webgl2',{premultipliedAlpha:true,preserveDrawingBuffer:true,alpha:true});

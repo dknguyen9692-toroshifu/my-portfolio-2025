@@ -11,7 +11,7 @@ const { src, alt, width, height, pins = [] } = Astro.props;
 <style>
   .still { position: relative; aspect-ratio: var(--ar); border-radius: 10px; }
   .still img { display: block; width: 100%; height: 100%; border-radius: 10px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), 0 14px 40px rgb(0 0 0 / 0.16); }
-  .pin { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 13px; font-weight: 700; line-height: 1; color: #fff; background: #a13a4c; box-shadow: 0 0 0 3px #fff, 0 2px 8px rgb(0 0 0 / 0.3); }
+  .pin { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 13px; font-weight: 700; line-height: 1; color: #fff; background: #b8431f; box-shadow: 0 0 0 3px #fff, 0 2px 8px rgb(0 0 0 / 0.3); }
   @media (max-width: 600px) { .pin { width: 20px; height: 20px; font-size: 11px; box-shadow: 0 0 0 2px #fff; } }
   @media (prefers-reduced-motion: no-preference) {
     :global(.deck .slide.on) .pin { animation: pin-in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(0.4s + var(--k) * 0.18s); }

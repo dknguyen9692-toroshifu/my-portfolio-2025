@@ -5,11 +5,11 @@ export interface Palette {
   mute: string;
   bg: string;
   acc: string;
-  /** The accent for text: darker in light mode for contrast. */
+  /** Orange for text: darker in light mode for contrast. */
   accText: string;
 }
 
-export const ACCENT = '#8a2f3f';
+export const ACCENT = '#b85c3c';
 
 /** A computed colour as rgb(): colours mixed in CSS (the era's paper) come back as
  *  color(srgb r g b) with 0–1 channels, which the canvas code doesn't parse. */
@@ -25,7 +25,7 @@ export function watchPalette(
   probes: { ink: HTMLElement; mute: HTMLElement; bg: HTMLElement; accText: HTMLElement; acc?: HTMLElement | null },
   onChange?: () => void,
 ) {
-  const palette: Palette = { ink: '#2b2226', mute: '#4b3f3d', bg: '#ddd1c0', acc: ACCENT, accText: '#762535' };
+  const palette: Palette = { ink: '#1e2427', mute: '#5e6466', bg: '#ecebe6', acc: ACCENT, accText: '#9c4a2e' };
   const read = () => {
     palette.ink = colorOf(probes.ink);
     palette.mute = colorOf(probes.mute);
