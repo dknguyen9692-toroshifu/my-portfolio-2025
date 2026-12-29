@@ -190,9 +190,9 @@ const work = defineCollection({
       data: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), next: z.object({ title: z.string() }),
     }).optional(),
     // Microsoft AI's Designed in code, shipped by designers (<ShipLine {...frontmatter.ship} />): four steps, the
-    // design system's rules checked in the second, and a line for each half of the way.
+    // design system's rules checked in the second, who approves the second and third, and two lines under them.
     ship: z.object({
-      steps: z.array(z.string()).length(4), rules: z.array(z.string()).length(3),
+      steps: z.array(z.string()).length(4), rules: z.array(z.string()).length(3), approvals: z.array(z.string()).length(2),
       notes: z.array(z.object({ title: z.string(), text: z.string() })).length(2),
     }).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
