@@ -44,6 +44,7 @@ const RENDER: Record<string, (p: Props, ctx: Ctx) => string> = {
     `**${p.money.title}:** ${p.money.items.join(', ')}`, `**${p.seller.title}**`, `**${p.leaders.title}**`,
     `**${p.data.title}:** ${p.data.items.join(', ')}`, `**${p.next.title}**`,
   ]),
+  ShipLine: (p) => blocks([`${p.label}: ${p.steps.join(' → ')}`, list(p.notes.map((n: Props) => `**${n.title}** ${n.text}`))]),
   PipeBar: (p) => p.label,
   PipeRollup: (p) => {
     const c = p.columns;

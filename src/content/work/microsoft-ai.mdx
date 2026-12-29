@@ -26,6 +26,15 @@ glance:
     - [Team, "1 PM, 1 UXR, 5 engineers, along with Business and Sales Ops stakeholders"]
     - [Timeline, "November 2026 to now"]
   stats: []
+# Designed in code, shipped by designers: one piece of UI on its way to production.
+ship:
+  steps: ["Designer and agent build", "Design system check", "Engineering’s checks", "Production"]
+  rules: ["Standards", "Guidelines", "Rules"]
+  notes:
+    - title: "Agents follow the design system."
+      text: "We helped build the skills and tools that teach agents our standards, guidelines and rules, so the UI they build stays consistent."
+    - title: "Designers ship."
+      text: "Every UI change we make goes to production as our own pull request, with engineering’s checks behind it."
 needs:
   - title: "Sellers"
     items:
@@ -363,6 +372,12 @@ Pipeline shows sellers where they stand. Next, agents help them act on it, where
 This case study will grow with the project. Come back soon for more updates.
 
 <ComingSoon />
+
+## Designed in code, shipped by designers
+
+Beyond using AI for design explorations, we designers ship code to production. On TrueCRM, we own the front end and build the UI with AI agents. I spearheaded this initiative for the team, in collaboration with our PM and engineering partners.
+
+<ShipLine {...frontmatter.ship} label="How a UI change reaches production" />
 
 {/* What I learned, held back for now (restore when the story is ready):
 

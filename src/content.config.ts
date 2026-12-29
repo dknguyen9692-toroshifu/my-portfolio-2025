@@ -189,6 +189,12 @@ const work = defineCollection({
       seller: z.object({ title: z.string() }), leaders: z.object({ title: z.string() }),
       data: z.object({ title: z.string(), items: z.array(z.string()).min(1) }), next: z.object({ title: z.string() }),
     }).optional(),
+    // Microsoft AI's Designed in code, shipped by designers (<ShipLine {...frontmatter.ship} />): four steps, the
+    // design system's rules checked in the second, and a line for each half of the way.
+    ship: z.object({
+      steps: z.array(z.string()).length(4), rules: z.array(z.string()).length(3),
+      notes: z.array(z.object({ title: z.string(), text: z.string() })).length(2),
+    }).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
     // Microsoft AI's sneak peek (<LaunchClip {...frontmatter.launch} />): the film's copy. Nine scenes, in order:
     // projection, insights, new opportunity, Day 1 to Day 45 (shown at rest), customers; then the north star's:
