@@ -80,8 +80,8 @@ story:
       caption: "Entities overview, the first page in Anypoint Monitoring"
       pins: [[24.4, 28.3], [0, 85]]
     notes:
-      - { title: "The whole network, first", text: "982 APIs and apps in one view. The legacy product showed one at a time." }
-      - { title: "Then one click down", text: "Every row opens that service’s own details." }
+      - { title: "One view of the network", text: "DevOps engineers can see the health of all 982 APIs and apps in one place, instead of one service at a time in the legacy product." }
+      - { title: "Drill down from the list", text: "From here, they can open any service to investigate its details." }
   - kicker: After · 2 · Ask precisely
     title: Ask precise questions
     text: A query filter narrows the network to exactly the services that matter, so everything else steps back.
@@ -93,8 +93,8 @@ story:
       caption: "The same page, filtered to slow services"
       pins: [[68, 11.8], [24.4, 28.3]]
     notes:
-      - { title: "A filter is a query", text: "Pick a metric, an operator and a value, like response time over 100 ms." }
-      - { title: "Everything narrows with it", text: "982 services become the 2 that match, in the numbers and in the list." }
+      - { title: "Query filters", text: "Engineers can build a filter from a metric, an operator and a value, for example response time over 100 ms." }
+      - { title: "Focused results", text: "Both the metrics and the list update to match the filter, in this example going from 982 services down to 2." }
   - kicker: After · 3 · Read at a glance
     title: Read health at a glance
     text: Healthy, degraded or failing is visible from the shape of each node, without reading a single number.
@@ -106,16 +106,16 @@ story:
       caption: "API details, the Overview tab for one service"
       pins: [[31.3, 49.5], [93, 42.3]]
     notes:
-      - { title: "A spike is a shape", text: "The anomaly is marked on the chart, so it shows before anyone reads the axis." }
-      - { title: "Red means failing", text: "The slowest requests carry their status, so the failing ones stand out." }
+      - { title: "Anomaly detection", text: "Unusual spikes are highlighted directly on the chart, so engineers can spot them without having to read through the numbers." }
+      - { title: "Clear status signals", text: "The slowest requests are listed with their status, and the failing ones are shown in red to help engineers know where to look first." }
   - kicker: After · 4 · Follow the evidence
     title: Keep the evidence together
     text: Drill into the failing service and follow its trace across the network, with metrics, logs and traces in one place.
 # "In the product": the one demo (TraceDemo.astro), because following a failure to its cause is a sequence.
 tour:
   - kicker: 4 · Follow the evidence
-    title: From a failing request to its cause
-    text: "The legacy product had no traces. Now they’re ranked by what’s failing, and a preview opens in place, so the failing step is one click from the list."
+    title: Tracing a failing request to its cause
+    text: "The legacy product didn’t have traces. We introduced a list of traces ranked by what’s failing, along with a preview that opens in place, so engineers can go from the list to the failing step in one click."
     shots:
       - src: /work/salesforce/trace-preview-2880.webp
         width: 2880
@@ -163,13 +163,13 @@ The prototype did the convincing. I walked leadership through one real incident 
 
 ## Taming the complexity
 
-The network was not going to get simpler. The design goal was to make it navigable. The next few slides show each idea and the screen it became.
+The network was not going to get simpler. The design goal was to make it navigable. The next few slides will walk through what that meant in a nutshell, along with the screens each idea turned into.
 
 <NetworkStory steps={frontmatter.story} />
 
 ## In the product
 
-The last idea, in Anypoint Monitoring 2.0.
+This is how the last idea came to life in Anypoint Monitoring 2.0.
 
 <ProductTour groups={frontmatter.tour} />
 
