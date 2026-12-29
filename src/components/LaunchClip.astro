@@ -1,5 +1,5 @@
 ---
-// Microsoft AI's sneak peek: a 75 s product film for TrueCRM Pipeline and its north star, built from the
+// Microsoft AI's sneak peek: an 83 s product film for TrueCRM Pipeline and its north star, built from the
 // prototypes (maya-v2 and teams-to-truecrm), in the look of a highlights reel: a white canvas with
 // halftone colour at the corners, headlines in a sans with a serif italic second line whose words
 // come in out of a blur, the product in a floating card beside the copy, small tracked labels and a
@@ -41,14 +41,17 @@ const DIR = '/work/microsoft-ai';
 // and a look over the Recommended actions (G1) is inserted before New opportunity. A time at or past FIN is already
 // on the final clock (G1, N write those).
 const X0 = 2.0, C0 = 1.4; // cut from the intro's hold, before its title leaves
-const X1 = 18.85, D1 = 4.0; // after the carousel (and its copy's fade out)
+const X1 = 18.85, D1 = 6.6; // after the carousel (and its copy's fade out)
 const FIN = 1000;
 const R = (t: number) => (t >= FIN ? t - FIN : t - (t >= X0 ? C0 : 0) + (t >= X1 ? D1 : 0));
 const G1 = (s: number) => FIN + X1 - C0 + s;
-const NS = 44.2; // the north star starts
-const N = (s: number) => FIN + NS + s;
+const NS = 46.8; // the north star starts
+// Sales Intelligence opens on the whole desktop, then its chat, before the points are ticked: X3 on, D3 later (M isn't shifted)
+const X3 = 9, D3 = 5.6;
+const M = (s: number) => FIN + NS + s;
+const N = (s: number) => M(s + (s >= X3 ? D3 : 0));
 const E = (s: number) => N(26.8 + s); // the ending
-const T = NS + 26.8 + 4.2;
+const T = NS + D3 + 26.8 + 4.2;
 const L = (t: number) => t + 3.8; // times after the opportunity is created, from before the drawer grew
 
 // The product card's viewport, and the camera inside it (transform of the page, origin top left).
@@ -71,6 +74,7 @@ const NBA2 = cam(1.25, 1040, 610);
 // The north star's desktop: Copilot's message, the prep points, the call with its notes, the updates, the projection
 const DESK = FULL;
 const BRIEF = cam(1.2, 790, 392);
+const CHAT = cam(1.25, 530, 425);
 const PREP = cam(1.15, 1012, 372);
 const CALL = cam(0.82, 804, 465);
 const UPD = cam(1.1, 790, 515);
@@ -131,7 +135,7 @@ A('.pcard', [[0, 'opacity:0;transform:translate(60px,30px) rotateY(-14deg) rotat
   [4.8, 'opacity:1;transform:none'], [N(-0.4), 'opacity:1;transform:none', IN], [N(0.2), 'opacity:0;transform:translate(0,20px) scale(.97)'],
   [N(0.3), 'opacity:0;transform:translate(60px,30px) rotateY(-14deg) rotateX(6deg)'], [N(3.1), 'opacity:0;transform:translate(60px,30px) rotateY(-14deg) rotateX(6deg)', OUT], [N(4.2), 'opacity:1;transform:none'],
   [E(0), 'opacity:1;transform:none', IN], [E(0.6), 'opacity:0;transform:translate(0,20px) scale(.97)']]);
-A('.cam', ([[0, FULL], [5.0, FULL, IO], [6.0, CARD], [11.8, CARD, IO], [12.6, CAR], [18.6, CAR, IO], [G1(0.9), NBA1], [G1(1.4), NBA1, IO], [G1(2.8), NBA2], [G1(3.2), NBA2, IO], [19.4, NAV1],
+A('.cam', ([[0, FULL], [5.0, FULL, IO], [6.0, CARD], [11.8, CARD, IO], [12.6, CAR], [18.6, CAR, IO], [G1(0.9), NBA1], [G1(2.8), NBA1, IO], [G1(4.2), NBA2], [G1(6.1), NBA2, IO], [19.4, NAV1],
   [22.0, NAV1, IO], [22.9, IMPACT], [25.6, IMPACT, IO], [26.3, NAV2], [27.2, NAV2, IO], [27.9, POST], [L(26.0), POST, IO], [L(26.6), CARD],
   [L(33.6), CARD, IO], [L(34.4), TABLE]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
 A('.p45', fadeIn(L(33.0)));
@@ -220,18 +224,19 @@ A('.toast', [[0, 'opacity:0;translate:0 24px'], [27.6, 'opacity:0;translate:0 24
 
 // Day 45: the customers furthest behind light up
 [0, 1, 2].forEach((k) => A(`.hl${k}`, [[0, 'opacity:0;scale:.98 1'], [L(34.6) + k * 0.25, 'opacity:0;scale:.98 1', OUT], [L(35.1) + k * 0.25, 'opacity:1;scale:1'], [42, 'opacity:1;scale:1']]));
-// The north star, a screen at a time. Each comes in over the one before; the camera zooms in once, on Copilot's
-// message, and then only drifts from one part of the desktop to the next.
+// The north star, a screen at a time. Each comes in over the one before; the camera zooms in on Copilot's
+// message, pulls back as Sales Intelligence opens, reads its chat and then its main view, and from there only drifts
+// from one part of the desktop to the next.
 const NSS: [img: string, at: number][] = [
   ['brief', 0.3], ['prep', 7.8], ['prep1', 9.4], ['prep2', 9.8], ['prep3', 10.2],
   ['call0', 11.4], ['call1', 12.6], ['call2', 13.7], ['call3', 14.8], ['call4', 15.9], ['card', 17.7], ['done', 21.7], ['pipe', 23.8],
 ];
 A('.desk', fadeIn(N(0.25), 0.05));
 NSS.forEach(([, at], k) => { if (k) A(`.ns${k}`, fadeIn(N(at), 0.25)); });
-A('.cam2', ([[N(0), DESK], [N(4.8), DESK, IO], [N(5.9), BRIEF], [N(7.8), BRIEF, IO], [N(8.7), PREP], [N(11.3), PREP, IO], [N(12.2), CALL],
+A('.cam2', ([[N(0), DESK], [N(4.8), DESK, IO], [N(5.9), BRIEF], [N(7.7), BRIEF, IO], [M(8.5), DESK], [M(10.4), DESK, IO], [M(11.3), CHAT], [M(13.5), CHAT, IO], [M(14.4), PREP], [N(11.3), PREP, IO], [N(12.2), CALL],
   [N(17.6), CALL, IO], [N(18.5), UPD], [N(23.7), UPD, IO], [N(24.6), PIPE]] as F[]).map(([s, v, e]) => [s, `transform:${v}`, e] as F));
-A('.curs2', [[N(6.2), `opacity:0;${P(1080, 520)}`], [N(6.4), `opacity:1;${P(1080, 520)}`, IO], [N(7.2), `opacity:1;${P(970, 373)}`], [N(8.0), `opacity:1;${P(970, 373)}`, IO],
-  [N(9.1), `opacity:1;${P(757, 327)}`], [N(9.45), `opacity:1;${P(757, 327)}`, IO], [N(9.7), `opacity:1;${P(757, 391)}`], [N(9.85), `opacity:1;${P(757, 391)}`, IO], [N(10.1), `opacity:1;${P(757, 455)}`],
+A('.curs2', [[N(6.2), `opacity:0;${P(1080, 520)}`], [N(6.4), `opacity:1;${P(1080, 520)}`, IO], [N(7.2), `opacity:1;${P(970, 373)}`], [N(7.9), `opacity:1;${P(970, 373)}`], [M(8.2), `opacity:0;${P(970, 373)}`],
+  [M(13.9), `opacity:0;${P(900, 440)}`], [M(14.1), `opacity:1;${P(900, 440)}`, IO], [M(14.8), `opacity:1;${P(757, 327)}`], [N(9.45), `opacity:1;${P(757, 327)}`, IO], [N(9.7), `opacity:1;${P(757, 391)}`], [N(9.85), `opacity:1;${P(757, 391)}`, IO], [N(10.1), `opacity:1;${P(757, 455)}`],
   [N(10.9), `opacity:1;${P(757, 455)}`], [N(11.1), `opacity:0;${P(757, 455)}`], [N(20.0), `opacity:0;${P(820, 560)}`], [N(20.2), `opacity:1;${P(820, 560)}`, IO],
   [N(21.1), `opacity:1;${P(579, 699)}`], [N(22.0), `opacity:1;${P(579, 699)}`], [N(22.3), `opacity:0;${P(579, 699)}`]]);
 const CLICKS2: [at: number, x: number, y: number][] = [[7.6, 970, 373], [9.35, 757, 327], [9.75, 757, 391], [10.15, 757, 455], [21.5, 579, 699]];
