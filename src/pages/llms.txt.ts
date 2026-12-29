@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ site: base }) => {
   const body = [
     `# ${site.name}`,
     `> ${site.jobTitle}. ${site.description}`,
-    `${start.headline!.replaceAll('*', '')}. ${start.tagline}`,
+    `${start.headline!.replace(/\*|\.\*?$/g, '')}. ${start.tagline}`,
     site.guide.map((n) => `- ${n}`).join('\n'),
     '## Projects',
     of('door').map((s) => `- [${s.title}](${url(`/work/${s.slug}.md`)}): ${s.meta}. ${work.get(s.slug!)!.description}`).join('\n'),

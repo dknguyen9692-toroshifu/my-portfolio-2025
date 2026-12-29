@@ -14,6 +14,10 @@ const MARGIN = { NARROW: 20, WIDE: 64 };
 const NARROW = 560;
 /** Headline sizes to try, largest first. */
 const HEAD_SIZES = [40, 36, 32, 28];
+/** The headline may take this many lines, broken as evenly as they allow. */
+const HEAD_LINES = 3;
+/** Widest column, in ems, so a wide screen gets the same three short lines as a phone. */
+const HEAD_COL = 13;
 /** The intro fades out once the figure is FROM px past the signpost, over OVER px (gone before the first door). */
 const FADE = { FROM: 160, OVER: 200 };
 /** The walk-in coasts a little past its mark, and the camera with it (world px). */
@@ -48,6 +52,21 @@ function wrap(ctx: CanvasRenderingContext2D, toks: Token[], maxW: number): Token
   }
   if (line.length) lines.push(line);
   return lines;
+}
+
+/** Below this height above the line (world px; a phone held sideways) the intro is SHORT: the
+ *  headline at its smallest in a wide column, close above the figure, without the prompt. */
+const SHORT = { BELOW: 310, LIFT: 94 };
+
+/** Even lines: the narrowest column that needs no more lines than the full width does. */
+function balance(ctx: CanvasRenderingContext2D, toks: Token[], maxW: number): Token[][] {
+  const n = wrap(ctx, toks, maxW).length;
+  let lo = 0, hi = maxW;
+  while (hi - lo > 2) {
+    const mid = (lo + hi) / 2;
+    if (wrap(ctx, toks, mid).length <= n) hi = mid; else lo = mid;
+  }
+  return wrap(ctx, toks, hi);
 }
 
 const width = (ctx: CanvasRenderingContext2D, line: Token[]) => ctx.measureText(line.map((t) => t.word).join(' ')).width;
@@ -103,17 +122,20 @@ export const drawStart: Drawer = (s, o, p) => {
   const fade = 1 - Math.min(1, Math.max(0, (sim.fig.x - o.x - FADE.FROM) / FADE.OVER));
   if (fade <= 0) return;
 
-  // Headline: the largest size that fits in two lines (smallest size if none does).
+  const short = p.gy < SHORT.BELOW;
+  const sizes = short ? HEAD_SIZES.slice(-1) : HEAD_SIZES;
+
+  // Headline: the largest size that fits in HEAD_LINES (smallest size if none does).
   const toks = tokens(o.headline ?? '');
   let H = HEAD_SIZES[HEAD_SIZES.length - 1];
-  for (const size of HEAD_SIZES) {
+  for (const size of sizes) {
     ctx.font = `600 ${size}px ${SERIF}`;
-    if (wrap(ctx, toks, maxW).length <= 2) { H = size; break; }
+    if (wrap(ctx, toks, maxW).length <= HEAD_LINES) { H = size; break; }
   }
   const HL = Math.round(H * 1.15);
   const hFont = `600 ${H}px ${SERIF}`;
   ctx.font = hFont;
-  const head = wrap(ctx, toks, maxW);
+  const head = balance(ctx, toks, short ? maxW : Math.min(maxW, H * HEAD_COL));
   const headW = Math.max(0, ...head.map((l) => width(ctx, l)));
   // Room for the scribble under a highlighted word that isn't on the last line.
   const gapAfter = head.map((l, i) => (i < head.length - 1 && l.some((tk) => tk.hi) ? Math.round(H * 0.35) : 0));
@@ -135,7 +157,7 @@ export const drawStart: Drawer = (s, o, p) => {
   // Stack bottom-up from the prompt.
   const yPrompt = p.gy - 84;
   // The tagline isn't drawn (it stays in the stop list and announcer); leave room for the scribble.
-  const yHeadLast = yPrompt - Math.round(H * 0.6) - 36;
+  const yHeadLast = short ? p.gy - SHORT.LIFT : yPrompt - Math.round(H * 0.6) - 36;
   const yHeadFirst = yHeadLast - headH;
   const yEyebrow = yHeadFirst - H - 14;
 
@@ -173,7 +195,7 @@ export const drawStart: Drawer = (s, o, p) => {
   }
 
   ctx.globalAlpha = fade * (0.4 + 0.6 * near(sim, o, 60));
-  if (o.prompt) {
+  if (o.prompt && !short) {
     ctx.font = `400 ${narrow ? 15 : 16}px ${FONT}`;
     ctx.fillStyle = C.mute;
     ctx.fillText(o.prompt, cx, yPrompt);
