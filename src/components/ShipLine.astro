@@ -1,0 +1,149 @@
+---
+// Microsoft AI's Designed in code, shipped by designers (frontmatter `ship`): one piece of UI on its way to
+// production, in four panels. An agent's first go comes in rough; the design system check, the orange
+// step, puts each part right as it passes over; engineering's checks tick; then it's in production. Under
+// the panels, a line for each half of the way. The UI is a made-up card, not a product screen. Not a
+// <figure>: its slide shows it under the section's text, full width. In the slide deck it plays on
+// one clock, on a loop with a long hold; the finished drawing is the default (no JavaScript, reduced motion).
+// No <circle> or <line>: the deck animates those as callouts.
+interface Props { steps: string[]; rules: string[]; notes: { title: string; text: string }[]; label: string }
+const { steps, rules, notes, label } = Astro.props;
+
+/** The loop, in seconds. */
+const T = 17;
+const OUT = 16.2;
+const pc = (t: number) => `${((t / T) * 100).toFixed(2)}%`;
+let css = '';
+/** Plays `sel` from one state to another at `at`, holds it, and resets it once everything has faded. */
+const play = (sel: string, at: number, dur: number, from: string, to: string, ease = 'cubic-bezier(0.2, 0.7, 0.2, 1)') => {
+  const n = `ship-${css.split('@keyframes').length}`;
+  css += `@keyframes ${n}{0%,${pc(at)}{${from};animation-timing-function:${ease}}${pc(at + dur)},${pc(T - 0.1)}{${to}}100%{${from}}}`
+    + `.deck .slide.on .ship ${sel}{animation:${n} ${T}s linear infinite both}`;
+};
+/** Fades and lifts `sel` in at `at`, and out at the end of the loop. */
+const show = (sel: string, at: number, from = 'translate:0 8px', to = 'translate:0 0', ease?: string) => {
+  const n = `ship-${css.split('@keyframes').length}`;
+  css += `@keyframes ${n}{0%,${pc(at)}{opacity:0;${from};animation-timing-function:${ease ?? 'cubic-bezier(0.2, 0.7, 0.2, 1)'}}${pc(at + 0.5)},${pc(OUT)}{opacity:1;${to}}${pc(OUT + 0.5)},100%{opacity:0;${to}}}`
+    + `.deck .slide.on .ship ${sel}{animation:${n} ${T}s linear infinite both}`;
+};
+const POP = 'cubic-bezier(0.3, 1.5, 0.5, 1)';
+
+// The card's parts, right and rough. Rough is a transform away from right, so the check can set each straight.
+const PARTS: { c: string; x: number; y: number; w: number; h: number; r: number; rough: string }[] = [
+  { c: 'tt', x: 16, y: 16, w: 62, h: 10, r: 3, rough: 'translate(13px, -4px) rotate(-4deg)' },
+  { c: 'tx', x: 16, y: 34, w: 118, h: 6, r: 3, rough: 'translate(-6px, 3px) scaleX(0.72)' },
+  { c: 'bk', x: 16, y: 52, w: 36, h: 30, r: 5, rough: 'translate(-3px, 5px) scale(0.8, 1.12)' },
+  { c: 'bk', x: 57, y: 52, w: 36, h: 30, r: 5, rough: 'translate(-6px, -3px) scale(1.12, 0.8)' },
+  { c: 'bk', x: 98, y: 52, w: 36, h: 30, r: 5, rough: 'translate(7px, 6px) rotate(6deg)' },
+  { c: 'bt', x: 90, y: 94, w: 44, h: 16, r: 8, rough: 'translate(-58px, 5px) scale(1.3, 0.75)' },
+];
+const SCAN = 3; // the check starts down the card
+const ROW = [0.35, 0.65, 1.15, 1.3, 1.45, 2.1]; // when it reaches each part
+const TICK = 'M0 4.5 L3.6 8 L10 0.5';
+
+show('.p1 .art', 0.2);
+show('.a1', 1.5, 'translate:-8px 0');
+show('.p2 .art', 1.9);
+// The scan line comes in at the top of the card, passes down it and goes.
+css += `@keyframes ship-scan{0%,${pc(SCAN - 0.2)}{opacity:0;translate:0 0}${pc(SCAN)}{opacity:1;translate:0 0;animation-timing-function:ease-in-out}${pc(SCAN + 2.5)}{opacity:1;translate:0 126px}${pc(SCAN + 2.8)},100%{opacity:0;translate:0 126px}}.deck .slide.on .ship .scan{animation:ship-scan ${T}s linear infinite both}`;
+PARTS.forEach((p, i) => play(`.p2 .q${i}`, SCAN + ROW[i], 0.45, `transform:${p.rough}`, 'transform:none', POP));
+rules.forEach((_, i) => show(`.r${i}`, SCAN + 0.7 + i * 0.75, 'scale:0.3', 'scale:1', POP));
+show('.a2', 6.2, 'translate:-8px 0');
+show('.p3 .art', 6.6);
+[0, 1, 2].forEach((i) => show(`.c${i}`, 7.2 + i * 0.4, 'scale:0.3', 'scale:1', POP));
+show('.a3', 8.8, 'translate:-8px 0');
+show('.p4 .art', 9.2, 'scale:0.9', 'scale:1', POP);
+show('.live', 9.9, 'scale:0.3', 'scale:1', POP);
+const motion = `@media (prefers-reduced-motion: no-preference){${css}}`;
+---
+<div class="ship">
+  <ol class="row" aria-label={label}>
+    {steps.map((s, n) => (
+      <li class={`p p${n + 1}`}>
+        <svg viewBox="0 0 220 150" aria-hidden="true">
+          <g class="art">
+            {n < 2 && (
+              <g transform="translate(35 12)">
+                <rect class={`card${n ? '' : ' draft'}`} width="150" height="126" rx="10" />
+                {PARTS.map((p, i) => <rect class={`${p.c} part q${i}`} x={p.x} y={p.y} width={p.w} height={p.h} rx={p.r} style={n ? undefined : `transform: ${p.rough}`} />)}
+                {n === 1 && <path class="scan" d="M-10 0 H160" />}
+              </g>
+            )}
+            {n === 2 && (
+              <g>
+                <g transform="translate(10 34) scale(0.66)">
+                  <rect class="card" width="150" height="126" rx="10" />
+                  {PARTS.map((p) => <rect class={p.c} x={p.x} y={p.y} width={p.w} height={p.h} rx={p.r} />)}
+                </g>
+                {[0, 1, 2].map((i) => (
+                  <g transform={`translate(128 ${46 + i * 26})`}>
+                    <path class={`tick ok c${i}`} d={TICK} />
+                    <rect class="tx" x="20" y="1.5" width={[58, 44, 52][i]} height="6" rx="3" />
+                  </g>
+                ))}
+              </g>
+            )}
+            {n === 3 && (
+              <g>
+                <rect class="card win" x="14" y="8" width="192" height="134" rx="10" />
+                <path class="bar" d="M14 30 H206" />
+                <rect class="tx" x="50" y="16" width="80" height="6" rx="3" />
+                <path class="live" d="M24 19 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0" />
+                <g transform="translate(51 38) scale(0.78)">
+                  <rect class="card" width="150" height="122" rx="10" />
+                  {PARTS.map((p) => <rect class={p.c} x={p.x} y={p.y} width={p.w} height={p.h} rx={p.r} />)}
+                </g>
+              </g>
+            )}
+          </g>
+        </svg>
+        <b>{s}</b>
+        {n === 1 && (
+          <span class="rules">
+            {rules.map((r, i) => <span><svg class={`r${i}`} viewBox="-2 -2 14 13" aria-hidden="true"><path class="tick" d={TICK} /></svg>{r}</span>)}
+          </span>
+        )}
+        {n < 3 && <i class={`ar a${n + 1}`} aria-hidden="true"></i>}
+      </li>
+    ))}
+  </ol>
+  <div class="notes">
+    {notes.map((n) => <p><strong>{n.title}</strong> {n.text}</p>)}
+  </div>
+  <style is:inline set:html={motion}></style>
+</div>
+<style>
+  .ship { margin: 32px 0 0; max-width: none; container-type: inline-size; }
+  :global(.deck p:has(+ .ship)) { text-wrap: balance; }
+  .ship .row { --gap: clamp(28px, 3.4vw, 52px); list-style: none; margin: 0; padding: 0; max-width: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+  .ship .p { position: relative; margin: 0; max-width: none; display: flex; flex-direction: column; gap: 6px; padding: 12px 16px 16px; border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 12px; }
+  .ship .p2 { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 8%, transparent); }
+  .p > svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .p b { font-size: clamp(15px, 1.25vw, 19px); font-weight: 600; line-height: 1.3; }
+  .p2 b { color: var(--acc-text); }
+  .rules { display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: var(--t-label); line-height: 1.4; color: var(--mute); }
+  .rules > span { display: inline-flex; align-items: center; gap: 5px; }
+  .rules svg { width: 13px; height: 12px; }
+  .art, .part, .tick, .live, .rules svg { transform-box: fill-box; transform-origin: center; }
+  .card { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+  .draft { stroke-dasharray: 6 5; stroke: color-mix(in srgb, var(--ink) 60%, transparent); }
+  .tt { fill: var(--ink); }
+  .tx { fill: color-mix(in srgb, var(--ink) 38%, transparent); }
+  .bk { fill: color-mix(in srgb, var(--ink) 20%, transparent); }
+  .bt { fill: color-mix(in srgb, var(--ink) 75%, transparent); }
+  .scan { stroke: var(--acc); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+  .tick { fill: none; stroke: var(--acc); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ok { stroke: var(--ink); }
+  .bar { stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: 1.5; }
+  .live { fill: light-dark(#1e9e5a, #3fcf83); }
+  .ar { position: absolute; left: calc(100% + var(--gap) / 2 - 11px); top: calc(50% - 5px); width: 22px; height: 10px; background: var(--ink); clip-path: polygon(0 4px, calc(100% - 8px) 4px, calc(100% - 8px) 0, 100% 5px, calc(100% - 8px) 10px, calc(100% - 8px) 6px, 0 6px); }
+  .notes { margin-top: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3.4vw, 52px); }
+  .notes p { margin: 0; max-width: 54ch; }
+  /* Phones, and the text column without JavaScript: two by two. */
+  @container (max-width: 760px) {
+    .ship .row { grid-template-columns: repeat(2, minmax(0, 1fr)); --gap: 16px; }
+    .ship .p { padding: 8px 10px 12px; }
+    .ar { display: none; }
+    .notes { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  }
+</style>

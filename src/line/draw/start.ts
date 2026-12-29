@@ -18,8 +18,8 @@ const HEAD_SIZES = [40, 36, 32, 28];
 const HEAD_LINES = 3;
 /** Widest column, in ems, so a wide screen gets the same three short lines as a phone. */
 const HEAD_COL = 13;
-/** The intro fades out once the figure is FROM px past the signpost, over OVER px (gone before the first door). */
-const FADE = { FROM: 160, OVER: 200 };
+/** The intro fades out once the figure is FROM px past the signpost, over OVER px (gone before the Now stop's story). */
+const FADE = { FROM: 90, OVER: 150 };
 /** The walk-in coasts a little past its mark, and the camera with it (world px). */
 const COAST = 14;
 /** The camera's leftmost position (camera.ts clamps to -40). */

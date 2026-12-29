@@ -26,6 +26,15 @@ glance:
     - [Team, "1 PM, 1 UXR, 5 engineers, along with Business and Sales Ops stakeholders"]
     - [Timeline, "November 2026 to now"]
   stats: []
+# Designed in code, shipped by designers: one piece of UI on its way to production.
+ship:
+  steps: ["Designer and agent build", "Design system check", "Engineering’s checks", "Production"]
+  rules: ["Standards", "Guidelines", "Rules"]
+  notes:
+    - title: "Agents follow the design system."
+      text: "I helped build the skills and tools that teach agents our standards, guidelines and rules, so the UI they build stays consistent."
+    - title: "Designers ship."
+      text: "Every UI change we make goes to production as our own pull request, with engineering’s checks behind it."
 needs:
   - title: "Sellers"
     items:
@@ -331,6 +340,12 @@ Engagements, the client’s context and the projection come together, so pipelin
 One seller’s path through TrueCRM Pipeline: from where they’ll land, to what to do next, to moving an opportunity on.
 
 <ProductTour groups={frontmatter.tour} />
+
+## Designed in code, shipped by designers
+
+On TrueCRM, designers own the front end. We build the UI with AI agents and take our own changes all the way to production.
+
+<ShipLine {...frontmatter.ship} label="How a UI change reaches production" />
 
 ## The hard calls
 
