@@ -146,6 +146,7 @@ const { title } = Astro.props;
   .deck .s-text .body p, .deck .s-text .body ul { max-width: 46ch; }
   .deck .s-split .body { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .deck .s-figure .body { grid-template-rows: minmax(0, 1fr); }
+  .deck :is(.s-story, .s-shot) h3 { text-wrap: balance; }
   .deck .s-shot .body { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr); }
   .deck .s-shot .k { font-size: var(--t-label); font-weight: 600; color: var(--acc-text); margin: 0 0 8px; }
   .deck .s-shot h3 { font-family: var(--serif); font-weight: 600; font-size: clamp(22px, 2vw, 30px); line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 12px; }
