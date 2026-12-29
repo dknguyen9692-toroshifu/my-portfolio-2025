@@ -86,8 +86,8 @@ story:
       caption: "The Environments page, with two filters on"
       pins: [[75, 57], [94.3, 57]]
     notes:
-      - { title: "Filters combine", text: "Each one stays in view as a chip, so it’s clear why the list is short." }
-      - { title: "21 down to 3", text: "A few environments are easy to compare. A whole catalog isn’t." }
+      - { title: "Combined filters", text: "Filters can be combined, by tag and creation date for example, and stay visible as chips above the environments list." }
+      - { title: "Easier to compare", text: "In this example, 21 custom environments are narrowed down to 3, which makes it easier to compare them and pick the right one." }
   - kicker: After · 2 · Peek
     title: Look before you open
     text: A quick view shows what an environment is made of, its base image and packages, without leaving the list.
@@ -99,8 +99,8 @@ story:
       caption: "The same page, with an environment’s quick view open"
       pins: [[19, 86.8], [77.9, 13.6]]
     notes:
-      - { title: "The list stays put", text: "The quick view opens beside it, so the next environment is one click away." }
-      - { title: "What’s inside, exactly", text: "Every package and its version, like tensorflow 2.11, so nobody has to build one to find out." }
+      - { title: "Quick view", text: "Clicking an environment opens a quick view beside the list, so data scientists can go through several environments without losing their place." }
+      - { title: "Package details", text: "They can see every package and its version, for example tensorflow 2.11, without having to build the environment first." }
   - kicker: After · 3 · Pick a path
     title: Start from how people work
     text: "Three clear ways to start: a requirements.txt or Conda file, the way most people worked; Python packages; and Dockerfile instructions, placed last for the experts who need them."
@@ -147,7 +147,7 @@ Over about a dozen interviews and contextual inquiries with data scientists, plu
 
 ## Making reuse the easy path
 
-Every accidental environment started with someone who couldn't find the one they needed. The design goal was to make reuse easier than creation. The next few slides show each idea, and the screens the first two became.
+Every accidental environment started with someone who couldn't find the one they needed. The design goal was to make reuse easier than creation. The next few slides will discuss conceptually what that meant, along with the screens the first two ideas turned into.
 
 <ReuseSketch reuse="Reuse" create="Create" label="The stick figure at a signpost on the line: Reuse points a few steps along to a shelf of tidy environments, the one they need ticked in orange; Create points up a long dashed staircase to an unbuilt environment" />
 
@@ -155,7 +155,7 @@ Every accidental environment started with someone who couldn't find the one they
 
 ## In the product
 
-The last two ideas, in Domino.
+This is how the last two ideas came to life in Domino.
 
 <ProductTour groups={frontmatter.tour} />
 

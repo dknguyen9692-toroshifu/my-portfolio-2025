@@ -23,6 +23,15 @@ const { frames } = Astro.props;
   .k { font-size: var(--t-label); font-weight: 600; color: var(--acc-text); }
   b { font-size: clamp(18px, 1.55vw, 22px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
   p { margin: 0; max-width: none; font-size: var(--t-support); line-height: 1.5; color: var(--mute); }
+  /* A short window: smaller pictures and text, so the last lines aren't pushed off the bottom. */
+  @media (min-width: 761px) and (max-height: 700px) {
+    /* The deck's own list and text widths are more specific. */
+    :global(.deck .body .text) ol.board[data-insights] { margin-top: 10px; max-width: 920px; }
+    li { gap: 4px; }
+    img { margin-bottom: 4px; }
+    b { font-size: 17px; }
+    :global(.deck .body .text) .board p { max-width: none; font-size: 15px; line-height: 1.4; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     :global(.deck .slide.on) .board li { animation: in-up 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.25s); }
   }
