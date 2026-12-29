@@ -3,7 +3,7 @@
 // stops. At the wedding they wait outside the picture. Drawing only, outside the tested physics.
 import { dip } from '../physics.ts';
 import { CULL, SW, type Scene } from './kit.ts';
-import { wool } from '../wool.ts';
+import { cast } from '../cast.ts';
 
 /** Corgis bark at the walker within NEAR px (so they start as he comes up, not once he's on
  * top of them): two barks, then a breath (CYCLE s). Each bark is ONE s long. */
@@ -29,7 +29,7 @@ function waiting({ ctx, C, sim }: Scene, which: number, x: number, gy: number, f
   const bark = b.open;
   const hop = sim.reduce ? 0 : Math.max(0, Math.sin(t / 0.38)) * 0.8 + bark * 2;
   const wag = sim.reduce ? 0 : Math.floor(t * 5) % 2;
-  wool(ctx, `c${which}${bark > DOG.OPEN ? 'b' : wag}`, x, gy - hop, { flip: f < 0, rot: -0.1 * bark * f, scale: DOG.SCALE, drop: hop });
+  cast(ctx, `c${which}${bark > DOG.OPEN ? 'b' : wag}`, x, gy - hop, { flip: f < 0, rot: -0.1 * bark * f, scale: DOG.SCALE, drop: hop });
   if (bark <= 0.02) return;
   // each bark sends two arcs out, fading as they go
   ctx.save();
@@ -119,6 +119,6 @@ export function drawDogs(s: Scene, by: number): void {
     const wag = sim.reduce ? 0 : Math.floor((t + d.lag) * 5) % 2;
     const pose = moving ? `t${step % 4}` : d.rest > FOLLOW.SIT ? `s${wag}` : wag;
     const hop = moving && step % 2 ? 1.2 : 0;
-    wool(ctx, `c${d.which}${pose}`, x, gy - hop, { flip: d.f < 0, scale: DOG.SCALE, drop: hop });
+    cast(ctx, `c${d.which}${pose}`, x, gy - hop, { flip: d.f < 0, scale: DOG.SCALE, drop: hop });
   }
 }

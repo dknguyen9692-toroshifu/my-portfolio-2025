@@ -1,18 +1,18 @@
 // Doors: the case studies. Orange handle; the whole door turns orange and opens a
 // crack when you stand at it or hover it with the mouse. A preview card fades in on
-// approach or hover. "Soon" doors are dashed, with a wool worker hammering beside them.
+// approach or hover. "Soon" doors are dashed, with a paper worker hammering beside them.
 import { drawThumb } from './thumbs.ts';
-import { wool } from '../wool.ts';
+import { cast } from '../cast.ts';
 import { TONE, box, type Drawer, type Scene, type Pen } from './kit.ts';
 import { DOOR_REACH } from '../world.ts';
 
-/** The worker by a "soon" door: a crochet doll in a hard hat, kneeling and hammering (stop-motion,
+/** The worker by a "soon" door: a torn-paper figure in a hard hat, kneeling and hammering (stop-motion,
  *  three pictures), a little smaller than the main figure. X: px right of the door. */
 const WORKER = { X: 48, SCALE: 0.82, RATE: 7, FRAMES: ['w0', 'w0', 'w1', 'w2', 'w2', 'w1'] } as const;
 function builder({ ctx, C, t }: Scene, p: Pen): void {
   const frame = WORKER.FRAMES[Math.floor(t * WORKER.RATE) % WORKER.FRAMES.length];
   p.cut(TONE.SOFT, [box(60, -9, 19, 9)]); // what they're building
-  wool(ctx, frame, p.sx + WORKER.X, p.gy, { scale: WORKER.SCALE });
+  cast(ctx, frame, p.sx + WORKER.X, p.gy, { scale: WORKER.SCALE });
   if (frame === 'w2') {
     ctx.save();
     ctx.strokeStyle = C.acc;

@@ -1,8 +1,13 @@
-// Redraws the crochet characters: public/line/wool.webp, wool-past.webp, khiem-yarn.webp, the share cards (the site's and one per case
-// study, public/og/) and src/line/wool-atlas.json.
-// Needs Chrome started with --headless=new --remote-debugging-port=9944. Then: node reference/wool/render.mjs
+// Redraws the paper characters: public/line/cast.webp, cast-past.webp, khiem-paper.webp, the share cards (the site's and one per case
+// study, public/og/) and src/line/cast-atlas.json. characters.html models each pose and torn.py turns it into torn paper.
+// Needs Python 3 with numpy and Pillow, and Chrome started with --headless=new --remote-debugging-port=9944. Then:
+// node reference/cast/render.mjs
 // (add `cards` to redo only the case studies' cards, after changing their title, line, result or image).
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 const root = new URL('../../', import.meta.url);
 const tab = await (await fetch('http://127.0.0.1:9944/json/new?about:blank', { method: 'PUT' })).json();
@@ -20,24 +25,26 @@ await send('Runtime.enable');
 if (process.argv[2] !== 'cards') {
 await send('Page.navigate', { url: new URL('characters.html', import.meta.url).href });
 await new Promise((r) => setTimeout(r, 1500));
-const atlas = {};
-for (const name of ['wool', 'wool-past']) {
-  const r = await send('Runtime.evaluate', { expression: `sheet('${name}')`, returnByValue: true });
-  if (!r.result?.value) throw new Error(JSON.stringify(r).slice(0, 500));
-  const o = JSON.parse(r.result.value);
-  const bytes = Buffer.from(o.png.split(',')[1], 'base64');
-  writeFileSync(new URL(`public/line/${name}.webp`, root), bytes);
-  atlas[name] = o.at;
-  console.log(name, `${o.w}x${o.h}`, `${Math.round(bytes.length / 1024)} KB`);
+const poses = join(mkdtempSync(join(tmpdir(), 'cast-')));
+const ask = async (expression) => {
+  const r = await send('Runtime.evaluate', { expression, returnByValue: true });
+  if (typeof r.result?.value !== 'string') throw new Error(JSON.stringify(r).slice(0, 500));
+  return r.result.value;
+};
+const names = await ask('names()');
+writeFileSync(join(poses, 'names.json'), names);
+for (const n of Object.values(JSON.parse(names)).flatMap((sheet) => Object.keys(sheet))) {
+  JSON.parse(await ask(`pose('${n}', 12)`)).forEach((png, i) => writeFileSync(join(poses, `${n}-${i}.png`), Buffer.from(png, 'base64')));
 }
-for (const [name, dir] of [['khiem-yarn', 'public/line'], ['cast', 'reference/wool']]) {
-  const r = await send('Runtime.evaluate', { expression: `still('${name}')`, returnByValue: true });
-  const o = JSON.parse(r.result.value);
-  const bytes = Buffer.from(o.png.split(',')[1], 'base64');
-  writeFileSync(new URL(`${dir}/${name}.webp`, root), bytes);
-  console.log(name, `${o.w}x${o.h}`, `${Math.round(bytes.length / 1024)} KB`);
-}
-writeFileSync(new URL('src/line/wool-atlas.json', root), `${JSON.stringify(atlas)}\n`);
+execFileSync('python3', [fileURLToPath(new URL('torn.py', import.meta.url)), poses], { stdio: 'inherit' });
+const keep = (file, to) => copyFileSync(join(poses, file), new URL(to, root));
+keep('cast.webp', 'public/line/cast.webp');
+keep('cast-past.webp', 'public/line/cast-past.webp');
+keep('khiem-paper.webp', 'public/line/khiem-paper.webp');
+keep('cast-walk.webp', 'reference/cast/cast-walk.webp');
+keep('atlas.json', 'src/line/cast-atlas.json');
+if (process.env.KEEP_POSES) console.log(poses);
+else rmSync(poses, { recursive: true });
 await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
 await send('Page.navigate', { url: new URL('share-card.html', import.meta.url).href });
 await new Promise((r) => setTimeout(r, 1200));

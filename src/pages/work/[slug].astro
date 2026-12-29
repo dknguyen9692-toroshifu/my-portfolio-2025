@@ -52,7 +52,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
-// Share tags: own title, description and share card (public/og/<slug>.png, made by reference/wool/render.mjs).
+// Share tags: own title, description and share card (public/og/<slug>.png, made by reference/cast/render.mjs).
 // A case study is shown as a slide deck (Deck.astro, brief §10f), built from the article
 // below. The article stays in the HTML for search, link previews and no-JS visitors; with
 // JavaScript it is hidden before first paint and the deck opens instead.

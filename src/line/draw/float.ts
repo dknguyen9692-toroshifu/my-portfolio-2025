@@ -3,7 +3,7 @@
 // also brings in the bride beside them and puts the walking figure in a tuxedo (figure.ts);
 // the bride hops for joy and tosses her bouquet, little hearts popping up as she catches it.
 import { heart, near, type Drawer, type Scene } from './kit.ts';
-import { wool } from '../wool.ts';
+import { cast } from '../cast.ts';
 
 /** Caption fade-in rate once found (prototype: 0.04 per 60 Hz frame). */
 const SEEN_RATE = 2.4;
@@ -18,7 +18,7 @@ const foundAt = new Map<string, number>();
 
 const ease = (q: number) => (q <= 0 ? 0 : q >= 1 ? 1 : q * q * (3 - 2 * q));
 
-/** The bride: a crochet doll in a veil and full-length gown, with a bouquet. `e` is seconds
+/** The bride: a torn-paper figure in a veil and full-length gown, with a bouquet. `e` is seconds
  * into the current toss (negative: standing still). */
 function bride({ ctx, C }: Scene, x: number, gy: number, e: number): void {
   // pose: crouch before the hop, a hop with arms up, a bounce on the catch
@@ -32,7 +32,7 @@ function bride({ ctx, C }: Scene, x: number, gy: number, e: number): void {
   const Y = (dy: number) => gy + dy - lift;
   const mix = (a: number, b: number) => a + (b - a) * arms;
   ctx.save();
-  wool(ctx, `b${arms < 0.3 ? 0 : arms < 0.8 ? 1 : 2}`, x, Y(0), { drop: lift, tall: 1 - Math.max(0, dip) * 0.02 });
+  cast(ctx, `b${arms < 0.3 ? 0 : arms < 0.8 ? 1 : 2}`, x, Y(0), { drop: lift, tall: 1 - Math.max(0, dip) * 0.02 });
   // bouquet: in her hand, or spinning up and back down between the throw and the catch
   let bx = x + mix(9.5, 19.5), by = Y(mix(-33, -58)), spin = 0;
   if (e > TOSS.UP && e < TOSS.CATCH) {
@@ -41,7 +41,7 @@ function bride({ ctx, C }: Scene, x: number, gy: number, e: number): void {
     bx = x + 19.5 - Math.sin(q * Math.PI) * 6;
     spin = q * Math.PI * 4;
   }
-  wool(ctx, 'bq', bx, by, { rot: spin, shadow: 0 });
+  cast(ctx, 'bq', bx, by, { rot: spin, shadow: 0 });
   // hearts popping up from her as she catches it
   const h = (e - TOSS.CATCH) / TOSS.HEARTS;
   if (h > 0 && h < 1) {

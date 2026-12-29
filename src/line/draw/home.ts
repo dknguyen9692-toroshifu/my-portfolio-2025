@@ -3,7 +3,7 @@
 // corgis beside it are drawn by dogs.ts, since they come along. The partner is also at the end (contact.ts).
 import { waving } from '../figure.ts';
 import { TONE, box, disc, heart, near, type Drawer, type Scene } from './kit.ts';
-import { wool } from '../wool.ts';
+import { cast } from '../cast.ts';
 
 /** The partner blows the walker a kiss when he comes near: her free hand goes to her lips
  * (TO_LIPS of the way through), holds, flings out toward him (FLING), then a heart flies from
@@ -20,7 +20,7 @@ export function partner(s: Scene, at: number, gy: number): void {
   const toFig = sim.fig.x - at;
   if (waving() && Math.abs(toFig) < KISS.NEAR) {
     kiss = null;
-    wool(ctx, sim.reduce || Math.floor(t * 4) % 2 ? 'pw1' : 'pw2', px, gy);
+    cast(ctx, sim.reduce || Math.floor(t * 4) % 2 ? 'pw1' : 'pw2', px, gy);
     return;
   }
   const dir = toFig < 0 ? -1 : 1;
@@ -33,7 +33,7 @@ export function partner(s: Scene, at: number, gy: number): void {
   const step = e < 0 || e >= KISS.BACK ? 0
     : e < KISS.TO_LIPS / 2 ? 1 : e < KISS.HOLD ? 2 : e < (KISS.FLING + KISS.BACK) / 2 ? 3 : 1;
   // Otherwise both arms cradle the baby while she rocks it.
-  wool(ctx, kiss && step ? `p${kiss.dir < 0 ? 'l' : 'r'}${step}` : `p${!sim.reduce && Math.sin(t * 2) > 0 ? 1 : 0}`, px, gy);
+  cast(ctx, kiss && step ? `p${kiss.dir < 0 ? 'l' : 'r'}${step}` : `p${!sim.reduce && Math.sin(t * 2) > 0 ? 1 : 0}`, px, gy);
   ctx.save();
   // The heart: from her hand at the fling to the walker's head, homing in as he moves, then a pop.
   const f = kiss ? (sim.reduce ? 0.5 : (e - KISS.FLING + 0.04) / KISS.FLY) : -1;

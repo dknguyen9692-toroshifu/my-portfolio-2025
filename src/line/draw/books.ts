@@ -1,8 +1,8 @@
-// A stack of three paper books, and a younger Khiem beside it on graduation day, a crochet doll:
+// A stack of three paper books, and a younger Khiem beside it on graduation day, cut from torn paper:
 // cap and gown, diploma held up. As the
 // walker comes by, the graduate jumps and clicks their heels, twice.
 import { TONE, box, near, SW, type Drawer, type Scene } from './kit.ts';
-import { wool } from '../wool.ts';
+import { cast } from '../cast.ts';
 
 /** When the walker comes within NEAR px the graduate does HOPS heel-click jumps, each HOP s,
  * pumping the diploma, the mortarboard bouncing; once per pass (re-armed past RESET px). */
@@ -23,9 +23,9 @@ function graduate({ ctx, C }: Scene, x: number, gy: number, e: number): void {
   const kick = q >= 0 ? Math.sin(Math.min(1, q * 1.4) * Math.PI) : 0; // heels out and together, landing a beat early
   const cap = q >= 0 ? Math.max(0, Math.sin((q - 0.15) / 0.85 * Math.PI)) * 6 : 0; // the cap lags the hop
   const k = GRAD.SCALE;
-  wool(ctx, `g${kick < 0.3 ? 0 : kick < 0.75 ? 1 : 2}`, x, gy - hop, { scale: k, drop: hop });
+  cast(ctx, `g${kick < 0.3 ? 0 : kick < 0.75 ? 1 : 2}`, x, gy - hop, { scale: k, drop: hop });
   // the mortarboard bounces up off his head and settles back
-  wool(ctx, 'gc', x, gy - hop - GRAD.CAP * k - cap, { scale: k, rot: -cap * 0.03, shadow: 0 });
+  cast(ctx, 'gc', x, gy - hop - GRAD.CAP * k - cap, { scale: k, rot: -cap * 0.03, shadow: 0 });
   ctx.save();
   ctx.strokeStyle = C.ink;
   ctx.lineCap = 'round';

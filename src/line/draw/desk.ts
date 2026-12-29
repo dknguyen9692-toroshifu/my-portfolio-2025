@@ -1,8 +1,8 @@
 // The sales desk: desk at ~0.45x height, chair at seat height, and a younger Khiem as the
-// sleepy sales rep, a crochet doll in headset and tie. When the walker comes by he jolts awake, looks around,
+// sleepy sales rep, a torn-paper figure in headset and tie. When the walker comes by he jolts awake, looks around,
 // and nods back off.
 import { TONE, box, limb, near, type Drawer } from './kit.ts';
-import { wool } from '../wool.ts';
+import { cast } from '../cast.ts';
 
 /** The rep wakes when the walker is within NEAR px (once per pass; re-armed past RESET px):
  * jolts upright by UP s, looks left and right, starts slumping at DOWN s, asleep by END s. */
@@ -36,7 +36,7 @@ export const drawDesk: Drawer = ({ ctx, C, sim, t }, o, p) => {
 
   // asleep and breathing, halfway up, then awake: glancing one way, then the other
   const frame = up < 0.3 ? (Math.sin(t * 1.4) > 0 ? 'r1' : 'r0') : up < 0.85 ? 'r2' : e > 0.35 && e < 0.85 ? 'r4' : 'r3';
-  wool(ctx, frame, p.sx + SEAT, p.gy, { shadow: 0 });
+  cast(ctx, frame, p.sx + SEAT, p.gy, { shadow: 0 });
   if (e > 0 && e < 0.6) {
     // startle marks either side of his head
     ctx.globalAlpha = 1 - e / 0.6;

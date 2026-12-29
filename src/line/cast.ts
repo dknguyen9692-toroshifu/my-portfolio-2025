@@ -1,13 +1,13 @@
-// The crochet characters: Khiem (and his younger selves), his partner and baby, the bride, the corgis and the worker by the unfinished door are pictures of
-// wool dolls, one per pose, packed into two sheets (modelled and rendered by reference/wool/). Frames
+// The characters: Khiem (and his younger selves), his partner and baby, the bride, the corgis and the worker by the unfinished
+// door are pictures of torn-paper figures, one per pose, packed into two sheets (made by reference/cast/). Frames
 // face right and are mirrored to face left. Drawing only: the physics knows nothing about them.
-import atlas from './wool-atlas.json';
+import atlas from './cast-atlas.json';
 
 /** Sheet px per world px. */
 const K = 4;
 /** Each kind's frame, world px: [left, bottom, width, height] around the point it stands on. */
 const BOX: Record<string, number[]> = {
-  m: [-30, -5, 60, 94], t: [-30, -5, 60, 94], c: [-26, -4, 52, 40],
+  m: [-30, -5, 60, 94], t: [-30, -5, 60, 94], c: [-26, -4, 52, 44],
   s: [-30, -4, 60, 92], r: [-20, -4, 68, 90], g: [-30, -4, 62, 94], gc: [-20, -16, 40, 26],
   p: [-30, -4, 60, 82], b: [-30, -4, 60, 82], bq: [-9, -9, 18, 18], w: [-22, -4, 68, 78],
 };
@@ -21,8 +21,8 @@ function load(name: keyof typeof atlas, then?: () => void): void {
   // decoded first, so the first draw doesn't stall a frame
   img.decode().then(() => { for (const f of Object.keys(atlas[name])) sheets.set(f, img); then?.(); }, () => {});
 }
-if (typeof document !== 'undefined') load('wool', () => setTimeout(load, PAST_DELAY, 'wool-past'));
-const at: Record<string, number[]> = { ...atlas.wool, ...atlas['wool-past'] };
+if (typeof document !== 'undefined') load('cast', () => setTimeout(load, PAST_DELAY, 'cast-past'));
+const at: Record<string, number[]> = { ...atlas.cast, ...atlas['cast-past'] };
 
 export interface Pose {
   /** Mirror it to face left. */
@@ -38,7 +38,7 @@ export interface Pose {
 }
 
 /** Draw a frame standing at (x, y). Nothing until its sheet has loaded; true once it has. */
-export function wool(ctx: CanvasRenderingContext2D, frame: string, x: number, y: number, p: Pose = {}): boolean {
+export function cast(ctx: CanvasRenderingContext2D, frame: string, x: number, y: number, p: Pose = {}): boolean {
   const img = sheets.get(frame);
   if (!img) return false;
   const [l, b, w, h] = BOX[frame] ?? BOX[frame[0]];
