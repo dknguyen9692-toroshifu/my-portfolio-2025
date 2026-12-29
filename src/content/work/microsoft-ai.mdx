@@ -27,6 +27,33 @@ glance:
     - [Timeline, "November 2026 to now"]
   stats: []
 # Designed in code, shipped by designers: one piece of UI on its way to production.
+# The two workflow slides: the same five stages, by hand (how Pipeline was built), then connected (future projects).
+# `gates` are what people do at the end of a stage; `full` is the whole wording, for screen readers and the text version.
+workflow:
+  hand:
+    hand: true
+    tag: "Version 1 · AI-assisted · How we built TrueCRM Pipeline"
+    inputs: ["Workshop notes", "UXR notes"]
+    stages:
+      - { name: "Frame", ai: ["Drafts the synthesis and core user journeys (CUJs)"], gates: ["I carry the learnings over"], full: "AI drafts the synthesis and defines the primary core user journeys (CUJs). I carry the learnings and CUJs over." }
+      - { name: "Explore", ai: ["Builds and compares concepts"], gates: ["I pick and combine"], full: "AI builds and compares concepts. I pick and combine." }
+      - { name: "Validate", ai: ["Tests logic with spreadsheet simulators"], people: "UXR and I test prototypes with sellers", gates: ["I carry the findings over"], full: "AI tests logic with spreadsheet simulators. UXR and I test concept prototypes with sellers, and I carry the findings over." }
+      - { name: "Build", ai: ["Design agent designs", "Build agent codes"], gates: ["I carry the messages", "Engineers merge"], full: "The design agent designs and the build agent codes, both from the shared folder. I carry messages between the agents. I hand off and engineers merge." }
+      - { name: "Ship", note: "Not launched yet", ai: ["Drafts the changelog"], gates: ["I sign off"], full: "AI drafts the changelog. I sign off. Pipeline hasn’t launched yet." }
+    base: { name: "Shared folder", items: ["80+ versions in 4 days", "110+ decisions logged"] }
+    close: "It worked, but it didn’t scale. I started every step, carried every message and repeated every change."
+  joined:
+    tag: "Version 2 · AI-native · For all future TrueCRM projects"
+    inputs: ["Workshop notes", "UXR notes"]
+    stages:
+      - { name: "Frame", ai: ["Draft the synthesis and core user journeys (CUJs)"], gates: ["I approve the framing"], full: "Agents draft the synthesis from workshop notes and UXR notes, and define the primary core user journeys (CUJs). Gate: I approve the framing." }
+      - { name: "Explore", ai: ["Build and critique concepts"], gates: ["I pick and combine"], full: "Agents build and critique concepts. Gate: I pick and combine." }
+      - { name: "Validate", ai: ["Test logic with spreadsheet simulators"], people: "UXR and I test prototypes with sellers", gates: ["I decide with my PM"], full: "Agents test logic with spreadsheet simulators and flag conflicts. Then UXR and I test concept prototypes with sellers. Concepts that fail with sellers go back to Explore. Gate: I decide with my PM, using what sellers told us." }
+      - { name: "Build", ai: ["Design, build and QA through pull requests"], gates: ["I approve the design", "Engineers merge the code"], full: "Agents design, build and QA through pull requests. Two gates: I approve the design, which starts the build, and engineers merge the code." }
+      - { name: "Ship", ai: ["Draft release notes and the changelog"], gates: ["I sign off"], full: "Agents draft release notes and the changelog. Gate: I sign off." }
+    base: { name: "One repo", items: ["research", "decisions", "data", "design rules", "prototypes", "production code"] }
+    back: "If it fails with sellers"
+    close: "Agents make and check. I decide."
 ship:
   steps: ["Designer and agent build", "Design system check", "Engineering’s checks", "Production"]
   rules: ["Standards", "Guidelines", "Rules"]
@@ -35,7 +62,7 @@ ship:
     - title: "Agents follow the design system."
       text: "My design peers and I own the kit of templates, standards and skills that agents work from. They build directly in the production codebase, using the same components and tokens as the product."
     - title: "People approve every change."
-      text: "Agents flag anything that deviates from our design system guidelines, and reference templates for designers to refer to. Designers review and approve the design, and engineers review and approve every pull request before it goes to production."
+      text: "Agents flag anything that deviates from our design system guidelines, and reference templates for designers to refer to."
 needs:
   - title: "Sellers"
     items:
@@ -373,6 +400,18 @@ Pipeline shows sellers where they stand. Next, agents help them act on it, where
 This case study will grow with the project. Come back soon for more updates.
 
 <ComingSoon />
+
+## AI helped at every stage, but I ran every step
+
+On TrueCRM Pipeline, I worked with AI from synthesizing workshop and UXR notes to concepts, prototypes and simulators, and tested with real sellers alongside UXR. For the build, one versioned folder gave my design agent and build agent the same specs, data and decisions.
+
+<WorkLoop {...frontmatter.workflow.hand} label="Version 1, how we built TrueCRM Pipeline" />
+
+## Now agents move the work, and I decide at every gate
+
+This new process will support all future TrueCRM projects. One repo holds the research, decisions, data, design rules, prototypes and production code. Agents draft, critique, build and check. Sellers test it before we build, and work moves forward only when a person approves it.
+
+<WorkLoop {...frontmatter.workflow.joined} label="Version 2, the new process for all future TrueCRM projects" />
 
 ## Designed in code, shipped by designers
 
