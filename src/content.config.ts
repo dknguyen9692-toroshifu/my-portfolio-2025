@@ -116,7 +116,7 @@ const work = defineCollection({
       screens: z.array(z.string()).optional(), screensDir: z.string().startsWith('/').optional(),
     }).optional(),
     // The case study's own share card (public/og/<slug>.png),
-    // made from this by reference/wool/render.mjs; line: the card's sentence, the summary when absent;
+    // made from this by reference/cast/render.mjs; line: the card's sentence, the summary when absent;
     // side: the part of the image to keep when it's cropped.
     share: z.object({ image: z.string().startsWith('/'), side: z.enum(['left', 'right']).optional(), line: z.string().optional(), alt: z.string() }),
     soon: z.boolean().optional(),

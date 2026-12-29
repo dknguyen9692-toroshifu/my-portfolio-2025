@@ -1,10 +1,10 @@
 // The UW gateway (graduate school): a pointed arch between two spired towers, the one
 // place the line changes. On every crossing it flashes orange and an orange ring expands out
 // of it (fading over 1.2 s). Beside it, a UX whiteboard, sticky notes and a wireframe, with a
-// younger Khiem at it, a crochet doll: as the walker comes up he steps in, draws the arrow from
+// younger Khiem at it, cut from torn paper: as the walker comes up he steps in, draws the arrow from
 // the notes to the wireframe and steps back, and it clicks (a spark over his head).
 import { TONE, box, limb, near, pen, SW, type Drawer, type Pen, type Scene } from './kit.ts';
-import { wool } from '../wool.ts';
+import { cast } from '../cast.ts';
 
 /** The whiteboard's middle, from the gateway. */
 const BOARD = -92;
@@ -112,7 +112,7 @@ function student(s: Scene, bx: number, gy: number, worldX: number): void {
   // the click: a small hop as the spark pops
   const k = (e - DRAW.BACK) / (DRAW.SPARK - DRAW.BACK);
   const hop = !sim.reduce && k > 0 && k < 0.3 ? Math.sin((k / 0.3) * Math.PI) * 4 : 0;
-  wool(s.ctx, frame, bx + x, gy - hop, { scale: 0.96, drop: hop });
+  cast(s.ctx, frame, bx + x, gy - hop, { scale: 0.96, drop: hop });
   if (sim.reduce || (k > 0 && k < 1)) spark(s, bx + AT.REST, gy - 93, sim.reduce ? 0.4 : k);
 }
 

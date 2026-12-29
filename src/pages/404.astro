@@ -1,13 +1,13 @@
 ---
-// Off the line: the line runs out under crochet Khiem, who holds the end of the yarn it's made of.
+// Off the line: the line runs out under paper Khiem, who holds the end of the roll it's cut from.
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Off the line · Khiem Nguyen" noindex>
   <main class="col">
     <svg class="end" viewBox="0 0 360 132" aria-hidden="true">
       <path class="ln" d="M6 112 H172" />
-      <image href="/line/khiem-yarn.webp" x="118" y="22" width="92" height="96" />
-      <path class="yarn" d="M167 66 C 176 84, 178 104, 190 100" />
+      <image href="/line/khiem-paper.webp" x="118" y="22" width="92" height="96" />
+      <path class="strip" d="M167 66 C 176 84, 178 104, 190 100" />
       <path class="gap" d="M216 112 H300" />
     </svg>
     <p class="meta">404</p>
@@ -19,5 +19,5 @@ import Base from '../layouts/Base.astro';
 <style>
   .end { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 0 24px; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .gap { stroke-dasharray: 2 10; opacity: 0.45; }
-  .yarn { stroke: var(--acc); stroke-width: 1.8; }
+  .strip { stroke: var(--acc); stroke-width: 1.8; }
 </style>

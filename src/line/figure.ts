@@ -1,9 +1,9 @@
-// The main figure: Khiem as a crochet doll (wool.ts), walking, jumping, sitting and waving in
+// The main figure: Khiem, a torn-paper figure (cast.ts), walking, jumping, sitting and waving in
 // stop-motion, on the prototype's walk cycle. Faces front mid-turn, glances around after a pause,
 // looks at nearby doors, and wears a tuxedo at the wedding.
 import { dip, type Sim } from './physics.ts';
 import type { World } from './world.ts';
-import { wool, type Pose } from './wool.ts';
+import { cast, type Pose } from './cast.ts';
 
 /** Frames in a full stride (two steps). */
 const STRIDE = 8;
@@ -79,11 +79,11 @@ export function drawFigure(ctx: CanvasRenderingContext2D, sim: Sim, world: World
   const wed = world.floats.find((o) => o.wedding);
   const tux = wed && sim.found.has(wed.id)
     ? Math.max(0, Math.min(1, 1 - (Math.abs(wed.x - fig.x) - TUX.FULL) / TUX.FADE)) * (sim.seen.get(wed.id) ?? 0) : 0;
-  if (tux < 1 || frame[0] === 'w') wool(ctx, `m${frame}`, x, y, p);
+  if (tux < 1 || frame[0] === 'w') cast(ctx, `m${frame}`, x, y, p);
   if (tux > 0 && frame[0] !== 'w') {
     ctx.save();
     ctx.globalAlpha *= tux;
-    if (!wool(ctx, `t${frame}`, x, y, { ...p, shadow: tux < 1 ? 0 : p.shadow }) && tux === 1) wool(ctx, `m${frame}`, x, y, p);
+    if (!cast(ctx, `t${frame}`, x, y, { ...p, shadow: tux < 1 ? 0 : p.shadow }) && tux === 1) cast(ctx, `m${frame}`, x, y, p);
     ctx.restore();
   }
 }

@@ -80,7 +80,7 @@ function cutPaper({ ctx, C }: Scene) {
   ctx.shadowOffsetY = PAPER.DROP * k;
 }
 
-/** Tangled loops that shrink to nothing: a ball of yarn unwinding into a line. */
+/** Tangled loops that shrink to nothing: a tangle unwinding into a line. */
 function scribble(s: Scene, box: HiBox, size: number, progress: number) {
   const { ctx, C } = s;
   const R = size * 0.22;
