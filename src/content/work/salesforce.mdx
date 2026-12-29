@@ -91,12 +91,12 @@ tour:
       - { title: "One view of the network", text: "DevOps engineers can see the health of all 982 APIs and apps in one place, instead of one service at a time in the legacy product." }
       - { title: "Drill down from the list", text: "From here, they can open any service to investigate its details." }
     shots:
-      - src: /work/salesforce/still-whole.webp
-        width: 1800
-        height: 1044
+      - src: /work/salesforce/screen-whole.webp
+        width: 2160
+        height: 1350
         alt: "The Entities overview: 982 active entities, a 24% average error rate, 109 ms p95 latency and 5.7K requests, with errors and latency in red. Below, a list of APIs and apps, each with its status, latency, requests and error rate."
         caption: "Entities overview, the first page in Anypoint Monitoring"
-        pins: [[24.4, 28.3], [0, 85]]
+        pins: [[35, 29.4], [14, 74.5]]
   - kicker: 2 · Ask precisely
     title: Filtering down to the services that matter
     text: "When engineers know what they’re looking for, they can use a query to narrow the network down to the services they need to investigate."
@@ -104,12 +104,12 @@ tour:
       - { title: "Query filters", text: "Engineers can build a filter from a metric, an operator and a value, for example response time over 100 ms." }
       - { title: "Focused results", text: "Both the metrics and the list update to match the filter, in this example going from 982 services down to 2." }
     shots:
-      - src: /work/salesforce/still-query.webp
-        width: 1800
-        height: 1044
+      - src: /work/salesforce/screen-query.webp
+        width: 2160
+        height: 1350
         alt: "The Entities overview filtered by a query: production, and average API response time over 100 ms. Total active entities now reads 2, and the list shows the two APIs that match, apiTraffic and api-spec-am."
         caption: "The same page, filtered to slow services"
-        pins: [[68, 11.8], [24.4, 28.3]]
+        pins: [[72.5, 16], [34.8, 29.4]]
   - kicker: 3 · Read at a glance
     title: Spotting issues at a glance
     text: "Each service has its own details page, which leads with visual signals to help engineers quickly see what’s wrong."
@@ -117,12 +117,12 @@ tour:
       - { title: "Anomaly detection", text: "Unusual spikes are highlighted directly on the chart, so engineers can spot them without having to read through the numbers." }
       - { title: "Clear status signals", text: "The slowest requests are listed with their status, and the failing ones are shown in red to help engineers know where to look first." }
     shots:
-      - src: /work/salesforce/still-health.webp
-        width: 1800
-        height: 915
+      - src: /work/salesforce/screen-health.webp
+        width: 2160
+        height: 1350
         alt: "The details of one API, apiTraffic, on its Overview tab. In the latency chart, a spike sits in a red band with a message, Latency anomaly detected. Beside it, the slowest traces, with the two failing ones, make-payment and process-payment, in red."
         caption: "API details, the Overview tab for one service"
-        pins: [[31.3, 49.5], [93, 42.3]]
+        pins: [[40.9, 41.3], [94, 36.4]]
   - kicker: 4 · Follow the evidence
     title: Tracing a failing request to its cause
     text: "The legacy product didn’t have traces. We introduced a list of traces ranked by what’s failing, along with a preview that opens in place, so engineers can go from the list to the failing step in one click."
