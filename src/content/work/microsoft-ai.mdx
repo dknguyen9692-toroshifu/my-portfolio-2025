@@ -30,11 +30,12 @@ glance:
 ship:
   steps: ["Designer and agent build", "Design system check", "Engineering’s checks", "Production"]
   rules: ["Standards", "Guidelines", "Rules"]
+  approvals: ["Designer approves", "Engineer approves"]
   notes:
     - title: "Agents follow the design system."
-      text: "We helped build the skills and tools that teach agents our standards, guidelines and rules, so the UI they build stays consistent."
-    - title: "Designers ship."
-      text: "Every UI change we make goes to production as our own pull request, with engineering’s checks behind it."
+      text: "My design peers and I own the kit of templates, standards and skills that agents work from. They build directly in the production codebase, using the same components and tokens as the product."
+    - title: "People approve every change."
+      text: "Agents flag anything that deviates from our design system guidelines, and reference templates for designers to refer to. Designers review and approve the design, and engineers review and approve every pull request before it goes to production."
 needs:
   - title: "Sellers"
     items:
