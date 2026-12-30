@@ -4,7 +4,7 @@
 // folder under Build. Connected, each gap is a gate where a person decides, and the folder has widened into one
 // repo under every stage. Both share one grid, so only what changed moves; the connected one plays that change
 // once when its slide opens. The drawing is hidden from screen readers, which get `full`, the whole wording.
-interface Stage { name: string; note?: string; ai: string; people?: string; gate?: string; full: string }
+interface Stage { name: string; note?: string; ai: string[]; people?: string; gate?: string; full: string }
 interface Props { hand?: boolean; tag: string; legend: string[]; inputs: string[]; stages: Stage[]; base: { name: string; items: string[] }; close: string; label: string }
 const { hand = false, tag, legend, inputs, stages, base, close, label } = Astro.props;
 // a sparkle, large and small
@@ -14,7 +14,7 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
 <div class:list={['loop', hand ? 'hand' : 'joined']}>
   <p class="tag">{tag}<span class="key" aria-hidden="true"><svg class="bot" viewBox="0 0 16 16"><path d={AI} /></svg>{legend[0]} <svg viewBox="0 0 16 16"><path d={PERSON} /></svg>{legend[1]}</span></p>
   <ol class="sr-only" aria-label={label}>
-    <li>Inputs: {inputs.join(' and ')}.</li>
+    <li>Inputs: {inputs.join(', ')}.</li>
     {stages.map((s) => <li>{s.name}. {s.full}</li>)}
     <li>{base.name}: {base.items.join(', ')}.</li>
   </ol>
@@ -22,7 +22,7 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
     {stages.map((s, i) => (
       <div class={`st s${i}`} style={`--i:${i};--c:${i + 1}`}>
         <b>{s.name}{s.note && <small>{s.note}</small>}</b>
-        <span class="ai"><svg class="bot" viewBox="0 0 16 16"><path d={AI} /></svg>{s.ai}</span>
+        {s.ai.map((t) => <span class="ai"><svg class="bot" viewBox="0 0 16 16"><path d={AI} /></svg>{t}</span>)}
         {s.people && <span class="man"><svg viewBox="0 0 16 16"><path d={PERSON} /></svg>{s.people}</span>}
         {s.gate && <span class="by"><svg viewBox="0 0 16 16"><path d={PERSON} /></svg>{s.gate}</span>}
         {hand && i === 3 && <span class="kept">{base.name}: {base.items.join(', ')}</span>}

@@ -95,9 +95,9 @@ const iconItems = z.array(z.object({
 
 /** One version of the design workflow (WorkLoop.astro): what feeds it, its five stages, and what they share. */
 const workLoop = z.object({
-  hand: z.boolean().optional(), tag: z.string(), legend: z.array(z.string()).length(2), inputs: z.array(z.string()).length(2),
+  hand: z.boolean().optional(), tag: z.string(), legend: z.array(z.string()).length(2), inputs: z.array(z.string()).min(1),
   stages: z.array(z.object({
-    name: z.string(), note: z.string().optional(), ai: z.string(), people: z.string().optional(),
+    name: z.string(), note: z.string().optional(), ai: z.array(z.string()).min(1), people: z.string().optional(),
     gate: z.string().optional(), full: z.string(),
   })).length(5),
   base: z.object({ name: z.string(), items: z.array(z.string()).min(1) }),

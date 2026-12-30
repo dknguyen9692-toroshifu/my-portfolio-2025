@@ -34,25 +34,25 @@ workflow:
     hand: true
     tag: "Version 1 · How we built TrueCRM Pipeline"
     legend: ["AI", "Human"]
-    inputs: ["Workshop notes", "UXR notes"]
+    inputs: ["Workshop notes", "UXR notes", "PRD"]
     stages:
-      - { name: "Frame", ai: "Research synthesis", full: "AI drafts the synthesis and defines the primary core user journeys (CUJs). I carry the learnings and CUJs over." }
-      - { name: "Explore", ai: "Concepts", full: "AI builds and compares concepts. I pick and combine." }
-      - { name: "Validate", ai: "Spreadsheet simulators", people: "Seller testing with UXR", full: "AI tests logic with spreadsheet simulators. UXR and I test concept prototypes with sellers, and I carry the findings over." }
-      - { name: "Build", ai: "Design and code", full: "The design agent designs and the build agent codes, both from one shared folder, with 80+ versions in 4 days and 110+ design decisions logged. I carry messages between the agents. I hand off and engineers merge." }
-      - { name: "Ship", note: "Not launched yet", ai: "Changelog", full: "AI drafts the changelog. I sign off. Pipeline hasn’t launched yet." }
+      - { name: "Frame", ai: ["Research synthesis", "PRD analysis"], full: "AI drafts the research synthesis, analyzes the PRD and defines the primary core user journeys (CUJs). I carry the learnings and CUJs over." }
+      - { name: "Explore", ai: ["Concepts"], full: "AI builds and compares concepts. I pick and combine." }
+      - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Seller testing with UXR", full: "AI tests logic with spreadsheet simulators. UXR and I test concept prototypes with sellers, and I carry the findings over." }
+      - { name: "Build", ai: ["Design and code"], full: "The design agent designs and the build agent codes, both from one shared folder, with 80+ versions in 4 days and 110+ design decisions logged. I carry messages between the agents. I hand off and engineers merge." }
+      - { name: "Ship", note: "Not launched yet", ai: ["Changelog"], full: "AI drafts the changelog. I sign off. Pipeline hasn’t launched yet." }
     base: { name: "Shared folder", items: ["80+ versions", "110+ decisions"] }
     close: "It worked, but it didn’t scale."
   joined:
     tag: "Version 2 · For all future TrueCRM projects"
     legend: ["AI", "Human"]
-    inputs: ["Workshop notes", "UXR notes"]
+    inputs: ["Workshop notes", "UXR notes", "PRD"]
     stages:
-      - { name: "Frame", ai: "Research synthesis", gate: "I approve", full: "Agents draft the synthesis from workshop notes and UXR notes, and define the primary core user journeys (CUJs). Gate: I approve the framing." }
-      - { name: "Explore", ai: "Concepts", gate: "I pick", full: "Agents build and critique concepts. Gate: I pick and combine." }
-      - { name: "Validate", ai: "Spreadsheet simulators", people: "Seller testing with UXR", gate: "I decide with my PM", full: "Agents test logic with spreadsheet simulators and flag conflicts. Then UXR and I test concept prototypes with sellers. Concepts that fail with sellers go back to Explore. Gate: I decide with my PM, using what sellers told us." }
-      - { name: "Build", ai: "Design, code and QA", gate: "I approve, engineers merge", full: "Agents design, build and QA through pull requests. Two gates: I approve the design, which starts the build, and engineers merge the code." }
-      - { name: "Ship", ai: "Release notes", gate: "I sign off", full: "Agents draft release notes and the changelog. Gate: I sign off." }
+      - { name: "Frame", ai: ["Research synthesis", "PRD analysis"], gate: "I approve", full: "Agents draft the synthesis from workshop notes and UXR notes, analyze the PRD and define the primary core user journeys (CUJs). Gate: I approve the framing." }
+      - { name: "Explore", ai: ["Concepts"], gate: "I pick", full: "Agents build and critique concepts. Gate: I pick and combine." }
+      - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Seller testing with UXR", gate: "I decide with my PM", full: "Agents test logic with spreadsheet simulators and flag conflicts. Then UXR and I test concept prototypes with sellers. Concepts that fail with sellers go back to Explore. Gate: I decide with my PM, using what sellers told us." }
+      - { name: "Build", ai: ["Design, code and QA"], gate: "I approve, engineers merge", full: "Agents design, build and QA through pull requests. Two gates: I approve the design, which starts the build, and engineers merge the code." }
+      - { name: "Ship", ai: ["Release notes"], gate: "I sign off", full: "Agents draft release notes and the changelog. Gate: I sign off." }
     base: { name: "One repo", items: ["research", "decisions", "data", "design rules", "prototypes", "production code"] }
     close: "Agents make and check. I decide."
 ship:
