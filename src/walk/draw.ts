@@ -299,7 +299,8 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     const wave = Math.abs(d) < 330;
     shade(x, feet(x), 34, 0.34);
     let k = kisses.get(x);
-    const near = Math.abs(d) < KISS.NEAR && w.on;
+    // the faster he comes, the sooner she starts, so it reaches him before he has gone by
+    const near = Math.abs(d) < KISS.NEAR + Math.max(0, -Math.sign(d) * w.v - PACE.WALK) && w.on;
     if (near) {
       if (!k) kisses.set(x, k = { t0: t, dir: 1, turn: 1, at: t, from: 0, fly: KISS.FLY });
       else if (t - k.t0 > KISS.EVERY && Math.abs(d) > 90) k.t0 = t; // beside her, the one kiss is enough

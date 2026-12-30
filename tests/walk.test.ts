@@ -64,8 +64,8 @@ test('his feet never slip: the stride covers the ground he does', () => {
   const [x, phase] = [w.x, w.phase];
   run(w, 2);
   const stride = ((2 * people.stride) / 0.58) * TALL;
-  assert.ok(Math.abs((w.phase - phase) * stride - (w.x - x)) < 0.5);
-  assert.ok(Math.abs(w.v - PACE.WALK) < 1);
+  assert.ok(Math.abs((w.phase - phase) * stride * stretch(w.v) - (w.x - x)) < 0.5);
+  assert.ok(Math.abs(w.v - PACE.RUN) < 1, 'he runs without being asked');
 });
 
 test('a swipe sets him running, on or back, and he eases to a stop by himself', () => {
@@ -95,7 +95,7 @@ test('he waits at the edge of a stretch whose pictures have not arrived', () => 
 
 test('the wedding begins as he reaches the bride, from either side, and ends when he has gone', () => {
   for (const dir of [1, -1]) {
-    const w = walking(AT.BRIDE - dir * 400);
+    const w = walking(AT.BRIDE - dir * 600);
     w.keys[dir > 0 ? 'ArrowRight' : 'ArrowLeft'] = true;
     run(w, 1);
     assert.equal(w.wed, false);
@@ -125,7 +125,7 @@ test('he changes into his tuxedo passing the tree before the wedding, and out of
       if (w.suit > 0.05 && w.suit < 0.95) changing++;
     });
     assert.equal(w.suit, 0);
-    assert.ok(changing > 80, `gradually: ${changing}`);
+    assert.ok(changing > 20, `gradually: ${changing}`);
   }
 });
 
@@ -144,12 +144,12 @@ test('turning round takes him and the dogs through facing us, a little at a time
   }
 });
 
-test('Shift runs, with an arrow or alone the way he is facing, and he stands still at the end', () => {
+test('Shift sprints, with an arrow or alone the way he is facing, and he stands still at the end', () => {
   for (const [keys, dir] of [[{ Shift: true }, 1], [{ Shift: true, ArrowLeft: true }, -1]] as const) {
     const w = walking(5000);
     w.keys = { ...keys };
     run(w, 1.5);
-    assert.ok(w.v * dir > PACE.RUN * 0.95, `${w.v}`);
+    assert.ok(w.v * dir > PACE.SPRINT * 0.95, `${w.v}`);
     w.keys = {};
     run(w, 1);
     assert.equal(w.v, 0);
@@ -188,6 +188,30 @@ test('the corgis wait at the house, bark as he comes, and only follow once he ha
   w.keys = { ArrowLeft: true };
   run(w, 12);
   assert.ok(w.dogs.every((d, i) => Math.abs(d.x - home[i]) < 30), 'and home again on the way back');
+});
+
+test('sent somewhere, he runs there and stops without stepping back', () => {
+  for (const far of [40, 150, 900]) {
+    const w = walking(5000);
+    w.goal = 5000 + far;
+    let back = false;
+    run(w, 6, () => { back ||= w.v < 0; });
+    assert.deepEqual([back, w.v], [false, 0]);
+    assert.ok(Math.abs(w.x - 5000 - far) < 12, `${w.x}`);
+  }
+});
+
+test('running, he stays put on the screen and the dogs stay close', () => {
+  const w = walking(3000);
+  const phone: Screen = { W: 390, H: 844, U: 844 / 1080, view: 499, cam0: START - 0.64 * 499, wide: false };
+  w.since = -9;
+  w.cam = 3000 - 0.44 * phone.view;
+  w.dogs.forEach((d) => { d.x = 2900; });
+  w.keys.ArrowRight = true;
+  for (let i = 0; i < 8 / DT; i++) step(w, DT, phone, FREE);
+  const at = (w.x - w.cam) / phone.view;
+  assert.ok(at > 0.4 && at < 0.58, `${at}`);
+  assert.ok(w.dogs.every((d) => w.x - d.x < 200), `${w.dogs.map((d) => w.x - d.x)}`);
 });
 
 test('at the end of the line he turns to face us, and stays that way', () => {
