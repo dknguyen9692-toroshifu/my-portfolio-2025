@@ -62,13 +62,11 @@ const RENDER: Record<string, (p: Props, ctx: Ctx) => string> = {
   ProductTour: (p, ctx) => blocks(p.groups.map((g: Props) => blocks([
     `### ${g.kicker}: ${g.title}`, g.text, g.notes && list(g.notes.map(titled)), ...g.shots.map((s: Props) => image(s, ctx)),
   ]))),
-  NetworkStory: (p, ctx) => story(p, ctx),
-  CatalogStory: (p, ctx) => story(p, ctx),
+  NetworkStory: (p) => story(p),
+  CatalogStory: (p) => story(p),
 };
 
-const story = (p: Props, ctx: Ctx) => blocks(p.steps.map((s: Props) => blocks([
-  `### ${s.kicker}: ${s.title}`, s.text, s.notes && list(s.notes.map(titled)), s.still && image(s.still, ctx),
-])));
+const story = (p: Props) => blocks(p.steps.map((s: Props) => blocks([`### ${s.kicker}: ${s.title}`, s.text])));
 
 /** Where the tag opening at `start` ends (just past its `/>`), minding strings and braces. */
 function tagEnd(src: string, start: number) {

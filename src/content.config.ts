@@ -146,14 +146,12 @@ const work = defineCollection({
         })),
       })
       .optional(),
-    // Signature story, five steps (the diagram is drawn by the component; a step may add a
-    // `still`, the screen the idea became, whose `pins` match its `notes` in order): Salesforce's
+    // Signature story, five steps (the diagram is drawn by the component; the screens
+    // the ideas became go in `tour`): Salesforce's
     // <NetworkStory steps={frontmatter.story} /> (BUILD_BRIEF.md §10e) or Domino's <CatalogStory />.
     story: z.array(z.object({
       kicker: z.string(), title: z.string(), text: z.string(),
-      still: z.object({ src: z.string(), alt: z.string(), caption: z.string(), width: z.number(), height: z.number(), pins: z.array(z.tuple([z.number(), z.number()])).max(3) }).optional(),
-      notes: z.array(z.object({ title: z.string(), text: z.string() })).max(3).optional(),
-    }).refine((s) => (s.still?.pins.length ?? 0) === (s.notes?.length ?? 0), 'pins and notes must match')).length(5).optional(),
+    }).strict()).length(5).optional(),
     // TikTok's Designing trust (<TrustMap {...frontmatter.trust} />): the surface, and the substrate's layers.
     trust: z.object({ surface: z.string(), layers: z.array(z.object({ title: z.string(), text: z.string() })) }).optional(),
     // TikTok's Fast first, then unified (<PhaseLine phases={frontmatter.phases} />): two phases and the milestone between them.
