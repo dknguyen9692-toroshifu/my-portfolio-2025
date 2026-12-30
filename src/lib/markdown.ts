@@ -9,7 +9,7 @@ type Ctx = { url: (path: string) => string };
 
 /** Pen drawings that only illustrate the text beside them. */
 const DECORATIVE = new Set([
-  'ComingSoon', 'OneCopilot', 'WorkSketch', 'ReuseSketch', 'StackSketch', 'PathSketch', 'GapSketch', 'LinkSketch', 'ReasonSketch', 'TeamSketch',
+  'ComingSoon', 'OneCopilot', 'WorkSketch', 'ReuseSketch', 'StackSketch', 'PathSketch', 'GapSketch', 'LinkSketch', 'ShiftSketch', 'ReasonSketch', 'TeamSketch',
 ]);
 
 const list = (items: string[]) => items.map((i) => `- ${i}`).join('\n');
