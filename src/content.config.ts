@@ -97,11 +97,11 @@ const iconItems = z.array(z.object({
 const workLoop = z.object({
   hand: z.boolean().optional(), tag: z.string(), inputs: z.array(z.string()).length(2),
   stages: z.array(z.object({
-    name: z.string(), note: z.string().optional(), ai: z.array(z.string()).min(1), people: z.string().optional(),
-    gates: z.array(z.string()).min(1), full: z.string(),
+    name: z.string(), note: z.string().optional(), ai: z.string(), people: z.string().optional(),
+    gate: z.string().optional(), full: z.string(),
   })).length(5),
   base: z.object({ name: z.string(), items: z.array(z.string()).min(1) }),
-  back: z.string().optional(), close: z.string(),
+  close: z.string(),
 });
 
 const work = defineCollection({
