@@ -28,7 +28,7 @@ glance:
   stats: []
 # Designed in code, shipped by designers: one piece of UI on its way to production.
 # The two workflow slides: the same five stages, by hand (how Pipeline was built), then connected (future projects).
-# `gate` is what people decide at the end of a stage; `full` is the whole wording, for screen readers and the text version.
+# `both` is work a person and an agent do together, `ai` is the agent’s alone, `people` is people’s alone; `gate` is what people decide at the end of a stage; `full` is the whole wording, for screen readers and the text version.
 workflow:
   hand:
     hand: true
@@ -36,11 +36,11 @@ workflow:
     legend: ["Agent", "Human"]
     inputs: ["Workshop notes", "UXR notes", "PRD"]
     stages:
-      - { name: "Frame", ai: ["Research synthesis", "PRD analysis"], full: "AI drafts the research synthesis, analyzes the PRD and defines the primary core user journeys (CUJs). I carry the learnings and CUJs over." }
-      - { name: "Explore", ai: ["Concepts"], full: "AI builds and compares concepts. I pick and combine." }
+      - { name: "Frame", both: ["Research synthesis", "PRD analysis"], full: "AI and I work together on the research synthesis, the PRD analysis and the primary core user journeys (CUJs). I carry the learnings and CUJs over." }
+      - { name: "Explore", both: ["Concepts"], full: "AI and I build and compare concepts together. I pick and combine." }
       - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Seller testing with UXR", full: "AI tests logic with spreadsheet simulators. UXR and I test concept prototypes with sellers, and I carry the findings over." }
-      - { name: "Build", ai: ["Design and code"], full: "The design agent and the build agent don’t talk to each other, so I carry messages between them. Both work from one shared folder: the design agent writes the specs, data and decisions there, and the build agent reads them and writes a question when it’s unsure. The folder reached 80+ versions in 4 days, with 110+ design decisions logged. I hand off and engineers merge." }
-      - { name: "Ship", note: "Not launched yet", ai: ["Changelog"], full: "AI drafts the changelog. I sign off. Pipeline hasn’t launched yet." }
+      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], full: "The design agent and I design together, and agents handle the code and QA. The design agent and the build agent don’t talk to each other, so I carry messages between them. Both work from one shared folder: the design agent writes the specs, data and decisions there, and the build agent reads them and writes a question when it’s unsure. The folder reached 80+ versions in 4 days, with 110+ design decisions logged. I hand off and engineers merge." }
+      - { name: "Ship", ai: ["Changelog"], full: "AI drafts the changelog. I sign off. Pipeline hasn’t launched yet." }
     base: { name: "Shared folder", items: ["80+ versions", "110+ decisions"] }
     inside:
       title: "Inside Build"
@@ -65,10 +65,10 @@ workflow:
     legend: ["Agent", "Human"]
     inputs: ["Workshop notes", "UXR notes", "PRD"]
     stages:
-      - { name: "Frame", ai: ["Research synthesis", "PRD analysis"], gate: "I approve", full: "Agents draft the synthesis from workshop notes and UXR notes, analyze the PRD and define the primary core user journeys (CUJs). Gate: I approve the framing." }
-      - { name: "Explore", ai: ["Concepts"], gate: "I pick", full: "Agents build and critique concepts. Gate: I pick and combine." }
+      - { name: "Frame", both: ["Research synthesis", "PRD analysis"], gate: "I approve", full: "Agents and I work together on the synthesis of workshop notes and UXR notes, the PRD analysis and the primary core user journeys (CUJs). Gate: I approve the framing." }
+      - { name: "Explore", both: ["Concepts"], gate: "I pick", full: "Agents and I build and critique concepts together. Gate: I pick and combine." }
       - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Seller testing with UXR", gate: "I decide with my PM", full: "Agents test logic with spreadsheet simulators and flag conflicts. Then UXR and I test concept prototypes with sellers. Concepts that fail with sellers go back to Explore. Gate: I decide with my PM, using what sellers told us." }
-      - { name: "Build", ai: ["Design, code and QA"], gate: "I approve, engineers merge", full: "Agents design, build and QA through pull requests. Two gates: I approve the design, which starts the build, and engineers merge the code." }
+      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], gate: "I approve, engineers merge", full: "Agents and I design together, then agents build and QA through pull requests. Two gates: I approve the design, which starts the build, and engineers merge the code." }
       - { name: "Ship", ai: ["Release notes"], gate: "I sign off", full: "Agents draft release notes and the changelog. Gate: I sign off." }
     base: { name: "One repo", items: ["research", "decisions", "data", "design rules", "prototypes", "production code"] }
     fixes: ["My approval starts the next step", "The repo carries the context", "Every change lives in one place"]
