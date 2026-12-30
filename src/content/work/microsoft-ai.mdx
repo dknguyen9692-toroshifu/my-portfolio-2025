@@ -33,6 +33,7 @@ workflow:
   hand:
     hand: true
     tag: "Version 1 · How we built TrueCRM Pipeline"
+    legend: ["AI", "Human"]
     inputs: ["Workshop notes", "UXR notes"]
     stages:
       - { name: "Frame", ai: "Research synthesis", full: "AI drafts the synthesis and defines the primary core user journeys (CUJs). I carry the learnings and CUJs over." }
@@ -44,6 +45,7 @@ workflow:
     close: "It worked, but it didn’t scale."
   joined:
     tag: "Version 2 · For all future TrueCRM projects"
+    legend: ["AI", "Human"]
     inputs: ["Workshop notes", "UXR notes"]
     stages:
       - { name: "Frame", ai: "Research synthesis", gate: "I approve", full: "Agents draft the synthesis from workshop notes and UXR notes, and define the primary core user journeys (CUJs). Gate: I approve the framing." }
