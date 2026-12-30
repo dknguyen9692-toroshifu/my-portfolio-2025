@@ -299,25 +299,30 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     const wave = Math.abs(d) < 330;
     shade(x, feet(x), 34, 0.34);
     let k = kisses.get(x);
-    if (Math.abs(d) < KISS.NEAR && w.on) {
-      // her free arm is on the left of the picture, so she is turned round when he's on her right
-      if (!k) kisses.set(x, k = { t0: t, dir: d < 0 ? 1 : -1, turn: d < 0 ? 1 : -1, at: t, from: 0, fly: KISS.FLY });
+    const near = Math.abs(d) < KISS.NEAR && w.on;
+    if (near) {
+      if (!k) kisses.set(x, k = { t0: t, dir: 1, turn: 1, at: t, from: 0, fly: KISS.FLY });
       else if (t - k.t0 > KISS.EVERY && Math.abs(d) > 90) k.t0 = t; // beside her, the one kiss is enough
-    } else if (k && t - k.t0 > KISS.EVERY) { kisses.delete(x); k = undefined; }
+    } else if (k && t - k.t0 > KISS.EVERY && k.turn === 1) { kisses.delete(x); k = undefined; }
     if (k) {
-      if (Math.abs(d) > 24) k.dir = d < 0 ? 1 : -1; // she turns to him as he goes by
-      k.turn += clamp(k.dir - k.turn, -(t - k.at) * 8, (t - k.at) * 8);
+      // her free arm is on the left of the picture: when he's on her right she moves the baby to her
+      // other arm, by way of both ('pt'), and the picture is turned round
+      if (!near) k.dir = 1;
+      else if (Math.abs(d) > 24) k.dir = d < 0 ? 1 : -1;
+      k.turn = still ? k.dir : k.turn + clamp(k.dir - k.turn, -(t - k.at) * 5, (t - k.at) * 5);
+      const over = Math.abs(k.turn);
       k.at = t;
       const c = still ? KISS.BLOW + 0.5 * KISS.FLY : t - k.t0;
       const pose = c < KISS.LIPS || (c > KISS.OFF && c < KISS.BLOW) ? 'half' : c < KISS.OFF ? 'lips' : c < KISS.DONE ? 'blow' : '';
-      const flip = Math.abs(k.turn) < 0.14 ? 0.14 * k.dir : k.turn;
-      if (pose) person(pose, x, feet(x), { size: 0.93, dark, flip, sheet: 'extras' });
+      const flip = k.turn < 0 ? -1 : 1;
+      if (over < 0.8) person(over < 0.45 ? 'pt' : 'p0', x, feet(x), { size: 0.93, dark, flip });
+      else if (pose) person(pose, x, feet(x), { size: 0.93, dark, flip, sheet: 'extras' });
       else person(Math.abs(d) < 90 ? `p${still ? 0 : Math.floor(t * 0.8) % 2}` : `pw${still ? 0 : Math.floor(t * 4) % 4}`, x, feet(x), { size: 0.93, dark, flip });
       if (c < KISS.BLOW || still) {
         // as long as it takes to meet him: less when he is walking toward her
         k.from = x - k.dir * 50;
-        const near = w.v * k.dir > 0 ? Math.abs(k.from - w.x) / (Math.abs(w.v) + 60) : KISS.FLY;
-        k.fly = still ? KISS.FLY : clamp(near, 0.45, KISS.FLY);
+        const soon = w.v * k.dir > 0 ? Math.abs(k.from - w.x) / (Math.abs(w.v) + 60) : KISS.FLY;
+        k.fly = still ? KISS.FLY : clamp(soon, 0.45, KISS.FLY);
       }
       const f = (c - KISS.BLOW) / k.fly;
       const up = clamp((c - KISS.BLOW - k.fly) / KISS.RISE); // then it rises off him and is gone
@@ -460,11 +465,13 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       const moving = Math.abs(d.v) > 14;
       // with him, they watch the view too when he sits down
       const back = w.along && w.sit > 0.5 && d.rest > 0.7;
-      const pose = back ? 'b' : moving ? ((Math.floor(d.phase * 8) % 8) + 8) % 8 : d.rest > 0.7 && !d.up ? 's' : 0;
+      // on the way round: three-quarters toward us, facing us, and round to the other side
+      const round = Math.abs(d.turn);
+      const pose = back ? 'b' : round < 0.25 ? 'f' : round < 0.75 ? 'q' : moving ? ((Math.floor(d.phase * 8) % 8) + 8) % 8 : d.rest > 0.7 && !d.up ? 's' : 0;
       const c = rain(d.x);
-      const o = { flip: back ? 1 : d.face, dark };
+      const o = { flip: back || d.turn >= 0 ? 1 : -1, dark };
       const at = y + (d.name === 'red' ? 3 : 0);
-      if (d.bark && !back && !moving) { person(`${d.name}k`, d.x, at, { ...o, sheet: 'extras' }); continue; }
+      if (d.bark && !back && !moving && round >= 0.75) { person(`${d.name}k`, d.x, at, { ...o, sheet: 'extras' }); continue; }
       if (c < 1) person(`${d.name}${pose}`, d.x, at, { ...o, alpha: clamp(2 - 2 * c) });
       if (c > 0) person(`${d.name}${pose}`, d.x, at, { ...o, alpha: clamp(2 * c), sheet: 'wet' });
     }
@@ -475,8 +482,11 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     const y = feet(w.x) - w.y - inside * 9;
     const breath = still ? 0 : 0.004 * Math.sin(w.t * 1.9);
     shade(w.x, feet(w.x), 30 + 8 * w.sit, 0.38 * clamp(1 - w.y / 160) * (1 - inside));
-    const round = Math.max(w.back, w.front);
-    const turning = round > 0 && round < 1 ? Math.max(0.12, Math.abs(1 - 2 * round)) : 1;
+    // How far round he is, from his side view (0): toward us (1), or away from us. In between he is
+    // painted at three quarters, so he turns like a person and never like a card.
+    const round = Math.max(w.back, w.front, 1 - Math.abs(w.turn));
+    const step = Math.round(round * 3);
+    const flip = w.turn < 0 ? -1 : 1;
     // he wears a tuxedo at the wedding, and carries an umbrella through the rain
     const suit = art.tux ? soft(w.suit) : 0;
     const r = rain(w.x);
@@ -486,19 +496,21 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       if (suit > 0) person(pose, w.x, y, { ...o, dark, alpha: alpha * suit, sheet: 'tux' });
       if (r > 0) person(pose, w.x, y, { ...o, dark, alpha: alpha * clamp(2 * r), sheet: 'wet' });
     };
-    if (w.front > 0.5) {
+    if (step === 3 && w.front > 0.5) {
       const blink = !still && w.t % 4.3 < 0.13;
-      person(blink ? 'frontb' : 'front', w.x, y, { size: 1 + breath, flip: Math.max(0.12, 2 * w.front - 1), dark, sheet: 'extras' });
-    } else if (w.back > 0.5) {
+      person(blink ? 'frontb' : 'front', w.x, y, { size: 1 + breath, dark, sheet: 'extras' });
+    } else if (step === 3 && w.back > 0.5) {
       // sitting down: he sinks to the grass, and near the bottom the standing picture gives way to the seated one
       const q = soft(w.sit);
       const down = soft((q - 0.45) / 0.4);
-      if (down < 1) wear('back', { size: 1 - 0.06 * inside + breath, flip: turning, tall: 1 - 0.34 * q }, down > 0 ? 1 - down * down : 1);
+      if (down < 1) wear('back', { size: 1 - 0.06 * inside + breath, tall: 1 - 0.34 * q }, down > 0 ? 1 - down * down : 1);
       if (down > 0) person(r > 0.5 ? 'sitw' : 'sit', w.x, y + 2, { size: 1 + breath, tall: 1 + 0.52 * (1 - q), dark, alpha: down, sheet: 'extras' });
+    } else if (step) {
+      wear(step === 3 ? 'front' : `${w.back > 0 ? 'v' : 'q'}${step}`, { flip: step === 3 ? 1 : flip, tall: 1.04 - 0.013 * step });
     } else {
       const moving = Math.abs(w.v) > 12;
       const pose = w.y > 4 ? 'jump' : Math.abs(w.v) >= RUNS ? `run${((Math.floor(w.phase * 12) % 12) + 12) % 12}` : moving ? `w${((Math.floor(w.phase * 16) % 16) + 16) % 16}` : `stand${still ? 0 : Math.floor(w.t * 3.2) % 3}`;
-      wear(pose, { size: 1 + (moving ? 0 : breath), flip: (Math.abs(w.turn) < 0.12 ? 0.12 * w.face : w.turn) * turning, lean: still ? 0 : 0.07 * soft((Math.abs(w.v) - PACE.RUN) / 240) * w.turn });
+      wear(pose, { size: 1 + (moving ? 0 : breath), flip, lean: still ? 0 : 0.07 * soft((Math.abs(w.v) - PACE.RUN) / 240) * w.turn });
     }
   }
 

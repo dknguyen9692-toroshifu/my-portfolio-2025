@@ -126,9 +126,14 @@ def partner(p,wave=False,kiss=None):
         else: s.dot(m*.030,.823,.0062,.0098,'#241f2b',under=0,lit=0)
         s.ink([(m*.044,.846),(m*.032,.851),(m*.020,.849)],.004,'#4a3a44',.7); s.dot(m*.044,.800,.012,.008,'#e88f78',al=.45,under=0,shade=0,lit=0)
     s.ink([(-.017,.791),(-.008,.784),(.008,.784),(.017,.791)],.005,'#a4584c'); s.ink([(0,.812),(.003,.806)],.004,'#c98a70',.8)
-    B=lambda l:[(x,y+b) for x,y in l]
+    B=lambda l:[(x,y+b) for x,y in l]; was=s.rgb.copy(),s.a.copy()
     s.part(B([(-.088,.556),(-.070,.612),(.000,.648),(.070,.664),(.118,.640),(.110,.590),(.050,.552),(-.030,.530)]),'#f6ecdc',shade=.34,lit=.4); s.ink(B([(-.04,.548),(-.03,.624)]),.006,'#e0b574',.8); s.ink(B([(.012,.548),(.016,.648)]),.006,'#e0b574',.8)
     BABY=lambda:(s.dot(.070,.652+b,.040,.037,SKIN,lit=.35,shade=.2),s.part(B([(.038,.676),(.062,.695),(.096,.688),(.114,.656),(.106,.632),(.096,.664),(.066,.676)]),'#3a303c',lit=.3,under=.1),s.ink(B([(.052,.650),(.059,.646),(.066,.650)]),.004,'#3a303c'),s.ink(B([(.078,.650),(.085,.646),(.092,.650)]),.004,'#3a303c'),s.dot(.050,.638+b,.008,.005,'#e88f78',al=.5,under=0,lit=0,shade=0),s.ink(B([(.067,.632),(.073,.630),(.079,.633)]),.0035,'#a4584c'))
+    if kiss=='shift':                              # upright in both arms, on the way from one to the other
+        s.a[:]=was[1]; s.rgb[:]=was[0]; s.part([(-.050,.640),(0,.660),(.050,.640),(.056,.580),(.032,.520),(0,.508),(-.032,.520),(-.056,.580)],'#f6ecdc',shade=.34,lit=.4); [s.ink([(x,.528),(x*1.4,.640)],.006,'#e0b574',.8) for x in (-.020,.020)]
+        s.dot(0,.672,.040,.037,SKIN,lit=.35,shade=.2); s.part([(-.038,.676),(-.026,.704),(.004,.713),(.030,.703),(.040,.676),(.022,.692),(-.018,.692)],'#3a303c',lit=.3,under=.1); [s.ink([(x-.007,.671),(x,.667),(x+.007,.671)],.004,'#3a303c') for x in (-.015,.015)]; s.ink([(-.006,.652),(0,.650),(.006,.652)],.0035,'#a4584c')
+        for m in (-1,1): s.leg(z([(m*.094,.755)])[0],(m*.148,.596),(m*.030,.556-.022*(m<0)),.037,.033,.025,G); s.dot(m*.006,.553-.022*(m<0),.021,.017,SKIN)
+        return s.done()
     s.leg(z([(.094,.755)])[0],(.150,.590+b),(.034,.548+b),.037,.033,.025,G); s.dot(.012,.546+b,.021,.017,SKIN); BABY()
     if not (wave or kiss): s.dot(-.046,.544+b,.021,.017,SKIN)
     if kiss: e,h={'lips':((-.178,.610),(-.046,.752)),'half':((-.205,.650),(-.165,.790)),'blow':((-.190,.668),(-.318,.752))}[kiss]; s.limb(z([(-.090,.755)])[0],e,.036,.031,G); s.limb(e,h,.031,.024,G); d=np.array(h)-e; d=d/np.hypot(*d); s.dot(h[0]+d[0]*.022,h[1]+d[1]*.022,.022,.022,SKIN)
@@ -159,7 +164,12 @@ def corgi(who,kind,p=0):
         if kind=='bark':  # the sound of it
             for a,r in ((.78,.105),(.22,.130),(-.34,.105)): L=[((.345+q*cos(a))*k,(.418+q*sin(a))*k) for q in (.026,.026+r)]; s.ink(L,.030,'#fff1d8'); s.ink(L,.019,'#d9503f')
     return s.done()
-JOBS=[(f'w{i}',man,('walk',i/16)) for i in range(16)]+[(f'run{i}',man,('run',i/12)) for i in range(12)]+[('stand0',man,('stand',0)),('stand1',man,('stand',.33)),('stand2',man,('stand',.66)),('jump',man,('jump',)),('back',man,('back',))]+[(f'p{i}',partner,(i/2,)) for i in range(2)]+[(f'pw{i}',partner,(i/4,True)) for i in range(4)]+[(f'{w}{i}',corgi,(w,'trot',i/8)) for w in DOG for i in range(8)]+[(f'{w}s',corgi,(w,'sit')) for w in DOG]+[(f'{w}b',corgi,(w,'rear')) for w in DOG]
+def front_of(s,on,a):
+    """his buttons"""
+    for y in (.68,.59,.50): s.dot(*on(.012,y),.0055,.0055,'#c9d3da',under=0)
+def corgi_turn(who,kind): import turn; return turn.corgi_turn(who,kind)
+def turned(a): import turn; return turn.turned(a)
+JOBS=[(f'w{i}',man,('walk',i/16)) for i in range(16)]+[(f'run{i}',man,('run',i/12)) for i in range(12)]+[('stand0',man,('stand',0)),('stand1',man,('stand',.33)),('stand2',man,('stand',.66)),('jump',man,('jump',)),('back',man,('back',))]+[(n,turned,(a,)) for n,a in (('q1',30),('q2',60),('v1',-30),('v2',-60),('front',90))]+[(f'p{i}',partner,(i/2,)) for i in range(2)]+[('pt',partner,(0,False,'shift'))]+[(f'pw{i}',partner,(i/4,True)) for i in range(4)]+[(f'{w}{i}',corgi,(w,'trot',i/8)) for w in DOG for i in range(8)]+[(w+k,corgi_turn,(w,k)) for w in DOG for k in 'qf']+[(f'{w}s',corgi,(w,'sit')) for w in DOG]+[(f'{w}b',corgi,(w,'rear')) for w in DOG]
 BOX={'m':(.48,1.10),'p':(.40,1.05),'d':(.30,.39)}
 def run(j): return j[0],j[1](*j[2])
 if __name__=='__main__':
