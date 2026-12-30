@@ -64,7 +64,7 @@ for (const f of readdirSync(new URL('src/content/work/', root)).filter((n) => n.
 await size(1920, 1080);
 await open('/');
 for (let i = 0; i < 40 && !await run('!!document.querySelector(".walk.ready")'); i++) await pause(250);
-await run('__walk.dissolve(19335)');
+await run('__walk.dissolve(19425)');
 await run(`document.head.insertAdjacentHTML('beforeend', '<style>.walk > :not(canvas) { display: none !important }</style>')`);
 await pause(2500);
 await photo('reference/paint/off.png');

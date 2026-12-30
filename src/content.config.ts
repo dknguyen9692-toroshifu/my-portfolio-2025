@@ -23,7 +23,7 @@ const line = defineCollection({
       years: z.string().optional(),
       story: z.string().optional(),
       story2: z.string().optional(),
-      // float only (a hidden moment, found by jumping): the wedding, painted under its arch
+      // float only: the wedding, painted under its arch
       wedding: z.boolean().optional(),
       slug: z.string().optional(),
       soon: z.boolean().optional(),

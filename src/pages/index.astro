@@ -19,15 +19,12 @@ const nice = (t?: string) => t?.replace(/'/g, '’');
 const [before, marked, after] = nice(start.headline)!.split('*');
 
 // Labels and descriptions (a stop's own copy lives in src/content/line.yaml).
-const ui = { enter: 'Step inside', jump: 'Press space to jump', tapJump: 'Tap the rings to jump' };
+const ui = { enter: 'Step inside' };
 const data: WalkData = {
   stops: stops.map(({ id, type, x, title, meta, story, story2, slug }) => ({ id, type, x, title, meta, story, story2, slug })),
   say: {
     sayDoor: 'Press the up arrow or Enter to open the case study.',
     sayDoorTouch: 'Tap to open the case study.',
-    sayFloat: 'Two wedding rings hang overhead. Press Space to jump.',
-    sayFloatTouch: 'Two wedding rings hang overhead. Tap them to jump.',
-    sayFound: 'Found:',
   },
 };
 ---
@@ -36,7 +33,7 @@ const data: WalkData = {
     <canvas
       tabindex="0"
       role="application"
-      aria-label="A painted walk, from now back to Vietnam. Arrow keys walk, Shift runs, Space jumps, and the up arrow or Enter opens a project at a door. Each stop is described as you reach it. The Quick menu lists every project."
+      aria-label="A painted walk, from now back to Vietnam. Arrow keys walk, Shift runs, and the up arrow or Enter opens a project at a door. Each stop is described as you reach it. The Quick menu lists every project."
     ></canvas>
     <header class="top">
       <a class="who" href="/">{site.name}</a>
@@ -67,9 +64,6 @@ const data: WalkData = {
           {s.links?.map((l) => <a class="more" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
         </section>
       ))}
-      {places.filter((s) => s.type === 'float').map((s) => (
-        <p class="cap" data-stop={s.id} data-tip aria-hidden="true"><span class="for-keys">{ui.jump}</span><span class="for-touch">{ui.tapJump}</span></p>
-      ))}
       <noscript><p class="fallback">The walk needs JavaScript. Every project is in the <a href="/index/">Quick menu</a>.</p></noscript>
       <p class="sr-only" aria-live="polite" data-say></p>
       <nav class="sr-only-focusable" aria-label="Every stop on the line, in order">
@@ -77,7 +71,7 @@ const data: WalkData = {
       </nav>
     </main>
     <p class="hint" data-hint aria-hidden="true">
-      <span class="for-keys">← → to walk · Space to jump · or click where you want to go</span>
+      <span class="for-keys">← → to walk · Shift to run · or click where you want to go</span>
       <span class="for-touch">Tap to walk, swipe to run</span>
     </p>
     <div class="veil" data-veil></div>

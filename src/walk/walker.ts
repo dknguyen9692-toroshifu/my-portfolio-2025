@@ -1,11 +1,11 @@
 // Him, the two corgis and the camera: everything that moves, and nothing that draws. Slow and
 // weighty on purpose: no springs or bounces, and the ground covered matches the stride, so feet never slip.
 import people from './data/people.json' with { type: 'json' };
-import { clamp, END, lerp, LENGTH, RINGS, soft, START } from './places.ts';
+import { AT, clamp, END, lerp, LENGTH, soft, START, WED } from './places.ts';
 
 /** His height on the stage. */
 export const TALL = 142;
-export const PACE = { WALK: 215, RUN: 400, SPRINT: 640, GRIP: 7, JUMP: 430, FALL: 1250 } as const;
+export const PACE = { WALK: 215, RUN: 400, SPRINT: 640, GRIP: 7 } as const;
 /** Ground covered by one full stride. */
 const CYCLE = ((2 * people.stride) / 0.58) * TALL;
 /** After this many seconds standing still he turns to look at the view, then sits down. */
@@ -25,17 +25,21 @@ export interface Screen {
   wide: boolean;
 }
 
-export interface Dog { name: 'red' | 'sable'; x: number; v: number; gap: number; face: number; phase: number; rest: number; up: boolean }
+export interface Dog { name: 'red' | 'sable'; x: number; v: number; gap: number; face: number; phase: number; rest: number;
+  /** Seconds he has been in sight of them, glad to see him; and whether this one is barking just now. */
+  glad: number; up: boolean; bark: boolean }
 export interface Entering { id: string; x: number; stage: 'walking' | 'inside'; t: number; gone: boolean }
 
 export interface Walker {
   t: number;
-  x: number; y: number; v: number; vy: number;
+  x: number; v: number;
   /** Which way he faces, and how far round he has turned to it. */
   face: number; turn: number;
   phase: number; idle: number;
   /** 1 when he has his back to us, and when he is sitting. */
   back: number; sit: number;
+  /** 1 when he faces us, beside his partner at the end of the line. */
+  front: number;
   /** False on the opening picture, until the walk begins. */
   on: boolean; since: number;
   goal: number | null;
@@ -48,20 +52,25 @@ export interface Walker {
   wheel: number;
   /** Running on after a swipe: units a second, easing off by itself. */
   dash: number;
-  /** Has he jumped up to the rings? */
-  found: boolean;
+  /** He has reached the bride: the wedding is on. suit: how far he has changed into his tuxedo. */
+  wed: boolean; suit: number;
   dogs: Dog[];
+  /** The dogs live at the house, and only come along once he has passed his family. */
+  along: boolean;
   /** Reduced motion. */
   still: boolean;
 }
 
+/** Where a dog waits at the house: beside his partner, a little further apart than on the walk. */
+const kennel = (gap: number) => AT.FAMILY + 34 - gap * 1.6;
+
 export function createWalker(still: boolean): Walker {
-  const dog = (name: Dog['name'], ahead: number, gap: number, phase: number): Dog =>
-    ({ name, x: START + ahead, v: 0, gap, face: 1, phase, rest: 9, up: false });
+  const dog = (name: Dog['name'], gap: number, phase: number): Dog =>
+    ({ name, x: kennel(gap), v: 0, gap, face: -1, phase, rest: 9, glad: 0, up: false, bark: false });
   return {
-    t: 0, x: START, y: 0, v: 0, vy: 0, face: 1, turn: 1, phase: 0, idle: 0, back: 1, sit: 0,
+    t: 0, x: START, v: 0, face: 1, turn: 1, phase: 0, idle: 0, back: 1, sit: 0, front: 0,
     on: false, since: 0, goal: null, then: null, enter: null, out: 0, from: 0, cam: 0, lead: 0,
-    keys: {}, wheel: 0, dash: 0, found: false, dogs: [dog('red', 52, 62, 0), dog('sable', 88, 104, 0.4)], still,
+    keys: {}, wheel: 0, dash: 0, wed: false, suit: 0, dogs: [dog('red', 62, 0), dog('sable', 104, 0.4)], along: false, still,
   };
 }
 
@@ -76,24 +85,21 @@ export function begin(w: Walker, s: Screen, to: number): void {
   w.goal = to;
 }
 
-/** Put him somewhere at once, dogs and camera with him. */
+/** Put him somewhere at once, the camera with him, and the dogs if they have joined him by there. */
 export function standHim(w: Walker, s: Screen, x: number): void {
   w.on = true; w.since = w.t - 9;
-  w.x = x; w.y = w.v = w.vy = w.wheel = w.dash = w.idle = w.sit = 0;
+  w.x = x; w.v = w.wheel = w.dash = w.idle = w.sit = w.front = 0;
   w.goal = w.then = w.enter = null;
   w.lead = ahead(s);
   w.cam = clamp(x - w.lead * s.view, s.cam0, LENGTH - s.view);
-  w.dogs.forEach((d, i) => { d.x = x + (i ? 98 : -70); d.v = 0; d.up = true; });
+  w.along = x > AT.FAMILY;
+  w.dogs.forEach((d, i) => { d.x = w.along ? x + (i ? 98 : -70) : kennel(d.gap); d.v = 0; d.glad = 0; });
 }
 
 /** Out of a door: he stands in front of it with the lamplight still around him. */
 export function comeOut(w: Walker, s: Screen, x: number): void {
   standHim(w, s, x);
   w.back = 1; w.from = x; w.out = w.still ? 0 : 1;
-}
-
-export function jump(w: Walker): void {
-  if (w.on && !w.y && !w.enter) { w.vy = PACE.JUMP; w.y = 0.1; }
 }
 
 /** A swipe sets him running, faster for a faster finger; swiping again before he slows adds to it. */
@@ -130,17 +136,22 @@ export function step(w: Walker, dt: number, s: Screen, limits: [number, number])
   } else if (w.on) walk(w, dt, limits);
 
   const moving = Math.abs(w.v) > 12;
-  w.idle = moving || w.y ? 0 : w.idle + dt;
+  w.idle = moving ? 0 : w.idle + dt;
   w.phase += (Math.abs(w.v) * dt) / (CYCLE * stretch(w.v));
   if (!moving) w.phase = lerp(w.phase, Math.round(w.phase * 2) / 2 + 0.23, Math.min(1, dt * 3));
   const inside = w.enter?.stage === 'inside';
-  const away = !w.on || w.idle > REST.LOOK || inside ? 1 : 0;
+  const end = w.on && !moving && w.x > END - 8;
+  w.front = w.still ? Number(end) : w.front + clamp(Number(end) - w.front, -dt * 4.6, dt * 4.6);
+  const away = end ? 0 : !w.on || w.idle > REST.LOOK || inside ? 1 : 0;
   w.back += clamp(away - w.back, -dt * 4.6, dt * 4.6);
-  const down = w.on && !w.enter && w.idle > REST.SIT && !(w.found && Math.abs(w.x - RINGS.X) < 560) ? 1 : 0;
+  const down = w.on && !end && !w.enter && w.idle > REST.SIT && !w.wed ? 1 : 0;
   w.sit = w.still ? down : w.sit + clamp(down - w.sit, -dt * 5, dt * 1.3);
   w.turn += clamp(w.face - w.turn, -dt * 9, dt * 9);
-  if (!w.found && w.y > RINGS.JUMPED && Math.abs(w.x - RINGS.X) < RINGS.REACH) w.found = true;
+  const her = Math.abs(w.x - AT.BRIDE);
+  w.wed = her < WED.MEET || (w.wed && her < WED.AWAY);
+  w.suit = w.still ? Number(w.wed) : w.suit + clamp(Number(w.wed) - w.suit, -dt * 2, dt * 2);
 
+  w.along = w.x > AT.FAMILY + (w.along ? -60 : 40);
   w.dogs.forEach((d, i) => follow(w, d, i, dt, inside));
   if (w.on) look(w, dt, s);
   return leave;
@@ -168,32 +179,40 @@ function walk(w: Walker, dt: number, limits: [number, number]): void {
   if (Math.abs(w.v) < 3 && !want) w.v = 0;
   w.x = clamp(w.x + w.v * dt, limits[0], limits[1]);
   if (want) w.face = want > 0 ? 1 : -1;
-  if (w.y > 0 || w.vy) {
-    w.vy -= PACE.FALL * dt;
-    w.y = Math.max(0, w.y + w.vy * dt);
-    if (w.y === 0) w.vy = 0;
-  }
 }
 
-/** The dogs set off a moment after him and settle just behind; at a door they wait on either side. */
+/** How near he is when the dogs at the house start barking. */
+const HEAR = 400;
+
+/** The dogs wait beside his partner, barking when they see him. Once he has passed they set off a
+ * moment after him and settle just behind; at a door they wait on either side. */
 function follow(w: Walker, d: Dog, i: number, dt: number, inside: boolean): void {
   const go = w.on && w.t > w.since + 0.25 + i * 0.22;
-  const to = inside && w.enter ? w.enter.x + (i ? 96 : -70) : w.x - w.face * d.gap;
+  const to = !w.along ? kennel(d.gap) : inside && w.enter ? w.enter.x + (i ? 96 : -70) : w.x - w.face * d.gap;
   const dx = to - d.x;
   const most = Math.max(430, Math.abs(w.v) * 1.25);
   const want = go && Math.abs(dx) > (d.v ? 6 : 26) ? clamp(dx * 3.2, -most, most) : 0;
   d.v += (want - d.v) * Math.min(1, dt * 8);
   if (Math.abs(d.v) < 8) d.v = want ? d.v : 0;
   d.x += d.v * dt;
-  if (Math.abs(d.v) > 14) { d.face = Math.sign(d.v); d.rest = 0; d.up = true; } else d.rest += dt;
+  if (Math.abs(d.v) > 14) { d.face = Math.sign(d.v); d.rest = 0; } else d.rest += dt;
   d.phase += (Math.abs(d.v) * dt) / (74 * stretch(d.v));
+
+  // two barks each, in turn: three rounds of it, then one now and again
+  const home = !w.along && !d.v;
+  if (home && w.on && Math.abs(w.x - d.x) > 20) d.face = Math.sign(w.x - d.x);
+  d.glad = w.on && !d.v && (home ? Math.abs(w.x - d.x) < HEAR : w.front === 1) ? d.glad + dt : 0;
+  const round = d.glad < 4.8 ? d.glad % 1.6 : d.glad % 7;
+  const c = round - i * 0.5;
+  d.up = d.glad > 0 && round < 1.6;
+  d.bark = d.up && (w.still || (c >= 0 && c < 0.2) || (c >= 0.38 && c < 0.58));
 }
 
 function look(w: Walker, dt: number, s: Screen): void {
   const f = ahead(s);
   w.lead += ((w.face > 0 ? f : 1 - f) - w.lead) * Math.min(1, dt * 1.5);
   // on a phone the camera moves on at the very end, to show the paper running out
-  const last = s.wide ? 0 : 0.19 * soft((w.x - (END - 335)) / 300);
+  const last = s.wide ? 0 : 0.1 * soft((w.x - (END - 335)) / 300);
   const to = clamp(w.x - (w.lead - last) * s.view, s.cam0 - 120, LENGTH - s.view);
   w.cam += (to - w.cam) * Math.min(1, dt * (w.t - w.since < 2.2 ? 1.7 : 4));
 }

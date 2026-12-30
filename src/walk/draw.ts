@@ -6,7 +6,7 @@ import tux from './data/tux.json' with { type: 'json' };
 import wet from './data/wet.json' with { type: 'json' };
 import viet from './data/viet.json' with { type: 'json' };
 import extras from './data/extras.json' with { type: 'json' };
-import { AT, clamp, groundAt, lerp, RINGS, soft, STREET } from './places.ts';
+import { AT, clamp, END, groundAt, lerp, soft, STREET } from './places.ts';
 import { NIGHT, type Picture, type Pictures } from './pictures.ts';
 import { TALL, type Screen, type Walker } from './walker.ts';
 
@@ -43,7 +43,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
   let s: Screen;
   let cam = 0;
   let view = 0;
-  /** When the bride first saw him near the rings, and when the plane last set off. */
+  /** When he reached the bride, and when the plane last set off. */
   let toss: number | null = null;
   let fly: number | null = null;
   /** The lamp of the door under the mouse, turned up a little. */
@@ -302,7 +302,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     if (Math.abs(d) < KISS.NEAR && w.on) {
       // her free arm is on the left of the picture, so she is turned round when he's on her right
       if (!k) kisses.set(x, k = { t0: t, dir: d < 0 ? 1 : -1, turn: d < 0 ? 1 : -1, at: t, from: 0, fly: KISS.FLY });
-      else if (t - k.t0 > KISS.EVERY) k.t0 = t;
+      else if (t - k.t0 > KISS.EVERY && Math.abs(d) > 90) k.t0 = t; // beside her, the one kiss is enough
     } else if (k && t - k.t0 > KISS.EVERY) { kisses.delete(x); k = undefined; }
     if (k) {
       if (Math.abs(d) > 24) k.dir = d < 0 ? 1 : -1; // she turns to him as he goes by
@@ -312,7 +312,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       const pose = c < KISS.LIPS || (c > KISS.OFF && c < KISS.BLOW) ? 'half' : c < KISS.OFF ? 'lips' : c < KISS.DONE ? 'blow' : '';
       const flip = Math.abs(k.turn) < 0.14 ? 0.14 * k.dir : k.turn;
       if (pose) person(pose, x, feet(x), { size: 0.93, dark, flip, sheet: 'extras' });
-      else person(`pw${still ? 0 : Math.floor(t * 4) % 4}`, x, feet(x), { size: 0.93, dark, flip });
+      else person(Math.abs(d) < 90 ? `p${still ? 0 : Math.floor(t * 0.8) % 2}` : `pw${still ? 0 : Math.floor(t * 4) % 4}`, x, feet(x), { size: 0.93, dark, flip });
       if (c < KISS.BLOW || still) {
         // as long as it takes to meet him: less when he is walking toward her
         k.from = x - k.dir * 50;
@@ -321,7 +321,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       }
       const f = (c - KISS.BLOW) / k.fly;
       const up = clamp((c - KISS.BLOW - k.fly) / KISS.RISE); // then it rises off him and is gone
-      if (f > 0 && up < 1) hearts.push([lerp(k.from, w.x, soft(f)), lerp(feet(x) - 104, feet(w.x) - w.y - 150, clamp(f)) - 24 * Math.sin(clamp(f) * Math.PI) - 34 * up, f, up, dark]);
+      if (f > 0 && up < 1) hearts.push([lerp(k.from, w.x, soft(f)), lerp(feet(x) - 104, feet(w.x) - 150, clamp(f)) - 24 * Math.sin(clamp(f) * Math.PI) - 34 * up, f, up, dark]);
       return;
     }
     person(wave ? `pw${still ? 0 : Math.floor(w.t * 4) % 4}` : `p${still ? 0 : Math.floor(w.t * 0.8) % 2}`, x, feet(x), { size: 0.93, dark });
@@ -334,15 +334,14 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     hearts.length = 0;
   }
 
-  /** The hidden moment. She waits under the arch and the rings hang above; once he has jumped up to
-   * them they shine, he is in his tuxedo, and she throws her flowers up now and then. */
+  /** The wedding. She waits under the arch; as he reaches her he is in his tuxedo, and she throws her
+   * flowers up, again and again while he stays. */
   function wedding(dark: number): void {
     const { t } = w;
-    const x = AT.WEDDING + 70;
+    const x = AT.BRIDE;
     const y = feet(x) - 4;
-    const near = w.found && Math.abs(w.x - x) < 420;
-    toss = near ? toss ?? t : null;
-    const c = still || toss === null ? -1 : (t - toss - 0.35) % 7;
+    toss = w.wed ? toss ?? t : null;
+    const c = toss === null ? -1 : still ? 0.7 : (t - toss - 0.15) % 5;
     const up = c >= 0.18 && c < 1.55;
     const half = (c >= 0 && c < 0.18) || (c >= 1.55 && c < 1.8);
     shade(x, feet(x), 46, 0.3);
@@ -357,10 +356,6 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       ctx.drawImage(art.tux, sx, sy, fw, fh, -fw / 2, -fh / 2, fw, fh);
       ctx.restore();
     }
-    const ry = groundAt(RINGS.X) - RINGS.UP + (still ? 0 : 3 * Math.sin(t * 1.3));
-    const shine = (w.found ? 0.6 : 0.26) * (still ? 1 : 1 + 0.12 * Math.sin(t * 1.9));
-    blend('screen', () => lamp(RINGS.X, ry, w.found ? 96 : 62, shine));
-    person('rings', RINGS.X, ry, { size: 0.92, sheet: 'extras' });
   }
 
   /** Along the pavement in Saigon: the noodle seller and her steam, people eating, and fruit going by on a pole. */
@@ -441,7 +436,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     }
     if (seen(AT.FLAG)) {
       person(`flag${still ? 1 : Math.floor(t * 6) % 6}`, AT.FLAG, feet(AT.FLAG) - 2, { sheet: 'viet' });
-      family(AT.FLAG + 80, 0);
+      family(END + 56, 0);
     }
   }
 
@@ -453,12 +448,13 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       const y = feet(d.x) + 2;
       shade(d.x, y, 26, 0.34);
       const moving = Math.abs(d.v) > 14;
-      // they watch the view too, on the opening picture and when he sits down
-      const back = !d.up || (w.sit > 0.5 && d.rest > 0.7);
-      const pose = back ? 'b' : moving ? ((Math.floor(d.phase * 8) % 8) + 8) % 8 : d.rest > 0.7 ? 's' : 0;
+      // with him, they watch the view too when he sits down
+      const back = w.along && w.sit > 0.5 && d.rest > 0.7;
+      const pose = back ? 'b' : moving ? ((Math.floor(d.phase * 8) % 8) + 8) % 8 : d.rest > 0.7 && !d.up ? 's' : 0;
       const c = rain(d.x);
       const o = { flip: back ? 1 : d.face, dark };
       const at = y + (d.name === 'red' ? 3 : 0);
+      if (d.bark && !back && !moving) { person(`${d.name}k`, d.x, at, { ...o, sheet: 'extras' }); continue; }
       if (c < 1) person(`${d.name}${pose}`, d.x, at, { ...o, alpha: clamp(2 - 2 * c) });
       if (c > 0) person(`${d.name}${pose}`, d.x, at, { ...o, alpha: clamp(2 * c), sheet: 'wet' });
     }
@@ -466,12 +462,13 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
 
   function him(dark: number): void {
     const inside = w.enter?.stage === 'inside' ? soft(w.enter.t - 0.25) : 0;
-    const y = feet(w.x) - w.y - inside * 9;
+    const y = feet(w.x) - inside * 9;
     const breath = still ? 0 : 0.004 * Math.sin(w.t * 1.9);
-    shade(w.x, feet(w.x), 30 + 8 * w.sit, 0.38 * clamp(1 - w.y / 160) * (1 - inside));
-    const turning = w.back > 0 && w.back < 1 ? Math.max(0.12, Math.abs(1 - 2 * w.back)) : 1;
+    shade(w.x, feet(w.x), 30 + 8 * w.sit, 0.38 * (1 - inside));
+    const round = Math.max(w.back, w.front);
+    const turning = round > 0 && round < 1 ? Math.max(0.12, Math.abs(1 - 2 * round)) : 1;
     // he wears a tuxedo at the wedding, and carries an umbrella through the rain
-    const suit = w.found && art.tux ? soft((560 - Math.abs(w.x - AT.WEDDING - 40)) / 170) : 0;
+    const suit = art.tux ? soft(w.suit) : 0;
     const r = rain(w.x);
     const wear = (pose: string, o: { size?: number; flip?: number; tall?: number; lean?: number }, alpha = 1) => {
       const other = Math.max(suit, r);
@@ -479,7 +476,10 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       if (suit > 0) person(pose, w.x, y, { ...o, dark, alpha: alpha * suit, sheet: 'tux' });
       if (r > 0) person(pose, w.x, y, { ...o, dark, alpha: alpha * clamp(2 * r), sheet: 'wet' });
     };
-    if (w.back > 0.5) {
+    if (w.front > 0.5) {
+      const blink = !still && w.t % 4.3 < 0.13;
+      person(blink ? 'frontb' : 'front', w.x, y, { size: 1 + breath, flip: Math.max(0.12, 2 * w.front - 1), dark, sheet: 'extras' });
+    } else if (w.back > 0.5) {
       // sitting down: he sinks to the grass, and near the bottom the standing picture gives way to the seated one
       const q = soft(w.sit);
       const down = soft((q - 0.45) / 0.4);
@@ -487,7 +487,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       if (down > 0) person(r > 0.5 ? 'sitw' : 'sit', w.x, y + 2, { size: 1 + breath, tall: 1 + 0.52 * (1 - q), dark, alpha: down, sheet: 'extras' });
     } else {
       const moving = Math.abs(w.v) > 12;
-      const pose = w.y > 4 ? 'jump' : moving ? `w${((Math.floor(w.phase * 16) % 16) + 16) % 16}` : `stand${still ? 0 : Math.floor(w.t * 3.2) % 3}`;
+      const pose = moving ? `w${((Math.floor(w.phase * 16) % 16) + 16) % 16}` : `stand${still ? 0 : Math.floor(w.t * 3.2) % 3}`;
       wear(pose, { size: 1 + (moving ? 0 : breath), flip: (Math.abs(w.turn) < 0.12 ? 0.12 * w.face : w.turn) * turning, lean: still ? 0 : 0.15 * soft((Math.abs(w.v) - 240) / 380) * w.turn });
     }
   }
@@ -647,7 +647,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
 
       // everyone
       const dark = n * 0.82;
-      if (seen(AT.HOME)) family(AT.HOME - 168, dark);
+      if (seen(AT.HOME)) family(AT.FAMILY, dark);
       if (seen(AT.WEDDING) && art.tux) wedding(dark);
       if (art.paper) homeland(0.62 * (1 - v));
       dogs(dark);

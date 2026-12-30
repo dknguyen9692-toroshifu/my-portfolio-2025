@@ -7,19 +7,15 @@ import type { Screen, Walker } from './walker.ts';
 export interface Phrases {
   sayDoor: string;
   sayDoorTouch: string;
-  sayFloat: string;
-  sayFloatTouch: string;
-  sayFound: string;
 }
 
-interface Caption { el: HTMLElement; stop: Stop; place: Place; tip: boolean; near: boolean; w: number; h: number }
+interface Caption { el: HTMLElement; stop: Stop; place: Place; near: boolean; w: number; h: number }
 
-/** Captions ride along with the painting and dissolve in as he comes near. A hidden moment's tip
- * ("Press space to jump") shows until he has found it, then its caption does. */
+/** Captions ride along with the painting and dissolve in as he comes near. */
 export function createCaptions(root: HTMLElement, stops: Stop[]) {
   const list: Caption[] = [...root.querySelectorAll<HTMLElement>('[data-stop]')].map((el) => {
     const stop = stops.find((s) => s.id === el.dataset.stop)!;
-    return { el, stop, place: placeOf(stop.id), tip: 'tip' in el.dataset, near: false, w: 0, h: 0 };
+    return { el, stop, place: placeOf(stop.id), near: false, w: 0, h: 0 };
   });
   const measure = () => { for (const c of list) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; } };
   measure();
@@ -30,8 +26,7 @@ export function createCaptions(root: HTMLElement, stops: Stop[]) {
       const low = s.H < 480; // a phone on its side: words stand beside a building, not on it
       for (const c of list) {
         const { el, stop, place } = c;
-        const shown = stop.type !== 'float' || w.found !== c.tip;
-        const near = w.on && !w.enter && shown && w.t - w.since > 0.7 && Math.abs(w.x - stop.x) < place.reach;
+        const near = w.on && !w.enter && w.t - w.since > 0.7 && Math.abs(w.x - stop.x) < place.reach;
         if (near !== c.near) { c.near = near; el.classList.toggle('near', near); }
         const half = c.w / 2;
         const left = clamp((stop.x - w.cam) * s.U + (low && place.beside ? 240 * s.U + half : 0), half + (low ? 190 : 20), Math.max(half + 20, s.W - half - 20));
@@ -77,9 +72,8 @@ export function createHint(el: HTMLElement) {
 
 /** Describes the stop he has reached, in the same words as its caption. */
 export function createAnnouncer(el: HTMLElement, stops: Stop[], say: Phrases, touch: boolean) {
-  const describe = (s: Stop, found: boolean): string => {
+  const describe = (s: Stop): string => {
     const words = [s.title, s.meta, s.story, s.story2].filter(Boolean).map((p) => (/[.!?…)]$/.test(p!) ? p : `${p}.`)).join(' ');
-    if (s.type === 'float') return found ? `${say.sayFound} ${words}` : touch ? say.sayFloatTouch : say.sayFloat;
     return s.type === 'door' ? `${words} ${touch ? say.sayDoorTouch : say.sayDoor}` : words;
   };
   let last = '';
@@ -87,7 +81,7 @@ export function createAnnouncer(el: HTMLElement, stops: Stop[], say: Phrases, to
     update(w: Walker): void {
       if (!w.on || w.enter) return;
       const s = stops.find((o) => Math.abs(w.x - o.x) < placeOf(o.id).reach);
-      const msg = s ? describe(s, w.found) : '';
+      const msg = s ? describe(s) : '';
       if (msg && msg !== last) el.textContent = msg;
       last = msg; // walking away and back says it again
     },

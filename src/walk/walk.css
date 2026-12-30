@@ -52,7 +52,6 @@
   .cap .meta { margin-top: 6px; font-size: 16px; color: #edeff4; transition: color 0.35s; }
   .cap .story { text-wrap: balance; }
   .cap .meta + .story { margin-top: 4px; }
-  .cap[data-tip] { transition-duration: 0.25s, 0s; transition-delay: 0s, 0.25s; } /* gone before the words it gives way to */
   .cap .cta { margin-top: 16px; padding: 8px 22px; text-shadow: none; }
   .cap .more { margin: 12px 4px 0; padding: 7px 18px; background: rgb(255 250 238 / 0.72); border-color: rgb(35 41 70 / 0.45); text-shadow: none; }
   .cap .more:hover { color: #7a4a10; background: #fffaf0; }

@@ -1,10 +1,10 @@
 // The painted walk without its pictures: that every stop has a painted place and the words are in
-// the right spots, and that walking, jumping, sitting and going in at doors work frame by frame.
+// the right spots, and that walking, running, the wedding, sitting and going in at doors work frame by frame.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { END, fromMap, groundAt, LENGTH, PLACES, RINGS, standAt, START, toMap, type Stop, type StopType } from '../src/walk/places.ts';
-import { begin, stretch, swipe, comeOut, createWalker, DOOR, goIn, jump, PACE, REST, step, TALL, type Screen, type Walker } from '../src/walk/walker.ts';
+import { AT, END, fromMap, groundAt, LENGTH, PLACES, standAt, START, toMap, type Stop, type StopType, WED } from '../src/walk/places.ts';
+import { begin, stretch, swipe, comeOut, createWalker, DOOR, goIn, PACE, REST, step, TALL, type Screen, type Walker } from '../src/walk/walker.ts';
 import people from '../src/walk/data/people.json' with { type: 'json' };
 
 // id, type and x of every stop, as line.yaml has them
@@ -90,19 +90,53 @@ test('he waits at the edge of a stretch whose pictures have not arrived', () => 
   assert.equal(w.x, 5200);
 });
 
-test('a quick tap under the rings finds the wedding; walking past does not', () => {
-  const w = walking(RINGS.X - 200);
+test('the wedding begins as he reaches the bride, from either side, and ends when he has gone', () => {
+  for (const dir of [1, -1]) {
+    const w = walking(AT.BRIDE - dir * 400);
+    w.keys[dir > 0 ? 'ArrowRight' : 'ArrowLeft'] = true;
+    run(w, 1);
+    assert.equal(w.wed, false);
+    let at = 0;
+    run(w, 2, () => { if (w.wed && !at) at = w.x; });
+    assert.ok(Math.abs(at - AT.BRIDE) <= WED.MEET, `${at}`);
+    assert.equal(w.suit, 1);
+    run(w, 3);
+    assert.deepEqual([w.wed, w.suit], [false, 0]);
+  }
+  const fast = walking(AT.BRIDE - 500);
+  swipe(fast, 1, PACE.SPRINT);
+  let seen = false;
+  run(fast, 1.5, () => { seen ||= fast.wed; });
+  assert.ok(seen, 'running past counts too');
+});
+
+test('the corgis wait at the house, bark as he comes, and only follow once he has passed', () => {
+  const w = walking(START);
+  const home = w.dogs.map((d) => d.x);
   w.keys.ArrowRight = true;
-  run(w, 2);
-  assert.ok(w.x > RINGS.X + 100);
-  assert.equal(w.found, false);
-  w.keys = {};
-  w.x = RINGS.X - 40; w.v = 0;
-  jump(w);
-  let top = 0;
-  run(w, 1.5, () => { top = Math.max(top, w.y); });
-  assert.equal(w.found, true);
-  assert.ok(top > RINGS.JUMPED && w.y === 0, 'up and back down');
+  let barks = 0;
+  run(w, 8, () => {
+    if (w.x > AT.FAMILY) return;
+    assert.deepEqual(w.dogs.map((d) => d.x), home);
+    if (w.dogs.some((d) => d.bark)) barks++;
+  });
+  assert.ok(barks > 10, `${barks}`);
+  assert.ok(w.x > AT.FAMILY + 300 && w.dogs.every((d) => w.x - d.x > 40 && w.x - d.x < 200), 'with him now');
+  w.keys = { ArrowLeft: true };
+  run(w, 12);
+  assert.ok(w.dogs.every((d, i) => Math.abs(d.x - home[i]) < 30), 'and home again on the way back');
+});
+
+test('at the end of the line he turns to face us, and stays that way', () => {
+  const w = walking(END - 300);
+  w.goal = END;
+  run(w, 4);
+  assert.equal(w.front, 1);
+  run(w, REST.SIT + 2);
+  assert.deepEqual([w.front, w.back, w.sit], [1, 0, 0]);
+  w.keys.ArrowLeft = true;
+  run(w, 0.6);
+  assert.equal(w.front, 0);
 });
 
 test('standing still he turns to the view, then sits; a step stands him up', () => {

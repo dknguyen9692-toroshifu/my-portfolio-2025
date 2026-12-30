@@ -21,20 +21,20 @@ export interface Stop {
 
 /** Where he starts, the last place he can stand, and how far the painting runs. */
 export const START = 1250;
-export const END = 19335;
+export const END = 19425;
 export const LENGTH = 20250;
 
 /** The painted places the drawing code lights up, moves or populates. */
 export const AT = {
-  HOME: 2190, STUDIO: 3190, COUNTER: 5120, OBSERVATORY: 6420, WEDDING: 8330, MAPLE: 8970, CABIN: 9720,
-  CAMPUS: 14850, SEATTLE: 15950, VIETNAM: 18050, FLAG: 19390,
+  HOME: 2190, FAMILY: 2022, STUDIO: 3190, COUNTER: 5120, OBSERVATORY: 6420, WEDDING: 8330, MAPLE: 8970, CABIN: 9720,
+  CAMPUS: 14850, SEATTLE: 15950, VIETNAM: 18050, BRIDE: 8400, FLAG: 19340,
 } as const;
 
 /** The street in Saigon: where its traffic comes in and goes out, and how far down its two lanes are. */
 export const STREET = { FROM: 17190, TO: 19110, FAR: 92, NEAR: 152 } as const;
 
-/** The wedding rings hang under the arch: jump within REACH of them to find the moment. */
-export const RINGS = { X: 8362, UP: 212, REACH: 95, JUMPED: 36 } as const;
+/** Within MEET of the bride the wedding begins; it lasts until he is AWAY from her. */
+export const WED = { MEET: 90, AWAY: 560 } as const;
 
 export interface Place {
   /** The words show while he is within this of the stop's x. */

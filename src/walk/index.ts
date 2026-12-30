@@ -3,8 +3,8 @@
 import { createPainter } from './draw.ts';
 import { createAnnouncer, createCaptions, createHint, createMap, type Phrases } from './hud.ts';
 import { createPictures } from './pictures.ts';
-import { clamp, groundAt, RINGS, standAt, START, type Stop } from './places.ts';
-import { PACE, begin, comeOut, createWalker, goIn, jump, standHim, step, swipe, type Screen } from './walker.ts';
+import { clamp, standAt, START, type Stop } from './places.ts';
+import { PACE, begin, comeOut, createWalker, goIn, standHim, step, swipe, type Screen } from './walker.ts';
 
 export interface WalkData { stops: Stop[]; say: Phrases }
 
@@ -131,10 +131,9 @@ export function mountWalk(root: HTMLElement): void {
       if (still && !e.repeat && dir) { hop(dir); return; }
       if (!w.on) start();
     }
-    if (k === ' ' && !e.repeat) jump(w);
     if ((k === 'ArrowUp' || k === 'Enter' || k === 'w') && w.on) {
       const d = captions.door();
-      if (d) { e.preventDefault(); enter(d); } else if (k === 'ArrowUp') jump(w);
+      if (d) { e.preventDefault(); enter(d); }
     }
     if (!still) w.keys[k] = true;
   });
@@ -155,18 +154,6 @@ export function mountWalk(root: HTMLElement): void {
   }, { passive: false });
 
   const worldX = (e: { clientX: number }) => e.clientX / s.U + w.cam;
-  /** Did they tap him, or the rings he hasn't found yet? Then he jumps (once he is under them). */
-  const leap = (e: PointerEvent): boolean => {
-    const x = worldX(e);
-    const up = groundAt(x) - (e.clientY - (s.H - 1080 * s.U)) / s.U;
-    if (!w.found && Math.abs(x - RINGS.X) < 90 && up > 130 && up < 320 && Math.abs(w.x - RINGS.X) < 700) {
-      if (Math.abs(w.x - RINGS.X) < RINGS.REACH - 15) jump(w);
-      else { w.goal = RINGS.X; w.then = () => jump(w); }
-      return true;
-    }
-    if (Math.abs(x - w.x) < 45 && up > -20 && up < 170) { jump(w); return true; }
-    return false;
-  };
   /** How long a finger rests before he walks toward it; let go sooner and it was a tap or a swipe. */
   const HOLD = 280;
   let hold: { x: number; y: number; x0: number; y0: number; t0: number; walking: boolean; since: number } | null = null;
@@ -179,7 +166,6 @@ export function mountWalk(root: HTMLElement): void {
     if (!w.on) return;
     const d = captions.doorAt(e.clientX, e.clientY, w, s);
     if (d) { hold = null; enter(d); return; }
-    if (leap(e)) { hold = null; return; }
     if (still) { hop(Math.sign(worldX(e) - w.x)); return; }
     hold.walking = true;
     w.then = null;
