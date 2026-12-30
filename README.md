@@ -2,10 +2,12 @@
 
 Personal portfolio of Khiem Nguyen.
 
-- `main`: the live site (React/Vite), deployed to GitHub Pages.
-- `v2`: the "The Line" rebuild in Astro. See [BUILD_BRIEF.md](BUILD_BRIEF.md) and [reference/the-line-prototype.html](reference/the-line-prototype.html).
+The home page is a painted walk from now back to Vietnam; each project is a building you can step into. Built with Astro.
 
-## Develop (v2)
+- `main`: the live site, deployed to GitHub Pages.
+- `v2`: where work happens, with its own preview.
+
+## Develop
 
 Requires Node.js 24 or later.
 
@@ -16,4 +18,4 @@ npm run check   # types + content validation
 npm run build   # static site in dist/
 ```
 
-Copy lives in `src/content/`: `line.yaml` for the stops on the line, `work/*.mdx` for case studies.
+Copy lives in `src/content/`: `line.yaml` for the stops on the walk, `work/*.mdx` for case studies. The paintings are made by the scripts in [reference/paint](reference/paint/README.md).

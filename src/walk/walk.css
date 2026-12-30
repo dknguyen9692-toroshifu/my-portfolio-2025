@@ -1,0 +1,123 @@
+/* The painted walk on `/`: words, map and buttons over the canvas. Indigo and cream at night, ink
+   by day; the one warm colour is lamplight. */
+.walk {
+  --night: #232946; --cream: #f4efe6; --lamp: #f2c879; --coal: #23202b;
+  position: fixed; inset: 0; overflow: hidden; background: var(--night); color: var(--cream);
+  font: 400 17px/1.6 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+
+  & > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; opacity: 0; transition: opacity 0.9s; }
+  &.ready > canvas { opacity: 1; }
+  &.kbd > canvas:focus-visible { outline: 2px solid var(--lamp); outline-offset: -6px; }
+  & :is(h2, p) { margin: 0; }
+
+  /* header */
+  .top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: clamp(16px, 3vw, 44px); padding: clamp(16px, 2.6vw, 36px) clamp(20px, 5vw, 80px); transition: color 0.35s; }
+  .top a { padding: 8px 0; text-decoration: none; transition: color 0.35s; }
+  .top a:hover { color: var(--lamp); }
+  .who { font: 400 21px/1.3 var(--serif); white-space: nowrap; }
+  .map { flex: 1; position: relative; height: 28px; opacity: 0; pointer-events: none; transition: opacity 1s; cursor: pointer; }
+  &.on .map { opacity: 1; pointer-events: auto; }
+  .map::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid rgb(244 239 230 / 0.32); transition: border-color 0.35s; }
+  .map i { position: absolute; top: 50%; width: 5px; height: 5px; margin: -2px; border-radius: 50%; background: var(--cream); opacity: 0.55; transition: background-color 0.35s, border-color 0.35s; }
+  .map i.door { width: 9px; height: 9px; margin: -4px; background: var(--night); border: 1.5px solid var(--lamp); opacity: 1; }
+  .map b { position: absolute; top: 50%; left: 0; width: 13px; height: 13px; margin: -6.5px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 14px 3px rgb(242 200 121 / 0.55); }
+
+  /* the opening words */
+  .hero { position: absolute; z-index: 2; left: clamp(20px, 5vw, 80px); top: clamp(96px, 17svh, 190px); max-width: min(760px, calc(100vw - 40px)); transition: opacity 0.7s; }
+  :is(.hero, .cap)::before { content: ''; position: absolute; z-index: -1; pointer-events: none; }
+  .hero::before { inset: -30% -22% -24% -40%; background: radial-gradient(closest-side, rgb(35 41 70 / 0.55), rgb(35 41 70 / 0.34) 55%, transparent); }
+  &.on .hero { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.7s, visibility 0s 0.7s; }
+  .hero .headline { margin-top: 8px; font: 300 clamp(34px, 4.2vw, 66px)/1.18 var(--serif); letter-spacing: -0.012em; text-wrap: balance; }
+  .hero em { font-style: normal; color: var(--lamp); }
+  .hero .tagline { margin-top: clamp(14px, 2.2svh, 24px); max-width: 31em; }
+  .go { margin-top: clamp(20px, 3.2svh, 34px); display: flex; flex-wrap: wrap; gap: 12px 14px; }
+
+  :is(.cta, .more) { display: inline-block; min-height: 0; border: 1px solid transparent; border-radius: 10px; padding: 10px 24px; font: inherit; text-decoration: none; cursor: pointer; transition: background-color 0.4s, transform 0.4s, box-shadow 0.4s, color 0.4s; }
+  .cta { background: var(--lamp); color: var(--coal); font-weight: 500; }
+  .cta:hover { background: #f7d592; transform: translateY(-2px); box-shadow: 0 12px 30px rgb(35 41 70 / 0.5); }
+  .more { background: rgb(35 41 70 / 0.78); border-color: rgb(168 195 207 / 0.45); }
+  .more:hover { color: var(--lamp); }
+  :is(a, button):focus-visible { outline: 2px solid var(--lamp); outline-offset: 4px; border-radius: 6px; }
+
+  /* a stop's words */
+  .cap {
+    position: absolute; z-index: 2; left: 0; top: 0; width: min(520px, calc(100vw - 40px)); text-align: center;
+    text-shadow: 0 0 14px rgb(35 41 70 / 0.75), 0 1px 3px rgb(35 41 70 / 0.55);
+    opacity: 0; visibility: hidden; will-change: transform; transition: opacity 0.8s, visibility 0s 0.8s, color 0.35s;
+  }
+  .cap.near { opacity: 1; visibility: visible; transition: opacity 0.8s, color 0.35s; }
+  .cap::before { inset: -70% -34%; background: radial-gradient(closest-side, rgb(35 41 70 / 0.42), rgb(35 41 70 / 0.24) 45%, rgb(35 41 70 / 0.08) 75%, transparent); }
+  .cap[data-stop='married']::before { opacity: 0.5; }
+  .cap h2 { font: 300 clamp(30px, 2.9vw, 46px)/1.2 var(--serif); letter-spacing: -0.01em; }
+  .cap .meta { margin-top: 6px; font-size: 16px; color: #edeff4; transition: color 0.35s; }
+  .cap .story { text-wrap: balance; }
+  .cap .meta + .story { margin-top: 4px; }
+  .cap .cta { margin-top: 16px; padding: 8px 22px; text-shadow: none; }
+  .cap .more { margin: 12px 4px 0; padding: 7px 18px; background: rgb(255 250 238 / 0.72); border-color: rgb(35 41 70 / 0.45); text-shadow: none; }
+  .cap .more:hover { color: #7a4a10; background: #fffaf0; }
+  .cap[data-stop='contact'] .meta { font-size: 18px; }
+
+  .hint { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(14px, 2.6svh, 28px); padding: 0 16px; text-align: center; text-wrap: balance; font-size: 16px; opacity: 0; transition: opacity 1s; pointer-events: none; text-shadow: 0 1px 10px rgb(20 26 44 / 0.9); }
+  .hint.show { opacity: 1; }
+  .for-touch { display: none; }
+  @media (hover: none) { .for-touch { display: inline; } .for-keys { display: none; } }
+  .fallback { position: absolute; z-index: 2; left: clamp(20px, 5vw, 80px); right: 20px; bottom: 32px; }
+
+  /* the light of a doorway, and the dissolve between far-apart places */
+  :is(.glow, .veil) { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .glow { z-index: 5; background: radial-gradient(circle at var(--gx, 50%) 60%, #ffe9b8, #f6c67c 45%, #c98a55 110%); }
+  .veil { z-index: 1; background: linear-gradient(#232946, #4d5178); }
+
+  /* by golden hour the sky is bright, so the words turn to ink */
+  &.day {
+    .top, .cap { color: var(--night); }
+    .top a:hover { color: #7a4a10; }
+    .map::before { border-color: rgb(35 41 70 / 0.4); }
+    .map i { background: var(--night); }
+    .map i.door { background: #fbe9c4; border-color: #8a5a1c; }
+    .map b { background: #cf7a2e; box-shadow: 0 0 12px 3px rgb(255 236 190 / 0.8); }
+    .cap { text-shadow: 0 0 14px rgb(255 240 214 / 0.8); }
+    .cap .meta { color: #2f3553; }
+    .cap::before { background: radial-gradient(closest-side, rgb(255 240 214 / 0.5), rgb(255 240 214 / 0.28) 45%, rgb(255 240 214 / 0.08) 75%, transparent); }
+    .veil { background: linear-gradient(#dfe5e6, #f3e6cf); }
+    :is(.top, .cap) :is(a, button):focus-visible { outline-color: #7a4a10; }
+  }
+  &.day.kbd > canvas:focus-visible { outline-color: #7a4a10; }
+  /* and in the rain the light behind them cools */
+  &.wet {
+    .cap { text-shadow: 0 0 14px rgb(226 233 234 / 0.8); }
+    .cap::before { background: radial-gradient(closest-side, rgb(222 230 231 / 0.5), rgb(222 230 231 / 0.28) 45%, rgb(222 230 231 / 0.08) 75%, transparent); }
+    .map b { box-shadow: 0 0 12px 3px rgb(238 240 232 / 0.8); }
+  }
+
+  @media (max-width: 700px) {
+    .map { order: 3; position: absolute; left: 20px; right: 20px; top: 64px; }
+    .top { justify-content: space-between; }
+    .hero { top: clamp(84px, 13svh, 120px); }
+  }
+  @media (max-height: 480px) {
+    .cap { width: 440px; }
+    .map { visibility: hidden; }
+    .hero { top: 74px; }
+    .hero .hello, .hint { display: none; }
+    .hero .headline { margin-top: 0; font-size: 28px; }
+    .hero .tagline { margin-top: 8px; font-size: 16px; line-height: 1.45; }
+    .go { margin-top: 12px; }
+    .cap h2 { font-size: 24px; }
+    .cap :is(.meta, .meta + .story) { margin-top: 2px; }
+    .cap :is(.story, .meta) { font-size: 16px; line-height: 1.35; }
+    .cap .cta { margin-top: 8px; padding: 4px 16px; }
+    .cap .more { margin-top: 8px; padding: 3px 14px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero > * { animation: walk-in 1s ease 0.3s both; }
+    .hero .tagline { animation-delay: 0.5s; }
+    .hero .go { animation-delay: 0.7s; }
+  }
+}
+@keyframes walk-in { from { opacity: 0; } }
+
+/* the Quick menu over the walk, under the same strip of sky as its own page */
+.menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--texture), var(--bg); color: var(--ink); overflow: auto; }
+.menu[open] { animation: walk-in 0.6s ease; }
+.menu::backdrop { background: var(--bg); }

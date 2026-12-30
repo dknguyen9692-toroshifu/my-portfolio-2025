@@ -54,21 +54,26 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
-// Share tags: own title, description and share card (public/og/<slug>.png, made by reference/cast/render.mjs).
+const door = (await getStops()).find((s) => s.slug === d.slug)!.id;
+// The rooms behind the doors (reference/paint/cover.py and rooms.py).
+const COVERS: Record<string, string> = { 'microsoft-ai': 'cover-studio', tiktok: 'cover-counter', domino: 'cover-observatory', salesforce: 'cover-cabin' };
+/** Keeps "Salesforce ·" together when the title wraps. */
+const title = d.title.replace(' · ', '\u00a0· ');
+// Share tags: own title, description and share card (public/og/<slug>.jpg, made by reference/paint/cards.mjs).
 // A case study is shown as a slide deck (Deck.astro, brief §10f), built from the article
 // below. The article stays in the HTML for search, link previews and no-JS visitors; with
 // JavaScript it is hidden before first paint and the deck opens instead.
 ---
-<Base title={`${d.title} · Khiem Nguyen`} description={d.description ?? d.summary} image={{ src: `/og/${d.slug}.png`, width: 1200, height: 630, alt: d.share.alt }} type="article" schema={await workSchema(Astro.site!, d)} text={{ href: `/work/${d.slug}.md`, type: 'text/markdown' }}>
+<Base title={`${d.title} · Khiem Nguyen`} description={d.description ?? d.summary} image={{ src: `/og/${d.slug}.jpg`, width: 1200, height: 630, alt: d.share.alt }} type="article" schema={await workSchema(Astro.site!, d)} text={{ href: `/work/${d.slug}.md`, type: 'text/markdown' }}>
   <link slot="head" rel="preconnect" href="https://res.cloudinary.com" />
   <script is:inline slot="head">document.documentElement.classList.add('deck-on')</script>
   <main class="col case" data-case>
     <div class="case-top">
-      <a class="btn" href="/">← Back to the line</a>
+      <a class="btn" href={`/#${door}`}>← Back to the line</a>
       <ThemeSwitch />
     </div>
     <p class="meta" style="margin-top: 40px">{[d.role, d.focus, d.year].join(' · ')}</p>
-    <h1>{d.title}</h1>
+    <h1>{title}</h1>
     <p class="hook">{d.summary}</p>
     {d.hero && (
       <div class="hero wide">
@@ -82,9 +87,11 @@ const d = entry.data;
       </div>
     )}
     <Content components={{ Figure, Stats, ComingSoon, LaunchClip, Glance, NetworkStory, ProductTour, Results, Signals, PathSketch, PillarSketch, StackSketch, CatalogStory, TrustMap, ReasonSketch, TeamSketch, MissNext, Insights, Storyboard, ReuseSketch, GapSketch, IconList, ThinkPath, MoneyFlow, ShiftSketch, WorkLoop, ShipLine, PipeBuild, PipeRollup, PipeBar, LinkSketch, Principles, PhaseLine, OneCopilot, WorkSketch }} />
-    <p class="end"><a class="btn" href="/">← Back to the line</a></p>
+    <p class="end"><a class="btn" href={`/#${door}`}>← Back to the line</a></p>
   </main>
-  <Deck title={d.title} />
+  <Deck title={d.title} {door} cover={COVERS[d.slug]} />
+  <!-- Coming in from the walk, the page opens in the doorway's lamplight, which then fades. -->
+  <script is:inline>try{if(sessionStorage.getItem('walk:lamp')){sessionStorage.removeItem('walk:lamp');document.body.insertAdjacentHTML('beforeend','<div class="lamplight"></div>')}}catch(e){}</script>
   <PaperFilter />
 </Base>
 <style>
@@ -93,9 +100,12 @@ const d = entry.data;
   .hook { font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.35; }
   .case-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .hero { margin-block: 32px 40px; }
-  .case :global(h2) { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin: 48px 0 8px; }
+  .case :global(h2) { font-family: var(--serif); font-size: 28px; font-weight: 300; letter-spacing: -0.012em; margin: 48px 0 8px; }
   .case :global(blockquote) { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--ink); }
   .case :global(blockquote cite) { font-style: normal; font-size: var(--t-small); color: var(--mute); }
   .case :global(blockquote cite)::before { content: '— '; }
   .end { margin-top: 64px; }
+  :global(.lamplight) { position: fixed; inset: 0; z-index: 99; pointer-events: none; background: radial-gradient(circle at 50% 60%, #ffe9b8, #f6c67c 45%, #c98a55 110%); animation: lamplight 1.1s ease forwards; }
+  @keyframes lamplight { to { opacity: 0; visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { :global(.lamplight) { display: none; } }
 </style>

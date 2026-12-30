@@ -45,7 +45,7 @@ const label = (s: (typeof stops)[number]) => [s.title, s.meta].filter(Boolean).j
         {s.type === 'door' ? <a href={`/work/${s.slug}/`}>{label(s)}</a> : label(s)}
         {s.story && ` — ${s.story}${s.story2 ? ` ${s.story2}` : ''}`}
         {s.type === 'start' && ` — ${s.headline?.replace(/\*|\.\*?$/g, '')}. ${s.tagline}`}
-        {s.links?.map((l) => <> <a href={l.href}>{l.label}</a></>)}
+        {s.type === 'contact' && s.links?.map((l) => <> <a href={l.href}>{l.label}</a></>)}
       </li>
     ))}
   </ol>

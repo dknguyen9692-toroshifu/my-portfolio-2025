@@ -1,159 +1,97 @@
 ---
-import ThemeSwitch from '../components/ThemeSwitch.astro';
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import StopList from '../components/StopList.astro';
 import { getStops } from '../lib/content';
 import { homeSchema } from '../lib/schema';
-import { createWorld, type LineStop, type StopType } from '../line/world.ts';
-import type { LineData } from '../line/index.ts';
+import { placeOf } from '../walk/places.ts';
+import type { WalkData } from '../walk/index.ts';
+import '../walk/walk.css';
 
-const stops: LineStop[] = await getStops();
-const world = createWorld(stops);
-const contact = stops.find((s) => s.type === 'contact');
+const stops = await getStops();
+const site = (await getEntry('site', 'site'))!.data;
+const start = stops.find((s) => s.type === 'start')!;
+const places = stops.filter((s) => s !== start);
 
-// Labels the canvas draws (stop copy itself lives in src/content/line.yaml).
-const data: LineData = {
-  stops,
-  ui: {
-    enter: '↑  Enter',
-    tapEnter: 'Tap to enter',
-    clickEnter: 'Click to enter',
-    jump: 'Press space to jump',
-    tapJump: 'Tap to jump',
+/** Curly quotes, for words set large. */
+const nice = (t?: string) => t?.replace(/'/g, '’');
+/** The headline, split around its *marked* word. */
+const [before, marked, after] = nice(start.headline)!.split('*');
+
+// Labels and descriptions (a stop's own copy lives in src/content/line.yaml).
+const ui = { enter: 'Step inside' };
+const data: WalkData = {
+  stops: stops.map(({ id, type, x, title, meta, story, story2, slug }) => ({ id, type, x, title, meta, story, story2, slug })),
+  say: {
     sayDoor: 'Press the up arrow or Enter to open the case study.',
     sayDoorTouch: 'Tap to open the case study.',
-    sayFloat: 'Something floats overhead. Press Space to jump.',
-    sayFloatTouch: 'Something floats overhead. Tap to jump.',
-    sayFound: 'Found:',
   },
 };
-
-// Progress map markers: doors = orange squares, chapters = ticks, personal = circles.
-const CHAPTERS: StopType[] = ['era', 'gate', 'desk', 'books', 'office'];
-const PLAIN: StopType[] = ['start', 'end', 'contact'];
-const marker = (t: StopType) => (t === 'door' ? 'door' : CHAPTERS.includes(t) ? 'era' : PLAIN.includes(t) ? '' : 'personal');
-const pct = (x: number) => `${Math.round((x / world.len) * 1000) / 10}%`;
-import '@fontsource/share-tech-mono/400.css';
-import { getEntry } from 'astro:content';
-
-// The page's main heading: the canvas draws the visible headline, so screen readers and search
-// get the site title here.
-const site = (await getEntry('site', 'site'))!.data;
 ---
 <Base schema={await homeSchema(Astro.site!)} text={{ href: '/llms.txt', type: 'text/plain' }}>
-  <div class="line-app" data-line>
+  <div class="walk" data-walk>
+    <canvas
+      tabindex="0"
+      role="application"
+      aria-label="A painted walk, from now back to Vietnam. Arrow keys walk, Shift runs, Space jumps, and the up arrow or Enter opens a project at a door. Each stop is described as you reach it. The Quick menu lists every project."
+    ></canvas>
     <header class="top">
-      <span class="name">Khiem</span>
+      <a class="who" href="/">{site.name}</a>
       <!-- Pointer shortcut; keyboard and screen-reader users walk with the arrow keys. -->
-      <div class="map" data-line-map aria-hidden="true">
-        <div class="track"></div>
-        {stops.map((s) => <i class={marker(s.type)} style={`left:${pct(s.x)}`} title={s.title}></i>)}
-        <i class="me" data-me style={`left:${pct(70)}`}></i>
+      <div class="map" data-map aria-hidden="true">
+        {places.map((s) => <i class={s.type === 'door' ? 'door' : undefined} style={`left:${placeOf(s.id).map}%`} title={s.title}></i>)}
+        <b data-me></b>
       </div>
-      <div class="actions">
-        <ThemeSwitch />
-        <a class="btn" href="/index/" data-open-index>Quick menu</a>
-      </div>
+      <a href="/index/" data-open-menu>Quick menu</a>
     </header>
-    <main class="main">
+    <main>
       <h1 class="sr-only">{site.title}</h1>
-      <div
-        class="stage"
-        data-line-stage
-        tabindex="0"
-        role="application"
-        aria-label="The career line, from now back to Vietnam. Arrow keys walk, Shift runs, Space jumps, and the up arrow or Enter opens a project at a door. Each stop is described as you reach it. The Quick menu lists every project."
-      >
-        <canvas aria-hidden="true"></canvas>
-        <div class="vignette" aria-hidden="true"></div>
-        <div
-          class="hint"
-          data-line-hint
-          aria-hidden="true"
-          data-touch="<b>Swipe</b> to walk · <b>Tap</b> a door to enter"
-          data-focus="<b>Click a door</b> to go in · or click anywhere, then <b>← →</b> to walk"
-        ><b>← →</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>↑</b> or <b>click</b> a door to enter</div>
-        <div class="contact" data-line-contact>
-          {contact?.links?.map((l) => <a class="li" href={l.href} target="_blank" rel="noopener" tabindex="-1">{l.label}</a>)}
+      <div class="hero">
+        <p class="hello">{nice(start.title)}</p>
+        <p class="headline">{before}<em>{marked}</em>{after}</p>
+        <p class="tagline">{start.tagline}</p>
+        <div class="go">
+          <button class="cta" type="button" data-start>{start.prompt}</button>
+          {start.links?.map((l) => <a class="more" href={l.href}>{l.label}</a>)}
         </div>
-        <noscript><p class="meta fallback">The Line needs JavaScript. Every project is in the <a href="/index/">Quick menu</a>.</p></noscript>
       </div>
-      <p class="sr-only" aria-live="polite" data-line-say></p>
+      {places.map((s) => (
+        <section class="cap" data-stop={s.id}>
+          <h2>{nice(s.title)}</h2>
+          {s.meta && <p class="meta">{nice(s.meta)}</p>}
+          {[s.story, s.story2].map((line) => line && <p class="story">{line}</p>)}
+          {s.type === 'door' && <a class="cta" href={`/work/${s.slug}/`}>{ui.enter}</a>}
+          {s.links?.map((l) => <a class="more" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+        </section>
+      ))}
+      <noscript><p class="fallback">The walk needs JavaScript. Every project is in the <a href="/index/">Quick menu</a>.</p></noscript>
+      <p class="sr-only" aria-live="polite" data-say></p>
       <nav class="sr-only-focusable" aria-label="Every stop on the line, in order">
         <StopList />
       </nav>
     </main>
+    <p class="hint" data-hint aria-hidden="true">
+      <span class="for-keys">← → to walk · Shift to run · Space to jump · or click where you want to go</span>
+      <span class="for-touch">Tap to walk, swipe to run</span>
+    </p>
+    <div class="veil" data-veil></div>
+    <div class="glow" data-glow></div>
 
-    <dialog class="overlay" data-line-index aria-labelledby="index-title">
+    <dialog class="menu" data-menu aria-labelledby="menu-title">
       <div class="col idx">
         <div class="idx-head">
-          <h2 class="h1" id="index-title">Quick menu</h2>
+          <h2 class="h1" id="menu-title">Quick menu</h2>
           <button type="button" data-close autofocus>Walk the line instead</button>
         </div>
-        <p class="meta" data-rm-note hidden>Your device asks for reduced motion, so the site starts here. You can still walk the line.</p>
         <StopList grouped level={3} />
       </div>
     </dialog>
-
-    <span data-probe="ink" hidden style="color: var(--ink)"></span>
-    <span data-probe="mute" hidden style="color: var(--mute)"></span>
-    <span data-probe="bg" hidden style="color: var(--bg)"></span>
-    <span data-probe="acc-text" hidden style="color: var(--acc-text)"></span>
-    <span data-probe="acc" hidden style="color: var(--acc)"></span>
-    <script type="application/json" data-line-data set:html={JSON.stringify(data)} />
+    <script type="application/json" data-walk-data set:html={JSON.stringify(data)} />
   </div>
 </Base>
 
 <script>
-  import { mountLine } from '../line/index.ts';
-  const root = document.querySelector<HTMLElement>('[data-line]');
-  if (root) mountLine(root);
+  import { mountWalk } from '../walk/index.ts';
+  const root = document.querySelector<HTMLElement>('[data-walk]');
+  if (root) mountWalk(root);
 </script>
-
-<style>
-  :global(html), :global(body) { height: 100%; }
-  :global(body) { overflow: hidden; }
-  .line-app {
-    height: 100%; display: flex; flex-direction: column;
-    /* Paper colour by era: index.ts sets --era as the figure walks back in time. */
-    --bg: color-mix(in srgb, var(--bg-old) calc(var(--era, 0) * 100%), var(--bg-now));
-    background: var(--texture), var(--bg);
-  }
-  .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 14px max(4vw, 16px); }
-  .actions { display: flex; gap: 8px; }
-  .name { font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
-
-  .map { position: relative; height: 28px; cursor: pointer; }
-  .map .track { position: absolute; left: 0; right: 0; top: 13px; height: 1px; background: var(--ink); opacity: 0.35; }
-  .map i { position: absolute; top: 9px; width: 9px; height: 9px; margin-left: -4.5px; border: 1.5px solid var(--ink); background: var(--bg); }
-  .map i.door { border-color: var(--acc); }
-  .map i.era { width: 1.5px; height: 12px; top: 7px; margin-left: 0; border: 0; background: var(--ink); }
-  .map i.personal { border-radius: 50%; }
-  .map i.me { border-radius: 50%; background: var(--acc); border-color: var(--acc); transition: left 0.08s linear; }
-  @media (max-width: 600px) {
-    .top { grid-template-columns: 1fr auto; }
-    .map { grid-column: 1 / -1; grid-row: 2; }
-  }
-
-  .main { position: relative; flex: 1; display: flex; }
-  .stage { position: relative; flex: 1; outline: none; touch-action: none; }
-  /* Focus ring only when reached with Tab (see the kbd class in src/line/index.ts). */
-  .line-app:global(.kbd) .stage:focus-visible { outline: 2px solid var(--acc-text); outline-offset: -2px; }
-  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* A soft vignette, as a lens darkens the corners of a frame. */
-  .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 120% at 50% 50%, transparent 58%, light-dark(rgb(70 60 30 / 0.12), rgb(0 0 0 / 0.42)) 100%); }
-  .hint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: clamp(13px, 1.3vw, 15px); color: var(--mute); pointer-events: none; }
-  .hint :global(b) { font-weight: 500; color: var(--ink); }
-  .hint:global(.pulse) { animation: pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 50% { color: var(--acc-text); transform: translateY(-3px); } }
-  .contact { position: absolute; transform: translateX(-50%); display: flex; gap: 8px; width: max-content; opacity: 0; pointer-events: none; }
-  .li { color: var(--ink); text-decoration: none; border: 1px solid currentColor; border-radius: 999px; padding: 0 18px; min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 500; white-space: nowrap; }
-  .li:hover, .li:focus-visible { color: var(--acc-text); }
-  .contact:global(.on) { pointer-events: auto; }
-  .fallback { text-align: center; margin-top: 30vh; }
-
-  .overlay { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--texture), var(--bg); color: var(--ink); overflow: auto; }
-  .overlay[open] { animation: fade 0.35s ease; }
-  .overlay::backdrop { background: var(--bg); }
-  @keyframes fade { from { opacity: 0; } }
-</style>
