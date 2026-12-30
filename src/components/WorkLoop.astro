@@ -87,8 +87,8 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
   .loop .fixes svg { width: 17px; height: 17px; fill: none; stroke: var(--acc); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   @media (prefers-reduced-motion: no-preference) {
     :global(.deck .slide.on) .fixes { animation: fade 0.3s ease 0.85s both; }
-    :global(.deck .slide.on) .hand .mark { animation: mark 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.2s + var(--i) * 0.07s) both; }
-    :global(.deck .slide.on) .under { animation: fade 0.4s ease 0.75s both; }
+    :global(.deck .slide.on) .hand .mark { animation: mark 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.5s + var(--i) * 0.16s) both; }
+    :global(.deck .slide.on) .under { animation: fade 0.6s ease 1.5s both; }
     :global(.deck .slide.on) .joined .mark::before { animation: gate 0.35s ease calc(0.2s + var(--i) * 0.06s) both; }
     :global(.deck .slide.on) .joined .mark svg { animation: fade 0.2s ease calc(0.4s + var(--i) * 0.06s) both; }
     :global(.deck .slide.on) .joined .by { animation: fade 0.25s ease calc(0.4s + var(--i) * 0.06s) both; }
