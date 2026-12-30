@@ -101,7 +101,9 @@ const workLoop = z.object({
     gate: z.string().optional(), full: z.string(),
   })).length(5),
   base: z.object({ name: z.string(), items: z.array(z.string()).min(1) }),
-  close: z.string(),
+  inside: z.object({ title: z.string(), agents: z.array(z.string()).length(2), me: z.string(), writes: z.string(), reads: z.string() }).optional(),
+  fixes: z.array(z.string()).length(3).optional(), // what the connected version puts right
+  close: z.string().optional(),
 });
 
 const work = defineCollection({
@@ -208,7 +210,7 @@ const work = defineCollection({
     }).optional(),
     // Microsoft AI's two workflow slides (<WorkLoop {...frontmatter.workflow.hand} /> and `.joined`): the same five
     // stages, run by hand and then connected by gates.
-    workflow: z.object({ hand: workLoop, joined: workLoop }).optional(),
+    workflow: z.object({ hand: workLoop, drawbacks: iconItems, joined: workLoop }).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
     // Microsoft AI's sneak peek (<LaunchClip {...frontmatter.launch} />): the film's copy. Nine scenes, in order:
     // projection, insights, new opportunity, Day 1 to Day 45 (shown at rest), customers; then the north star's:

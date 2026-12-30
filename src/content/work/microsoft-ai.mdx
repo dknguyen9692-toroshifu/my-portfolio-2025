@@ -32,20 +32,37 @@ glance:
 workflow:
   hand:
     hand: true
-    tag: "Version 1 · How we built TrueCRM Pipeline"
-    legend: ["AI", "Human"]
+    tag: "Version 1"
+    legend: ["Agent", "Human"]
     inputs: ["Workshop notes", "UXR notes", "PRD"]
     stages:
       - { name: "Frame", ai: ["Research synthesis", "PRD analysis"], full: "AI drafts the research synthesis, analyzes the PRD and defines the primary core user journeys (CUJs). I carry the learnings and CUJs over." }
       - { name: "Explore", ai: ["Concepts"], full: "AI builds and compares concepts. I pick and combine." }
       - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Seller testing with UXR", full: "AI tests logic with spreadsheet simulators. UXR and I test concept prototypes with sellers, and I carry the findings over." }
-      - { name: "Build", ai: ["Design and code"], full: "The design agent designs and the build agent codes, both from one shared folder, with 80+ versions in 4 days and 110+ design decisions logged. I carry messages between the agents. I hand off and engineers merge." }
+      - { name: "Build", ai: ["Design and code"], full: "The design agent and the build agent don’t talk to each other, so I carry messages between them. Both work from one shared folder: the design agent writes the specs, data and decisions there, and the build agent reads them and writes a question when it’s unsure. The folder reached 80+ versions in 4 days, with 110+ design decisions logged. I hand off and engineers merge." }
       - { name: "Ship", note: "Not launched yet", ai: ["Changelog"], full: "AI drafts the changelog. I sign off. Pipeline hasn’t launched yet." }
     base: { name: "Shared folder", items: ["80+ versions", "110+ decisions"] }
+    inside:
+      title: "Inside Build"
+      agents: ["Design agent", "Build agent"]
+      me: "I carry messages"
+      writes: "Writes specs"
+      reads: "Reads specs, asks questions"
     close: "It worked, but it didn’t scale."
+  # Why version 1 didn't scale; `fixes` below answers these three in the same order.
+  drawbacks:
+    - icon: whistle
+      title: "I started every step"
+      text: "Nothing moved forward until I asked an agent to do the next thing."
+    - icon: tools
+      title: "I carried every message"
+      text: "The agents shared no memory, so I passed messages between them and brought the findings from one stage to the next."
+    - icon: flow
+      title: "I repeated every change"
+      text: "Only Build had a shared source, so when something changed, I had to explain it again in the other stages."
   joined:
-    tag: "Version 2 · For all future TrueCRM projects"
-    legend: ["AI", "Human"]
+    tag: "Version 2"
+    legend: ["Agent", "Human"]
     inputs: ["Workshop notes", "UXR notes", "PRD"]
     stages:
       - { name: "Frame", ai: ["Research synthesis", "PRD analysis"], gate: "I approve", full: "Agents draft the synthesis from workshop notes and UXR notes, analyze the PRD and define the primary core user journeys (CUJs). Gate: I approve the framing." }
@@ -54,7 +71,7 @@ workflow:
       - { name: "Build", ai: ["Design, code and QA"], gate: "I approve, engineers merge", full: "Agents design, build and QA through pull requests. Two gates: I approve the design, which starts the build, and engineers merge the code." }
       - { name: "Ship", ai: ["Release notes"], gate: "I sign off", full: "Agents draft release notes and the changelog. Gate: I sign off." }
     base: { name: "One repo", items: ["research", "decisions", "data", "design rules", "prototypes", "production code"] }
-    close: "Agents make and check. I decide."
+    fixes: ["My approval starts the next step", "The repo carries the context", "Every change lives in one place"]
 ship:
   steps: ["Designer and agent build", "Design system check", "Engineering’s checks", "Production"]
   rules: ["Standards", "Guidelines", "Rules"]
@@ -410,15 +427,21 @@ Working at Microsoft AI has helped me evolve as a product designer, from using A
 
 <ShiftSketch captions={["Using AI for assistance", "Orchestrating an AI-native workflow"]} label="The site’s stick figure twice, with the same five stages. First they carry a stack of papers from one stage to the next by hand. Then they stand back with a baton raised, and the work moves from stage to stage by itself." />
 
-## AI helped at every stage, but I ran every step
+## My first stab at an AI-assisted workflow
 
-I worked with AI from research to build, and carried the work between every stage myself.
+For TrueCRM Pipeline, AI helped at every stage, but I still had to run every step.
 
 <WorkLoop {...frontmatter.workflow.hand} label="Version 1, how we built TrueCRM Pipeline" />
 
+## Why it didn’t scale
+
+**Nothing connected the stages except me.** That’s fine for one designer and one feature, but it wouldn’t hold for a team.
+
+<IconList items={frontmatter.workflow.drawbacks} />
+
 ## Now agents move the work, and I decide at every gate
 
-One repo connects every stage, and work moves forward only when a person approves it.
+Going forward, we will use one repo to connect every stage, and work moves forward only when a human designer approves it.
 
 <WorkLoop {...frontmatter.workflow.joined} label="Version 2, the new process for all future TrueCRM projects" />
 
