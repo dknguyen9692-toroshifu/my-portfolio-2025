@@ -1,5 +1,5 @@
 """For the rain: him under an umbrella, the corgis in raincoats, and the plane that brought him. Its own sheet, wet.webp. python3 wet.py"""
-import people as pp, json
+import people as pp, json, turn
 from people import *
 import numpy as np
 COAT='#dcb04a'
@@ -25,6 +25,12 @@ def held_back():
     class Tall(Sheet):
         def __init__(s,w,h,ox,oy,seed=1): super().__init__(1.10,1.72,.52,1.66,seed); brolly(s,.030,.835,.0)
     pp.Sheet=Tall; im=pp.back(); pp.Sheet=keep; return im
+def held_turn(a):
+    """On his way round, the umbrella passing from in front of him to over his shoulder"""
+    x,y={30:(.128,.745),60:(.082,.738),90:(.030,.728),-30:(.118,.745),-60:(.074,.740)}[a]; keep=pp.Sheet
+    class Tall(Sheet):
+        def __init__(s,w,h,ox,oy,seed=1): super().__init__(1.10,1.72,.52,1.66,seed); brolly(s,x+.010,y+.052,-.05*turn.C_(a))
+    pp.Sheet=Tall; im=turn.turned(a,(x,y)); pp.Sheet=keep; return im
 def dog(who,kind,p=0):
     op=Sheet.part; k=.66
     def part(s,pts,col,*a,**kw):
@@ -46,8 +52,8 @@ def plane():
     s.part([(-.13,-.020),(.10,-.150),(.215,-.165),(.13,-.018)],'#a3b0b9',curve=False,shade=.35); s.part([(-.075,-.078),(-.060,-.055),(.030,-.055),(.050,-.078),(.030,-.104),(-.055,-.104)],'#c5cdd2',shade=.45)
     for x in np.arange(-.52,.50,.044): s.dot(x,.022,.0075,.0095,'#5b7180',under=0,lit=0,shade=0)
     s.part([(-.655,.026),(-.615,.040),(-.585,.040),(-.590,.018),(-.650,.014)],'#4a6070',under=0,shade=0,lit=0); s.ink([(-.44,-.05),(-.44,-.085)],.008,'#6d7a84'); s.dot(-.44,-.094,.013,.013,'#3e4652'); s.ink([(.02,-.05),(.02,-.10)],.009,'#6d7a84'); s.dot(.02,-.112,.016,.016,'#3e4652'); return s.done()
-def run2(j): n,f,a=j; return n,{'h':held,'hb':held_back,'d':dog,'pl':plane}[f](*a)
-JB=[(f'w{i}','h',('walk',i/16)) for i in range(16)]+[(f'run{i}','h',('run',i/12)) for i in range(12)]+[(f'stand{i}','h',('stand',i/3)) for i in range(3)]+[('jump','h',('jump',)),('back','hb',())]+[(f'{w}{i}','d',(w,'trot',i/8)) for w in DOG for i in range(8)]+[(f'{w}s','d',(w,'sit')) for w in DOG]+[(f'{w}b','d',(w,'rear')) for w in DOG]+[('plane','pl',())]
+def run2(j): n,f,a=j; return n,{'h':held,'hb':held_back,'t':held_turn,'dt':lambda w,k:turn.corgi_turn(w,k,COAT),'d':dog,'pl':plane}[f](*a)
+JB=[(f'w{i}','h',('walk',i/16)) for i in range(16)]+[(f'run{i}','h',('run',i/12)) for i in range(12)]+[(f'stand{i}','h',('stand',i/3)) for i in range(3)]+[('jump','h',('jump',)),('back','hb',())]+[(n,'t',(a,)) for n,a in turn.TURNS+(('front',90),)]+[(f'{w}{i}','d',(w,'trot',i/8)) for w in DOG for i in range(8)]+[(w+k,'dt',(w,k)) for w in DOG for k in 'qf']+[(f'{w}s','d',(w,'sit')) for w in DOG]+[(f'{w}b','d',(w,'rear')) for w in DOG]+[('plane','pl',())]
 if __name__=='__main__':
     with Pool(8) as pool: fr=pool.map(run2,JB,chunksize=1)
     x=y=row=0; at={}; Wd=2048; place=[]

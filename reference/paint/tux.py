@@ -1,5 +1,5 @@
 """The wedding clothes: every pose of his in a tuxedo, and the bride. Its own sheet, tux.webp. python3 tux.py"""
-import people as pp, json
+import people as pp, json, turn
 from people import *
 import numpy as np
 SW={JACKET:'#34354a','#345780':'#2a2b3e','#2d4c70':'#4c4e68','#3b618a':'#2f3044','#33547a':'#2a2b3d','#2b4668':'#232434',TROUSER:'#3d3e52','#80736d':'#303144','#8f806f':'#34354a',SHOE:'#2b2a38','#b9b2ae':'#24232f','#8d7a72':'#1f1e2a','#6f6468':'#1c1b26','#d9d0c4':'#2b2a38'}
@@ -11,6 +11,17 @@ def dress_up():
         for a,b in ((.022,.030),(.076,.030)): s.part([(cx+.050,cy-.022),(cx+a,cy-.004),(cx+a,cy-.044)],'#1e1d2a',curve=False,shade=.2)
         s.dot(cx+.024,cy-.108,.010,.010,'#f3b9a8',under=.1)                                                                  # a flower on the lapel
     pp.scarf=bow
+    def collar(s,a,wide):                          # the same, on his way round (turn.py)
+        w=wide(.054,.064); o=.006*turn.C_(a); s.part([(-w+o,.822),(-w*.7+o,.842),(o,.846),(w*.7+o,.842),(w+o,.818),(w*.6+o,.798),(o,.790),(-w*.6+o,.798)],'#f6efe4',shade=.3,lit=.3)
+        if a<0: return
+        x=.066*turn.C_(a)+.004*turn.C_(a); k=max(.42,abs(turn.S_(a)))
+        for m in (-1,1): s.part([(x,.800),(x+m*.036*k,.822),(x+m*.036*k,.778)],'#1e1d2a',curve=False,shade=.2)
+        s.dot(x,.800,.008,.009,'#2b2a38',shade=.2)
+    def shirt(s,on,a):
+        s.part([on(-.040,.815),on(0,.822),on(.040,.815),on(.022,.700),on(0,.610),on(-.022,.700)],'#f6efe4',shade=.25,lit=.3); [s.dot(*on(0,y),.0045,.0045,'#4c4e68',under=0) for y in (.740,.690)]
+        for m in (-1,1): s.part([on(m*.034,.815),on(m*.066,.770),on(m*.052,.720),on(0,.600),on(m*.020,.700)],'#2a2b3e',shade=.3,lit=.35)
+        s.dot(*on(-.062,.715),.011,.011,'#f3b9a8',under=.1)
+    pp.wrap=collar; pp.front_of=shirt
 def groom_back():
     keep=Sheet.part,Sheet.ink; RED={'#b4452f','#d9694c'}
     def part(s,p,col,*a,**k):
@@ -46,8 +57,8 @@ def bouquet(s,bx,by):
 def flowers(): s=Sheet(.30,.30,.15,.15,5); bouquet(s,0,0); return s.done()
 def run2(j):
     n,k,a=j; dress_up()
-    return n,(groom_back() if n=='back' else pp.man(*a) if k=='man' else bride(*a) if k=='bride' else flowers())
-JB=[(f'w{i}','man',('walk',i/16)) for i in range(16)]+[(f'run{i}','man',('run',i/12)) for i in range(12)]+[(f'stand{i}','man',('stand',i/3)) for i in range(3)]+[('jump','man',('jump',)),('back','man',())]+[(f'b{i}','bride',(i/2,)) for i in range(2)]+[('bu','bride',(0,1.)),('bm','bride',(0,.5)),('fl','fl',())]
+    return n,(groom_back() if n=='back' else turn.turned(*a) if k=='turn' else pp.man(*a) if k=='man' else bride(*a) if k=='bride' else flowers())
+JB=[(f'w{i}','man',('walk',i/16)) for i in range(16)]+[(f'run{i}','man',('run',i/12)) for i in range(12)]+[(f'stand{i}','man',('stand',i/3)) for i in range(3)]+[('jump','man',('jump',)),('back','man',())]+[(n,'turn',(a,)) for n,a in turn.TURNS+(('front',90),)]+[(f'b{i}','bride',(i/2,)) for i in range(2)]+[('bu','bride',(0,1.)),('bm','bride',(0,.5)),('fl','fl',())]
 if __name__=='__main__':
     with Pool(8) as pool: fr=pool.map(run2,JB,chunksize=1)
     x=y=row=0; at={}; Wd=2048; place=[]

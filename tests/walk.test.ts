@@ -104,10 +104,8 @@ test('the wedding begins as he reaches the bride, from either side, and ends whe
     run(w, 2, () => { if (w.wed && !at) { at = w.x; worn = w.suit; } });
     assert.ok(Math.abs(at - AT.BRIDE) <= WED.MEET, `${at}`);
     assert.equal(worn, 1);
-    const after: number[] = [];
-    run(w, 4, () => after.push(w.suit));
+    run(w, 4);
     assert.deepEqual([w.wed, w.suit], [false, 0]);
-    assert.ok(after.filter((v) => v > 0.05 && v < 0.95).length > 90, 'he changes back gradually');
   }
   const fast = walking(AT.BRIDE - 500);
   swipe(fast, 1, PACE.SPRINT);
@@ -116,12 +114,34 @@ test('the wedding begins as he reaches the bride, from either side, and ends whe
   assert.ok(seen, 'running past counts too');
 });
 
-test('he is in his tuxedo before he reaches the bride, and changes into it gradually', () => {
-  const w = walking(AT.BRIDE - 800);
+test('he changes into his tuxedo passing the tree before the wedding, and out of it passing the maple after', () => {
+  for (const [from, key, start, done] of [[7600, 'ArrowRight', 7815, 8060], [9300, 'ArrowLeft', 9080, 8830]] as const) {
+    const w = walking(from);
+    w.keys[key] = true;
+    let changing = 0;
+    run(w, 9, () => {
+      if (key === 'ArrowRight' ? w.x < start : w.x > start) assert.equal(w.suit, 0);
+      if (key === 'ArrowRight' ? w.x > done && w.x < WED.OFF[0] : w.x < done && w.x > WED.ON[1]) assert.equal(w.suit, 1);
+      if (w.suit > 0.05 && w.suit < 0.95) changing++;
+    });
+    assert.equal(w.suit, 0);
+    assert.ok(changing > 80, `gradually: ${changing}`);
+  }
+});
+
+test('turning round takes him and the dogs through facing us, a little at a time', () => {
+  const w = walking(3000);
   w.keys.ArrowRight = true;
-  let changing = 0;
-  run(w, 6, () => { if (w.x < AT.BRIDE - WED.MEET && w.suit > 0.05 && w.suit < 0.95) changing++; if (Math.abs(w.x - AT.BRIDE) < WED.MEET) assert.equal(w.suit, 1); });
-  assert.ok(changing > 90, `${changing}`);
+  run(w, 6); // long enough for the dogs to catch up
+  assert.equal(w.turn, 1);
+  w.keys = { ArrowLeft: true };
+  const him: number[] = [];
+  const dog: number[] = [];
+  run(w, 1.5, () => { him.push(w.turn); dog.push(w.dogs[0].turn); });
+  for (const seen of [him, dog]) {
+    assert.equal(seen.at(-1), -1);
+    assert.ok(seen.filter((v) => Math.abs(v) < 0.95).length >= 14, 'not all at once');
+  }
 });
 
 test('Shift runs, with an arrow or alone the way he is facing, and he stands still at the end', () => {

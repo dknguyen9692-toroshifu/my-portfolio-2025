@@ -25,7 +25,7 @@ export interface Screen {
   wide: boolean;
 }
 
-export interface Dog { name: 'red' | 'sable'; x: number; v: number; gap: number; face: number; phase: number; rest: number;
+export interface Dog { name: 'red' | 'sable'; x: number; v: number; gap: number; face: number; turn: number; phase: number; rest: number;
   /** Seconds he has been in sight of them, glad to see him; and whether this one is barking just now. */
   glad: number; up: boolean; bark: boolean }
 export interface Entering { id: string; x: number; stage: 'walking' | 'inside'; t: number; gone: boolean }
@@ -35,7 +35,7 @@ export interface Walker {
   x: number; v: number;
   /** How far he is off the ground, and how fast he is rising. */
   y: number; vy: number;
-  /** Which way he faces, and how far round he has turned to it. */
+  /** Which way he faces, and how far round he has turned to it (0: facing us, halfway). */
   face: number; turn: number;
   phase: number; idle: number;
   /** 1 when he has his back to us, and when he is sitting. */
@@ -68,7 +68,7 @@ const kennel = (gap: number) => AT.FAMILY + 34 - gap * 1.6;
 
 export function createWalker(still: boolean): Walker {
   const dog = (name: Dog['name'], gap: number, phase: number): Dog =>
-    ({ name, x: kennel(gap), v: 0, gap, face: -1, phase, rest: 9, glad: 0, up: false, bark: false });
+    ({ name, x: kennel(gap), v: 0, gap, face: -1, turn: -1, phase, rest: 9, glad: 0, up: false, bark: false });
   return {
     t: 0, x: START, v: 0, y: 0, vy: 0, face: 1, turn: 1, phase: 0, idle: 0, back: 1, sit: 0, front: 0,
     on: false, since: 0, goal: null, then: null, enter: null, out: 0, from: 0, cam: 0, lead: 0,
@@ -154,7 +154,8 @@ export function step(w: Walker, dt: number, s: Screen, limits: [number, number])
   w.back += clamp(away - w.back, -dt * 4.6, dt * 4.6);
   const down = w.on && !end && !w.enter && w.idle > REST.SIT && !w.wed ? 1 : 0;
   w.sit = w.still ? down : w.sit + clamp(down - w.sit, -dt * 5, dt * 1.3);
-  w.turn += clamp(w.face - w.turn, -dt * 9, dt * 9);
+  // with his back to us, or facing us, he can set off either way
+  w.turn = w.still || w.back > 0.6 || w.front > 0.6 ? w.face : w.turn + clamp(w.face - w.turn, -dt * 6.5, dt * 6.5);
   const her = Math.abs(w.x - AT.BRIDE);
   w.wed = her < WED.MEET || (w.wed && her < WED.AWAY);
   w.suit += clamp(suitAt(w.x) - w.suit, -dt * 2, dt * 2);
@@ -218,6 +219,7 @@ function follow(w: Walker, d: Dog, i: number, dt: number, inside: boolean): void
   // two barks each, in turn: three rounds of it, then one now and again
   const home = !w.along && !d.v;
   if (home && w.on && Math.abs(w.x - d.x) > 20) d.face = Math.sign(w.x - d.x);
+  d.turn = w.still ? d.face : d.turn + clamp(d.face - d.turn, -dt * 8, dt * 8);
   d.glad = w.on && !d.v && (home ? Math.abs(w.x - d.x) < HEAR : w.front === 1) ? d.glad + dt : 0;
   const round = d.glad < 4.8 ? d.glad % 1.6 : d.glad % 7;
   const c = round - i * 0.5;
