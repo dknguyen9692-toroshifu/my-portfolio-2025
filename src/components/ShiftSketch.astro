@@ -1,0 +1,69 @@
+---
+// Microsoft AI's One last thing: the site's stick figure (same strokes as LinkSketch) with the same five
+// stages twice. Above, they walk the work from one stage to the next by hand; below, they stand back and
+// direct it, and it moves along by itself. The orange is the work on the move. Captions come from the MDX.
+// In the slide deck they walk in with the papers, then the lower row's hops draw one after another; the
+// finished drawing is the default (no JavaScript, reduced motion).
+interface Props { label: string; captions: [string, string] }
+const { label, captions } = Astro.props;
+/** Each stage's left edge; both rows share them, as the two slides after this one do. */
+const STAGES = [96, 174, 252, 330, 408];
+const W = 36;
+---
+<figure class="shift-sketch">
+  <svg viewBox="0 0 480 300" role="img" aria-label={label}>
+    {[116, 256].map((y, row) => (
+      <g>
+        <path class="line" d={`M16 ${y} H464`} />
+        {STAGES.map((x) => <g class="st"><rect x={x} y={y - 32} width={W} height="32" rx="4" /><path d={`M${x + 8} ${y - 21} h${W - 16} M${x + 8} ${y - 12} h${W - 24}`} /></g>)}
+        <text x="16" y={y + 21}>{captions[row]}</text>
+      </g>
+    ))}
+    <g class="walker">
+      <g transform="translate(231 116) scale(1.35)">
+        <path d="M0 -39 V-18 M0 -18 L-7 -1 M0 -18 L4 -9 L7 0 M0 -32 L4 -23 L15 -23" />
+        <path class="work" d="M9 -25 h16 v-5 h-16 Z M10 -30 h14 v-5 h-14 Z M9 -35 h16 v-5 h-16 Z" />
+        <circle cx="0" cy="-46" r="7" /><path d="M7 -45.5 L9.5 -44.2" />
+      </g>
+    </g>
+    <g class="who" transform="translate(44 256) scale(1.35)">
+      <path d="M0 -39 V-18 M0 -18 L-7 0 M0 -18 L7 0 M0 -32 L-9 -23 M0 -32 L11 -37" />
+      <path class="baton" d="M11 -37 L23 -47" />
+      <circle cx="0" cy="-46" r="7" /><path d="M7 -45.5 L9.5 -44.2" />
+    </g>
+    {STAGES.slice(1).map((x, k) => (
+      <g class="hop" style={`--k:${k}`}>
+        <path class="arc" d={`M${x - 78 + W / 2 + 5} 218 Q${x - 78 + W / 2 + 39} 178 ${x + W / 2 - 6} 214`} pathLength="1" />
+        <path class="tip" d={`M${x + W / 2 - 15} 211 L${x + W / 2 - 5} 216 L${x + W / 2 - 5} 205`} />
+      </g>
+    ))}
+  </svg>
+</figure>
+<style>
+  .shift-sketch { margin: 0; }
+  /* no word alone on the last line of the text beside it */
+  :global(.deck .body:has(.shift-sketch) .text p) { text-wrap: balance; }
+  svg { display: block; width: 100%; height: auto; max-height: calc(100cqh - 20px); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .line { stroke: var(--ink); stroke-width: 2.5; }
+  .st rect { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; }
+  .st path { stroke: color-mix(in srgb, var(--ink) 42%, transparent); stroke-width: 3; }
+  .walker g, .who { stroke: var(--ink); stroke-width: 2.4; }
+  .walker circle, .who circle { fill: var(--bg); }
+  .walker .work { stroke: var(--acc); stroke-width: 1.7; fill: var(--bg); }
+  .baton { stroke: var(--acc); }
+  .arc, .tip { stroke: var(--acc); stroke-width: 2.6; }
+  .arc { stroke-dasharray: 1; }
+  text { fill: var(--mute); font-family: inherit; font-size: 12.5px; font-weight: 500; }
+  @media (max-width: 760px) { text { font-size: 17px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.deck .slide.on) .shift-sketch .walker { animation: sh-walk 1.5s cubic-bezier(0.4, 0, 0.3, 1) 0.4s both; }
+    :global(.deck .slide.on) .shift-sketch .who { animation: sh-in 0.5s ease 1.9s both; }
+    :global(.deck .slide.on) .shift-sketch .baton { transform-box: fill-box; transform-origin: 0 100%; animation: sh-beat 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 2.3s both; }
+    :global(.deck .slide.on) .shift-sketch .arc { animation: sh-draw 0.4s cubic-bezier(0.45, 0, 0.25, 1) calc(2.7s + var(--k) * 0.38s) both; }
+    :global(.deck .slide.on) .shift-sketch .tip { animation: sh-in 0.15s ease calc(3s + var(--k) * 0.38s) both; }
+  }
+  @keyframes sh-walk { from { opacity: 0; transform: translateX(-78px); } 20% { opacity: 1; } }
+  @keyframes sh-in { from { opacity: 0; } }
+  @keyframes sh-beat { from { transform: rotate(50deg); } }
+  @keyframes sh-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+</style>

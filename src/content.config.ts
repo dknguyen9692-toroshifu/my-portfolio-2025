@@ -93,6 +93,19 @@ const iconItems = z.array(z.object({
   icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent', 'money', 'tools', 'link', 'week', 'moved', 'outreach', 'meeting', 'support', 'team', 'whistle', 'ask']), title: z.string(), text: z.string(),
 })).min(1);
 
+/** One version of the design workflow (WorkLoop.astro): what feeds it, its five stages, and what they share. */
+const workLoop = z.object({
+  hand: z.boolean().optional(), tag: z.string(), legend: z.array(z.string()).length(2), inputs: z.array(z.string()).min(1),
+  stages: z.array(z.object({
+    name: z.string(), note: z.string().optional(), ai: z.array(z.string()).min(1), people: z.string().optional(),
+    gate: z.string().optional(), full: z.string(),
+  })).length(5),
+  base: z.object({ name: z.string(), items: z.array(z.string()).min(1) }),
+  inside: z.object({ title: z.string(), agents: z.array(z.string()).length(2), me: z.string(), writes: z.string(), reads: z.string() }).optional(),
+  fixes: z.array(z.string()).length(3).optional(), // what the connected version puts right
+  close: z.string().optional(),
+});
+
 const work = defineCollection({
   loader: glob({ pattern: '*.mdx', base: './src/content/work' }),
   schema: z.object({
@@ -195,6 +208,9 @@ const work = defineCollection({
       steps: z.array(z.string()).length(4), rules: z.array(z.string()).length(3), approvals: z.array(z.string()).length(2),
       notes: z.array(z.object({ title: z.string(), text: z.string() })).length(2),
     }).optional(),
+    // Microsoft AI's two workflow slides (<WorkLoop {...frontmatter.workflow.hand} /> and `.joined`): the same five
+    // stages, run by hand and then connected by gates.
+    workflow: z.object({ hand: workLoop, drawbacks: iconItems, joined: workLoop }).optional(),
     // TikTok's One miss, and what's next (<MissNext {...frontmatter.next} />): a missed target and the roadmap's steps.
     // Microsoft AI's sneak peek (<LaunchClip {...frontmatter.launch} />): the film's copy. Nine scenes, in order:
     // projection, insights, new opportunity, Day 1 to Day 45 (shown at rest), customers; then the north star's:

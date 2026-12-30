@@ -9,7 +9,7 @@ type Ctx = { url: (path: string) => string };
 
 /** Pen drawings that only illustrate the text beside them. */
 const DECORATIVE = new Set([
-  'ComingSoon', 'OneCopilot', 'WorkSketch', 'ReuseSketch', 'StackSketch', 'PathSketch', 'GapSketch', 'LinkSketch', 'ReasonSketch', 'TeamSketch',
+  'ComingSoon', 'OneCopilot', 'WorkSketch', 'ReuseSketch', 'StackSketch', 'PathSketch', 'GapSketch', 'LinkSketch', 'ShiftSketch', 'ReasonSketch', 'TeamSketch',
 ]);
 
 const list = (items: string[]) => items.map((i) => `- ${i}`).join('\n');
@@ -45,6 +45,7 @@ const RENDER: Record<string, (p: Props, ctx: Ctx) => string> = {
     `**${p.data.title}:** ${p.data.items.join(', ')}`, `**${p.next.title}**`,
   ]),
   ShipLine: (p) => blocks([`${p.label}: ${p.steps.map((s: string, i: number) => p.approvals[i - 1] ? `${s} (${p.approvals[i - 1]})` : s).join(' → ')}`, list(p.notes.map((n: Props) => `**${n.title}** ${n.text}`))]),
+  WorkLoop: (p) => blocks([`**${p.tag}**`, `Inputs: ${p.inputs.join(', ')}`, list(p.stages.map((s: Props) => `**${s.name}:** ${s.full}`)), `**${p.base.name}:** ${p.base.items.join(', ')}`, p.fixes && list(p.fixes), p.close]),
   PipeBar: (p) => p.label,
   PipeRollup: (p) => {
     const c = p.columns;
