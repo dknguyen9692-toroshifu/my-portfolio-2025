@@ -69,7 +69,7 @@ results:
     label: faster setup
     detail: "Time from starting \"create\" to a successful build"
     compare: [[Before, 100], [After, 60]]
-# "Making reuse the easy path": the catalog diagram (<CatalogStory />). A `still` is the screen the idea became, with numbered `notes`.
+# "Making reuse the easy path": the catalog diagram (<CatalogStory />). Concept only: the screens come after, in `tour`.
 story:
   - kicker: Before
     title: The catalog fed itself
@@ -77,37 +77,44 @@ story:
   - kicker: After · 1 · Find
     title: Narrow it down
     text: Real filters, by tag, owner, package or date, cut the catalog down to the few environments that fit.
-    still:
-      src: /work/domino/still-find.webp
-      width: 1800
-      height: 938
-      alt: "The Environments page, on Custom environments (21), filtered by two chips, Tag: Training and Created: Custom. The list shows the 3 environments that match, each with its owner, version, tags, created date and description."
-      caption: "The Environments page, with two filters on"
-      pins: [[75, 57], [94.3, 57]]
-    notes:
-      - { title: "Combined filters", text: "Filters can be combined, by tag and creation date for example, and stay visible as chips above the environments list." }
-      - { title: "Easier to compare", text: "In this example, 21 custom environments are narrowed down to 3, which makes it easier to compare them and pick the right one." }
   - kicker: After · 2 · Peek
     title: Look before you open
     text: A quick view shows what an environment is made of, its base image and packages, without leaving the list.
-    still:
-      src: /work/domino/still-peek.webp
-      width: 1800
-      height: 938
-      alt: "The same Environments page with python-sdk-v2:44 open in a quick view beside the list. Its Packages tab lists the exact versions: tensorflow 2.11, numpy 1.24.2, pandas 1.5.3, matplotlib 3.7.0, scikit-learn 1.2.1, keras 2.11.0, pytorch 1.13.1 and LightGBM 3.3.5."
-      caption: "The same page, with an environment’s quick view open"
-      pins: [[19, 86.8], [77.9, 13.6]]
-    notes:
-      - { title: "Quick view", text: "Clicking an environment opens a quick view beside the list, so data scientists can go through several environments without losing their place." }
-      - { title: "Package details", text: "They can see every package and its version, for example tensorflow 2.11, without having to build the environment first." }
   - kicker: After · 3 · Pick a path
     title: Start from how people work
     text: "Three clear ways to start: a requirements.txt or Conda file, the way most people worked; Python packages; and Dockerfile instructions, placed last for the experts who need them."
   - kicker: After · 4 · Review, then build
     title: Build on purpose
     text: A review step comes before anything is built, so a new environment is a decision, not an accident.
-# "In the product": the one demo (FlowDemo.astro, public/work/domino/), because the guided steps are the design.
+# "In the product": the same four ideas as real screens. Two stills with numbered notes, then the one demo
+# (FlowDemo.astro, public/work/domino/), because the guided steps are the design.
 tour:
+  - kicker: 1 · Find
+    title: Filtering down to the right environment
+    text: "The old list couldn’t be filtered. Now data scientists can narrow it down to the few environments that fit what they need."
+    notes:
+      - { title: "Combined filters", text: "Filters can be combined, by tag and creation date for example, and stay visible as chips above the environments list." }
+      - { title: "Easier to compare", text: "In this example, 21 custom environments are narrowed down to 3, which makes it easier to compare them and pick the right one." }
+    shots:
+      - src: /work/domino/still-find.webp
+        width: 1800
+        height: 938
+        alt: "The Environments page, on Custom environments (21), filtered by two chips, Tag: Training and Created: Custom. The list shows the 3 environments that match, each with its owner, version, tags, created date and description."
+        caption: "The Environments page, with two filters on"
+        pins: [[75, 57], [94.3, 57]]
+  - kicker: 2 · Peek
+    title: Checking what’s inside before choosing
+    text: "The old list showed almost no detail. Now a quick view shows what an environment is made of, so data scientists can tell if it’s the right one for their work."
+    notes:
+      - { title: "Quick view", text: "Clicking an environment opens a quick view beside the list, so data scientists can go through several environments without losing their place." }
+      - { title: "Package details", text: "They can see every package and its version, for example tensorflow 2.11, without having to build the environment first." }
+    shots:
+      - src: /work/domino/still-peek.webp
+        width: 1800
+        height: 938
+        alt: "The same Environments page with python-sdk-v2:44 open in a quick view beside the list. Its Packages tab lists the exact versions: tensorflow 2.11, numpy 1.24.2, pandas 1.5.3, matplotlib 3.7.0, scikit-learn 1.2.1, keras 2.11.0, pytorch 1.13.1 and LightGBM 3.3.5."
+        caption: "The same page, with an environment’s quick view open"
+        pins: [[19, 86.8], [77.9, 13.6]]
   - kicker: 3–4 · Pick a path, then review
     title: A guided flow instead of a modal
     text: "A multi-step drawer keeps people anchored: pick a base, modify files with syntax suggestions, tag it, choose who can find it, then review before anything builds."
@@ -146,7 +153,7 @@ Over about a dozen interviews and contextual inquiries with data scientists, plu
 
 ## Making reuse the easy path
 
-Every accidental environment started with someone who couldn't find the one they needed. The design goal was to make reuse easier than creation. The next few slides will discuss conceptually what that meant, along with the screens the first two ideas turned into.
+Every accidental environment started with someone who couldn't find the one they needed. The design goal was to make reuse easier than creation. The next few slides will discuss conceptually what that meant.
 
 <ReuseSketch reuse="Reuse" create="Create" label="The stick figure at a signpost on the line: Reuse points a few steps along to a shelf of tidy environments, the one they need ticked in orange; Create points up a long dashed staircase to an unbuilt environment" />
 
@@ -154,7 +161,7 @@ Every accidental environment started with someone who couldn't find the one they
 
 ## In the product
 
-This is how the last two ideas came to life in Domino.
+This is how the four ideas came to life in Domino.
 
 <ProductTour groups={frontmatter.tour} />
 
