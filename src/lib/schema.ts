@@ -1,5 +1,6 @@
 import { getEntry } from 'astro:content';
 import { getStops } from './content';
+import { shareCard } from './share';
 
 // Structured data (schema.org JSON-LD) from the site's own content: Khiem as a Person on the home
 // page, and each case study as a CreativeWork by the same Person.
@@ -48,7 +49,7 @@ export async function workSchema(base: URL, d: { title: string; slug: string; su
     headline: d.summary,
     description: d.description ?? d.summary,
     url: url(`/work/${d.slug}/`),
-    image: url(`/og/${d.slug}.jpg`),
+    image: url(shareCard(`/og/${d.slug}.jpg`)),
     author: { '@type': 'Person', '@id': url('/#khiem'), name: site.name, url: url('/') },
     encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: url(`/work/${d.slug}.md`) },
   };
