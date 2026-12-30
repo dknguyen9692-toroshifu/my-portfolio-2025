@@ -1,10 +1,11 @@
-// Him, the two corgis and the camera: everything that moves, and nothing that draws. Slow and
-// weighty on purpose: no springs or bounces, and the ground covered matches the stride, so feet never slip.
+// Him, the two corgis and the camera: everything that moves, and nothing that draws. He runs unless
+// told otherwise, so the line isn't long to cover. Weighty on purpose: no springs or bounces, and the ground covered matches the stride, so feet never slip.
 import people from './data/people.json' with { type: 'json' };
 import { AT, clamp, END, lerp, LENGTH, soft, START, suitAt, WED } from './places.ts';
 
 /** His height on the stage. */
 export const TALL = 142;
+/** RUN is how he gets about; SPRINT is with Shift or a fast swipe; WALK is his first few steps. */
 export const PACE = { WALK: 215, RUN: 400, SPRINT: 640, GRIP: 7, JUMP: 430, FALL: 1250 } as const;
 /** Ground covered by one full stride. */
 const CYCLE = ((2 * people.stride) / 0.58) * TALL;
@@ -45,6 +46,8 @@ export interface Walker {
   /** False on the opening picture, until the walk begins. */
   on: boolean; since: number;
   goal: number | null;
+  /** Setting off from the opening picture, at a walk. */
+  stroll: boolean;
   then: (() => void) | null;
   enter: Entering | null;
   /** Coming back out of a door: 1 (all light) to 0, and that door's x. */
@@ -71,7 +74,7 @@ export function createWalker(still: boolean): Walker {
     ({ name, x: kennel(gap), v: 0, gap, face: -1, turn: -1, phase, rest: 9, glad: 0, up: false, bark: false });
   return {
     t: 0, x: START, v: 0, y: 0, vy: 0, face: 1, turn: 1, phase: 0, idle: 0, back: 1, sit: 0, front: 0,
-    on: false, since: 0, goal: null, then: null, enter: null, out: 0, from: 0, cam: 0, lead: 0,
+    on: false, since: 0, goal: null, stroll: false, then: null, enter: null, out: 0, from: 0, cam: 0, lead: 0,
     keys: {}, wheel: 0, dash: 0, wed: false, suit: 0, dogs: [dog('red', 62, 0), dog('sable', 104, 0.4)], along: false, still,
   };
 }
@@ -85,6 +88,7 @@ export function begin(w: Walker, s: Screen, to: number): void {
   w.on = true; w.since = w.t; w.idle = 0;
   w.lead = (START - w.cam) / s.view;
   w.goal = to;
+  w.stroll = true;
 }
 
 /** Put him somewhere at once, the camera with him, and the dogs if they have joined him by there. */
@@ -110,12 +114,12 @@ export function jump(w: Walker): void {
   if (w.on && !w.y && !w.enter && !w.still) { w.vy = PACE.JUMP; w.y = 0.1; }
 }
 
-/** A swipe sets him running, faster for a faster finger; swiping again before he slows adds to it. */
+/** A swipe sets him running on, faster for a faster finger; swiping again before he slows adds to it. */
 export function swipe(w: Walker, dir: number, fast: number): void {
   if (!w.on || w.enter) return;
   w.goal = w.then = null;
   const on = w.dash * dir > 0 ? Math.abs(w.dash) * 0.6 : 0;
-  w.dash = dir * clamp(fast + on, PACE.RUN * 0.85, PACE.SPRINT);
+  w.dash = dir * clamp(fast + on, PACE.RUN, PACE.SPRINT);
 }
 
 export function goIn(w: Walker, id: string, x: number): void {
@@ -136,7 +140,9 @@ export function step(w: Walker, dt: number, s: Screen, limits: [number, number])
     e.t += dt;
     if (e.stage === 'walking') {
       const d = e.x - w.x;
-      w.v = Math.abs(d) < 2 ? 0 : Math.sign(d) * Math.min(PACE.WALK, Math.abs(d) * 6 + 30);
+      const want = Math.abs(d) < 2 ? 0 : Math.sign(d) * Math.min(PACE.RUN, Math.abs(d) * 6 + 30);
+      const now = w.v * d > 0 ? w.v : 0;
+      w.v = Math.abs(want) < Math.abs(now) ? want : now + (want - now) * Math.min(1, dt * PACE.GRIP);
       w.x += clamp(w.v * dt, -Math.abs(d), Math.abs(d));
       w.face = d >= 0 ? 1 : -1;
       if (Math.abs(d) < 2) { e.stage = 'inside'; e.t = 0; w.v = 0; }
@@ -177,20 +183,21 @@ export const stretch = (v: number) => (Math.abs(v) < RUNS ? 1 : 1.7 + Math.max(0
 
 function walk(w: Walker, dt: number, limits: [number, number]): void {
   const k = w.keys;
-  const top = k.Shift ? PACE.RUN : PACE.WALK;
+  if (w.goal === null) w.stroll = false;
+  const top = k.Shift ? PACE.SPRINT : w.stroll ? PACE.WALK : PACE.RUN;
   let want = (k.ArrowRight || k.d ? 1 : 0) - (k.ArrowLeft || k.a ? 1 : 0);
   if (want) { w.goal = w.then = null; w.dash = 0; }
   else if (w.goal !== null) {
     const d = w.goal - w.x;
     if (Math.abs(d) < 5) { const { then } = w; w.goal = w.then = null; then?.(); }
-    else want = Math.sign(d) * Math.min(1, Math.abs(d) / 60 + 0.25);
+    else want = Math.sign(d) * Math.min(1, Math.abs(d) / (top * 0.5) + 54 / top);
   }
   w.wheel *= Math.exp(-dt * 4);
-  if (!want && Math.abs(w.wheel) > 25) want = clamp(w.wheel / 300, -2.6, 2.6);
-  w.dash *= Math.exp(-dt * 0.8);
+  if (!want && Math.abs(w.wheel) > 25) want = clamp(w.wheel * 1.35, -PACE.SPRINT, PACE.SPRINT) / top;
+  w.dash *= Math.exp(-dt * 0.5);
   if (Math.abs(w.dash) < 150) w.dash = 0;
   if (!want && w.dash) want = w.dash / top;
-  if (!want && k.Shift && w.goal === null) want = w.face; // Shift by itself: he runs the way he is facing
+  if (!want && k.Shift && w.goal === null) want = w.face; // Shift by itself: he sprints the way he is facing
   w.v += (want * top - w.v) * Math.min(1, dt * PACE.GRIP);
   if (Math.abs(w.v) < 3 && !want) w.v = 0;
   const to = w.x + w.v * dt;
@@ -198,6 +205,9 @@ function walk(w: Walker, dt: number, limits: [number, number]): void {
   if (w.x !== to) w.v = 0; // at the edge he stands, rather than walking on the spot
   if (want) w.face = want > 0 ? 1 : -1;
 }
+
+/** How much faster than a walk he is going: the dogs and the camera keep up with that much. */
+const extra = (v: number) => v - clamp(v, -PACE.WALK, PACE.WALK);
 
 /** How near he is when the dogs at the house start barking. */
 const HEAR = 400;
@@ -208,8 +218,8 @@ function follow(w: Walker, d: Dog, i: number, dt: number, inside: boolean): void
   const go = w.on && w.t > w.since + 0.25 + i * 0.22;
   const to = !w.along ? kennel(d.gap) : inside && w.enter ? w.enter.x + (i ? 96 : -70) : w.x - w.face * d.gap;
   const dx = to - d.x;
-  const most = Math.max(430, Math.abs(w.v) * 1.25);
-  const want = go && Math.abs(dx) > (d.v ? 6 : 26) ? clamp(dx * 3.2, -most, most) : 0;
+  const most = Math.max(430, Math.abs(w.v) * 1.5);
+  const want = go && Math.abs(dx) > (d.v ? 6 : 26) ? clamp(dx * 3.2 + (w.along ? extra(w.v) : 0), -most, most) : 0;
   d.v += (want - d.v) * Math.min(1, dt * 8);
   if (Math.abs(d.v) < 8) d.v = want ? d.v : 0;
   d.x += d.v * dt;
@@ -232,6 +242,6 @@ function look(w: Walker, dt: number, s: Screen): void {
   w.lead += ((w.face > 0 ? f : 1 - f) - w.lead) * Math.min(1, dt * 1.5);
   // on a phone the camera moves on at the very end, to show the paper running out
   const last = s.wide ? 0 : 0.1 * soft((w.x - (END - 335)) / 300);
-  const to = clamp(w.x - (w.lead - last) * s.view, s.cam0 - 120, LENGTH - s.view);
+  const to = clamp(w.x + extra(w.v) / 4 - (w.lead - last) * s.view, s.cam0 - 120, LENGTH - s.view);
   w.cam += (to - w.cam) * Math.min(1, dt * (w.t - w.since < 2.2 ? 1.7 : 4));
 }

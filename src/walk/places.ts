@@ -42,7 +42,7 @@ export const suitAt = (x: number) =>
   Math.min(clamp((x - WED.ON[0]) / (WED.ON[1] - WED.ON[0])), clamp((WED.OFF[1] - x) / (WED.OFF[1] - WED.OFF[0])));
 
 export interface Place {
-  /** The words show while he is within this of the stop's x. */
+  /** The words show while he is within this of the stop's x: far enough to read them as he runs by. */
   reach: number;
   /** The words' last line sits this far down the stage. */
   y: number;
@@ -58,19 +58,19 @@ export interface Place {
 export const PLACES: Record<string, Place> = {
   start: { reach: 0, y: 0, map: 0 },
   now: { reach: 220, y: 600, map: 3.5 },
-  family: { reach: 360, y: 480, map: 9.5 },
-  'microsoft-ai': { reach: 330, y: 560, map: 18.5, door: 3193, beside: true },
-  tiktok: { reach: 340, y: 585, map: 29, door: 5225, beside: true },
-  domino: { reach: 380, y: 545, map: 37, door: 6420, beside: true },
-  married: { reach: 330, y: 590, map: 43 },
-  salesforce: { reach: 360, y: 510, map: 50, door: 9720, beside: true },
-  oracle: { reach: 360, y: 545, map: 57 },
-  'uw-graduate': { reach: 360, y: 530, map: 66 },
-  'inside-sales': { reach: 360, y: 590, map: 74 },
-  'uw-undergraduate': { reach: 340, y: 580, map: 81 },
-  seattle: { reach: 270, y: 555, map: 88 },
-  vietnam: { reach: 310, y: 600, map: 94 },
-  contact: { reach: 330, y: 615, map: 100, beside: true },
+  family: { reach: 440, y: 480, map: 9.5 },
+  'microsoft-ai': { reach: 440, y: 560, map: 18.5, door: 3193, beside: true },
+  tiktok: { reach: 460, y: 585, map: 29, door: 5225, beside: true },
+  domino: { reach: 460, y: 545, map: 37, door: 6420, beside: true },
+  married: { reach: 440, y: 590, map: 43 },
+  salesforce: { reach: 460, y: 510, map: 50, door: 9720, beside: true },
+  oracle: { reach: 460, y: 545, map: 57 },
+  'uw-graduate': { reach: 460, y: 530, map: 66 },
+  'inside-sales': { reach: 460, y: 590, map: 74 },
+  'uw-undergraduate': { reach: 460, y: 580, map: 81 },
+  seattle: { reach: 440, y: 555, map: 88 },
+  vietnam: { reach: 440, y: 600, map: 94 },
+  contact: { reach: 440, y: 615, map: 100, beside: true },
 };
 
 export const placeOf = (id: string): Place => {
