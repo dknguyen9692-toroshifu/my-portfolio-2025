@@ -26,9 +26,12 @@ export const LENGTH = 20250;
 
 /** The painted places the drawing code lights up, moves or populates. */
 export const AT = {
-  STUDIO: 2170, HOME: 3190, COUNTER: 5120, OBSERVATORY: 6420, WEDDING: 8330, MAPLE: 8970, CABIN: 9720,
-  CAMPUS: 14850, SEATTLE: 15950, BUFFALO: 17520, FLAG: 19390,
+  HOME: 2190, STUDIO: 3190, COUNTER: 5120, OBSERVATORY: 6420, WEDDING: 8330, MAPLE: 8970, CABIN: 9720,
+  CAMPUS: 14850, SEATTLE: 15950, VIETNAM: 18050, FLAG: 19390,
 } as const;
+
+/** The street in Saigon: where its traffic comes in and goes out, and how far down its two lanes are. */
+export const STREET = { FROM: 17190, TO: 19110, FAR: 92, NEAR: 152 } as const;
 
 /** The wedding rings hang under the arch: jump within REACH of them to find the moment. */
 export const RINGS = { X: 8362, UP: 212, REACH: 95, JUMPED: 36 } as const;
@@ -50,8 +53,8 @@ export interface Place {
 export const PLACES: Record<string, Place> = {
   start: { reach: 0, y: 0, map: 0 },
   now: { reach: 220, y: 600, map: 3.5 },
-  'microsoft-ai': { reach: 330, y: 560, map: 8.3, door: 2173, beside: true },
-  family: { reach: 360, y: 480, map: 17.4 },
+  family: { reach: 360, y: 480, map: 9.5 },
+  'microsoft-ai': { reach: 330, y: 560, map: 18.5, door: 3193, beside: true },
   tiktok: { reach: 340, y: 585, map: 29, door: 5225, beside: true },
   domino: { reach: 380, y: 545, map: 37, door: 6420, beside: true },
   married: { reach: 330, y: 590, map: 43 },

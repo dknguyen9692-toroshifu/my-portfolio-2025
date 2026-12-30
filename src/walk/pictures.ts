@@ -20,7 +20,7 @@ const SETS: PictureSet[] = [
   { names: ['city', 'milky', 'citylights', 'ground2', 'lamps2', 'tuft2'], night: ['ground2', 'tuft2'], keep: [-1e9, 10100], see: [3140, 8750] },
   { names: ['rose', 'gold', 'cumulus', 'isles0', 'water', 'isles1', 'isles2', 'tux', 'ground3', 'tuft3'], night: ['ground3', 'tuft3', 'tux'], keep: [4600, 14600], see: [6540, 13280] },
   { names: ['grey', 'skyline', 'lake', 'firs1', 'firs2', 'wet', 'ground4', 'tuft4'], night: [], keep: [8800, 18900], see: [10720, 18130] },
-  { names: ['morn', 'mts', 'ter1', 'ter2', 'viet', 'ground5', 'tuft5', 'paper'], night: ['viet', 'ground5'], keep: [13600, 1e9], see: [15560, 1e9] },
+  { names: ['morn', 'sg0', 'sg1', 'sg2', 'viet', 'ground5', 'tuft5', 'paper'], night: ['viet', 'ground5'], keep: [13600, 1e9], see: [15560, 1e9] },
 ];
 /** Needed all the way. */
 const ALWAYS = ['people', 'front', 'extras'];

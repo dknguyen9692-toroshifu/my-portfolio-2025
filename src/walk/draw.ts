@@ -6,7 +6,7 @@ import tux from './data/tux.json' with { type: 'json' };
 import wet from './data/wet.json' with { type: 'json' };
 import viet from './data/viet.json' with { type: 'json' };
 import extras from './data/extras.json' with { type: 'json' };
-import { AT, clamp, groundAt, lerp, RINGS, soft } from './places.ts';
+import { AT, clamp, groundAt, lerp, RINGS, soft, STREET } from './places.ts';
 import { NIGHT, type Picture, type Pictures } from './pictures.ts';
 import { TALL, type Screen, type Walker } from './walker.ts';
 
@@ -20,7 +20,7 @@ type Strip = [name: string, y: number, pace: number, at?: number];
 const DAWN: Strip[] = [['sky', 0, 0.02], ['clouds', 0, 0.035], ['m1', 470, 0.06], ['m2', 560, 0.12], ['m3', 640, 0.2], ['city', 760, 0.2, 1350]];
 const SOUND: Strip[] = [['cumulus', 120, 0.035], ['isles0', 500, 0.05], ['water', 768, 0.03], ['isles1', 640, 0.1], ['isles2', 700, 0.2]];
 const LAKE: Strip[] = [['skyline', 500, 0.07], ['lake', 798, 0.04], ['firs1', 640, 0.14], ['firs2', 470, 0.28]];
-const VALE: Strip[] = [['mts', 380, 0.05], ['ter1', 560, 0.12], ['ter2', 560, 0.24]];
+const VALE: Strip[] = [['sg0', 380, 0.05], ['sg1', 560, 0.12], ['sg2', 560, 0.24]];
 /** Where each stretch of path begins. */
 const PATHS: [n: string, x: number][] = [['', 0], ['2', 4300], ['3', 7700], ['4', 11900], ['5', 16750]];
 /** Picture px to a stage unit: the far strips, and the path. */
@@ -60,14 +60,15 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     const wide = Math.min(view, b.width / q - x) - off;
     if (wide > 0) ctx.drawImage(b, from * q, 0, wide * q, b.height, off, y, wide, b.height / q);
   }
-  function person(name: string, x: number, y: number, o: { size?: number; flip?: number; tall?: number; dark?: number; alpha?: number; sheet?: Sheet } = {}): void {
-    const { size = 1, flip = 1, tall = 1, dark = 0, alpha = 1, sheet = 'people' } = o;
+  function person(name: string, x: number, y: number, o: { size?: number; flip?: number; tall?: number; dark?: number; alpha?: number; sheet?: Sheet; lean?: number } = {}): void {
+    const { size = 1, lean = 0, flip = 1, tall = 1, dark = 0, alpha = 1, sheet = 'people' } = o;
     const b = art[sheet];
     const f = ATLAS[sheet][name];
     if (!b || !f || alpha <= 0) return;
     const [sx, sy, fw, fh, ox, oy] = f;
     ctx.save();
     ctx.translate(x - cam, y);
+    if (lean) ctx.rotate(lean);
     ctx.scale(S * size * flip, S * size * tall);
     ctx.globalAlpha = alpha;
     ctx.drawImage(b, sx, sy, fw, fh, ox, oy, fw, fh);
@@ -231,7 +232,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     ctx.globalAlpha = 1;
   }
 
-  /** Morning over the terraces, with egrets crossing now and then. */
+  /** Morning over Saigon, with egrets crossing now and then. */
   function morning(a: number): void {
     const { t } = w;
     const X = (p: number) => 1400 - (s.wide ? 0.6 : 0.45) * view + p * (cam - 16400);
@@ -242,13 +243,13 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     for (let i = 0; i < 6; i++) {
       const k = still ? 0.3 + 0.07 * i : (t / 34 + 0.045 * i + 0.03 * rnd(i + 3)) % 1;
       const flap = still || Math.sin(t * 1.1 + i * 1.7) > 0.1 ? 1 : [0, 1, 2, 1][Math.floor(t * 7 + i * 2) % 4];
-      person(`eg${flap}`, cam + view * (1.12 - 1.24 * k), 505 + 34 * rnd(i + 21) + 70 * Math.sin(k * 3 + i * 0.2) - 60 * k, { size: 0.36, alpha: a * 0.95, sheet: 'viet' });
+      person(`eg${flap}`, cam + view * (1.12 - 1.24 * k), 400 + 34 * rnd(i + 21) + 70 * Math.sin(k * 3 + i * 0.2) - 60 * k, { size: 0.36, alpha: a * 0.95, sheet: 'viet' });
     }
     ctx.globalAlpha = 1;
   }
 
   function smoke(n: number): void {
-    if (still || cam > AT.HOME + 300) return;
+    if (still || !seen(AT.HOME)) return;
     const top = groundAt(AT.HOME) - 383;
     const c = [222, 208, 218].map((v, j) => Math.round(lerp(v, (v * NIGHT[j]) / 170, n)));
     for (let i = 0; i < 9; i++) {
@@ -288,11 +289,49 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     }
   }
 
-  /** His partner and the baby: she waves when he is near. */
+  /** His partner and the baby. She blows him a kiss when he comes near, and waves in between; a heart
+   * floats from her hand to him. One kiss every KISS.EVERY s, always toward the side he is on. */
+  const KISS = { NEAR: 430, EVERY: 5, LIPS: 0.2, OFF: 0.95, BLOW: 1.1, DONE: 2.2, FLY: 1.9, RISE: 0.8 };
+  const kisses = new Map<number, { t0: number; dir: number; turn: number; at: number; from: number; fly: number }>();
   function family(x: number, dark: number): void {
-    const wave = Math.abs(w.x - x) < 330;
+    const { t } = w;
+    const d = w.x - x;
+    const wave = Math.abs(d) < 330;
     shade(x, feet(x), 34, 0.34);
+    let k = kisses.get(x);
+    if (Math.abs(d) < KISS.NEAR && w.on) {
+      // her free arm is on the left of the picture, so she is turned round when he's on her right
+      if (!k) kisses.set(x, k = { t0: t, dir: d < 0 ? 1 : -1, turn: d < 0 ? 1 : -1, at: t, from: 0, fly: KISS.FLY });
+      else if (t - k.t0 > KISS.EVERY) k.t0 = t;
+    } else if (k && t - k.t0 > KISS.EVERY) { kisses.delete(x); k = undefined; }
+    if (k) {
+      if (Math.abs(d) > 24) k.dir = d < 0 ? 1 : -1; // she turns to him as he goes by
+      k.turn += clamp(k.dir - k.turn, -(t - k.at) * 8, (t - k.at) * 8);
+      k.at = t;
+      const c = still ? KISS.BLOW + 0.5 * KISS.FLY : t - k.t0;
+      const pose = c < KISS.LIPS || (c > KISS.OFF && c < KISS.BLOW) ? 'half' : c < KISS.OFF ? 'lips' : c < KISS.DONE ? 'blow' : '';
+      const flip = Math.abs(k.turn) < 0.14 ? 0.14 * k.dir : k.turn;
+      if (pose) person(pose, x, feet(x), { size: 0.93, dark, flip, sheet: 'extras' });
+      else person(`pw${still ? 0 : Math.floor(t * 4) % 4}`, x, feet(x), { size: 0.93, dark, flip });
+      if (c < KISS.BLOW || still) {
+        // as long as it takes to meet him: less when he is walking toward her
+        k.from = x - k.dir * 50;
+        const near = w.v * k.dir > 0 ? Math.abs(k.from - w.x) / (Math.abs(w.v) + 60) : KISS.FLY;
+        k.fly = still ? KISS.FLY : clamp(near, 0.45, KISS.FLY);
+      }
+      const f = (c - KISS.BLOW) / k.fly;
+      const up = clamp((c - KISS.BLOW - k.fly) / KISS.RISE); // then it rises off him and is gone
+      if (f > 0 && up < 1) hearts.push([lerp(k.from, w.x, soft(f)), lerp(feet(x) - 104, feet(w.x) - w.y - 150, clamp(f)) - 24 * Math.sin(clamp(f) * Math.PI) - 34 * up, f, up, dark]);
+      return;
+    }
     person(wave ? `pw${still ? 0 : Math.floor(w.t * 4) % 4}` : `p${still ? 0 : Math.floor(w.t * 0.8) % 2}`, x, feet(x), { size: 0.93, dark });
+  }
+
+  /** Hearts on their way to him: drawn over everyone. */
+  const hearts: [x: number, y: number, f: number, up: number, dark: number][] = [];
+  function kissed(): void {
+    for (const [x, y, f, up, dark] of hearts) person('heart', x, y, { size: 0.7 + 0.5 * soft(f) + 0.25 * up, dark: dark * 0.45, alpha: soft(f * 5) * (1 - soft(up)), sheet: 'extras' });
+    hearts.length = 0;
   }
 
   /** The hidden moment. She waits under the arch and the rings hang above; once he has jumped up to
@@ -324,20 +363,62 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     person('rings', RINGS.X, ry, { size: 0.92, sheet: 'extras' });
   }
 
-  /** Home: the buffalo and the bird on its back, a kite on its string, the flag, and the family past it. */
+  /** Along the pavement in Saigon: the noodle seller and her steam, people eating, and fruit going by on a pole. */
+  function pavement(dim: number): void {
+    const { t } = w;
+    const o = { dark: dim, sheet: 'viet' as const };
+    const y = groundAt(AT.VIETNAM) + 11;
+    const beat = (rate: number, i: number) => (still ? 0 : Math.floor(t * rate + i) % 2);
+    const at = (name: string, x: number, flip = 1, size = 0.95, down = 0) => {
+      if (!seen(x)) return;
+      shade(x, y + down, 24, 0.26);
+      person(name, x, y + down, { ...o, flip, size });
+    };
+    at(`ven${beat(1.1, 0)}`, 17524);
+    at(`sel${beat(0.8, 0.4)}`, 18438, -1);
+    at(`eat${beat(0.7, 0)}`, 17650, 1, 0.95, 1);
+    at(`sip${beat(0.6, 0.5)}`, 17711, -1, 0.95, 1);
+    at(`eat${beat(0.5, 0.3)}`, 17778, -1, 0.95, 1);
+    at(`sip${beat(0.5, 0.8)}`, 18560, 1, 0.95, 1);
+    at(`eat${beat(0.6, 0.1)}`, 18624, -1, 0.95, 1);
+    if (!still && seen(17609)) for (let i = 0; i < 6; i++) {
+      const k = (t * 0.16 + i / 6) % 1;
+      ctx.globalAlpha = 0.75 * Math.sin(k * Math.PI);
+      glow(17609 + 8 * Math.sin(k * 5 + i) + 10 * k - cam, y - 72 - 66 * k, 6 + 15 * k, [[0, 'rgba(255,252,242,.6)'], [1, 'rgba(255,252,242,0)']]);
+    }
+    ctx.globalAlpha = 1;
+    // to one end of the market and back
+    const wide = 440;
+    const go = still ? 200 : (t * 34) % (2 * wide);
+    at(`car${still ? 0 : Math.floor(t * 2.6) % 4}`, 17850 + (go < wide ? go : 2 * wide - go), go < wide ? 1 : -1, 0.95, 2);
+  }
+
+  /** Motorbikes, in two lanes, in front of everyone. They keep to the right, as they do there. */
+  function traffic(dim: number): void {
+    const long = STREET.TO - STREET.FROM;
+    for (const [down, dir, speed, n, size, seed] of [[STREET.FAR, -1, 118, 5, 0.96, 0], [STREET.NEAR, 1, 146, 6, 1.1, 40]]) {
+      for (let i = 0; i < n; i++) {
+        const t = still ? 0 : w.t;
+        const k = (((i + 0.5 * rnd(i + seed)) / n + (t * speed) / long) % 1);
+        const x = (dir > 0 ? STREET.FROM + k * long : STREET.TO - k * long) + 26 * Math.sin(t * 0.4 + i * 2.1);
+        if (!seen(x)) continue;
+        const y = groundAt(AT.VIETNAM) + down + 5 * rnd(i + seed + 9);
+        const alpha = soft((x - STREET.FROM) / 130) * soft((STREET.TO - x) / 130);
+        shade(x, y, 58 * size, 0.42 * alpha);
+        person(`bike${(i * 3 + seed / 40) % 4}${still ? 0 : Math.floor(t * 9 + i) % 2}`, x, y, { size, flip: dir, dark: dim, alpha, sheet: 'viet' });
+      }
+    }
+  }
+
+  /** The end of the walk: a kite over the park, the flag, and the family past it. */
   function homeland(dim: number): void {
     const { t } = w;
-    if (seen(AT.BUFFALO)) {
-      const y = feet(AT.BUFFALO) - 9;
-      shade(AT.BUFFALO, y, 96, 0.32);
-      person(`buf${!still && Math.sin(t * 0.55) > 0.55 ? 1 : 0}`, AT.BUFFALO, y, { size: 1.02, dark: dim, sheet: 'viet' });
-      person('perch', AT.BUFFALO + 20, y - 112, { size: 0.95, dark: dim * 0.5, sheet: 'viet' });
-    }
+    if (cam + view > STREET.FROM - 300) pavement(dim);
     if (cam + view > 18600 && art.viet) {
       const m = still ? 0 : 1;
-      const x0 = 18890;
+      const x0 = 19215;
       const y0 = feet(x0) - 14;
-      const kx = 18985 + 34 * Math.sin(t * 0.31) * m;
+      const kx = 19268 + 34 * Math.sin(t * 0.31) * m;
       const ky = 365 + 20 * Math.sin(t * 0.47 + 1) * m;
       const [sx, sy, fw, fh, ox, oy] = ATLAS.viet.kite;
       ctx.save();
@@ -392,7 +473,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     // he wears a tuxedo at the wedding, and carries an umbrella through the rain
     const suit = w.found && art.tux ? soft((560 - Math.abs(w.x - AT.WEDDING - 40)) / 170) : 0;
     const r = rain(w.x);
-    const wear = (pose: string, o: { size?: number; flip?: number; tall?: number }, alpha = 1) => {
+    const wear = (pose: string, o: { size?: number; flip?: number; tall?: number; lean?: number }, alpha = 1) => {
       const other = Math.max(suit, r);
       if (other < 1) person(pose, w.x, y, { ...o, dark, alpha: alpha * clamp(2 - 2 * other) });
       if (suit > 0) person(pose, w.x, y, { ...o, dark, alpha: alpha * suit, sheet: 'tux' });
@@ -407,13 +488,13 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     } else {
       const moving = Math.abs(w.v) > 12;
       const pose = w.y > 4 ? 'jump' : moving ? `w${((Math.floor(w.phase * 16) % 16) + 16) % 16}` : `stand${still ? 0 : Math.floor(w.t * 3.2) % 3}`;
-      wear(pose, { size: 1 + (moving ? 0 : breath), flip: (Math.abs(w.turn) < 0.12 ? 0.12 * w.face : w.turn) * turning });
+      wear(pose, { size: 1 + (moving ? 0 : breath), flip: (Math.abs(w.turn) < 0.12 ? 0.12 * w.face : w.turn) * turning, lean: still ? 0 : 0.15 * soft((Math.abs(w.v) - 240) / 380) * w.turn });
     }
   }
 
   const FALLS: Fall[] = [
     // the cherry by the house, the wedding's petals, the maple's leaves, and the cherries on campus
-    { n: 16, from: 3300, to: 3800, x: () => AT.HOME + 228, wide: 250, y: AT.HOME, deep: 250, drop: 230, drift: 190, speed: 0.05, sway: 1.3, size: 4.2, seed: 0, colours: ['#f8d5c4', '#e9b3b4', '#e9b3b4'], dim: 0.4 },
+    { n: 16, from: AT.HOME, to: AT.HOME + 610, x: () => AT.HOME + 228, wide: 250, y: AT.HOME, deep: 250, drop: 230, drift: 190, speed: 0.05, sway: 1.3, size: 4.2, seed: 0, colours: ['#f8d5c4', '#e9b3b4', '#e9b3b4'], dim: 0.4 },
     { n: 17, from: 7900, to: 9300, x: () => AT.WEDDING - 90, wide: 300, y: AT.WEDDING, deep: 270, drop: 255, drift: 120, speed: 0.045, sway: 1.2, size: 3.8, seed: 100, colours: ['#f3b9a8', '#fbeadb', '#f7d3bf'], dim: 0.35 },
     { n: 17, from: 7900, to: 9300, x: () => AT.MAPLE - 80, wide: 260, y: AT.MAPLE, deep: 270, drop: 255, drift: 200, speed: 0.045, sway: 1.2, size: 4.6, seed: 150, colours: ['#c9744f', '#e09a5c', '#eab86c'], dim: 0.35 },
     { n: 40, from: 14300, to: 15700, x: (i) => AT.CAMPUS + [-330, 330, 560][i % 3] - 130, wide: 260, y: AT.CAMPUS, deep: 210, drop: 215, drift: 120, speed: 0.04, sway: 1.1, size: 3.8, seed: 200, colours: ['#f6d3d6', '#fdf0ea', '#e3b0b8'], dim: 0 },
@@ -482,6 +563,8 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     ctx.translate(0, 1084);
     ctx.transform(1, 0, sway, 1, 0, 0);
     ctx.translate(0, -1084);
+    // none of it in the city
+    ctx.globalAlpha = 1 - soft((w.x - STREET.FROM + 260) / 420) * (1 - soft((w.x - STREET.TO + 120) / 260));
     paint('front', 1, x, 898);
     if (x + view > 5200) paint('front', 1, x - 5199.5, 898);
     ctx.restore();
@@ -556,7 +639,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       if (wetness > 0 && !still) ripples(wetness);
       if (n > 0) {
         ctx.globalAlpha = n;
-        if (art.lamps && (seen(AT.STUDIO) || seen(AT.HOME))) ctx.drawImage(art.lamps, AT.STUDIO - 190 - cam, 640, art.lamps.width / NEAR, art.lamps.height / NEAR);
+        if (art.lamps && (seen(AT.STUDIO) || seen(AT.HOME))) ctx.drawImage(art.lamps, AT.HOME - 190 - cam, 640, art.lamps.width / NEAR, art.lamps.height / NEAR);
         strip(art.lamps2, NEAR, cam - 4300, 470);
         ctx.globalAlpha = 1;
       }
@@ -569,10 +652,12 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       if (art.paper) homeland(0.62 * (1 - v));
       dogs(dark);
       him(dark);
+      kissed();
 
       // in front of them
       for (const [i, from] of PATHS) paint(`tuft${i}`, NEAR, cam - from, 840);
       falling(n);
+      if (art.viet && cam + view > STREET.FROM) traffic(0.62 * (1 - v));
       grass(paint);
       if (wetness > 0 && !still) drizzle(wetness);
       strip(art.paper, NEAR, cam - 19440, 0);

@@ -1,4 +1,4 @@
-"""Small extras on one sheet, extras.webp: him sitting on the ridge with his back to us (dry, and under his umbrella), and the two wedding rings. python3 extras.py"""
+"""Small extras on one sheet, extras.webp: him sitting on the ridge with his back to us (dry, and under his umbrella), the two wedding rings, and his partner blowing him a kiss. python3 extras.py"""
 import json
 from people import *
 from wet import brolly
@@ -24,7 +24,9 @@ def rings():
     s=Sheet(.40,.30,.20,.15,5)
     for x,y in ((-.052,-.010),(.052,.010)): s.ring(x,y,.076,.021,'#b9772c'); s.ring(x-.002,y+.003,.076,.011,'#f0bd62'); s.ink([(x+cos(t)*.077,y+.004+sin(t)*.077) for t in np.linspace(.5,1.9,12)],.006,'#fff0c4')
     s.ink([(-.052+cos(t)*.076,-.010+sin(t)*.076) for t in np.linspace(-.9,-.1,10)],.021,'#b9772c'); s.ink([(-.054+cos(t)*.076,-.007+sin(t)*.076) for t in np.linspace(-.9,-.1,10)],.011,'#f0bd62'); return s.done()
+def heart():
+    s=Sheet(.24,.24,.12,.12,9); s.part([(.0,-.075),(-.040,-.040),(-.076,.002),(-.074,.040),(-.044,.062),(-.012,.050),(.0,.028),(.012,.050),(.044,.062),(.074,.040),(.076,.002),(.040,-.040)],'#e0665f',shade=.3,lit=.5); return s.done()
 if __name__=='__main__':
-    x=0; at={}; fr=[('sit',seated(),(.48,1.10)),('sitw',seated(True),(.52,1.66)),('rings',rings(),(.20,.15))]; sh=Image.new('RGBA',(620,440))
+    x=0; at={}; fr=[('sit',seated(),(.48,1.10)),('sitw',seated(True),(.52,1.66)),('rings',rings(),(.20,.15)),('heart',heart(),(.12,.12))]+[(k,partner(0,False,k),(.40,1.05)) for k in ('lips','half','blow')]; sh=Image.new('RGBA',(1400,440))
     for n,im,(ox,oy) in fr: b=im.getbbox(); c=im.crop(b); sh.paste(c,(x,0)); at[n]=[x,0,c.width,c.height,round(b[0]-ox*OUTPX,1),round(b[1]-oy*OUTPX,1)]; x+=c.width+4
     sh=sh.crop((0,0,x,max(a[3] for a in at.values()))); sh.save('../../public/walk/extras.webp',quality=90,method=6); json.dump(at,open('../../src/walk/data/extras.json','w')); bg=Image.new('RGBA',sh.size,'#aab4bb'); bg.alpha_composite(sh); bg.convert('RGB').save('out/extras.png'); print(sh.size,at)

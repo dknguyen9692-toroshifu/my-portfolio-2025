@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { END, fromMap, groundAt, LENGTH, PLACES, RINGS, standAt, START, toMap, type Stop, type StopType } from '../src/walk/places.ts';
-import { begin, comeOut, createWalker, DOOR, goIn, jump, PACE, REST, step, TALL, type Screen, type Walker } from '../src/walk/walker.ts';
+import { begin, stretch, swipe, comeOut, createWalker, DOOR, goIn, jump, PACE, REST, step, TALL, type Screen, type Walker } from '../src/walk/walker.ts';
 import people from '../src/walk/data/people.json' with { type: 'json' };
 
 // id, type and x of every stop, as line.yaml has them
@@ -66,6 +66,21 @@ test('his feet never slip: the stride covers the ground he does', () => {
   const stride = ((2 * people.stride) / 0.58) * TALL;
   assert.ok(Math.abs((w.phase - phase) * stride - (w.x - x)) < 0.5);
   assert.ok(Math.abs(w.v - PACE.WALK) < 1);
+});
+
+test('a swipe sets him running, on or back, and he eases to a stop by himself', () => {
+  for (const dir of [1, -1]) {
+    const w = walking(5000);
+    w.dogs.forEach((d) => { d.x = 4940; });
+    swipe(w, dir, 900);
+    run(w, 0.6);
+    assert.ok(w.v * dir > PACE.RUN, `${w.v}`);
+    run(w, 4);
+    assert.equal(w.v, 0);
+    assert.ok((w.x - 5000) * dir > 500, `${w.x}`);
+    assert.ok(w.dogs.every((d) => Math.abs(d.x - w.x) < 160), 'the dogs keep up');
+  }
+  assert.equal(stretch(PACE.WALK), 1);
 });
 
 test('he waits at the edge of a stretch whose pictures have not arrived', () => {

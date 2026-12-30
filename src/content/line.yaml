@@ -8,7 +8,7 @@
   title: Hi, I'm Khiem
   # *word* is set in the lamp's amber.
   headline: I make technical systems intuitive, functional, and delightful. In *code.*
-  tagline: I design in code and ship it to production, working with AI agents.
+  tagline: Also a husband and father of one boy and two corgis.
   # The button that starts the walk, and the link beside it.
   prompt: Walk with me
   links:
@@ -22,21 +22,21 @@
   meta: Principal designer at Microsoft AI
   story: Shipping UI to production with AI agents
 
+- id: family
+  type: home
+  x: 2190
+  title: My family
+  story: Husband, dad, and corgi parent (×2)
+
 - id: microsoft-ai
   type: door
-  x: 2100
+  x: 3120
   title: Microsoft AI
   meta: Principal designer · 2026–present
   story: A journey in progress
   slug: microsoft-ai
   thumb: sketch
   soon: true
-
-- id: family
-  type: home
-  x: 3190
-  title: My family
-  story: Husband, dad, and corgi parent (×2)
 
 - id: tiktok
   type: door

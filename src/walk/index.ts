@@ -4,7 +4,7 @@ import { createPainter } from './draw.ts';
 import { createAnnouncer, createCaptions, createHint, createMap, type Phrases } from './hud.ts';
 import { createPictures } from './pictures.ts';
 import { clamp, groundAt, RINGS, standAt, START, type Stop } from './places.ts';
-import { begin, comeOut, createWalker, goIn, jump, standHim, step, type Screen } from './walker.ts';
+import { PACE, begin, comeOut, createWalker, goIn, jump, standHim, step, swipe, type Screen } from './walker.ts';
 
 export interface WalkData { stops: Stop[]; say: Phrases }
 
@@ -95,7 +95,7 @@ export function mountWalk(root: HTMLElement): void {
     if (travelling || w.enter) return;
     travelling = true;
     w.goal = w.then = null;
-    w.wheel = 0;
+    w.wheel = w.dash = 0;
     try {
       await fade(1, 420);
       await pics.arrive(x);
@@ -110,7 +110,7 @@ export function mountWalk(root: HTMLElement): void {
     hint.hide();
     cv.focus({ preventScroll: true });
     if (still || Math.abs(x - w.x) > FAR_AWAY || !w.on) void dissolve(x);
-    else { w.then = null; w.goal = x; }
+    else { w.then = null; w.dash = 0; w.goal = x; }
   };
   /** Reduced motion: from stop to stop, with no scrolling in between. */
   const hop = (dir: number) => {
@@ -151,7 +151,7 @@ export function mountWalk(root: HTMLElement): void {
       if (Math.abs(d) > 8 && e.timeStamp - hopped > 900) hop(Math.sign(d));
       hopped = e.timeStamp;
     } else if (!w.on) { if (d > 8) start(); }
-    else { w.wheel = clamp(w.wheel + d * 1.4, -600, 600); w.goal = w.then = null; }
+    else { w.wheel = clamp(w.wheel + d * 1.4, -800, 800); w.goal = w.then = null; w.dash = 0; }
   }, { passive: false });
 
   const worldX = (e: { clientX: number }) => e.clientX / s.U + w.cam;
@@ -167,11 +167,15 @@ export function mountWalk(root: HTMLElement): void {
     if (Math.abs(x - w.x) < 45 && up > -20 && up < 170) { jump(w); return true; }
     return false;
   };
-  let hold: { x: number; y: number; walking: boolean; since: number } | null = null;
+  /** How long a finger rests before he walks toward it; let go sooner and it was a tap or a swipe. */
+  const HOLD = 280;
+  let hold: { x: number; y: number; x0: number; y0: number; t0: number; walking: boolean; since: number } | null = null;
   cv.addEventListener('pointerdown', (e) => {
     root.classList.remove('kbd');
     if (busy()) return;
-    hold = { x: e.clientX, y: e.clientY, walking: false, since: performance.now() };
+    const now = performance.now();
+    hold = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: now, walking: false, since: now };
+    w.dash = 0;
     if (!w.on) return;
     const d = captions.doorAt(e.clientX, e.clientY, w, s);
     if (d) { hold = null; enter(d); return; }
@@ -179,16 +183,26 @@ export function mountWalk(root: HTMLElement): void {
     if (still) { hop(Math.sign(worldX(e) - w.x)); return; }
     hold.walking = true;
     w.then = null;
-    w.goal = clamp(worldX(e), ...pics.limits(w.x));
+    if (e.pointerType !== 'touch') w.goal = clamp(worldX(e), ...pics.limits(w.x));
+    else if (Math.abs(w.v) > PACE.WALK) w.goal = null; // a finger down slows a run
   });
   cv.addEventListener('pointermove', (e) => {
-    if (hold?.walking && e.buttons) { hold.x = e.clientX; hold.since = 0; }
+    if (hold?.walking && e.buttons) { hold.x = e.clientX; if (e.pointerType !== 'touch') hold.since = 0; }
     pointer = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
   });
   cv.addEventListener('pointerleave', () => { pointer = null; });
   addEventListener('pointerup', (e) => {
     // on the opening picture, a swipe left or up sets off
-    if (hold && !w.on && (hold.x - e.clientX > 36 || hold.y - e.clientY > 36)) start();
+    if (hold && !w.on && (hold.x0 - e.clientX > 36 || hold.y0 - e.clientY > 36)) start();
+    else if (hold?.walking && e.pointerType === 'touch' && !busy()) {
+      // left or up runs on, right or down runs back; a finger that hardly moved was a tap
+      const ms = Math.max(16, performance.now() - hold.t0);
+      const dx = hold.x0 - e.clientX;
+      const dy = hold.y0 - e.clientY;
+      const d = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+      if (ms < 450 && Math.abs(d) > 28) { hint.hide(); swipe(w, Math.sign(d), (Math.abs(d) / ms) * 1000 * 0.7 / s.U); }
+      else if (ms < HOLD) w.goal = clamp(worldX(e), ...pics.limits(w.x));
+    }
     hold = null;
   });
   addEventListener('pointercancel', () => { hold = null; });
@@ -235,7 +249,7 @@ export function mountWalk(root: HTMLElement): void {
       const dt = Math.min(MAX_DT, (now - last) / 1000);
       last = now;
       // held down (or dragged), he keeps walking toward the finger as the painting moves by
-      if (hold?.walking && now - hold.since > 280 && !busy()) w.goal = clamp(worldX({ clientX: hold.x }), ...pics.limits(w.x));
+      if (hold?.walking && now - hold.since > HOLD && !busy()) w.goal = clamp(worldX({ clientX: hold.x }), ...pics.limits(w.x));
       if (step(w, dt, s, pics.limits(w.x))) leave(doors.find((d) => d.id === w.enter!.id)!);
       const over = pointer && w.on && !busy() ? captions.doorAt(pointer.x, pointer.y, w, s) : undefined;
       if (over) painter.hover.id = over.id;

@@ -49,16 +49,17 @@ for q,(x,y) in enumerate(path):
 for m in (-1,1):                                                                                                          # an urn at each foot
     x=s+m*146; poly([(x-15,by-30),(x+15,by-30),(x+9,by),(x-9,by)],'#cbb6b0',.95)
     for _ in range(26): q=r.normal(0,13); blossom(x+q,by-36-abs(r.normal(0,14))*(1-abs(q)/44),r.uniform(3.4,7),PET[r.integers(5)] if r.random()<.7 else LEAF[r.integers(3)])
-# --- the poles and their wires: a tangle comes in from the left, clear lines go out to the right
+# --- the poles and their wires, hanging clear on both sides of the cabin
 s=SF; by=gy(s)+7; POLES=[(s-760,262),(s-350,268),(s+360,268),(s+742,262)]
 def pole(x,h): b=gy(x)+9; stroke([(x,b),(x,b-h)],'#5f4c50',7); [ (stroke([(x-32,b-h+q),(x+32,b-h+q)],'#5f4c50',5), [box(x+z-2.4,b-h+q-8,x+z+2.4,b-h+q-2,'#dfe4e4') for z in (-28,-13,13,28)]) for q in (12,34)]; stroke([(x+3,b),(x+3,b-h)],'#e9b27a',1.6)
 top=lambda i,q:(POLES[i][0],gy(POLES[i][0])+9-POLES[i][1]+q)
 def wire(p,q,sag,c='#4a4152',w=1.7,wob=0,seed=0):
     k=np.random.default_rng(seed); t=np.linspace(0,1,60); f=[k.uniform(2,6) for _ in range(3)]; ph=[k.uniform(0,6.28) for _ in range(3)]; e=np.sin(np.pi*t); x=p[0]+(q[0]-p[0])*t+wob*e*np.sin(f[0]*2*t*np.pi+ph[0])*1.1; y=p[1]+(q[1]-p[1])*t+sag*4*t*(1-t)+wob*e*(np.sin(f[1]*t*np.pi*1.7+ph[1])+.6*np.sin(f[2]*t*np.pi*2.3+ph[2]))*.62; stroke(list(zip(x,y)),c,w)
-for i in range(11): wire((top(0,0)[0]+(-28,-13,13,28)[i%4],top(0,12+22*(i%2))[1]-6),(top(1,0)[0]+(28,-13,13,-28)[i%4],top(1,12+22*(i%3>0))[1]-6),r.uniform(8,44),['#4a4152','#4a4152','#c4634c'][i%3 if i%5 else 0],1.7,r.uniform(12,34),i+3)
-for i in range(9): wire((top(1,0)[0]+(-28,-13,13,28)[i%4],top(1,12+22*(i%2))[1]-6),(s-176,by-262+i*9),r.uniform(6,34),['#4a4152','#4a4152','#c4634c'][i%3 if i%4 else 0],1.7,r.uniform(9,26),i+31)
+r.uniform(size=40)                                                                                                        # (keeps the rest of the painting as it was)
 for q in (0,1):
-    for z in (0,1): c=['#4a4152','#5f8f86'][z]; wire((s+176,by-256+q*22+z*8),(top(2,0)[0]+(-28,-13)[z],top(2,12+22*q)[1]-6),16,c); wire((top(2,0)[0]+(13,28)[z],top(2,12+22*q)[1]-6),(top(3,0)[0]+(-28,-13)[z],top(3,12+22*q)[1]-6),24,c); wire((top(3,0)[0]+(13,28)[z],top(3,12+22*q)[1]-6),(top(3,0)[0]+34,gy(s+742)-60),0,c) if False else None
+    for z in (0,1): c=['#4a4152','#5f8f86'][z]; wire((top(0,0)[0]+(13,28)[z],top(0,12+22*q)[1]-6),(top(1,0)[0]+(-28,-13)[z],top(1,12+22*q)[1]-6),24,c); wire((top(1,0)[0]+(13,28)[z],top(1,12+22*q)[1]-6),(s-160,by-256+q*22+z*8),16,c)
+for q in (0,1):
+    for z in (0,1): c=['#4a4152','#5f8f86'][z]; wire((s+160,by-256+q*22+z*8),(top(2,0)[0]+(-28,-13)[z],top(2,12+22*q)[1]-6),16,c); wire((top(2,0)[0]+(13,28)[z],top(2,12+22*q)[1]-6),(top(3,0)[0]+(-28,-13)[z],top(3,12+22*q)[1]-6),24,c); wire((top(3,0)[0]+(13,28)[z],top(3,12+22*q)[1]-6),(top(3,0)[0]+34,gy(s+742)-60),0,c) if False else None
 for p in POLES: pole(*p)
 # --- the signal cabin: one lit room that can see the whole network
 box(s-136,by-10,s+136,by+5,'#6d5f68')

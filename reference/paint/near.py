@@ -1,8 +1,8 @@
-"""The ridge he walks: 4400 units of grass and path, the studio (Microsoft AI) and the family's cottage. Also where the ground is. python3 near.py"""
+"""The ridge he walks: 4400 units of grass and path, the family's cottage and the studio (Microsoft AI). Also where the ground is. python3 near.py"""
 import json
 from kit import *
 import kit
-Q=1.5; LEN=4400; Y0=470; HERO=1250; STUDIO=2170; HOME=3190; SUNX=1500
+Q=1.5; LEN=4400; Y0=470; HERO=1250; HOME=2190; STUDIO=3190; SUNX=1500
 X,Y=setup(LEN*Q,(1080-Y0)*Q); u=np.arange(kit.W)/Q; X=X/Q; Y=Y/Q+Y0; r=np.random.default_rng(9)
 P=lambda x,y:(x*Q,(y-Y0)*Q)
 # the ground: rising to him as in the opening, then rolling gently, and level where the buildings stand
@@ -96,7 +96,7 @@ full=mix(full,hexc('#2c2b45'),.55*np.exp(-np.clip(Y-(gy(HOME)-157),0,999)/20)*WA
 rt=gy(STUDIO)+7-292+(X-(STUDIO-215))*.205; full=mix(full,hexc('#23233c'),.5*np.exp(-np.clip(Y-rt,0,999)/24)*WALL(STUDIO-200,STUDIO+92,0,gy(STUDIO)-20)*(Y>rt+4)*dim)
 al=np.maximum(a,ba); ref=mix(np.broadcast_to(hexc('#6b7a72'),full.shape),full,al); fat=blur(al,3)
 rough_=paint(ref,[(20,.0,5),(10,.02,4),(5,.045,3.2),(3,.06,2.8)],2,where=fat); fine=paint(ref,[(6,.0,2.4),(3,.03,2.4),(1.9,.03,2.2)],3,.7,.45,where=blur(ba,6)); art=mix(rough_,fine,blur(ba,1.2))
-rgba(art,ss(.60,.74,lum)*ba*(bi[...,0]>bi[...,2]*1.12)*(np.abs(X-HOME-10)<160 if False else 1)*((np.abs(X-STUDIO+70)<115)|(np.abs(X-HOME)<152))*(Y>640)).crop((int((STUDIO-190)*Q),int((640-Y0)*Q),int((HOME+160)*Q),int((900-Y0)*Q))).save('../../public/walk/lamps.webp',quality=80,method=6)
+rgba(art,ss(.60,.74,lum)*ba*(bi[...,0]>bi[...,2]*1.12)*(np.abs(X-HOME-10)<160 if False else 1)*((np.abs(X-STUDIO+70)<115)|(np.abs(X-HOME)<152))*(Y>640)).crop((int((HOME-190)*Q),int((640-Y0)*Q),int((STUDIO+160)*Q),int((900-Y0)*Q))).save('../../public/walk/lamps.webp',quality=80,method=6)
 im=rgba(art,al); dr=ImageDraw.Draw(im); drift=fbm(300*Q,60*Q,410,3); door=lambda x:min(abs(x-STUDIO),abs(x-HOME))
 def tree(cx,h,w,cols,seed):
     """A round tree, dabbed on from shade to light"""
