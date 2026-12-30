@@ -3,8 +3,8 @@
 import { createPainter } from './draw.ts';
 import { createAnnouncer, createCaptions, createHint, createMap, type Phrases } from './hud.ts';
 import { createPictures } from './pictures.ts';
-import { clamp, standAt, START, type Stop } from './places.ts';
-import { PACE, begin, comeOut, createWalker, goIn, standHim, step, swipe, type Screen } from './walker.ts';
+import { clamp, groundAt, standAt, START, type Stop } from './places.ts';
+import { PACE, begin, comeOut, createWalker, goIn, jump, standHim, step, swipe, type Screen } from './walker.ts';
 
 export interface WalkData { stops: Stop[]; say: Phrases }
 
@@ -122,6 +122,7 @@ export function mountWalk(root: HTMLElement): void {
   const busy = () => menu.open || travelling || !!w.enter;
   addEventListener('keydown', (e) => {
     if (e.key === 'Tab') root.classList.add('kbd');
+    if (e.key === 'Tab' || e.metaKey) w.keys.Shift = false; // Shift was for something else
     if (e.metaKey || e.ctrlKey || e.altKey || busy()) return;
     if (isControl(e.target) && (e.key === 'Enter' || e.key === ' ')) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -135,6 +136,7 @@ export function mountWalk(root: HTMLElement): void {
       const d = captions.door();
       if (d) { e.preventDefault(); enter(d); }
     }
+    if (k === ' ' && !e.repeat) jump(w);
     if (!still) w.keys[k] = true;
   });
   addEventListener('keyup', (e) => { w.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
@@ -154,6 +156,11 @@ export function mountWalk(root: HTMLElement): void {
   }, { passive: false });
 
   const worldX = (e: { clientX: number }) => e.clientX / s.U + w.cam;
+  /** Is this on him? A click or a tap there makes him jump, as Space does. */
+  const onHim = (e: PointerEvent) => {
+    const up = groundAt(w.x) - (e.clientY - (s.H - 1080 * s.U)) / s.U;
+    return Math.abs(worldX(e) - w.x) < 45 && up > -20 && up < 170;
+  };
   /** How long a finger rests before he walks toward it; let go sooner and it was a tap or a swipe. */
   const HOLD = 280;
   let hold: { x: number; y: number; x0: number; y0: number; t0: number; walking: boolean; since: number } | null = null;
@@ -167,6 +174,7 @@ export function mountWalk(root: HTMLElement): void {
     const d = captions.doorAt(e.clientX, e.clientY, w, s);
     if (d) { hold = null; enter(d); return; }
     if (still) { hop(Math.sign(worldX(e) - w.x)); return; }
+    if (e.pointerType !== 'touch' && onHim(e)) { hold = null; jump(w); return; }
     hold.walking = true;
     w.then = null;
     if (e.pointerType !== 'touch') w.goal = clamp(worldX(e), ...pics.limits(w.x));
@@ -187,6 +195,7 @@ export function mountWalk(root: HTMLElement): void {
       const dy = hold.y0 - e.clientY;
       const d = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
       if (ms < 450 && Math.abs(d) > 28) { hint.hide(); swipe(w, Math.sign(d), (Math.abs(d) / ms) * 1000 * 0.7 / s.U); }
+      else if (ms < HOLD && onHim(e)) jump(w);
       else if (ms < HOLD) w.goal = clamp(worldX(e), ...pics.limits(w.x));
     }
     hold = null;

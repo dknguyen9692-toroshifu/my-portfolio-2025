@@ -1,4 +1,4 @@
-"""Everyone on the walk, painted: him (walking, standing, jumping, and from behind), his partner with the baby, and the two corgis. python3 people.py"""
+"""Everyone on the walk, painted: him (walking, running, standing, jumping, and from behind), his partner with the baby, and the two corgis. python3 people.py"""
 import json, sys
 import numpy as np
 from math import sin,cos,pi,atan2,acos,hypot,radians as rad
@@ -54,6 +54,11 @@ def foot(p):
     p%=1
     if p<.58: t=p/.58; return STRIDE*(1-2*t),.008*0+.030*max(0,(t-.72)/.28)**1.5,(.30*max(0,1-t/.16)-.62*max(0,(t-.70)/.30)**1.2)
     t=(p-.58)/.42; e=t*t*(3-2*t); return -STRIDE+2*STRIDE*e,.030*(1-t)**2+.075*sin(pi*min(1,t*1.02))**1.1,(-.62*(1-t)**1.4+.30*t**2)
+def stride(p):
+    """foot(), running: on the ground for a third of it, then the heel comes up behind and the knee through in front"""
+    p%=1
+    if p<.35: t=p/.35; return .17-.42*t,.035*max(0,(t-.65)/.35)**1.5,.15-.80*max(0,(t-.45)/.55)**1.2
+    q=[0,.12,.28,.45,.62,.80,.92,1]; u=(p-.35)/.65; f=lambda v:float(np.interp(u,q,v)); return f([-.25,-.29,-.27,-.12,.08,.22,.215,.17]),f([.035,.13,.225,.215,.155,.085,.030,0]),f([-.65,-1.05,-1.30,-1.05,-.50,.05,.20,.15])
 def shoe(s,x,y,a,far): s.part(rot([(x-.030,y+.030),(x-.036,y+.006),(x-.032,y-.022),(x+.022,y-.024),(x+.068,y-.022),(x+.074,y-.006),(x+.050,y+.012),(x+.022,y+.034)],(x,y),a),SHOE if not far else '#b9b2ae',shade=.35); s.ink(rot([(x-.028,y-.020),(x+.020,y-.021),(x+.066,y-.018)],(x,y),a),.007,'#8d7a72' if not far else '#6f6468',.9)
 def head(s,cx,cy,a=0,far=False):
     R=lambda p:rot([(cx+x*1.12,cy+y*1.12) for x,y in p],(cx,cy-.05),a)
@@ -85,13 +90,14 @@ def man(kind,p=0):
     if kind=='back': return back()
     if kind=='walk':
         hy=.462+.011*cos(4*pi*(p-.29)); L=[foot(p),foot(p+.5)]; sw=.62*cos(2*pi*(p-.04)); ln=.055; tw=.010*sin(4*pi*p); ph=2*pi*p*2; li=.75
+    elif kind=='run': hy=.440+.020*cos(4*pi*(p-.425)); L=[stride(p),stride(p+.5)]; sw=.80*cos(2*pi*(p-.02)); ln=.19; tw=.012*sin(4*pi*p); ph=2*pi*p*2; li=1.35
     elif kind=='stand': hy=.4835; L=[(-.030,0,0),(.026,0,0)]; sw=.05; ln=.0; tw=0; ph=2*pi*p; li=.12
     else: hy=.490; L=[(.10,.150,-.10),(-.13,.090,-.55)]; sw=-.85; ln=.08; tw=.012; ph=1.2; li=1.25
     hx=0; n,f=L; F=lambda q:(q[0]-.004,q[1]+.040)
-    far_arm=lambda:arm(s,hx+.012,hy+.320,sw*.80+ln*.3,.30+.28*max(0,sw)+(.7 if kind=='jump' else 0),True)
+    up=.7 if kind=='jump' else 1.15 if kind=='run' else 0; far_arm=lambda:arm(s,hx+.012+(.045 if kind=='run' else 0),hy+.320,sw*.80+ln*.3,.30+.28*max(0,sw)+up,True)
     far_arm(); k=ik((hx+.010,hy),F(f),.222,.222); shoe(s,f[0],f[1]+.026,f[2],True); s.leg((hx+.010,hy),k,F(f),.056,.043,.033,'#80736d')
     k=ik((hx-.004,hy),F(n),.222,.222); shoe(s,n[0],n[1]+.026,n[2],False); s.leg((hx-.004,hy),k,F(n),.062,.046,.035,TROUSER)
-    sh,nk,hd=torso(s,hx,hy,ln,ph,tw); scarf_at=(nk[0],nk[1]+.010); head(s,hd[0],hd[1],-ln*.4); scarf(s,*scarf_at,ph,li,.24 if kind!='stand' else .17); arm(s,sh[0],sh[1]+.004,-sw*.80+ln*.3,.30+.28*max(0,-sw)+(.7 if kind=='jump' else 0),False)
+    sh,nk,hd=torso(s,hx,hy,ln,ph,tw); scarf_at=(nk[0],nk[1]+.010); head(s,hd[0],hd[1],-ln*.4); scarf(s,*scarf_at,ph,li,.24 if kind!='stand' else .17); arm(s,sh[0],sh[1]+.004,-sw*.80+ln*.3,.30+.28*max(0,-sw)+up,False)
     return s.done()
 def back():
     s=Sheet(.96,1.16,.48,1.10,3)
@@ -153,7 +159,7 @@ def corgi(who,kind,p=0):
         if kind=='bark':  # the sound of it
             for a,r in ((.78,.105),(.22,.130),(-.34,.105)): L=[((.345+q*cos(a))*k,(.418+q*sin(a))*k) for q in (.026,.026+r)]; s.ink(L,.030,'#fff1d8'); s.ink(L,.019,'#d9503f')
     return s.done()
-JOBS=[(f'w{i}',man,('walk',i/16)) for i in range(16)]+[('stand0',man,('stand',0)),('stand1',man,('stand',.33)),('stand2',man,('stand',.66)),('jump',man,('jump',)),('back',man,('back',))]+[(f'p{i}',partner,(i/2,)) for i in range(2)]+[(f'pw{i}',partner,(i/4,True)) for i in range(4)]+[(f'{w}{i}',corgi,(w,'trot',i/8)) for w in DOG for i in range(8)]+[(f'{w}s',corgi,(w,'sit')) for w in DOG]+[(f'{w}b',corgi,(w,'rear')) for w in DOG]
+JOBS=[(f'w{i}',man,('walk',i/16)) for i in range(16)]+[(f'run{i}',man,('run',i/12)) for i in range(12)]+[('stand0',man,('stand',0)),('stand1',man,('stand',.33)),('stand2',man,('stand',.66)),('jump',man,('jump',)),('back',man,('back',))]+[(f'p{i}',partner,(i/2,)) for i in range(2)]+[(f'pw{i}',partner,(i/4,True)) for i in range(4)]+[(f'{w}{i}',corgi,(w,'trot',i/8)) for w in DOG for i in range(8)]+[(f'{w}s',corgi,(w,'sit')) for w in DOG]+[(f'{w}b',corgi,(w,'rear')) for w in DOG]
 BOX={'m':(.48,1.10),'p':(.40,1.05),'d':(.30,.39)}
 def run(j): return j[0],j[1](*j[2])
 if __name__=='__main__':

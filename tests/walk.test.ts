@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AT, END, fromMap, groundAt, LENGTH, PLACES, standAt, START, toMap, type Stop, type StopType, WED } from '../src/walk/places.ts';
-import { begin, stretch, swipe, comeOut, createWalker, DOOR, goIn, PACE, REST, step, TALL, type Screen, type Walker } from '../src/walk/walker.ts';
+import { begin, stretch, swipe, comeOut, createWalker, DOOR, goIn, jump, PACE, REST, step, TALL, type Screen, type Walker } from '../src/walk/walker.ts';
 import people from '../src/walk/data/people.json' with { type: 'json' };
 
 // id, type and x of every stop, as line.yaml has them
@@ -81,6 +81,9 @@ test('a swipe sets him running, on or back, and he eases to a stop by himself', 
     assert.ok(w.dogs.every((d) => Math.abs(d.x - w.x) < 160), 'the dogs keep up');
   }
   assert.equal(stretch(PACE.WALK), 1);
+  // on the ground for .35 of a running stride, a foot goes back .42 of his height: near enough what he covers
+  const cover = (PACE.RUN * 0.35) / (PACE.RUN / (((2 * people.stride) / 0.58) * TALL * stretch(PACE.RUN)));
+  assert.ok(Math.abs(cover - 0.42 * TALL) < 3, `${cover}`);
 });
 
 test('he waits at the edge of a stretch whose pictures have not arrived', () => {
@@ -97,17 +100,57 @@ test('the wedding begins as he reaches the bride, from either side, and ends whe
     run(w, 1);
     assert.equal(w.wed, false);
     let at = 0;
-    run(w, 2, () => { if (w.wed && !at) at = w.x; });
+    let worn = 0;
+    run(w, 2, () => { if (w.wed && !at) { at = w.x; worn = w.suit; } });
     assert.ok(Math.abs(at - AT.BRIDE) <= WED.MEET, `${at}`);
-    assert.equal(w.suit, 1);
-    run(w, 3);
+    assert.equal(worn, 1);
+    const after: number[] = [];
+    run(w, 4, () => after.push(w.suit));
     assert.deepEqual([w.wed, w.suit], [false, 0]);
+    assert.ok(after.filter((v) => v > 0.05 && v < 0.95).length > 90, 'he changes back gradually');
   }
   const fast = walking(AT.BRIDE - 500);
   swipe(fast, 1, PACE.SPRINT);
   let seen = false;
   run(fast, 1.5, () => { seen ||= fast.wed; });
   assert.ok(seen, 'running past counts too');
+});
+
+test('he is in his tuxedo before he reaches the bride, and changes into it gradually', () => {
+  const w = walking(AT.BRIDE - 800);
+  w.keys.ArrowRight = true;
+  let changing = 0;
+  run(w, 6, () => { if (w.x < AT.BRIDE - WED.MEET && w.suit > 0.05 && w.suit < 0.95) changing++; if (Math.abs(w.x - AT.BRIDE) < WED.MEET) assert.equal(w.suit, 1); });
+  assert.ok(changing > 90, `${changing}`);
+});
+
+test('Shift runs, with an arrow or alone the way he is facing, and he stands still at the end', () => {
+  for (const [keys, dir] of [[{ Shift: true }, 1], [{ Shift: true, ArrowLeft: true }, -1]] as const) {
+    const w = walking(5000);
+    w.keys = { ...keys };
+    run(w, 1.5);
+    assert.ok(w.v * dir > PACE.RUN * 0.95, `${w.v}`);
+    w.keys = {};
+    run(w, 1);
+    assert.equal(w.v, 0);
+  }
+  const w = walking(END - 100);
+  w.keys = { Shift: true };
+  run(w, 2);
+  assert.deepEqual([w.x, w.v, w.front], [END, 0, 1]);
+});
+
+test('he jumps anywhere, once at a time, and lands where he was', () => {
+  for (const x of [1600, 5000, 12500, 18000, END]) {
+    const w = walking(x);
+    run(w, 0.5);
+    jump(w);
+    let top = 0;
+    run(w, 0.3, () => { top = Math.max(top, w.y); jump(w); });
+    run(w, 1);
+    assert.ok(top > 50 && top < 90, `${top}`);
+    assert.deepEqual([w.y, w.x], [0, x]);
+  }
 });
 
 test('the corgis wait at the house, bark as he comes, and only follow once he has passed', () => {

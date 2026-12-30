@@ -1,11 +1,11 @@
 // Him, the two corgis and the camera: everything that moves, and nothing that draws. Slow and
 // weighty on purpose: no springs or bounces, and the ground covered matches the stride, so feet never slip.
 import people from './data/people.json' with { type: 'json' };
-import { AT, clamp, END, lerp, LENGTH, soft, START, WED } from './places.ts';
+import { AT, clamp, END, lerp, LENGTH, soft, START, suitAt, WED } from './places.ts';
 
 /** His height on the stage. */
 export const TALL = 142;
-export const PACE = { WALK: 215, RUN: 400, SPRINT: 640, GRIP: 7 } as const;
+export const PACE = { WALK: 215, RUN: 400, SPRINT: 640, GRIP: 7, JUMP: 430, FALL: 1250 } as const;
 /** Ground covered by one full stride. */
 const CYCLE = ((2 * people.stride) / 0.58) * TALL;
 /** After this many seconds standing still he turns to look at the view, then sits down. */
@@ -33,6 +33,8 @@ export interface Entering { id: string; x: number; stage: 'walking' | 'inside'; 
 export interface Walker {
   t: number;
   x: number; v: number;
+  /** How far he is off the ground, and how fast he is rising. */
+  y: number; vy: number;
   /** Which way he faces, and how far round he has turned to it. */
   face: number; turn: number;
   phase: number; idle: number;
@@ -68,7 +70,7 @@ export function createWalker(still: boolean): Walker {
   const dog = (name: Dog['name'], gap: number, phase: number): Dog =>
     ({ name, x: kennel(gap), v: 0, gap, face: -1, phase, rest: 9, glad: 0, up: false, bark: false });
   return {
-    t: 0, x: START, v: 0, face: 1, turn: 1, phase: 0, idle: 0, back: 1, sit: 0, front: 0,
+    t: 0, x: START, v: 0, y: 0, vy: 0, face: 1, turn: 1, phase: 0, idle: 0, back: 1, sit: 0, front: 0,
     on: false, since: 0, goal: null, then: null, enter: null, out: 0, from: 0, cam: 0, lead: 0,
     keys: {}, wheel: 0, dash: 0, wed: false, suit: 0, dogs: [dog('red', 62, 0), dog('sable', 104, 0.4)], along: false, still,
   };
@@ -88,8 +90,9 @@ export function begin(w: Walker, s: Screen, to: number): void {
 /** Put him somewhere at once, the camera with him, and the dogs if they have joined him by there. */
 export function standHim(w: Walker, s: Screen, x: number): void {
   w.on = true; w.since = w.t - 9;
-  w.x = x; w.v = w.wheel = w.dash = w.idle = w.sit = w.front = 0;
+  w.x = x; w.y = w.vy = w.v = w.wheel = w.dash = w.idle = w.sit = w.front = 0;
   w.goal = w.then = w.enter = null;
+  w.suit = suitAt(x);
   w.lead = ahead(s);
   w.cam = clamp(x - w.lead * s.view, s.cam0, LENGTH - s.view);
   w.along = x > AT.FAMILY;
@@ -100,6 +103,11 @@ export function standHim(w: Walker, s: Screen, x: number): void {
 export function comeOut(w: Walker, s: Screen, x: number): void {
   standHim(w, s, x);
   w.back = 1; w.from = x; w.out = w.still ? 0 : 1;
+}
+
+/** Up he goes, wherever he is, unless he is already in the air. */
+export function jump(w: Walker): void {
+  if (w.on && !w.y && !w.enter && !w.still) { w.vy = PACE.JUMP; w.y = 0.1; }
 }
 
 /** A swipe sets him running, faster for a faster finger; swiping again before he slows adds to it. */
@@ -136,7 +144,7 @@ export function step(w: Walker, dt: number, s: Screen, limits: [number, number])
   } else if (w.on) walk(w, dt, limits);
 
   const moving = Math.abs(w.v) > 12;
-  w.idle = moving ? 0 : w.idle + dt;
+  w.idle = moving || w.y ? 0 : w.idle + dt;
   w.phase += (Math.abs(w.v) * dt) / (CYCLE * stretch(w.v));
   if (!moving) w.phase = lerp(w.phase, Math.round(w.phase * 2) / 2 + 0.23, Math.min(1, dt * 3));
   const inside = w.enter?.stage === 'inside';
@@ -149,7 +157,11 @@ export function step(w: Walker, dt: number, s: Screen, limits: [number, number])
   w.turn += clamp(w.face - w.turn, -dt * 9, dt * 9);
   const her = Math.abs(w.x - AT.BRIDE);
   w.wed = her < WED.MEET || (w.wed && her < WED.AWAY);
-  w.suit = w.still ? Number(w.wed) : w.suit + clamp(Number(w.wed) - w.suit, -dt * 2, dt * 2);
+  w.suit += clamp(suitAt(w.x) - w.suit, -dt * 2, dt * 2);
+  if (w.y > 0) {
+    w.vy -= PACE.FALL * dt;
+    w.y = Math.max(0, w.y + w.vy * dt);
+  }
 
   w.along = w.x > AT.FAMILY + (w.along ? -60 : 40);
   w.dogs.forEach((d, i) => follow(w, d, i, dt, inside));
@@ -157,8 +169,10 @@ export function step(w: Walker, dt: number, s: Screen, limits: [number, number])
   return leave;
 }
 
-/** Running, both feet leave the ground, so each stride covers more of it. */
-export const stretch = (v: number) => 1 + Math.max(0, Math.abs(v) - 260) / 260;
+/** From this speed he runs. */
+export const RUNS = 300;
+/** Running, both feet leave the ground, so each stride covers more of it, and more again flat out. */
+export const stretch = (v: number) => (Math.abs(v) < RUNS ? 1 : 1.7 + Math.max(0, Math.abs(v) - PACE.RUN) / 400);
 
 function walk(w: Walker, dt: number, limits: [number, number]): void {
   const k = w.keys;
@@ -175,9 +189,12 @@ function walk(w: Walker, dt: number, limits: [number, number]): void {
   w.dash *= Math.exp(-dt * 0.8);
   if (Math.abs(w.dash) < 150) w.dash = 0;
   if (!want && w.dash) want = w.dash / top;
+  if (!want && k.Shift && w.goal === null) want = w.face; // Shift by itself: he runs the way he is facing
   w.v += (want * top - w.v) * Math.min(1, dt * PACE.GRIP);
   if (Math.abs(w.v) < 3 && !want) w.v = 0;
-  w.x = clamp(w.x + w.v * dt, limits[0], limits[1]);
+  const to = w.x + w.v * dt;
+  w.x = clamp(to, limits[0], limits[1]);
+  if (w.x !== to) w.v = 0; // at the edge he stands, rather than walking on the spot
   if (want) w.face = want > 0 ? 1 : -1;
 }
 

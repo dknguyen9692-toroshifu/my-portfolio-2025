@@ -47,7 +47,7 @@ def plane():
     for x in np.arange(-.52,.50,.044): s.dot(x,.022,.0075,.0095,'#5b7180',under=0,lit=0,shade=0)
     s.part([(-.655,.026),(-.615,.040),(-.585,.040),(-.590,.018),(-.650,.014)],'#4a6070',under=0,shade=0,lit=0); s.ink([(-.44,-.05),(-.44,-.085)],.008,'#6d7a84'); s.dot(-.44,-.094,.013,.013,'#3e4652'); s.ink([(.02,-.05),(.02,-.10)],.009,'#6d7a84'); s.dot(.02,-.112,.016,.016,'#3e4652'); return s.done()
 def run2(j): n,f,a=j; return n,{'h':held,'hb':held_back,'d':dog,'pl':plane}[f](*a)
-JB=[(f'w{i}','h',('walk',i/16)) for i in range(16)]+[(f'stand{i}','h',('stand',i/3)) for i in range(3)]+[('jump','h',('jump',)),('back','hb',())]+[(f'{w}{i}','d',(w,'trot',i/8)) for w in DOG for i in range(8)]+[(f'{w}s','d',(w,'sit')) for w in DOG]+[(f'{w}b','d',(w,'rear')) for w in DOG]+[('plane','pl',())]
+JB=[(f'w{i}','h',('walk',i/16)) for i in range(16)]+[(f'run{i}','h',('run',i/12)) for i in range(12)]+[(f'stand{i}','h',('stand',i/3)) for i in range(3)]+[('jump','h',('jump',)),('back','hb',())]+[(f'{w}{i}','d',(w,'trot',i/8)) for w in DOG for i in range(8)]+[(f'{w}s','d',(w,'sit')) for w in DOG]+[(f'{w}b','d',(w,'rear')) for w in DOG]+[('plane','pl',())]
 if __name__=='__main__':
     with Pool(8) as pool: fr=pool.map(run2,JB,chunksize=1)
     x=y=row=0; at={}; Wd=2048; place=[]

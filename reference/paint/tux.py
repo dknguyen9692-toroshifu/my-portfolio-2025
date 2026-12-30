@@ -47,7 +47,7 @@ def flowers(): s=Sheet(.30,.30,.15,.15,5); bouquet(s,0,0); return s.done()
 def run2(j):
     n,k,a=j; dress_up()
     return n,(groom_back() if n=='back' else pp.man(*a) if k=='man' else bride(*a) if k=='bride' else flowers())
-JB=[(f'w{i}','man',('walk',i/16)) for i in range(16)]+[(f'stand{i}','man',('stand',i/3)) for i in range(3)]+[('jump','man',('jump',)),('back','man',())]+[(f'b{i}','bride',(i/2,)) for i in range(2)]+[('bu','bride',(0,1.)),('bm','bride',(0,.5)),('fl','fl',())]
+JB=[(f'w{i}','man',('walk',i/16)) for i in range(16)]+[(f'run{i}','man',('run',i/12)) for i in range(12)]+[(f'stand{i}','man',('stand',i/3)) for i in range(3)]+[('jump','man',('jump',)),('back','man',())]+[(f'b{i}','bride',(i/2,)) for i in range(2)]+[('bu','bride',(0,1.)),('bm','bride',(0,.5)),('fl','fl',())]
 if __name__=='__main__':
     with Pool(8) as pool: fr=pool.map(run2,JB,chunksize=1)
     x=y=row=0; at={}; Wd=2048; place=[]

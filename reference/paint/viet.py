@@ -1,4 +1,4 @@
-"""What moves in Saigon: motorbikes, the people at the stalls, egrets, a kite and the flag. python3 viet.py"""
+"""What moves in Saigon: motorbikes, electric taxis, the people at the stalls, egrets, a kite and the flag. python3 viet.py"""
 from people import *
 def lid(s,x,y,c):
     """A helmet"""
@@ -25,6 +25,28 @@ def bike(kind,k):
     if kind==3:
         for x,y,w,h,cc in ((-.52,.43,.32,.17,'#c99a68'),(-.50,.60,.27,.14,'#d9b27c'),(-.46,.74,.20,.12,'#b98658')): s.part([(x,y+j),(x+w,y+j),(x+w,y+h+j),(x,y+h+j)],cc,curve=False,shade=.35); s.ink([(x+w*.5,y+j),(x+w*.5,y+h+j)],.012,'#eadcb8',.8)
     rider(s,-.080,.440+j,c,tr,hat,'#2a2434'); return s.done()
+def taxi(k,left=False):
+    """A turquoise electric crossover heading right (or left), a driver and two passengers aboard. No maker's marks."""
+    s=Sheet(2.64,1.12,1.32,1.08,41); C='#35c2ba'; D='#34333b'
+    s.part([(-.75,.20),(.75,.20),(.75,.10),(-.75,.10)],'#2b2a32',curve=False,shade=.2,lit=0)
+    s.part([(-1.13,.62),(-1.07,.76),(-.94,.89),(-.70,.955),(-.36,.975),(.00,.960),(.22,.910),(.42,.800),(.64,.640),(.20,.560),(-.70,.560)],C,shade=.24,lit=.45)
+    s.part([(-.99,.655),(-.93,.775),(-.80,.860),(-.60,.900),(-.34,.915),(-.02,.900),(.17,.855),(.34,.760),(.50,.650),(.10,.640),(-.60,.640)],'#3c4a58',shade=.3,lit=.12,under=0)
+    for x,c,h in ((-.50,'#c98a7a','#332a3a'),(-.30,'#e6d9bf','#2f2836'),(.085,'#3f8f92','#2a2434')): s.part([(x-.085,.600),(x-.070,.715),(x-.020,.745),(x+.045,.715),(x+.070,.600)],c,shade=.4,lit=.3); face(s,x,.812,h)
+    s.limb((.11,.690),(.235,.655),.026,.020,'#3f8f92'); s.ink([(.225,.625),(.275,.705)],.016,D)
+    s.part([(-.90,.77),(-.80,.85),(-.62,.70),(-.70,.65)],'#dff1f2',curve=False,al=.13,under=0,shade=0,lit=0); s.part([(.28,.79),(.35,.745),(.42,.66),(.34,.66)],'#dff1f2',curve=False,al=.40,under=0,shade=0,lit=0)
+    for a,b,w,c in (((-.115,.915),(-.105,.640),.050,D),((-.690,.900),(-.735,.640),.040,D),((.180,.865),(.350,.640),.034,C)): s.ink([a,b],w,c)
+    s.part([(-1.18,.300),(-1.20,.470),(-1.15,.600),(-1.06,.665),(-.70,.660),(-.20,.655),(.40,.660),(.70,.640),(.98,.575),(1.13,.490),(1.19,.380),(1.17,.230),(1.05,.180),(-1.06,.180),(-1.16,.210)],C,shade=.34,lit=.55)
+    s.ink([(-1.10,.548),(-.40,.545),(.40,.550),(1.00,.510)],.007,'#1f918d',.75); s.part([(-1.165,.250),(-1.150,.190),(-1.105,.160),(1.100,.160),(1.150,.190),(1.168,.250)],D,curve=False,shade=.2,lit=.2,under=0); s.ink([(-.46,.268),(.44,.268)],.020,'#dfe6e4')
+    for x in (-.105,.385): s.ink([(x,.640),(x+.012,.450),(x-.010,.270)],.006,'#1f918d',.9)
+    s.ink([(-.690,.640),(-.640,.500),(-.520,.300)],.006,'#1f918d',.9); [s.ink([(x,.575),(x+.085,.575)],.018,'#1f918d') for x in (-.240,.250)]
+    s.part([(.360,.655),(.375,.715),(.450,.722),(.475,.680),(.440,.650)],D,shade=.3,lit=.5); s.ink([(.985,.520),(1.150,.450)],.020,'#eef6f4'); s.dot(1.130,.350,.026,.036,'#e8efe9',shade=.2); s.part([(-1.185,.560),(-1.175,.450),(-1.110,.500),(-1.080,.590),(-1.130,.600)],'#c9463a',shade=.2,lit=.4)
+    for x in (-.735,.755):
+        s.dot(x,.205,.232,.225,D,shade=.1,lit=.1,under=0); s.dot(x,.182,.182,.182,'#26252c',shade=.3,lit=.3); s.dot(x,.182,.128,.128,'#4a4b54',shade=.2)
+        for i in range(5): a=2*pi*(i+k*.5)/5; s.ink([(x+.02*cos(a),.182+.02*sin(a)),(x+.112*cos(a),.182+.112*sin(a))],.034,'#d5d9d7')
+        s.dot(x,.182,.030,.030,'#8d9296')
+    im=s.done(); im=im.transpose(Image.FLIP_LEFT_RIGHT) if left else im
+    from PIL import ImageFont
+    d=ImageDraw.Draw(im); f=ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf',30); m=-1 if left else 1; d.text(((1.32+m*.145)*OUTPX,(1.08-.415)*OUTPX),'TAXI',font=f,fill='#fdf3df',anchor='mm'); return im
 def cone(s,x,y,w=.150): s.part([(x-w,y),(x-.020,y+.112),(x+.014,y+.112),(x+w,y),(x,y-.020)],'#ead9a8',curve=False,shade=.34,lit=.55); [s.ink([(x,y+.105),(x+q*w,y-.004)],.004,'#c4ae7c',.7) for q in (-.6,-.2,.2,.6)]
 def vendor(k,c='#b56a86',ap='#f3ead2'):
     """Behind her stall, ladling: from the front, in a cone hat"""
@@ -56,8 +78,8 @@ def kite():
 def flag(k):
     s=Sheet(.75,1.55,.12,1.45,8); s.ink([(0,.0),(0,1.36)],.030,'#8a6a5c'); s.dot(0,1.37,.028,.028,'#d9c39a'); f=2*pi*k/6; xs=np.linspace(0,1,12); w=lambda x:.035*x*sin(f-x*5.2); s.part([(x*.48,1.32-.115*x+w(x)) for x in xs]+[(x*.48,1.04+.125*x+w(x)) for x in xs[::-1]],'#d2553b',curve=False,shade=.35,lit=.5); return s.done()
 def run3(j): n,f,a=j; return n,globals()[f](*a)
-JV=[(f'bike{q}{i}','bike',(q,i)) for q in range(4) for i in range(2)]+[(f'ven{i}','vendor',(i,)) for i in range(2)]+[(f'sel{i}','vendor',(i,'#6f97a8','#e6b45c')) for i in range(2)]+[(f'eat{i}','eater',(i,)) for i in range(2)]+[(f'sip{i}','eater',(i,'#d98f7a','#6d7486','#3a2f33')) for i in range(2)]+[(f'car{i}','carrier',(i,)) for i in range(4)]+[(f'eg{i}','egret',(i,)) for i in range(3)]+[('kite','kite',())]+[(f'flag{i}','flag',(i,)) for i in range(6)]
-AN={'bik':(.66,1.12),'ven':(.42,1.05),'sel':(.42,1.05),'eat':(.34,.82),'sip':(.34,.82),'car':(.65,1.10),'eg0':(.35,.32),'eg1':(.35,.32),'eg2':(.35,.32),'kit':(.55,.42),'fla':(.12,1.45)}
+JV=[(f'bike{q}{i}','bike',(q,i)) for q in range(4) for i in range(2)]+[(f'tax{i}','taxi',(i,)) for i in range(2)]+[(f'txl{i}','taxi',(i,True)) for i in range(2)]+[(f'ven{i}','vendor',(i,)) for i in range(2)]+[(f'sel{i}','vendor',(i,'#6f97a8','#e6b45c')) for i in range(2)]+[(f'eat{i}','eater',(i,)) for i in range(2)]+[(f'sip{i}','eater',(i,'#d98f7a','#6d7486','#3a2f33')) for i in range(2)]+[(f'car{i}','carrier',(i,)) for i in range(4)]+[(f'eg{i}','egret',(i,)) for i in range(3)]+[('kite','kite',())]+[(f'flag{i}','flag',(i,)) for i in range(6)]
+AN={'bik':(.66,1.12),'tax':(1.32,1.08),'txl':(1.32,1.08),'ven':(.42,1.05),'sel':(.42,1.05),'eat':(.34,.82),'sip':(.34,.82),'car':(.65,1.10),'eg0':(.35,.32),'eg1':(.35,.32),'eg2':(.35,.32),'kit':(.55,.42),'fla':(.12,1.45)}
 if __name__=='__main__':
     with Pool(8) as pool: fr=pool.map(run3,JV,chunksize=1)
     x=y=row=0; at={}; place=[]

@@ -8,7 +8,7 @@ import viet from './data/viet.json' with { type: 'json' };
 import extras from './data/extras.json' with { type: 'json' };
 import { AT, clamp, END, groundAt, lerp, soft, STREET } from './places.ts';
 import { NIGHT, type Picture, type Pictures } from './pictures.ts';
-import { TALL, type Screen, type Walker } from './walker.ts';
+import { PACE, RUNS, TALL, type Screen, type Walker } from './walker.ts';
 
 type Sheet = 'people' | 'tux' | 'wet' | 'viet' | 'extras';
 /** Each figure's place on its sheet: x, y, width, height, and its offset from the feet. */
@@ -321,7 +321,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       }
       const f = (c - KISS.BLOW) / k.fly;
       const up = clamp((c - KISS.BLOW - k.fly) / KISS.RISE); // then it rises off him and is gone
-      if (f > 0 && up < 1) hearts.push([lerp(k.from, w.x, soft(f)), lerp(feet(x) - 104, feet(w.x) - 150, clamp(f)) - 24 * Math.sin(clamp(f) * Math.PI) - 34 * up, f, up, dark]);
+      if (f > 0 && up < 1) hearts.push([lerp(k.from, w.x, soft(f)), lerp(feet(x) - 104, feet(w.x) - w.y - 150, clamp(f)) - 24 * Math.sin(clamp(f) * Math.PI) - 34 * up, f, up, dark]);
       return;
     }
     person(wave ? `pw${still ? 0 : Math.floor(w.t * 4) % 4}` : `p${still ? 0 : Math.floor(w.t * 0.8) % 2}`, x, feet(x), { size: 0.93, dark });
@@ -388,20 +388,30 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
     at(`car${still ? 0 : Math.floor(t * 2.6) % 4}`, 17850 + (go < wide ? go : 2 * wide - go), go < wide ? 1 : -1, 0.95, 2);
   }
 
-  /** Motorbikes, in two lanes, in front of everyone. They keep to the right, as they do there. */
+  /** The street, in two lanes, in front of everyone: motorbikes, and a turquoise electric taxi here and
+   * there. They keep to the right, as they do there. `line`: who is in the lane, and how far along. */
+  const LANES = [
+    { down: STREET.FAR, dir: -1, speed: 112, size: 0.92, line: [['taxi', 0], ['0', 330], ['3', 500], ['2', 800], ['1', 1150], ['0', 1330], ['2', 1590]] },
+    { down: STREET.NEAR, dir: 1, speed: 138, size: 1.08, line: [['taxi', 0], ['1', 310], ['2', 480], ['0', 690], ['taxi', 1010], ['3', 1310], ['1', 1610]] },
+  ] as const;
   function traffic(dim: number): void {
     const long = STREET.TO - STREET.FROM;
-    for (const [down, dir, speed, n, size, seed] of [[STREET.FAR, -1, 118, 5, 0.96, 0], [STREET.NEAR, 1, 146, 6, 1.1, 40]]) {
-      for (let i = 0; i < n; i++) {
-        const t = still ? 0 : w.t;
-        const k = (((i + 0.5 * rnd(i + seed)) / n + (t * speed) / long) % 1);
-        const x = (dir > 0 ? STREET.FROM + k * long : STREET.TO - k * long) + 26 * Math.sin(t * 0.4 + i * 2.1);
-        if (!seen(x)) continue;
-        const y = groundAt(AT.VIETNAM) + down + 5 * rnd(i + seed + 9);
-        const alpha = soft((x - STREET.FROM) / 130) * soft((STREET.TO - x) / 130);
-        shade(x, y, 58 * size, 0.42 * alpha);
-        person(`bike${(i * 3 + seed / 40) % 4}${still ? 0 : Math.floor(t * 9 + i) % 2}`, x, y, { size, flip: dir, dark: dim, alpha, sheet: 'viet' });
-      }
+    const t = still ? 0 : w.t;
+    for (const { down, dir, speed, size, line } of LANES) {
+      line.forEach(([who, along], i) => {
+        const taxi = who === 'taxi';
+        const k = (along + 170 + t * speed) % long;
+        const x = (dir > 0 ? STREET.FROM + k : STREET.TO - k) + (taxi ? 0 : 18 * Math.sin(t * 0.4 + i * 2.1));
+        if (!seen(x, taxi ? 260 : undefined)) return;
+        const y = groundAt(AT.VIETNAM) + down + (taxi ? 4 : 5 * rnd(i + down));
+        const ends = taxi ? 230 : 130;
+        const alpha = soft((x - STREET.FROM) / ends) * soft((STREET.TO - x) / ends);
+        const beat = still ? 0 : Math.floor(t * 9 + i) % 2;
+        shade(x, y, (taxi ? 175 : 58) * size, 0.42 * alpha);
+        // a taxi heading left is a picture of its own, so its lettering reads the right way round
+        if (taxi) person(`${dir > 0 ? 'tax' : 'txl'}${beat}`, x, y, { size, dark: dim, alpha, sheet: 'viet' });
+        else person(`bike${who}${beat}`, x, y, { size: size + 0.02, flip: dir, dark: dim, alpha, sheet: 'viet' });
+      });
     }
   }
 
@@ -462,9 +472,9 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
 
   function him(dark: number): void {
     const inside = w.enter?.stage === 'inside' ? soft(w.enter.t - 0.25) : 0;
-    const y = feet(w.x) - inside * 9;
+    const y = feet(w.x) - w.y - inside * 9;
     const breath = still ? 0 : 0.004 * Math.sin(w.t * 1.9);
-    shade(w.x, feet(w.x), 30 + 8 * w.sit, 0.38 * (1 - inside));
+    shade(w.x, feet(w.x), 30 + 8 * w.sit, 0.38 * clamp(1 - w.y / 160) * (1 - inside));
     const round = Math.max(w.back, w.front);
     const turning = round > 0 && round < 1 ? Math.max(0.12, Math.abs(1 - 2 * round)) : 1;
     // he wears a tuxedo at the wedding, and carries an umbrella through the rain
@@ -487,8 +497,8 @@ export function createPainter(ctx: CanvasRenderingContext2D, pics: Pictures, w: 
       if (down > 0) person(r > 0.5 ? 'sitw' : 'sit', w.x, y + 2, { size: 1 + breath, tall: 1 + 0.52 * (1 - q), dark, alpha: down, sheet: 'extras' });
     } else {
       const moving = Math.abs(w.v) > 12;
-      const pose = moving ? `w${((Math.floor(w.phase * 16) % 16) + 16) % 16}` : `stand${still ? 0 : Math.floor(w.t * 3.2) % 3}`;
-      wear(pose, { size: 1 + (moving ? 0 : breath), flip: (Math.abs(w.turn) < 0.12 ? 0.12 * w.face : w.turn) * turning, lean: still ? 0 : 0.15 * soft((Math.abs(w.v) - 240) / 380) * w.turn });
+      const pose = w.y > 4 ? 'jump' : Math.abs(w.v) >= RUNS ? `run${((Math.floor(w.phase * 12) % 12) + 12) % 12}` : moving ? `w${((Math.floor(w.phase * 16) % 16) + 16) % 16}` : `stand${still ? 0 : Math.floor(w.t * 3.2) % 3}`;
+      wear(pose, { size: 1 + (moving ? 0 : breath), flip: (Math.abs(w.turn) < 0.12 ? 0.12 * w.face : w.turn) * turning, lean: still ? 0 : 0.07 * soft((Math.abs(w.v) - PACE.RUN) / 240) * w.turn });
     }
   }
 

@@ -33,8 +33,11 @@ export const AT = {
 /** The street in Saigon: where its traffic comes in and goes out, and how far down its two lanes are. */
 export const STREET = { FROM: 17190, TO: 19110, FAR: 92, NEAR: 152 } as const;
 
-/** Within MEET of the bride the wedding begins; it lasts until he is AWAY from her. */
-export const WED = { MEET: 90, AWAY: 560 } as const;
+/** Within MEET of the bride she throws her flowers, until he is AWAY from her. His clothes change with
+ * the ground he covers: they start turning into the tuxedo at AWAY, and it is complete by DRESSED. */
+export const WED = { MEET: 90, DRESSED: 130, AWAY: 600 } as const;
+/** How far he has changed into his tuxedo at x, 0 to 1. */
+export const suitAt = (x: number) => clamp((WED.AWAY - Math.abs(x - AT.BRIDE)) / (WED.AWAY - WED.DRESSED));
 
 export interface Place {
   /** The words show while he is within this of the stop's x. */

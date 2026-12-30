@@ -11,7 +11,7 @@ where the path is and where each figure sits on its sheet, into `src/walk/data/`
 | `sound.py`, `dusk.py` | evening on the sound; the path with the wedding, the maple and the signal cabin |
 | `rain.py`, `seattle.py` | the rainy lake; the path through Oracle, the campus and arrival |
 | `saigon.py`, `home.py` | Saigon's sky and skyline; its street, the market, the stalls and the park, and (`home.py paper`) the bare paper at the end |
-| `people.py`, `tux.py`, `wet.py`, `viet.py`, `extras.py` | everyone: walking, at the wedding, in the rain, in Saigon (with the motorbikes); sitting, facing us, the kiss, and the corgis barking |
+| `people.py`, `tux.py`, `wet.py`, `viet.py`, `extras.py` | everyone: walking, running, at the wedding, in the rain, in Saigon (with the motorbikes and taxis); sitting, facing us, the kiss, and the corgis barking |
 | `cover.py`, `rooms.py counter\|observatory\|cabin` | the rooms behind the doors, for the case studies' title slides |
 | `peek.py strip` | the strip of sky over the Quick menu |
 | `cards.mjs` | the share cards and the 404 picture, photographed from the running site |
