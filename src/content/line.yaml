@@ -1,26 +1,30 @@
-# The Line: every stop, left → right = present → past. World positions (x) are the prototype's.
-# Text system: title + meta always sit below the line; story fades in above the object on approach.
-# Copy here is final unless BUILD_BRIEF.md §9 says otherwise.
+# The walk: every stop, left → right = present → past. x is where the stop's words sit over the
+# painting, so it goes with what is painted there (src/walk/places.ts, checked by tests/walk.test.ts).
+# Title, meta and story dissolve in together above the place as he comes near.
 
 - id: start
   type: start
-  x: 240
+  x: 1250
   title: Hi, I'm Khiem
-  # *word* is drawn in orange with a tangled stroke under it that unwinds into a line.
+  # *word* is set in the lamp's amber.
   headline: I make technical systems intuitive, functional, and delightful. In *code.*
   tagline: I design in code and ship it to production, working with AI agents.
-  prompt: Come with me on a journey back in time →
+  # The button that starts the walk, and the link beside it.
+  prompt: Walk with me
+  links:
+    - label: Read my résumé
+      href: /Khiem-Nguyen-Resume.pdf
 
 - id: now
   type: era
-  x: 540
+  x: 1480
   title: Now
   meta: Principal designer at Microsoft AI
   story: Shipping UI to production with AI agents
 
 - id: microsoft-ai
   type: door
-  x: 860
+  x: 2100
   title: Microsoft AI
   meta: Principal designer · 2026–present
   story: A journey in progress
@@ -30,24 +34,24 @@
 
 - id: family
   type: home
-  x: 1240
+  x: 3190
   title: My family
   story: Husband, dad, and corgi parent (×2)
 
 - id: tiktok
   type: door
-  x: 1640
+  x: 5100
   title: TikTok
   meta: Staff product designer · 2024–26
   story: My first agentic AI feature
-  # Doors: one result from the case study, under the story on the preview card.
+  # Doors: one result from the case study, under the story.
   story2: ~80% of sellers used it in its first quarter
   slug: tiktok
   thumb: chat
 
 - id: domino
   type: door
-  x: 2100
+  x: 6420
   title: Domino AI
   meta: Lead product designer · 2023–24
   story: My first foray into AI/ML tech
@@ -57,14 +61,14 @@
 
 - id: married
   type: float
-  x: 2470
+  x: 8370
   title: Got married
   meta: "2022"
   wedding: true
 
 - id: salesforce
   type: door
-  x: 2830
+  x: 9720
   title: Salesforce · MuleSoft
   meta: Lead product designer · 2021–23
   story: Learning to tame technical complexity
@@ -74,7 +78,7 @@
 
 - id: oracle
   type: office
-  x: 3260
+  x: 11000
   title: Oracle
   meta: Sr. product designer · 2017–21
   # Two stretches, as on the résumé. Only the structured data (src/lib/schema.ts) says so.
@@ -83,14 +87,14 @@
 
 - id: uw-graduate
   type: gate
-  x: 3720
+  x: 12600
   title: University of Washington (Grad)
   meta: Information Management · 2015–17
   story: Where I trained in UX
 
 - id: inside-sales
   type: desk
-  x: 4180
+  x: 13750
   title: Inside sales rep
   meta: Local tech startup · 2014–15
   story: Not my calling (pun intended)
@@ -98,25 +102,25 @@
 
 - id: uw-undergraduate
   type: books
-  x: 4670
+  x: 14850
   title: University of Washington (Undergrad)
   meta: International Studies · 2012–14
 
 - id: seattle
   type: plane
-  x: 5020
+  x: 15950
   title: Came to Seattle
   meta: From Vietnam · 2010
 
 - id: vietnam
   type: end
-  x: 5340
+  x: 18050
   title: Vietnam
   meta: Home · where it started
 
 - id: contact
   type: contact
-  x: 5780
+  x: 19335
   title: That's the line so far.
   meta: Let's draw the next part together.
   links:

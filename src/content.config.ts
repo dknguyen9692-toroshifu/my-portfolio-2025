@@ -2,14 +2,14 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// Door preview thumbnails (BUILD_BRIEF.md §10d), drawn in src/line/draw/thumbs.ts.
+// Each project's drawing in the Quick menu (PaperIcon.astro).
 export const THUMBS = ['chat', 'containers', 'network', 'sketch'] as const;
 
 const STOP_TYPES = [
   'start', 'era', 'door', 'home', 'float', 'office', 'gate', 'desk', 'books', 'plane', 'end', 'contact',
 ] as const;
 
-// The Line: one entry per stop. Order on the line comes from `x` (see src/lib/content.ts).
+// The walk: one entry per stop. Order on the line comes from `x` (see src/lib/content.ts).
 const line = defineCollection({
   loader: file('src/content/line.yaml'),
   schema: z
@@ -23,17 +23,17 @@ const line = defineCollection({
       years: z.string().optional(),
       story: z.string().optional(),
       story2: z.string().optional(),
-      // float only: finding it brings in the bride and puts the walking figure in a tuxedo nearby
+      // float only (a hidden moment, found by jumping): the wedding, painted under its arch
       wedding: z.boolean().optional(),
       slug: z.string().optional(),
       soon: z.boolean().optional(),
-      // door only: which line drawing fills its preview card
+      // door only: its drawing in the Quick menu
       thumb: z.enum(THUMBS).optional(),
       // start only (headline: *word* marks the highlighted word)
       headline: z.string().optional(),
       tagline: z.string().optional(),
       prompt: z.string().optional(),
-      // contact only
+      // start and contact
       links: z.array(z.object({ label: z.string(), href: z.union([z.url(), z.string().regex(/^\/[\w.-]+$/, 'a URL, or /file in public/')]) })).min(1).optional(),
     })
     .superRefine((s, ctx) => {
@@ -128,10 +128,9 @@ const work = defineCollection({
       // scene screens (ScreenStack.astro, Domino's): the screens' names, back to front, in screensDir.
       screens: z.array(z.string()).optional(), screensDir: z.string().startsWith('/').optional(),
     }).optional(),
-    // The case study's own share card (public/og/<slug>.png),
-    // made from this by reference/cast/render.mjs; line: the card's sentence, the summary when absent;
-    // side: the part of the image to keep when it's cropped.
-    share: z.object({ image: z.string().startsWith('/'), side: z.enum(['left', 'right']).optional(), line: z.string().optional(), alt: z.string() }),
+    // The case study's own share card (public/og/<slug>.jpg), its painted cover with the title over it,
+    // made by reference/paint/cards.mjs; line: the card's sentence, the summary when absent.
+    share: z.object({ line: z.string().optional(), alt: z.string() }),
     soon: z.boolean().optional(),
     order: z.number().int(),
     // "At a glance" box (<Glance {...frontmatter.glance} />): label/value rows and count-up numbers.

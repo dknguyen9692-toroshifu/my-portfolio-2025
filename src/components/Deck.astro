@@ -7,12 +7,19 @@
 // The counter (or O) opens the list of slides (src/scripts/deck-list.ts, loaded on first use).
 // Beside them, on slides where something loops (a demo, the film, a diagram), a button (or P) pauses it.
 import ThemeSwitch from './ThemeSwitch.astro';
-interface Props { title: string }
-const { title } = Astro.props;
+interface Props {
+  title: string;
+  /** Its door's id on the walk: Back steps out of that door. */
+  door: string;
+  /** The painting behind the title slide, from public/walk/ (the working slides stay plain, so screens keep their colours). */
+  cover: string;
+}
+const { title, door, cover } = Astro.props;
 ---
 <div class="deck" data-deck role="region" aria-roledescription="slide deck" aria-label={title}>
+  <div class="cover" aria-hidden="true"><img src={`/walk/${cover}.webp`} alt="" width="1920" height="1080" /></div>
   <header class="top">
-    <a class="btn" href="/">← Back to the line</a>
+    <a class="btn" href={`/#${door}`}>← Back to the line</a>
     <ThemeSwitch />
   </header>
   <div class="slides" data-deck-slides></div>
@@ -115,7 +122,7 @@ const { title } = Astro.props;
     .deck .prog i { transition: none; }
     .deck .pause { display: none; } /* nothing loops */
   }
-  .deck .slide > h2 { margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.4vw, 34px); font-weight: 600; letter-spacing: -0.005em; line-height: 1.15; }
+  .deck .slide > h2 { margin: 0; font-family: var(--serif); font-size: clamp(27px, 2.6vw, 42px); font-weight: 300; letter-spacing: -0.012em; line-height: 1.15; }
   .deck .body {
     flex: 1; min-height: 0; display: grid; align-items: center; gap: clamp(24px, 4vw, 72px);
     font-size: clamp(17px, 1.45vw, 22px); line-height: 1.5;
@@ -140,7 +147,7 @@ const { title } = Astro.props;
   .deck .media .box img { max-height: none; width: 100%; height: 100%; }
 
   .deck .s-title .body { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
-  .deck .s-title h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(36px, 5vw, 72px); line-height: 1.02; letter-spacing: -0.01em; margin: 10px 0 18px; text-wrap: balance; }
+  .deck .s-title h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(44px, 6.2vw, 96px); line-height: 1.04; letter-spacing: -0.012em; margin: 10px 0 18px; text-wrap: balance; }
   .deck .s-title .hook { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(21px, 1.9vw, 29px); line-height: 1.3; }
   .deck .s-text .body { align-content: center; font-size: clamp(19px, 1.9vw, 30px); line-height: 1.45; }
   .deck .s-text .body p, .deck .s-text .body ul { max-width: 46ch; }
@@ -149,7 +156,7 @@ const { title } = Astro.props;
   .deck :is(.s-story, .s-shot) h3 { text-wrap: balance; }
   .deck .s-shot .body { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr); }
   .deck .s-shot .k { font-size: var(--t-label); font-weight: 600; color: var(--acc-text); margin: 0 0 8px; }
-  .deck .s-shot h3 { font-family: var(--serif); font-weight: 600; font-size: clamp(22px, 2vw, 30px); line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 12px; }
+  .deck .s-shot h3 { font-family: var(--serif); font-weight: 300; font-size: clamp(22px, 2vw, 30px); line-height: 1.2; letter-spacing: -0.012em; margin: 0 0 12px; }
   .deck .s-shot .text p { font-size: clamp(16px, 1.2vw, 19px); }
   /* A short window: numbered notes get a wider column, so the last one isn't pushed off the bottom. */
   @media (min-width: 761px) and (max-height: 800px) {
@@ -162,6 +169,7 @@ const { title } = Astro.props;
   }
   .deck .s-glance .body { justify-items: center; }
   .deck .s-glance .glance { width: min(100%, 960px); margin: 0; font-size: 1rem; }
+  .deck .s-glance .glance { border: 0; background: var(--panel); border-radius: 14px; box-shadow: 0 18px 50px rgb(12 14 30 / 0.22); }
   .deck .s-glance dl { font-size: clamp(15px, 1.3vw, 19px); }
   .deck .s-glance .story { font-size: clamp(16px, 1.5vw, 21px); }
   .deck .s-glance b { font-size: clamp(22px, 3.6vw, 52px); }
@@ -180,6 +188,16 @@ const { title } = Astro.props;
   .deck .s-story .body { display: block; }
   .deck .hold { height: 100%; }
 
+  /* The title slide: the room behind its door, painted, with the words in the quiet part of the picture. */
+  .deck .cover { position: fixed; inset: 0; opacity: 0; transition: opacity 0.9s; pointer-events: none; background: #20243d; }
+  .deck .cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 72% 100%; }
+  .deck:has(.s-title.on) > .cover { opacity: 1; }
+  .deck > :is(.top, .slides, .bar, .prog) { z-index: 1; }
+  .deck > :is(.top, .prog) { position: relative; }
+  .deck:has(.s-title.on) { color-scheme: dark; color: #f4efe6; --ink: #f4efe6; --mute: #d3d6e2; }
+  .deck .s-title :is(.media, .body svg), .deck:has(.s-title.on) .pause { display: none; }
+  @media (min-width: 761px) { .deck .s-title .text { max-width: 30vw; text-wrap: balance; } .deck .s-title .text * { text-wrap: balance; } }
+
   /* Phones and portrait screens: one column, text above the image. */
   @media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
     .deck .s-title .body, .deck .s-split .body, .deck .s-shot .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(220px, 1fr); align-items: start; }
@@ -190,5 +208,11 @@ const { title } = Astro.props;
     .deck .s-title h1 { font-size: 34px; }
     .deck .s-title .hook { font-size: 20px; }
     .deck .s-quote blockquote { font-size: 24px; }
+  }
+  @media (max-height: 480px) and (min-width: 761px) { .deck .s-title h1 { font-size: 34px; margin: 6px 0 8px; } .deck .s-title .hook { font-size: 18px; } }
+  @media (max-width: 760px) {
+    .deck .s-title h1 { font-size: 44px; }
+    .deck .cover { background: #1f2239; }
+    .deck .cover img { position: absolute; bottom: 0; height: 66%; object-position: 66% 100%; mask-image: linear-gradient(transparent, #000 24%); }
   }
 </style>
