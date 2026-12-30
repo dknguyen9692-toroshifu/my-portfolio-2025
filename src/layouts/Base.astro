@@ -6,6 +6,7 @@ import '@fontsource-variable/fraunces/opsz.css';
 import '@fontsource-variable/fraunces/opsz-italic.css';
 import '../styles/base.css';
 import { getEntry } from 'astro:content';
+import { shareCard } from '../lib/share';
 
 export interface ShareImage {
   src: string;
@@ -35,7 +36,7 @@ const { title = site.title, description = site.description, image = site.share, 
 // Anything not built for the production domain (e.g. a Cloudflare Pages preview) stays out of search results.
 const indexable = Astro.site?.hostname === 'khiemisme.com' && !noindex;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const imageUrl = new URL(image.src, Astro.site);
+const imageUrl = new URL(shareCard(image.src), Astro.site);
 ---
 <!doctype html>
 <html lang="en">
