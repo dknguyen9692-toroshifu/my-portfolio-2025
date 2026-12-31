@@ -66,20 +66,20 @@ results:
 # reference/salesforce-network-prototype.html). Concept only: the screens come after, in `tour`.
 story:
   - kicker: Before
-    title: An incident starts in a tangle
-    text: Hundreds of services and connections, and no obvious place to look. In the legacy product, engineers had to pick one service and hope it was the right one.
+    title: No obvious place to start
+    text: When an incident happened, engineers had hundreds of services and connections to look through. In the legacy product, they had to pick one service and hope it was the right one.
   - kicker: After · 1 · See the whole
-    title: Start with the whole, then drill in
-    text: A network-level dashboard organizes every service by system and shows its health in real time. The problem surfaces on its own.
+    title: Start with the whole network
+    text: A network-level dashboard organizes every service by system and shows its health in real time, so engineers can see where the problem is.
   - kicker: After · 2 · Ask precisely
     title: Ask precise questions
-    text: A query filter narrows the network to exactly the services that matter, so everything else steps back.
+    text: Engineers can use a query filter to narrow the network down to only the services they need to investigate.
   - kicker: After · 3 · Read at a glance
     title: Read health at a glance
-    text: Healthy, degraded or failing is visible from the shape of each node, without reading a single number.
+    text: The shape of each node shows whether a service is healthy, degraded or failing, so engineers don’t have to read through the numbers.
   - kicker: After · 4 · Follow the evidence
     title: Keep the evidence together
-    text: Drill into the failing service and follow its trace across the network, with metrics, logs and traces in one place.
+    text: Engineers can drill down into the failing service and follow its trace across the network, with metrics, logs and traces in one place.
 # "In the product": the same four ideas as real screens. Three stills with numbered notes, then the one demo
 # (TraceDemo.astro), because following a failure to its cause is a sequence.
 tour:
@@ -140,7 +140,7 @@ tour:
 
 ## The problem
 
-MuleSoft Anypoint Monitoring connects the scattered systems of large enterprises. When something breaks, DevOps engineers have to find which service failed and why, fast.
+MuleSoft Anypoint Monitoring connects the scattered systems of large enterprises. When something breaks, DevOps engineers have to quickly find which service failed and why.
 
 The legacy Anypoint Monitoring product made that hard. It only showed data one service at a time, so nobody could see the health of the whole network. And it had metrics and logs but no traces, so following a problem across services meant digging by hand.
 
@@ -166,13 +166,13 @@ After interviews with DevOps engineers, I led workshops with PM and engineering 
 
 <Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764405902/journey_n7vctk.png" alt={"MuleSoft monitoring and observability journey map: the North Star journey across Detect, Identify and Resolve, with the end users, current challenges, today's supporting features and opportunities at each stage"} caption={"Journey map: detect, identify, resolve, with who is involved and what gets in the way at each stage"} width={2880} height={1917} />
 
-The prototype did the convincing. I walked leadership through one real incident twice, once as it worked then and once in the North Star, and the cost of the gap became obvious. The main pushback was engineering effort, since network-wide tracing was a big lift. We agreed on one goal, *help DevOps engineers resolve issues faster*, and sequenced the work around it.
+The prototype helped convince leadership. I walked them through one real incident twice, once as it worked then and once in the North Star, and the cost of the gap became obvious. The main pushback was engineering effort, since network-wide tracing was a big lift. We agreed on one goal, *help DevOps engineers resolve issues faster*, and sequenced the work around it.
 
 <Figure src="https://res.cloudinary.com/dcc0zasye/image/upload/v1764404699/storyboard_u99fs5.png" alt={"Scenario storyboard: a DevOps engineer gets a customer's alert about slow APIs, analyzes network-level metrics, pinpoints two critical APIs, investigates their details, and traces the root cause to a capacity issue in logs and traces"} caption={"Scenario storyboard: one incident, from the customer's alert to the fix"} width={2063} height={1854} />
 
 ## Taming the complexity
 
-The network was not going to get simpler. The design goal was to make it navigable. The next few slides will walk through what that meant in a nutshell.
+Since the network itself was not going to get simpler, our goal was to make it easier to navigate. The next few slides will walk through what that meant in a nutshell.
 
 <NetworkStory steps={frontmatter.story} />
 
@@ -200,8 +200,8 @@ The redesign also helped secure important contract renewals.
 
 ## What I learned
 
-**Make complexity navigable, not smaller.** The network stayed as complex as it was. What changed was the path through it: the whole picture first, then the detail that matters.
+**Complexity can be made easier to navigate.** The network stayed as complex as it was, but engineers could now see the whole picture first, and then drill down into the details that matter.
 
-**Prototypes move organizations.** A North Star made the future concrete in a way no document could, and that's where I learned a designer's influence often comes from.
+**Prototypes help move organizations.** The North Star prototype made the future concrete in a way no document could, and it taught me where a designer's influence often comes from.
 
 <PathSketch label="The site's stick figure stands beside a tangled network and draws an orange path through it with his pencil, straight to the one node that matters." />

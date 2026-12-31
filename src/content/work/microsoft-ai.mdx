@@ -85,13 +85,13 @@ needs:
     items:
       - icon: hierarchy
         title: "A number they can trust"
-        text: "Money already billed, money still to bill and hope, each shown for what it is."
+        text: "Sellers can see what’s billed, what’s still to bill, and what’s only hoped for."
       - icon: flow
         title: "One place to work"
-        text: "Pipeline, projection and actions together, with nothing to stitch by hand."
+        text: "Pipeline, projection and actions are together, so sellers don’t have to stitch them."
       - icon: decide
         title: "A clear next step"
-        text: "Pipeline tied to engagements and the client’s context, pointing to what to do next."
+        text: "Pipeline is tied to engagements and the client’s context, so it can guide what to do next."
   - title: "Leaders"
     items:
       - icon: forecast
@@ -105,7 +105,7 @@ needs:
         text: "Leaders see which sellers, accounts and opportunities need attention."
       - icon: review
         title: "Run credible business reviews"
-        text: "What moved is explained by real drivers, not numbers reconciled by hand."
+        text: "Leaders can explain what moved with real drivers, instead of reconciling numbers by hand."
 pains:
   - icon: money
     title: "The wrong metrics"
@@ -119,11 +119,11 @@ pains:
 # "What sellers told us": the seller validation's three findings and where each shows in the design (<Insights />).
 # "The hard calls": two decisions, each with what it gave up (Khiem's pick, from the project's decision log).
 calls:
-  - title: "No moving forward without an engagement."
+  - title: "Every step forward needs an engagement."
     text: "Leaders want to know what moves opportunities forward, so Sales Ops needed a client engagement linked to every step forward."
-    decision: "It’s one more step for sellers. To keep it quick, they can link an engagement they’ve already logged, or create one right there."
+    decision: "This adds one more step for sellers. To keep it quick, they can link an engagement they’ve already logged, or create one right there."
     image: { src: /work/microsoft-ai/close-link.webp, width: 1100, height: 428, alt: "Moving forward needs a saved engagement for this opportunity, as evidence for the move. The seller searches their engagements and finds the Measurement check-in." }
-  - title: "No guessing at spending pace."
+  - title: "The projection doesn’t guess at spending pace."
     text: "TrueCRM can’t track daily spend yet, so projected billed revenue counts the budget that’s left, not how fast it’s being spent."
     decision: "The projection can’t show yet when a customer is spending slower than planned."
     image: { src: /work/microsoft-ai/close-pace.webp, width: 660, height: 257, alt: "An opportunity’s budget: $15,000 in all, $2.9K billed so far and $12.1K projected to bill, which is what’s left." }
@@ -131,23 +131,23 @@ insights:
   - title: "Seeing what’s real builds trust."
     text: "Sellers trusted the projection more once they could see what was real and what was still hoped for."
     decision: "The bar keeps billed money and hoped-for pipeline apart."
-  - title: "Their judgment counts too."
+  - title: "Sellers want their judgment to count."
     text: "Sellers wanted their own call visible alongside the system’s number."
-    decision: "That led directly to the Sales call: their own number, beside the projection."
-  - title: "The next step is clear."
+    decision: "That led directly to the Sales call, where sellers add their own number beside the projection."
+  - title: "Sellers like being guided to a next step."
     text: "Sellers responded well to the overview page guiding them from where they stand to their best next actions."
-    decision: "Insights lead to the action to take, like “Create opportunity.”"
+    decision: "Insights take sellers directly to the action, for example “Create opportunity.”"
 # "How we'll know it worked": goals to measure after launch, not results. Replace with results once there are some.
 measures:
   - icon: forecast
     title: "Forecast accuracy"
-    text: "How close projections land to actual billed revenue."
+    text: "We’ll look at how close projections are to the revenue that’s actually billed."
   - icon: week
     title: "Weekly adoption"
-    text: "How many sellers use it each week."
+    text: "We’ll look at how many sellers use Pipeline each week."
   - icon: moved
     title: "Pipeline health"
-    text: "Fewer stale opportunities, and more moved forward with a logged customer meeting."
+    text: "We’ll look for fewer stale opportunities, and more that move forward with a logged customer meeting."
 bet:
   money:
     title: "How money actually moves"
@@ -259,7 +259,7 @@ workspace:
     title: "The seller’s work, already prioritized"
     text: "Pipeline shows sellers where they stand, and Sales Intelligence helps them act on it. It’s an AI workspace in TrueCRM that opens on Today, where agents have already gone through the seller’s book and pipeline and prioritized what to work on."
     notes:
-      - { title: "A short read of the half", text: "Where the seller stands against quota, and what changed with their customers." }
+      - { title: "A summary of the half", text: "This tells sellers where they stand against quota, and what changed with their customers." }
       - { title: "The day’s work, in order", text: "Each item says where it comes from and why it matters, with one button to start." }
       - { title: "What needs the seller", text: "Labels show which work is waiting for their input, since agents don’t change anything on their own." }
     shots:
@@ -275,7 +275,7 @@ moments:
   - demo: before
     kicker: "Before the call"
     title: "The day starts in Teams, not in the CRM"
-    text: "Sales Intelligence messages the seller in Teams: they’re $5K short, and one customer needs their attention. It also helps them prepare what to cover on the call."
+    text: "Sales Intelligence messages the seller in Teams to let them know they’re $5K short and that one customer needs their attention. It also helps them prepare what to cover on the call."
     src: /work/microsoft-ai/demo/ns-prep3-2880.webp
     width: 2880
     height: 1800
@@ -283,7 +283,7 @@ moments:
   - demo: during
     kicker: "During the call"
     title: "Sales Intelligence takes the notes"
-    text: "The seller stays focused on the customer, while Sales Intelligence follows the talking points and takes the notes."
+    text: "The seller can stay focused on the customer, while Sales Intelligence follows the talking points and takes notes for them."
     src: /work/microsoft-ai/demo/ns-call4-2880.webp
     width: 2880
     height: 1800
@@ -291,7 +291,7 @@ moments:
   - demo: after
     kicker: "After the call"
     title: "Agents do the legwork, sellers make the call"
-    text: "The notes become three updates to TrueCRM, with what the customer said behind them. Nothing changes until the seller approves, and then Pipeline shows they’re above quota."
+    text: "Sales Intelligence turns its notes into three suggested updates to TrueCRM, each backed by what the customer said. Once the seller approves them, Pipeline shows that the seller is now above quota."
     src: /work/microsoft-ai/demo/ns-card-2880.webp
     width: 2880
     height: 1800
@@ -374,25 +374,25 @@ The bet had three parts: rebuild pipeline on how money actually moves, bring it 
 
 ## The bet, part 1: Pipeline built on real money
 
-The bet started with the numbers. Our mission was to redefine pipeline’s underlying concepts and metrics, so sellers get an accurate picture of how money moves through their pipeline: what’s already billed, what’s still to bill, and what’s only hope.
+The bet started with the numbers. Our mission was to redefine pipeline’s underlying concepts and metrics, so sellers get an accurate picture of how money moves through their pipeline: what’s already billed, what’s still to bill, and what’s only hoped for.
 
 <PipeBar {...frontmatter.build} label="The Pipeline based projection bar as the product draws it, built up one part at a time against a $120K quota, from the prototype’s composition simulator with sample data: billed revenue, $38K; plus projected billed revenue, $50K, making expected billed revenue of $88K; plus weighted pipeline, $15K (Accepted $4K, Pitch $8K, Plan $3K), making a Pipeline based projection of $103K, 86% of quota, $17K short." />
 
-## The bet, part 2: One place, no stitching
+## The bet, part 2: Everything in one place
 
-Every question a seller asks has its answer one step away, and every action feeds back into the number. No exports, and no second tool to stitch together.
+Sellers can find the answers to their questions in one place, and every action they take updates their projection. They no longer have to export data or stitch it together from a second tool.
 
 <ThinkPath steps={frontmatter.paths.place} label="A seller’s path through Pipeline: Am I on track? One projection against quota. Where should I focus? Customers ranked by their gap. What can I do about it? Each customer’s moves, with what they add. What if I add this opportunity? Its impact, shown before it’s saved. Did my number move? The projection updates in place." />
 
-## The bet, part 3: Connected data becomes the next move
+## The bet, part 3: Connected data guides the next action
 
-Engagements, the client’s context and the projection come together, so pipeline stops being a log and starts pointing to the next move.
+We brought engagements, the client’s context and the projection together, so pipeline can guide sellers to their next action instead of only logging their work.
 
 <ThinkPath steps={frontmatter.paths.next} label="A seller’s path with one client: What’s going on with this client? Engagements and the client’s objectives, beside the pipeline. What should I do next? Recommended actions, grouped by what they move. What should I pitch? Products that fit the client’s objectives and performance, with why. I just met with them: log the engagement, and the opportunity moves to its next step." />
 
 ## In the product
 
-One seller’s path through TrueCRM Pipeline: from where they’ll land, to what to do next, to moving an opportunity on.
+This is one seller’s path through TrueCRM Pipeline, from seeing where they’ll land, to knowing what to do next, to moving an opportunity forward.
 
 <ProductTour groups={frontmatter.tour} />
 
@@ -404,7 +404,7 @@ Two decisions made the pipeline easier to trust, and each one came at a cost.
 
 ## What sellers told us
 
-We put the design in front of sellers to validate it. Three things stood out.
+We validated the design with sellers, and three things stood out.
 
 <Insights items={frontmatter.insights} decisionLabel="In the design" />
 
