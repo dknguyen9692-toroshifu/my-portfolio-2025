@@ -8,7 +8,6 @@ import LaunchClip from '../../components/LaunchClip.astro';
 import { getStops, getWork } from '../../lib/content';
 import { workSchema } from '../../lib/schema';
 import ZoomImage from '../../components/ZoomImage.astro';
-import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import Glance from '../../components/Glance.astro';
 import ProductTour from '../../components/ProductTour.astro';
 import NetworkStory from '../../components/NetworkStory.astro';
@@ -70,7 +69,6 @@ const title = d.title.replace(' · ', '\u00a0· ');
   <main class="col case" data-case>
     <div class="case-top">
       <a class="btn" href={`/#${door}`}>← Back to the line</a>
-      <ThemeSwitch />
     </div>
     <p class="meta" style="margin-top: 40px">{[d.role, d.focus, d.year].join(' · ')}</p>
     <h1>{title}</h1>

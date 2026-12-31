@@ -77,12 +77,10 @@ export function mountNetworkStory(root: HTMLElement): void {
   const { nodes, edges, noise, path, N } = buildNetwork();
   const match = (n: Node) => n.c === 1 || path.includes(n);
 
-  // Colours from the theme (re-read when the light/dark switch or the system changes).
+  // Colours from the page's tokens.
   const C = { ink: '', bg: '', mute: '', acc: '' };
   const probe = (k: string) => getComputedStyle(root.querySelector(`[data-probe="${k}"]`)!).color;
   const colors = () => { C.ink = probe('ink'); C.bg = probe('bg'); C.mute = probe('mute'); C.acc = probe('acc'); };
-  new MutationObserver(colors).observe(document.documentElement, { attributes: true });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colors);
 
   let W = 0;
   let H = 0;

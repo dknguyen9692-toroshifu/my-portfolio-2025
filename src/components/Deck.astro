@@ -2,11 +2,10 @@
 // A case study is a full-screen slide deck (BUILD_BRIEF.md §10f). Slides are built from the
 // rendered article (src/scripts/deck.ts), so copy stays in the MDX; the article stays in
 // the HTML for search, link previews and no-JS visitors, and the page hides it before first
-// paint when JavaScript runs (html.deck-on, set in [slug].astro). Header: back to the line
-// and the theme switch. ← → / Space / Page keys, Home/End, swipe; ?slide=N links to a slide.
+// paint when JavaScript runs (html.deck-on, set in [slug].astro). The header links back to
+// the line. ← → / Space / Page keys, Home/End, swipe; ?slide=N links to a slide.
 // The counter (or O) opens the list of slides (src/scripts/deck-list.ts, loaded on first use).
 // Beside them, on slides where something loops (a demo, the film, a diagram), a button (or P) pauses it.
-import ThemeSwitch from './ThemeSwitch.astro';
 interface Props {
   title: string;
   /** Its door's id on the walk: Back steps out of that door. */
@@ -20,7 +19,6 @@ const { title, door, cover } = Astro.props;
   <div class="cover" aria-hidden="true"><img src={`/walk/${cover}.webp`} alt="" width="1920" height="1080" /></div>
   <header class="top">
     <a class="btn" href={`/#${door}`}>← Back to the line</a>
-    <ThemeSwitch />
   </header>
   <div class="slides" data-deck-slides></div>
   <div class="bar">
@@ -194,7 +192,7 @@ const { title, door, cover } = Astro.props;
   .deck:has(.s-title.on) > .cover { opacity: 1; }
   .deck > :is(.top, .slides, .bar, .prog) { z-index: 1; }
   .deck > :is(.top, .prog) { position: relative; }
-  .deck:has(.s-title.on) { color-scheme: dark; color: #f4efe6; --ink: #f4efe6; --mute: #d3d6e2; }
+  .deck:has(.s-title.on) { color: #f4efe6; --ink: #f4efe6; --mute: #d3d6e2; }
   .deck .s-title :is(.media, .body svg), .deck:has(.s-title.on) .pause { display: none; }
   @media (min-width: 761px) { .deck .s-title .text { max-width: 30vw; text-wrap: balance; } .deck .s-title .text * { text-wrap: balance; } }
 

@@ -42,7 +42,7 @@ const show = (r: Result) => `${r.pre ?? ''}${r.to.toFixed(r.dec ?? 0)}${r.suf ??
   .track { height: 12px; }
   i { display: block; height: 100%; width: var(--w); border-radius: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
   /* After: green, so the change reads as an improvement (orange would read as an alert). */
-  i.now { background: light-dark(#1e9e5a, #3fcf83); }
+  i.now { background: #3fcf83; }
   .results:global(.draw) i { animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--k) * 0.35s); }
   @keyframes grow { from { width: 0; } }
 </style>

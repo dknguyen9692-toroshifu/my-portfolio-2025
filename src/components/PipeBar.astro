@@ -1,7 +1,7 @@
 ---
 // Microsoft AI's The bet, part 1 (<PipeBar {...frontmatter.build} label=… />): the Pipeline based projection
 // bar as the product draws it, from the prototype's Pipeline composition simulator, with its exact colours
-// on its own light card (so it looks the same in either theme): billed revenue (solid teal), projected billed
+// on its own light card: billed revenue (solid teal), projected billed
 // revenue (teal hatching), the weighted pipeline's stages (`stages`: Accepted, Pitch and Plan, three blues,
 // outlined together, rolling out as one piece), the expected billed revenue mark, the Pipeline based projection bracket, the gap to
 // quota (red, dashed) and the quota mark; a legend beneath. Amounts in thousands. A <figure>, so its slide
@@ -97,7 +97,7 @@ const SW = ['var(--c1)', 'var(--c2)', 'var(--b1)', 'var(--b2)', 'var(--b3)'];
   <Fragment set:html={`<style>${loopCss}</style>`} />
 </figure>
 <style>
-  /* The simulator's own colours, the same in either theme. */
+  /* The simulator's own colours. */
   .pbar {
     --c1: #1F576F; --c2: repeating-linear-gradient(135deg, #1F576F 0 2.5px, #B9D2DD 2.5px 6px);
     --b1: #3F5FC4; --b2: #6F8FE8; --b3: #B7C6F4; --pink: #141819; --pink2: #5B5F61;
