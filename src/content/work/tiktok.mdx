@@ -36,22 +36,22 @@ glance:
 places:
   - icon: outreach
     title: Outreach
-    text: Personalized emails, cold-call scripts and follow-ups.
+    text: Helping sellers write personalized emails, cold-call scripts and follow-ups.
   - icon: meeting
     title: Client meetings
-    text: A brief before, nudges during, a summary and next steps after.
+    text: Preparing a brief before the meeting, giving nudges during it, and sharing a summary with next steps after.
   - icon: support
     title: Support & on-call
-    text: An always-on helpdesk for tools, workflows and policy.
+    text: Answering questions about tools, workflows and policy at any time.
   - icon: team
     title: Performance management
-    text: Team visibility, forecast diagnostics and drill-downs for leaders.
+    text: Giving leaders visibility into their team, along with forecast diagnostics and drill-downs.
   - icon: whistle
     title: Sales coach
-    text: Coaching from top performers' patterns and each seller's own history.
+    text: Coaching sellers based on top performers’ patterns and their own history.
   - icon: ask
     title: Data reporting
-    text: Revenue, pipeline and account health, asked in plain language.
+    text: Answering questions about revenue, pipeline and account health in plain language.
 signals:
   - { group: Sellers, value: "5", of: dashboards, label: "To piece together the full picture of one account", trend: up }
   - { group: Sellers, value: Low, label: Strategic context in the insights they could find, trend: down }
@@ -73,9 +73,9 @@ trust:
     - title: Intent matrix
       text: Routes each question to the capability that answers it.
     - title: Schema + template
-      text: The contract between model and UI, and the shape of a good answer.
+      text: Defines what the model sends to the UI and what a good answer looks like.
     - title: Prompt spec
-      text: "The voice and the limits: cite a source or say so."
+      text: "Sets the voice, and when to say there’s no source."
     - title: Eval rubric
       text: Grades every answer for accuracy, clarity, actionability and trust.
 # "In the product": the one demo (FlowDemo.astro), then a still of an answer: of SalesAlly, a Chrome extension, in its
@@ -220,7 +220,7 @@ TikTok's internal CRM, 3M ("Make More Money"), is where about 3,000 advertising 
 
 ## The cost of a data graveyard
 
-It showed up for sellers and for their leaders.
+Having insights scattered across tools affected both sellers and their leaders.
 
 <Signals items={frontmatter.signals} />
 
@@ -230,17 +230,17 @@ Our vision mapped six places AI could help across a seller's journey, from outre
 
 <IconList items={frontmatter.places} />
 
-**One copilot, not six features.** A single conversational copilot, SalesAlly, where sellers could ask anything about their book of business, plus AI entry points inside the 3M pages they already used.
+**One copilot instead of six features.** We brought them together in SalesAlly, a single conversational copilot where sellers could ask anything about their book of business, along with AI entry points inside the 3M pages they already used.
 
-**Agentic in its reasoning, human in its actions.** SalesAlly chooses which tools to call and reasons across multiple steps to answer a question, but it doesn't act on a seller's behalf. The AI suggests; the seller decides. In client relationships a wrong action costs more than a slow one, so we chose to earn trust before automating.
+**Agentic reasoning, with sellers in control.** SalesAlly chooses which tools to call and reasons across multiple steps to answer a question, but it doesn't act on a seller's behalf. It makes suggestions, and the seller decides what to do with them. In client relationships, a wrong action costs more than a slow one, so we chose to earn trust before automating.
 
-<OneCopilot places={frontmatter.places} name="SalesAlly" note="All six, one place" label="One copilot, not six features: the six places fold into one copilot, SalesAlly" />
+<OneCopilot places={frontmatter.places} name="SalesAlly" note="All six, one place" label="One copilot instead of six features: the six places fold into one copilot, SalesAlly" />
 
 ## Fast first, then unified
 
 Phase 1 (May to September 2025) shipped the copilot and its initial entry points in 3M, solving for the most critical use cases.
 
-Post-1, the focus will be to converge on one assistant offering a range of specialized capabilities, operating across systems and surfaces.
+After 1.0, the focus will be to converge on one assistant offering a range of specialized capabilities, operating across systems and surfaces.
 
 <PhaseLine phases={frontmatter.phases} label="Timeline: phase 1, May to September 2025, the copilot and its initial entry points in 3M, up to 1.0 shipping in September 2025; then one assistant with specialized capabilities, across systems and surfaces" />
 
@@ -264,7 +264,7 @@ For a team new to AI, these artifacts became our shared playbook. They gave desi
 
 ## In the product
 
-The surface, in SalesAlly.
+This is how the surface came to life in SalesAlly.
 
 <ProductTour groups={frontmatter.tour} />
 
@@ -308,8 +308,8 @@ Faster tool calls and streaming became the next investments, alongside a roadmap
 
 ## What I learned
 
-**Designing AI is designing the reasoning, not just the screens.** The intent matrix, the prompt spec and the eval rubric are where trust is engineered, and that's where designers now sit alongside PMs and AI engineers.
+**Designing for AI means designing the reasoning as well as the screens.** The intent matrix, the prompt spec and the eval rubric are what make answers trustworthy, and designers now work on them alongside PMs and AI engineers.
 
-**A well-scoped first release is a strategy, not a compromise.** Shipping something useful and trusted in four months earned our team the right to go after the harder, agentic problems next.
+**A well-scoped first release earns trust.** Shipping something useful and trusted in four months earned our team the right to go after the harder, agentic problems next.
 
 <ReasonSketch label="The site's stick figure stands on the line, pencilling an answer into a speech bubble that ends in an orange citation, while beneath the line, under the answer, four layers stack up: the reasoning it stands on." />
