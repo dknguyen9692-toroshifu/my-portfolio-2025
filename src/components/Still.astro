@@ -1,11 +1,14 @@
 ---
 // A product still with numbered dots: `pins` are [x, y] in % of its width/height, matched in order
-// by a <Notes /> list. The dots pop in when its slide is shown.
-interface Props { src: string; alt: string; width: number; height: number; pins?: [number, number][] }
-const { src, alt, width, height, pins = [] } = Astro.props;
+// by a <Notes /> list. The dots pop in when its slide is shown, or after the screen's own landing
+// motion if it has one (`landing`, see Landing.astro).
+import Landing from './Landing.astro';
+interface Props { src: string; alt: string; width: number; height: number; pins?: [number, number][]; landing?: 'overview' | 'today' }
+const { src, alt, width, height, pins = [], landing } = Astro.props;
 ---
 <div class:list={['box still', { tall: height > width }]} style={`--ar: ${width / height}`}>
   <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  {landing && <Landing scene={landing} src={src} />}
   {pins.map(([x, y], k) => <span class="pin" aria-hidden="true" style={`left: ${x}%; top: ${y}%; --k: ${k}`}>{k + 1}</span>)}
 </div>
 <style>
@@ -14,7 +17,7 @@ const { src, alt, width, height, pins = [] } = Astro.props;
   .pin { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 13px; font-weight: 700; line-height: 1; color: #fff; background: #b8431f; box-shadow: 0 0 0 3px #fff, 0 2px 8px rgb(0 0 0 / 0.3); }
   @media (max-width: 600px) { .pin { width: 20px; height: 20px; font-size: 11px; box-shadow: 0 0 0 2px #fff; } }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.deck .slide.on) .pin { animation: pin-in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(0.4s + var(--k) * 0.18s); }
+    :global(.deck .slide.on) .pin { animation: pin-in 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(var(--wait, 0.4s) + var(--k) * 0.1s); }
   }
   @keyframes pin-in { from { opacity: 0; scale: 0.4; } }
   /* Phones: a tall still keeps a readable width, and its slide scrolls. */

@@ -82,9 +82,11 @@ const tourGroups = z
       // environment); for TikTok, ask (FlowDemo.astro: SalesAlly
       // answering in Chrome's side panel);
       // for Microsoft AI, move or call (FlowDemo.astro: moving an opportunity on in TrueCRM Pipeline, and a
-      // call with Copilot). pins: a still close-up with numbered dots, [x, y] in % of its width/height.
+      // call with Sales Intelligence). pins: a still close-up with numbered dots, [x, y] in % of its width/height.
       demo: z.enum(['trace', 'create', 'ask', 'move', 'call']).optional(),
       pins: z.array(z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)])).min(1).max(3).optional(),
+      // landing: with pins, the screen's landing motion from the prototype, played once before the dots (Landing.astro).
+      landing: z.enum(['overview', 'today']).optional(),
     }).refine((s) => [s.callout, s.demo, s.pins].filter(Boolean).length === 1, 'A tour shot needs one of: a callout, a demo or pins.')).min(1).max(3),
   }));
 
@@ -228,7 +230,8 @@ const work = defineCollection({
     // "In the product" (<ProductTour groups={frontmatter.tour} />): one group per design move,
     // each with one to three product screenshots carrying one callout each.
     tour: tourGroups.optional(),
-    // Where the product goes next, near the end: the same groups (Microsoft AI's Copilot and Sales Intelligence).
+    // Where the product goes next, near the end: the same groups (Microsoft AI's Sales Intelligence: `workspace` in TrueCRM, `northStar` in Teams).
+    workspace: tourGroups.optional(),
     northStar: tourGroups.optional(),
     // The day around it, side by side (<Storyboard frames={frontmatter.day} />).
     day: z.array(still.extend({ kicker: z.string(), title: z.string(), text: z.string() })).min(2).max(3).optional(),

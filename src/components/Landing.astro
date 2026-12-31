@@ -1,0 +1,106 @@
+---
+// A product screen's own landing motion, played once over its <Still /> when the slide is shown; the
+// numbered dots wait for it (`--wait`). Nothing here is a second picture of the screen: a cover hides
+// the still's moving parts, and slices of the same image come in over it, with the prototype's order,
+// timing and easing. When it's done the layers go, leaving the still. Sizes are the prototype's 1440×900.
+interface Props { scene: 'overview' | 'today'; src: string }
+const { scene, src } = Astro.props;
+
+/** l, t, r, b on the 1440×900 screen; `a`: how it comes in, after `d` ms, over `t` ms. `c`: a flat colour, not a slice. */
+interface Layer { r: [number, number, number, number]; a?: 'up' | 'left' | 'fade' | 'grow' | 'wipe' | 'glow'; d?: number; t?: number; c?: string; round?: number; img?: string; frames?: number; k?: Layer[] }
+
+const SCENES: Record<Props['scene'], Layer[]> = {
+  // Pipeline: the cards rise, the projection counts up as its bar fills, then its marks and legend.
+  overview: [
+    { r: [257, 0, 1440, 900], c: '#fff' },
+    { r: [286, 6, 1412, 72], a: 'fade', t: 300 },
+    { r: [286, 80, 1412, 513], a: 'up', d: 50, t: 450, k: [
+      { r: [664, 130, 880, 173], img: '/work/microsoft-ai/count-64.webp', frames: 21, d: 200, t: 900 },
+      { r: [664, 292, 1400, 376], c: '#fff' },
+      { r: [664, 386, 1400, 453], c: '#fff' },
+      { r: [669, 310.2, 1383, 330.2], c: '#e6ecef', round: 6 },
+      { r: [669, 309, 1383, 332], a: 'wipe', d: 150, t: 1100, c: 'transparent', k: [
+        { r: [669, 309, 674.6, 332], a: 'grow', d: 300, t: 550 },
+        { r: [674.6, 309, 994.6, 332], a: 'grow', d: 420, t: 550 },
+        { r: [994.6, 309, 1102, 332], a: 'grow', d: 600, t: 550 },
+      ] },
+      { r: [667, 293, 1103, 309], a: 'fade', d: 900, t: 400 },
+      { r: [992.6, 306, 996.6, 341], a: 'fade', d: 1000, t: 350 },
+      { r: [1320, 302, 1366, 376], a: 'fade', d: 1000, t: 350 },
+      { r: [664, 386, 1400, 453], a: 'fade', d: 1100, t: 350 },
+    ] },
+    { r: [286, 527, 1412, 692], a: 'up', d: 50, t: 450, k: [
+      { r: [305, 544, 1390, 564], c: '#fff' },
+      { r: [305, 592, 1122, 674], c: '#fff' },
+      { r: [1128, 568, 1390, 674], c: '#fff' },
+      { r: [305, 544, 600, 564], a: 'up', d: 300, t: 350 },
+      { r: [308, 595, 574, 673], a: 'up', d: 440, t: 350 },
+      { r: [580, 595, 847, 673], a: 'up', d: 500, t: 350 },
+      { r: [859, 595, 1118, 673], a: 'up', d: 560, t: 350 },
+      { r: [1128, 568, 1390, 674], a: 'up', d: 640, t: 350 },
+    ] },
+    { r: [286, 700, 1412, 900], a: 'fade', d: 500, t: 400 },
+  ],
+  // Sales Intelligence: its menu slides in, the greeting and the day's work rise one after the other, then the chat box glows.
+  today: [
+    { r: [257, 0, 503, 900], c: '#fff' },
+    { r: [505, 0, 1440, 765], c: '#fff' },
+    { r: [505, 768, 1440, 900], c: '#fff' },
+    { r: [505, 0, 1440, 57], a: 'fade', t: 300 },
+    ...[20, 54, 88, 122, 156].map((y, k): Layer => ({ r: [266, y - 1, 494, y + 33], a: 'left', d: 20 + k * 20, t: 320 })),
+    { r: [266, 189, 494, 545], a: 'left', d: 120, t: 320 },
+    { r: [930, 90, 1390, 113], a: 'fade', t: 300 },
+    { r: [555, 88, 890, 305], a: 'up', d: 60, t: 500 },
+    ...[[115, 214], [214, 307], [307, 400], [400, 515], [515, 632]].map(([a, b], k): Layer => ({ r: [930, a, 1390, b], a: 'up', d: 140 + k * 60, t: 450 })),
+    { r: [606, 768, 1338, 900], a: 'up', d: 240, t: 500, k: [{ r: [632, 775, 1312, 888], c: 'transparent', round: 16, a: 'glow', d: 700, t: 1100 }] },
+  ],
+};
+
+const W = 1440, H = 900;
+const pc = (v: number) => `${+(v * 100).toFixed(4)}%`;
+const flat = (list: Layer[], [pl, pt, pr, pb]: Layer['r'] = [0, 0, W, H]): string => list.map((x) => {
+  const [l, t, r, b] = x.r, [w, h, pw, ph] = [r - l, b - t, pr - pl, pb - pt];
+  const css = [
+    `left:${pc((l - pl) / pw)};top:${pc((t - pt) / ph)};width:${pc(w / pw)};height:${pc(h / ph)}`,
+    x.c ? `background:${x.c}` : x.img ? '' : `background-size:${pc(W / w)} ${pc(H / h)};background-position:${pc(l / (W - w || 1))} ${pc(t / (H - h || 1))}`,
+    x.round ? `border-radius:calc(${x.round} * var(--u))` : '',
+    x.a || x.img ? `--d:${x.d ?? 0}ms;--t:${x.t}ms` : '',
+    x.frames ? `--n:${x.frames}` : '',
+  ].filter(Boolean).join(';');
+  const cls = [x.c || x.img ? '' : 'cut', x.a ?? '', x.img ? 'strip' : ''].filter(Boolean).join(' ');
+  return `<i${cls ? ` class="${cls}"` : ''} style="${css}">${x.img ? `<img src="${x.img}" alt="" loading="lazy" decoding="sync">` : ''}${x.k ? flat(x.k, x.r) : ''}</i>`;
+}).join('');
+---
+<div class="landing" data-landing={scene} aria-hidden="true" style={`--src: url(${src})`}><Fragment set:html={flat(SCENES[scene])} /></div>
+<style is:global>
+  /* Only in the deck and only with motion; everywhere else the still is simply there. */
+  .landing { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* --wait: when the dots come in, as the main parts settle (the legend's fade or the chat box's glow may
+       still be finishing). --done: when everything has, and the layers go. */
+    .deck .slide:has([data-landing='overview']) { --wait: 1.65s; --done: 2.2s; }
+    .deck .slide:has([data-landing='today']) { --wait: 1.25s; --done: 2.5s; }
+    .deck .slide.on .landing { display: block; position: absolute; inset: 0; overflow: hidden; border-radius: 10px; container-type: size; --start: 0.45s; animation: landing-done 0.25s linear calc(var(--done) - 0.25s) both; }
+    .deck .landing-hold :is(.landing, .landing *, .pin) { animation-play-state: paused !important; }
+    .landing i { position: absolute; display: block; --u: calc(100cqw / 1440); }
+    .landing .cut { background-image: var(--src); background-repeat: no-repeat; }
+    .landing :is(.up, .left, .fade, .grow, .wipe, .glow) { animation: var(--t) cubic-bezier(0.1, 0.9, 0.2, 1) calc(var(--start) + var(--d)) both; }
+    .landing .up.up { animation-name: landing-up; }
+    .landing .left.left { animation-name: landing-left; }
+    .landing .fade.fade { animation-name: landing-fade; animation-timing-function: ease; }
+    .landing .grow.grow { animation-name: landing-grow; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); transform-origin: left; }
+    .landing .wipe.wipe { animation-name: landing-wipe; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .landing .glow.glow { animation-name: landing-glow; animation-timing-function: ease-out; }
+    .landing .strip { overflow: hidden; background: #fff; }
+    /* .landing.landing: beat the deck's image sizes. */
+    .deck .landing.landing .strip img { position: absolute; inset: 0 auto auto 0; width: 100%; height: calc(var(--n) * 100%); max-width: none; max-height: none; border-radius: 0; box-shadow: none; animation: landing-count var(--t) steps(calc(var(--n) - 1)) calc(var(--start) + var(--d)) both; }
+  }
+  @keyframes landing-done { to { opacity: 0; visibility: hidden; } }
+  @keyframes landing-up { from { opacity: 0; transform: translateY(calc(10 * var(--u))); } }
+  @keyframes landing-left { from { opacity: 0; transform: translateX(calc(-8 * var(--u))); } }
+  @keyframes landing-fade { from { opacity: 0; } }
+  @keyframes landing-grow { from { transform: scaleX(0); } }
+  @keyframes landing-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes landing-glow { 0%, 100% { box-shadow: 0 0 0 0 rgb(15 108 189 / 0); } 40% { box-shadow: 0 0 0 calc(4 * var(--u)) rgb(15 108 189 / 0.14); } }
+  @keyframes landing-count { to { transform: translateY(calc(-100% * (var(--n) - 1) / var(--n))); } }
+</style>

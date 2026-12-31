@@ -14,7 +14,7 @@
 //     quota; the stale Sales call marker goes)
 //   the customers table at Day 45, the three furthest behind lit
 //   the north star (N, always labelled a concept): the card leaves for a title of its own, then comes back
-//     as a desktop: Copilot's morning message in Teams, prep in Sales Intelligence, the call with Copilot's
+//     as a desktop: Sales Intelligence's morning message in Teams, prep with it in TrueCRM, the call with its
 //     notes, three updates to approve, and Pipeline above quota
 //   end on the halftone, then back to the intro
 // The page, the card at each day, the carousel slides and the drawer are WebP layers captured from
@@ -71,7 +71,7 @@ const TABLE = cam(0.82, 848, 790); // the Day 45 page is 1200 tall: the table si
 // The Pipeline page's Recommended actions (Day 1: 289–1407 × 530–688), left half then right half
 const NBA1 = cam(1.25, 660, 610);
 const NBA2 = cam(1.25, 1040, 610);
-// The north star's desktop: Copilot's message, the prep points, the call with its notes, the updates, the projection
+// The north star's desktop: Sales Intelligence's message, the prep points, the call with its notes, the updates, the projection
 const DESK = FULL;
 const BRIEF = cam(1.2, 790, 392);
 const CHAT = cam(1.25, 530, 425);
@@ -224,8 +224,8 @@ A('.toast', [[0, 'opacity:0;translate:0 24px'], [27.6, 'opacity:0;translate:0 24
 
 // Day 45: the customers furthest behind light up
 [0, 1, 2].forEach((k) => A(`.hl${k}`, [[0, 'opacity:0;scale:.98 1'], [L(34.6) + k * 0.25, 'opacity:0;scale:.98 1', OUT], [L(35.1) + k * 0.25, 'opacity:1;scale:1'], [42, 'opacity:1;scale:1']]));
-// The north star, a screen at a time. Each comes in over the one before; the camera zooms in on Copilot's
-// message, pulls back as Sales Intelligence opens, reads its chat and then its main view, and from there only drifts
+// The north star, a screen at a time. Each comes in over the one before; the camera zooms in on its Teams
+// message, pulls back as TrueCRM opens, reads its chat and then its main view, and from there only drifts
 // from one part of the desktop to the next.
 const NSS: [img: string, at: number][] = [
   ['brief', 0.3], ['prep', 7.8], ['prep1', 9.4], ['prep2', 9.8], ['prep3', 10.2],

@@ -2,13 +2,12 @@
 // The Quick menu (at /index/): projects and contact. Also the reduced-motion landing (milestone 6).
 import Base from '../../layouts/Base.astro';
 import StopList from '../../components/StopList.astro';
-import ThemeSwitch from '../../components/ThemeSwitch.astro';
 ---
 <Base title="Quick menu · Khiem Nguyen" description="Every project on Khiem Nguyen's career line, and how to get in touch." text={{ href: '/llms.txt', type: 'text/plain' }}>
   <main class="col idx">
     <div class="idx-head">
       <h1>Quick menu</h1>
-      <span class="row"><ThemeSwitch /><a class="btn" href="/">Walk the line instead</a></span>
+      <a class="btn" href="/">Walk the line instead</a>
     </div>
     <StopList grouped />
   </main>
