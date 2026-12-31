@@ -76,10 +76,11 @@ const flat = (list: Layer[], [pl, pt, pr, pb]: Layer['r'] = [0, 0, W, H]): strin
   /* Only in the deck and only with motion; everywhere else the still is simply there. */
   .landing { display: none; }
   @media (prefers-reduced-motion: no-preference) {
-    /* When the dots come in: once the motion has settled. */
-    .deck .slide:has([data-landing='overview']) { --wait: 2.3s; }
-    .deck .slide:has([data-landing='today']) { --wait: 2.1s; }
-    .deck .slide.on .landing { display: block; position: absolute; inset: 0; overflow: hidden; border-radius: 10px; container-type: size; --start: 0.45s; animation: landing-done 0.25s linear calc(var(--wait) - 0.25s) both; }
+    /* --wait: when the dots come in, as the main parts settle (the legend's fade or the chat box's glow may
+       still be finishing). --done: when everything has, and the layers go. */
+    .deck .slide:has([data-landing='overview']) { --wait: 1.65s; --done: 2.2s; }
+    .deck .slide:has([data-landing='today']) { --wait: 1.25s; --done: 2.5s; }
+    .deck .slide.on .landing { display: block; position: absolute; inset: 0; overflow: hidden; border-radius: 10px; container-type: size; --start: 0.45s; animation: landing-done 0.25s linear calc(var(--done) - 0.25s) both; }
     .deck .landing-hold :is(.landing, .landing *, .pin) { animation-play-state: paused !important; }
     .landing i { position: absolute; display: block; --u: calc(100cqw / 1440); }
     .landing .cut { background-image: var(--src); background-repeat: no-repeat; }
