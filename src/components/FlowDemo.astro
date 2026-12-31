@@ -26,12 +26,12 @@
 // `hero` (TikTok's title slide) has no window: the mock's own page and panel on a transparent
 // canvas (`clear`). Its screens differ only inside the panel, so every layer after the first is
 // clipped to it (`clip`), or the shadows at the edges would darken as layers stack.
-// Microsoft AI (TrueCRM Pipeline, `move`, and its north star, `call`): captures of the prototype
+// Microsoft AI (TrueCRM Pipeline, `move`, and its north star, `before`, `during` and `after`): captures of the prototype
 // (1440×900, public/work/microsoft-ai/demo/). Scrolling is a band with `scroll`: the region (the page
 // or a drawer's body) shows a tall capture (`src`) from `sy`, its picture gliding up by `dy` px.
 // Drawers dim the page behind with the prototype's own backdrop (`dim` in SIZE), hover states take the
 // product's colour (`lit`).
-interface Props { flow: 'create' | 'ask' | 'hero' | 'move' | 'call'; alt: string }
+interface Props { flow: 'create' | 'ask' | 'hero' | 'move' | 'before' | 'during' | 'after'; alt: string }
 const { flow, alt } = Astro.props;
 
 type Pt = [number, number];
@@ -86,7 +86,6 @@ const HOME_WIDE: Reflow = { top: 80, bands: [
   [80, 144, [[1000, 380]]], [144, 174, [[1200, 380]]], [174, 273, [[850, 380]]], [273, 338, [[1300, 380]]],
   [338, 632, [[235, 126.5], [760, 126.5], [1250, 127]]], [632, 648, [[1000, 380]]], [648, 980, [[450, 190], [710, 190]]],
 ] };
-/** How far Sales Intelligence's drafts scroll to reach Create (canvas px). */
 const FLOWS: Record<Props['flow'], Frame[]> = {
   // Create: base from an existing environment, Dockerfile with suggestions, tags, visibility, review.
   create: [
@@ -214,20 +213,33 @@ const FLOWS: Record<Props['flow'], Frame[]> = {
       ],
       cam: [[0.3, [860, 370, 1.22]]] },
   ],
-  // The camera makes one move on each of these: a hold on the whole desktop, then one zoom that every screen after fits in.
-  // The north star: one morning across Teams and TrueCRM, from the agentic workflow's own prototype (a simulated desktop).
-  // During the call: Join; Sales Intelligence ticks off her points and takes notes; Leave; its three updates, each with where it came from; Approve.
-  call: [
-    { img: 'ns-chat', wait: 1.5, at: [1136, 114], cam: [[0.9, [840, 405, 1.2], 1.2]] },
-    { img: 'ns-pre', wait: 0.4, fade: 0.25, at: [720, 640] },
-    { img: 'ns-call0', wait: 0.3, fade: 0.25 },
-    { img: 'ns-call1', wait: 1.6, fade: 0.25 },
-    { img: 'ns-call2', wait: 1.4, fade: 0.25 },
-    { img: 'ns-call3', wait: 1.4, fade: 0.25 },
-    { img: 'ns-call4', wait: 0.9, fade: 0.25, at: [1308, 101] },
-    { img: 'ns-note', base: 'ns-type', fade: 0.25, wait: 1.0, bands: [{ y: [30, 192], x: [1064, 1440], t: 0.7, d: 0.35, fx: 'rise', dx: 40, dy: 0 }], at: [1174, 152] },
-    { img: 'ns-card', wait: 1.0, fade: 0.2, hover: [[760, 386], [760, 540], [760, 640]], drift: [0.7, 0.85], at: [579, 699] },
-    { img: 'ns-done', wait: 0.3, fade: 0.2, at: [760, 640], arrive: true },
+  // The north star: one morning across Teams and TrueCRM, from the agentic workflow's own prototype (a simulated desktop),
+  // one short clip per tab (DayTabs.astro). The camera makes one move on each: a moment on the whole desktop, then one zoom that every screen after fits in (`after` ends on the whole Pipeline page).
+  // Before the call: Sales Intelligence's message; Prep for review; the seller picks what to cover; it's in the meeting notes.
+  before: [
+    { img: 'ns-brief', wait: 1.8, at: [970, 373], cam: [[0.7, [880, 400, 1.35], 1.1]] },
+    { img: 'ns-prep', wait: 1.0, fade: 0.25, at: [758, 327] },
+    { img: 'ns-prep1', at: [758, 392] },
+    { img: 'ns-prep2', at: [758, 457] },
+    { img: 'ns-prep3', wait: 0.5, at: [815, 518] },
+    { img: 'ns-chat', wait: 0.3, fade: 0.25, at: [900, 530] },
+  ],
+  // During: Join; Sales Intelligence ticks off the talking points and takes notes.
+  during: [
+    { img: 'ns-pre', wait: 0.9, at: [720, 640], cam: [[0.6, [828, 442, 1.3], 1.1]] },
+    { img: 'ns-call0', wait: 0.5, fade: 0.25, at: [1000, 700], arrive: true },
+    { img: 'ns-call1', wait: 1.9, fade: 0.25 },
+    { img: 'ns-call2', wait: 1.7, fade: 0.25 },
+    { img: 'ns-call3', wait: 1.7, fade: 0.25 },
+    { img: 'ns-call4', fade: 0.25 },
+  ],
+  // After: its three updates, each with where it came from; Approve; Pipeline, now above quota.
+  after: [
+    { img: 'ns-type', wait: 0.2 },
+    { img: 'ns-note', base: 'ns-type', fade: 0.01, wait: 1.3, bands: [{ y: [30, 192], x: [1064, 1440], t: 0.2, d: 0.35, fx: 'rise', dx: 40, dy: 0 }], at: [1174, 152], cam: [[0.5, [880, 360, 1.26], 1.0]] },
+    { img: 'ns-card', wait: 0.8, fade: 0.2, hover: [[760, 386], [760, 540], [760, 640]], drift: [0.6, 0.6], at: [579, 699] },
+    { img: 'ns-done', wait: 1.3, fade: 0.2, at: [554, 678] },
+    { img: 'ns-pipe', wait: 0.6, fade: 0.25, at: [1040, 560], cam: [[0.9, [720, 450, 1], 1.1]] },
   ],
 };
 /** Canvas size (px), image folder and the cursor's starting point, per flow. */
@@ -237,8 +249,8 @@ const TRUECRM = { w: 1440, h: 900, dir: '/work/microsoft-ai/demo', start: [760, 
 const SIZE: Partial<Record<Props['flow'], { w: number; h: number; start: [number, number]; dir?: string; pace?: number; clear?: boolean; clip?: [number, number, number, number]; dim?: string; lit?: string }>> = {
   create: { w: 1375, h: 800, start: [690, 760], pace: 0.8, dir: '/work/domino' }, // brisker: it has the most steps
   ask: { ...CHROME, start: [1250, 560], pace: 1.15 },
-  ...Object.fromEntries((['move', 'call'] as const).map((k) => [k, TRUECRM])),
-  call: { ...TRUECRM, pace: 1 }, // brisker: it has the most steps
+  move: TRUECRM,
+  ...Object.fromEntries((['before', 'during', 'after'] as const).map((k) => [k, { ...TRUECRM, pace: 1 }])), // brisker: three to get through
   hero: { w: 1863, h: 1271, dir: '/work/tiktok', start: [900, 640], pace: 1.4, clear: true, clip: [1480, 10, 1850, 1260] },
 };
 

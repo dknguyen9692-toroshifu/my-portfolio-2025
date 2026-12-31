@@ -270,40 +270,32 @@ workspace:
         caption: "Sales Intelligence, the Today page"
         pins: [[37, 12.3], [62.8, 11.4], [78.4, 68.2]]
         landing: today
-# Then the same agent in Teams: the morning around a call (<Storyboard />).
-day:
-  - kicker: "Before the call · Teams"
+# Then the same agent in Teams: the morning around a call (<DayTabs />).
+moments:
+  - demo: before
+    kicker: "Before the call"
     title: "The day starts in Teams, not in the CRM"
     text: "Sales Intelligence messages the seller in Teams: they’re $5K short, and one customer needs their attention. It also helps them prepare what to cover on the call."
-    src: /work/microsoft-ai/board-brief.webp
-    width: 1128
-    height: 752
-    alt: "The Teams app, open on the seller’s chat with Sales Intelligence at 8:30. Its message says they’re $5K short of their $120K quota, Customer B’s spend fell 18% last week and that customer’s review is at 10:00."
-  - kicker: "During the call · Teams"
+    src: /work/microsoft-ai/demo/ns-prep3-2880.webp
+    width: 2880
+    height: 1800
+    alt: "At 8:30, Sales Intelligence messages the seller in Teams: they’re $5K short of their $120K quota, Customer B’s spend fell 18% last week and that customer’s review is at 10:00. The seller chooses Prep for review, which opens Sales Intelligence in TrueCRM with three points to cover. They tick all three and save them to their meeting notes, back in Teams."
+  - demo: during
+    kicker: "During the call"
     title: "Sales Intelligence takes the notes"
-    text: "The seller stays focused on the customer. The notes become updates to TrueCRM, ready to approve."
-    src: /work/microsoft-ai/board-call.webp
-    width: 1152
-    height: 768
-    alt: "The Customer B business review, a call in Teams, with Sales Intelligence’s notes in the side panel: spend fell because two campaigns were paused, Ana signed off on Shopping campaigns, asked to start the week of August 24 and will send new creative by August 14."
-  - kicker: "After the call · TrueCRM"
-    title: "Above quota, and already on what’s next"
-    text: "Back in TrueCRM, it drafts an opportunity for each customer still behind target, and the seller decides which ones to create."
-    src: /work/microsoft-ai/board-buffer.webp
-    width: 936
-    height: 624
-    alt: "The Sales Intelligence chat in TrueCRM. The seller asks, “I’m above quota now. What’s next?” It answers that one opportunity slipping could put them back under, and that it drafted an opportunity for each of the seven customers behind target. Beside it, a buffer card says they’d land $6K above quota."
-northStar:
-  - kicker: "In Teams · a concept"
+    text: "The seller stays focused on the customer, while Sales Intelligence follows the talking points and takes the notes."
+    src: /work/microsoft-ai/demo/ns-call4-2880.webp
+    width: 2880
+    height: 1800
+    alt: "The seller joins the Customer B review in Teams. As Ana Ruiz talks, the Sales Intelligence side panel takes four notes under the talking points: spend fell because two campaigns were paused, Ana signed off on Shopping campaigns, asked to start the week of August 24 and will send new creative by August 14."
+  - demo: after
+    kicker: "After the call"
     title: "Agents do the legwork, sellers make the call"
-    text: "While the seller talks with their customer, Sales Intelligence follows the talking points and takes the notes. After the call it drafts the updates to TrueCRM, with what the customer said behind them. Nothing changes until the seller approves."
-    shots:
-      - src: /work/microsoft-ai/demo/ns-card-2880.webp
-        width: 2880
-        height: 1800
-        alt: "The seller joins the Customer B review in Teams. As Ana Ruiz talks, the Sales Intelligence side panel takes four notes under the talking points. When the seller leaves, a notification says three updates are ready to approve: log the business review, move Shopping campaigns from Pitch to Accepted and update its start date to August 24, with Ana’s words beside them. The seller approves, and Sales Intelligence confirms the updates are in TrueCRM: they went from $5K short to $3K above quota."
-        caption: "Sales Intelligence on the call, then three updates to approve"
-        demo: call
+    text: "The notes become three updates to TrueCRM, with what the customer said behind them. Nothing changes until the seller approves, and then Pipeline shows they’re above quota."
+    src: /work/microsoft-ai/demo/ns-card-2880.webp
+    width: 2880
+    height: 1800
+    alt: "A Teams notification says three updates are ready to approve: log the business review, move Shopping campaigns from Pitch to Accepted and update its start date to August 24, with Ana’s words beside them. The seller approves, Sales Intelligence confirms the updates are in TrueCRM, and Pipeline shows a projection at 103% of quota."
 # The sneak peek film's copy (<LaunchClip />).
 launch:
   header: "TrueCRM Pipeline"
@@ -432,9 +424,7 @@ This is a concept for where TrueCRM goes next.
 
 Sales Intelligence isn’t only a page in TrueCRM. The same agent also works in the tools sellers already use, like Teams. This is a concept for one seller’s morning.
 
-<Storyboard frames={frontmatter.day} />
-
-<ProductTour groups={frontmatter.northStar} />
+<DayTabs items={frontmatter.moments} />
 
 ## This story is still being written
 

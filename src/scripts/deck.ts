@@ -8,6 +8,7 @@
 //                        animates from step to step (network-story.ts, data-present)
 //     ProductTour      → one slide per screen, with its move's heading and text (after a Storyboard's
 //                        slide, if the section has one)
+//     DayTabs          → one slide: its text and tabs, with the chosen tab's demo beside them
 //     figures          → each figure beside the text that comes before it (alone, full width,
 //                        when there is none)
 //     text             → one slide (text after the last figure gets its own)
@@ -129,8 +130,13 @@ export function openDeck(start: number): void {
     for (i++; i < kids.length && kids[i].tagName !== 'H2'; i++) nodes.push(kids[i]);
     const glance = nodes.find((e) => e.matches('[data-glance]'));
     const tour = nodes.find((e) => e.matches('[data-tour]'));
+    const day = nodes.find((e) => e.matches('[data-day]'));
     if (glance) {
       add('glance', title, [copy(glance)]);
+    } else if (day) {
+      const c = copy(day);
+      c.querySelector('[data-day-lead]')!.append(...nodes.filter((e) => e !== day).map(copy));
+      add('day', title, [c]);
     } else if (story && nodes.includes(story)) {
       // The section's intro, if any, leads into the story on its own slides, laid out like any section.
       plain(title, nodes.filter((e) => e !== story));

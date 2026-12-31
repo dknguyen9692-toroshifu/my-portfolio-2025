@@ -59,6 +59,7 @@ const RENDER: Record<string, (p: Props, ctx: Ctx) => string> = {
   // The film: what it shows, in words.
   LaunchClip: (p) => `*Film:* ${p.alt}`,
   Storyboard: (p, ctx) => blocks(p.frames.map((f: Props) => blocks([`### ${f.kicker}: ${f.title}`, f.text, image(f, ctx)]))),
+  DayTabs: (p, ctx) => blocks(p.items.map((d: Props) => blocks([`### ${d.kicker}: ${d.title}`, d.text, image(d, ctx)]))),
   ProductTour: (p, ctx) => blocks(p.groups.map((g: Props) => blocks([
     `### ${g.kicker}: ${g.title}`, g.text, g.notes && list(g.notes.map(titled)), ...g.shots.map((s: Props) => image(s, ctx)),
   ]))),
