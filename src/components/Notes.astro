@@ -4,7 +4,7 @@ interface Props { items: { title: string; text: string }[] }
 const { items } = Astro.props;
 ---
 <ol class="notes">
-  {items.map((n, k) => <li style={`--k: ${k}`}><span class="num" aria-hidden="true">{k + 1}</span><div><b>{n.title}</b> {n.text}</div></li>)}
+  {items.map((n, k) => <li><span class="num" aria-hidden="true">{k + 1}</span><div><b>{n.title}</b> {n.text}</div></li>)}
 </ol>
 <style>
   .notes { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: clamp(8px, 1.5vh, 14px); }
@@ -12,11 +12,5 @@ const { items } = Astro.props;
   .notes.notes > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; margin: 0; max-width: none; font-size: clamp(14px, 1.1vw, 18px); line-height: 1.42; color: var(--mute); }
   b { display: block; font-weight: 600; color: var(--ink); }
   .num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 13px; font-weight: 700; line-height: 1; color: #fff; background: #b8431f; }
-  /* Where the screen has a landing motion, the numbers wait for it, then come in with their dots.
-     On phones the list comes first, so its numbers are simply there. */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 821px) {
-    :global(.deck .slide.on:has([data-landing])) .num { animation: num-in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(var(--wait) + var(--k) * 0.18s); }
-  }
-  @keyframes num-in { from { opacity: 0; scale: 0.4; } }
   @media (max-width: 600px) { .notes.notes > li { font-size: 15px; } }
 </style>

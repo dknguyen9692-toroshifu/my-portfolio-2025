@@ -80,7 +80,7 @@ const flat = (list: Layer[], [pl, pt, pr, pb]: Layer['r'] = [0, 0, W, H]): strin
     .deck .slide:has([data-landing='overview']) { --wait: 2.3s; }
     .deck .slide:has([data-landing='today']) { --wait: 2.1s; }
     .deck .slide.on .landing { display: block; position: absolute; inset: 0; overflow: hidden; border-radius: 10px; container-type: size; --start: 0.45s; animation: landing-done 0.25s linear calc(var(--wait) - 0.25s) both; }
-    .deck .landing-hold :is(.landing, .landing *, .pin, .num) { animation-play-state: paused !important; }
+    .deck .landing-hold :is(.landing, .landing *, .pin) { animation-play-state: paused !important; }
     .landing i { position: absolute; display: block; --u: calc(100cqw / 1440); }
     .landing .cut { background-image: var(--src); background-repeat: no-repeat; }
     .landing :is(.up, .left, .fade, .grow, .wipe, .glow) { animation: var(--t) cubic-bezier(0.1, 0.9, 0.2, 1) calc(var(--start) + var(--d)) both; }
