@@ -68,7 +68,7 @@ const flat = (list: Layer[], [pl, pt, pr, pb]: Layer['r'] = [0, 0, W, H]): strin
     x.frames ? `--n:${x.frames}` : '',
   ].filter(Boolean).join(';');
   const cls = [x.c || x.img ? '' : 'cut', x.a ?? '', x.img ? 'strip' : ''].filter(Boolean).join(' ');
-  return `<i${cls ? ` class="${cls}"` : ''} style="${css}">${x.img ? `<img src="${x.img}" alt="" loading="lazy" decoding="async">` : ''}${x.k ? flat(x.k, x.r) : ''}</i>`;
+  return `<i${cls ? ` class="${cls}"` : ''} style="${css}">${x.img ? `<img src="${x.img}" alt="" loading="lazy" decoding="sync">` : ''}${x.k ? flat(x.k, x.r) : ''}</i>`;
 }).join('');
 ---
 <div class="landing" data-landing={scene} aria-hidden="true" style={`--src: url(${src})`}><Fragment set:html={flat(SCENES[scene])} /></div>
@@ -90,7 +90,7 @@ const flat = (list: Layer[], [pl, pt, pr, pb]: Layer['r'] = [0, 0, W, H]): strin
     .landing .grow.grow { animation-name: landing-grow; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); transform-origin: left; }
     .landing .wipe.wipe { animation-name: landing-wipe; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
     .landing .glow.glow { animation-name: landing-glow; animation-timing-function: ease-out; }
-    .landing .strip { overflow: hidden; }
+    .landing .strip { overflow: hidden; background: #fff; }
     /* .landing.landing: beat the deck's image sizes. */
     .deck .landing.landing .strip img { position: absolute; inset: 0 auto auto 0; width: 100%; height: calc(var(--n) * 100%); max-width: none; max-height: none; border-radius: 0; box-shadow: none; animation: landing-count var(--t) steps(calc(var(--n) - 1)) calc(var(--start) + var(--d)) both; }
   }
