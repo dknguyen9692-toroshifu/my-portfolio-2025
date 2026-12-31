@@ -177,6 +177,14 @@ export function openDeck(start: number): void {
       story.dataset.present = String(s.story);
       story.querySelectorAll('[data-step]').forEach((x, k) => x.classList.toggle('on', k === s.story));
     }
+    // A screen's landing motion waits until the screen is in view: on phones it sits below the text.
+    const land = s.el.querySelector('[data-landing]');
+    if (land) {
+      s.el.classList.add('landing-hold');
+      new IntersectionObserver(([e], io) => {
+        if (e.isIntersecting) { s.el.classList.remove('landing-hold'); io.disconnect(); }
+      }, { threshold: 0.6 }).observe(land.parentElement!);
+    }
     cur = to;
     count.textContent = `${to + 1} / ${slides.length}`;
     prog.style.width = `${((to + 1) / slides.length) * 100}%`;

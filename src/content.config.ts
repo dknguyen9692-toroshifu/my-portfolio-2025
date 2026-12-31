@@ -85,6 +85,8 @@ const tourGroups = z
       // call with Sales Intelligence). pins: a still close-up with numbered dots, [x, y] in % of its width/height.
       demo: z.enum(['trace', 'create', 'ask', 'move', 'call']).optional(),
       pins: z.array(z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)])).min(1).max(3).optional(),
+      // landing: with pins, the screen's landing motion from the prototype, played once before the dots (Landing.astro).
+      landing: z.enum(['overview', 'today']).optional(),
     }).refine((s) => [s.callout, s.demo, s.pins].filter(Boolean).length === 1, 'A tour shot needs one of: a callout, a demo or pins.')).min(1).max(3),
   }));
 
