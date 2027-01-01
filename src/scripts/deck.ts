@@ -153,6 +153,25 @@ export function openDeck(start: number): void {
   // The At a glance box and results animate in when their slide is shown (draw in, count up).
   for (const el of host.querySelectorAll<HTMLElement>('[data-glance],[data-results]')) mountGlance(el);
 
+  // On touch devices the film is a recording: drawn live, its layers are more than a phone has memory for.
+  if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+    for (const f of host.querySelectorAll<HTMLElement>('[data-film]')) {
+      const v = Object.assign(h('video'), { muted: true, loop: true, playsInline: true, preload: 'none', poster: `${f.dataset.film}.webp`, src: `${f.dataset.film}.mp4` });
+      f.replaceChildren(v);
+      f.parentElement!.querySelector('style')!.remove();
+    }
+  }
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  /** Plays a slide's film; where the phone won't start it by itself (Low Power Mode), it gets a play button. */
+  const play = (v: HTMLVideoElement): Promise<void> => v.play().catch(async (e) => {
+    if (e.name === 'NotAllowedError') v.controls = true;
+    // Safari only streams from a host that sends parts of a file (the v2 preview doesn't): fetch it whole
+    if (e.name === 'NotSupportedError' && !v.src.startsWith('blob:')) {
+      v.src = URL.createObjectURL(new Blob([await (await fetch(v.src)).arrayBuffer()], { type: 'video/mp4' }));
+      if (v.closest('.on') && !deck.matches('.paused')) return play(v);
+    }
+  });
+
   // Images load for the slide shown and its neighbours (WARM behind, WARM_AHEAD ahead), so a
   // demo is ready when you reach it but opening a case study doesn't fetch every slide's screens.
   const WARM = 1;
@@ -169,12 +188,17 @@ export function openDeck(start: number): void {
   const hold = (on: boolean) => {
     deck.classList.toggle('paused', on);
     pause.ariaPressed = String(on);
+    const v = slides[cur]?.el.querySelector('video');
+    if (v && on) v.pause();
+    else if (v && !still.matches) play(v);
   };
   let cur = -1;
   const go = (n: number) => {
     const to = Math.max(0, Math.min(slides.length - 1, n));
     const s = slides[to];
+    const was = slides[cur]?.el.querySelector('video');
     hold(false);
+    if (was) { was.pause(); was.currentTime = 0; }
     s.el.style.setProperty('--dir', to < cur ? '-1' : '1');
     slides.forEach((x, k) => x.el.classList.toggle('on', k === to));
     warm(to);
@@ -198,8 +222,10 @@ export function openDeck(start: number): void {
     next.disabled = to === slides.length - 1;
     history.replaceState(history.state, '', (to ? `?slide=${to + 1}` : location.pathname) + location.hash);
     fit(s.el);
-    // loops in CSS, or the network diagram, which draws itself on a canvas
-    pause.hidden = !s.el.querySelector('canvas') && !s.el.getAnimations({ subtree: true }).some((a) => a.effect!.getTiming().iterations === Infinity);
+    const film = s.el.querySelector('video');
+    if (film && !still.matches) play(film);
+    // loops in CSS, a film, or the network diagram, which draws itself on a canvas
+    pause.hidden = !s.el.querySelector('canvas') && (!film || still.matches) && !s.el.getAnimations({ subtree: true }).some((a) => a.effect!.getTiming().iterations === Infinity);
   };
   new ResizeObserver(() => fit(slides[cur].el)).observe(host);
 

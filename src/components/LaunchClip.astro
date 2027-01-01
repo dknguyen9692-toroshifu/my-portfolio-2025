@@ -5,6 +5,9 @@
 // come in out of a blur, the product in a floating card beside the copy, small tracked labels and a
 // thin progress line. Pure CSS on one clock, run while the slide is shown;
 // every keyframe below is written in seconds and turned into percentages of T.
+// Touch devices get a recording of it instead (data-film: sneak-peek.mp4, and .webp at rest), since a phone
+// runs out of memory on this many full-page layers and closes the page. Record it again after any change
+// here: reference/film/.
 //   intro, on the halftone
 //   the projection card: the bar sweeps in, 64% counts up; the weighted pipeline's hover state
 //   the insights carousel turns through its four insights
@@ -264,7 +267,7 @@ const line = (s: string) => { wi = 0; return words(s); };
 const ROWS = [829, 878, 927]; // Day 45's three customers furthest behind
 ---
 <figure class="lc" style={`--cur:${DL.cur}%;--prj:${DL.prj}%;--wp:${DL.wp}%;--scm:${DL.sc}%;--rest:${CARD}`}>
-  <div class="frame" role="img" aria-label={alt}>
+  <div class="frame" role="img" aria-label={alt} data-film={`${DIR}/sneak-peek`}>
     <div class="world" aria-hidden="true">
       <div class="ht"></div>
       <div class="intro">
@@ -355,6 +358,7 @@ const ROWS = [829, 878, 927]; // Day 45's three customers furthest behind
   .lc .frame { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border-radius: 12px; container-type: inline-size; background: #fff;
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 60px -18px color-mix(in srgb, var(--ink) 30%, transparent); }
   /* The film is drawn at 1440×900 and scaled to the frame (a length ratio turned into a number). */
+  .lc video { display: block; width: 100%; height: 100%; }
   .lc .world { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; transform: scale(tan(atan2(100cqw, 1440px)));
     perspective: 2200px; background: #fff; color: #1F1F1F; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   .lc .world p { margin: 0; max-width: none; }

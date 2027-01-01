@@ -570,8 +570,9 @@ const css = `@media (prefers-reduced-motion: no-preference) {
   .deck .slide.on .${id} .cam { animation: ${id}-cam ${T}s linear infinite both; }` : ''}
 }`;
 const set = (n: string) => `${DIR}/${n}-${W}.webp ${W}w, ${DIR}/${n}-${W * 2}.webp ${W * 2}w`;
-// A flow the camera zooms into asks for the large images from the start.
-const sizes = W < H ? '(min-width: 900px) 30vw, 70vw' : frames.some((f) => f.cam) ? '(min-width: 900px) 120vw, 200vw' : '(min-width: 900px) 60vw, 100vw';
+// A flow the camera zooms into asks for the large images from the start, except on phones: a phone
+// shows them no sharper, and a slide of them takes over 500 MB of its memory (126 MB without).
+const sizes = W < H ? '(min-width: 900px) 30vw, 70vw' : frames.some((f) => f.cam) ? '(min-width: 900px) 120vw, 100vw' : '(min-width: 900px) 60vw, 100vw';
 /** The cursor is 24.75px of the screen wide, whatever the canvas. */
 const cursorW = `${((24.75 / W) * 100).toFixed(2)}%`;
 ---
