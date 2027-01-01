@@ -46,7 +46,7 @@
     opacity: 0; visibility: hidden; will-change: transform; transition: opacity 0.8s, visibility 0s 0.8s, color 0.35s;
   }
   .cap.near { opacity: 1; visibility: visible; transition: opacity 0.8s, color 0.35s; }
-  /* a click, tap or swipe on the words reaches the painting; their links still work */
+  /* a click or tap on the words reaches the painting; their links still work */
   .cap { pointer-events: none; }
   .cap a { pointer-events: auto; }
   .cap::before { inset: -70% -34%; background: radial-gradient(closest-side, rgb(35 41 70 / 0.42), rgb(35 41 70 / 0.24) 45%, rgb(35 41 70 / 0.08) 75%, transparent); }

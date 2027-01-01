@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AT, END, fromMap, groundAt, LENGTH, PLACES, standAt, START, toMap, type Stop, type StopType, WED } from '../src/walk/places.ts';
-import { begin, stretch, swipe, comeOut, createWalker, DOOR, goIn, jump, PACE, REST, step, TALL, type Screen, type Walker } from '../src/walk/walker.ts';
+import { begin, stretch, comeOut, createWalker, DOOR, goIn, jump, PACE, REST, step, TALL, type Screen, type Walker } from '../src/walk/walker.ts';
 import people from '../src/walk/data/people.json' with { type: 'json' };
 
 // id, type and x of every stop, as line.yaml has them
@@ -68,16 +68,16 @@ test('his feet never slip: the stride covers the ground he does', () => {
   assert.ok(Math.abs(w.v - PACE.RUN) < 1, 'he runs without being asked');
 });
 
-test('a swipe sets him running, on or back, and he eases to a stop by himself', () => {
+test('sent somewhere, on or back, he runs there and stops, the dogs with him', () => {
   for (const dir of [1, -1]) {
     const w = walking(5000);
     w.dogs.forEach((d) => { d.x = 4940; });
-    swipe(w, dir, 900);
-    run(w, 0.6);
-    assert.ok(w.v * dir > PACE.RUN, `${w.v}`);
+    w.goal = 5000 + dir * 900;
+    run(w, 1);
+    assert.ok(Math.abs(w.v * dir - PACE.RUN) < 2, `${w.v}`);
     run(w, 4);
     assert.equal(w.v, 0);
-    assert.ok((w.x - 5000) * dir > 500, `${w.x}`);
+    assert.ok(Math.abs(w.x - 5000 - dir * 900) < 20, `${w.x}`);
     assert.ok(w.dogs.every((d) => Math.abs(d.x - w.x) < 160), 'the dogs keep up');
   }
   assert.equal(stretch(PACE.WALK), 1);
@@ -108,7 +108,7 @@ test('the wedding begins as he reaches the bride, from either side, and ends whe
     assert.deepEqual([w.wed, w.suit], [false, 0]);
   }
   const fast = walking(AT.BRIDE - 500);
-  swipe(fast, 1, PACE.SPRINT);
+  fast.keys.ArrowRight = fast.keys.Shift = true;
   let seen = false;
   run(fast, 1.5, () => { seen ||= fast.wed; });
   assert.ok(seen, 'running past counts too');

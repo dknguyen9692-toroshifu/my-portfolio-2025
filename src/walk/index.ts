@@ -4,7 +4,7 @@ import { createPainter } from './draw.ts';
 import { createAnnouncer, createCaptions, createHint, createMap, type Phrases } from './hud.ts';
 import { createPictures } from './pictures.ts';
 import { clamp, groundAt, standAt, START, type Stop } from './places.ts';
-import { begin, comeOut, createWalker, goIn, jump, standHim, step, swipe, type Screen } from './walker.ts';
+import { begin, comeOut, createWalker, goIn, jump, standHim, step, type Screen } from './walker.ts';
 
 export interface WalkData { stops: Stop[]; say: Phrases }
 
@@ -95,7 +95,7 @@ export function mountWalk(root: HTMLElement): void {
     if (travelling || w.enter) return;
     travelling = true;
     w.goal = w.then = null;
-    w.wheel = w.dash = 0;
+    w.wheel = 0;
     try {
       await fade(1, 420);
       await pics.arrive(x);
@@ -110,7 +110,7 @@ export function mountWalk(root: HTMLElement): void {
     hint.hide();
     cv.focus({ preventScroll: true });
     if (still || Math.abs(x - w.x) > FAR_AWAY || !w.on) void dissolve(x);
-    else { w.then = null; w.dash = 0; w.goal = x; }
+    else { w.then = null; w.goal = x; }
   };
   /** Reduced motion: from stop to stop, with no scrolling in between. */
   const hop = (dir: number) => {
@@ -153,7 +153,7 @@ export function mountWalk(root: HTMLElement): void {
       if (Math.abs(d) > 8 && e.timeStamp - hopped > 900) hop(Math.sign(d));
       hopped = e.timeStamp;
     } else if (!w.on) { if (d > 8) start(); }
-    else { w.wheel = clamp(w.wheel + d * 1.4, -800, 800); w.goal = w.then = null; w.dash = 0; }
+    else { w.wheel = clamp(w.wheel + d * 1.4, -800, 800); w.goal = w.then = null; }
   }, { passive: false });
 
   const worldX = (e: { clientX: number }) => e.clientX / s.U + w.cam;
@@ -162,42 +162,47 @@ export function mountWalk(root: HTMLElement): void {
     const up = groundAt(w.x) - (e.clientY - (s.H - 1080 * s.U)) / s.U;
     return Math.abs(worldX(e) - w.x) < 45 && up > -20 && up < 170;
   };
-  /** How long a finger rests before he heads toward it; let go sooner and it was a tap or a swipe. */
+  /** How long a finger rests before he heads toward it; let go sooner and it was a tap. */
   const HOLD = 280;
+  /** A finger that moves this far (px) before then is swiping, which does nothing but bring back the hint. */
+  const SLIP = 28;
+  /** A tap sends him to that spot. At a doorway he stops in front of it: going in takes another tap,
+   * once he is standing there (or "Step inside"), so nobody is taken inside by running past. */
+  const tap = (e: PointerEvent) => {
+    if (!w.on) { start(); return; }
+    const d = captions.doorwayAt(e.clientX, e.clientY, w, s);
+    if (d && Math.abs(w.x - standAt(d)) < 40 && Math.abs(w.v) < 60) enter(d);
+    else if (still) hop(Math.sign(worldX(e) - w.x));
+    else if (!d && onHim(e)) jump(w);
+    else { w.then = null; w.goal = clamp(d ? standAt(d) : worldX(e), ...pics.limits(w.x)); }
+  };
   let hold: { x: number; y: number; x0: number; y0: number; t0: number; walking: boolean; since: number } | null = null;
   cv.addEventListener('pointerdown', (e) => {
     root.classList.remove('kbd');
     if (busy()) return;
     const now = performance.now();
     hold = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: now, walking: false, since: now };
-    w.dash = 0;
     if (!w.on) return;
+    if (e.pointerType === 'touch') { hold.walking = !still; return; } // a tap, or a hold: we'll see
     const d = captions.doorAt(e.clientX, e.clientY, w, s);
     if (d) { hold = null; enter(d); return; }
     if (still) { hop(Math.sign(worldX(e) - w.x)); return; }
-    if (e.pointerType !== 'touch' && onHim(e)) { hold = null; jump(w); return; }
+    if (onHim(e)) { hold = null; jump(w); return; }
     hold.walking = true;
     w.then = null;
-    if (e.pointerType !== 'touch') w.goal = clamp(worldX(e), ...pics.limits(w.x));
+    w.goal = clamp(worldX(e), ...pics.limits(w.x));
   });
   cv.addEventListener('pointermove', (e) => {
+    if (hold && e.pointerType === 'touch' && performance.now() - hold.t0 < HOLD && Math.hypot(e.clientX - hold.x0, e.clientY - hold.y0) > SLIP) {
+      hold = null;
+      if (w.on) hint.show();
+    }
     if (hold?.walking && e.buttons) { hold.x = e.clientX; if (e.pointerType !== 'touch') hold.since = 0; }
     pointer = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
   });
   cv.addEventListener('pointerleave', () => { pointer = null; });
   addEventListener('pointerup', (e) => {
-    // on the opening picture, a swipe left or up sets off
-    if (hold && !w.on && (hold.x0 - e.clientX > 36 || hold.y0 - e.clientY > 36)) start();
-    else if (hold?.walking && e.pointerType === 'touch' && !busy()) {
-      // left or up runs on, right or down runs back; a finger that hardly moved was a tap
-      const ms = Math.max(16, performance.now() - hold.t0);
-      const dx = hold.x0 - e.clientX;
-      const dy = hold.y0 - e.clientY;
-      const d = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
-      if (ms < 450 && Math.abs(d) > 28) { hint.hide(); swipe(w, Math.sign(d), (Math.abs(d) / ms) * 1000 * 0.7 / s.U); }
-      else if (ms < HOLD && onHim(e)) jump(w);
-      else if (ms < HOLD) w.goal = clamp(worldX(e), ...pics.limits(w.x));
-    }
+    if (hold && e.pointerType === 'touch' && !busy() && performance.now() - hold.t0 < HOLD) tap(e);
     hold = null;
   });
   addEventListener('pointercancel', () => { hold = null; });
