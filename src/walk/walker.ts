@@ -5,7 +5,7 @@ import { AT, clamp, END, lerp, LENGTH, soft, START, suitAt, WED } from './places
 
 /** His height on the stage. */
 export const TALL = 142;
-/** RUN is how he gets about; SPRINT is with Shift or a fast swipe; WALK is his first few steps. */
+/** RUN is how he gets about; SPRINT is with Shift; WALK is his first few steps. */
 export const PACE = { WALK: 215, RUN: 400, SPRINT: 640, GRIP: 7, JUMP: 430, FALL: 1250 } as const;
 /** Ground covered by one full stride. */
 const CYCLE = ((2 * people.stride) / 0.58) * TALL;
@@ -55,8 +55,6 @@ export interface Walker {
   cam: number; lead: number;
   keys: Record<string, boolean>;
   wheel: number;
-  /** Running on after a swipe: units a second, easing off by itself. */
-  dash: number;
   /** He has reached the bride: the wedding is on. suit: how far he has changed into his tuxedo. */
   wed: boolean; suit: number;
   dogs: Dog[];
@@ -75,7 +73,7 @@ export function createWalker(still: boolean): Walker {
   return {
     t: 0, x: START, v: 0, y: 0, vy: 0, face: 1, turn: 1, phase: 0, idle: 0, back: 1, sit: 0, front: 0,
     on: false, since: 0, goal: null, stroll: false, then: null, enter: null, out: 0, from: 0, cam: 0, lead: 0,
-    keys: {}, wheel: 0, dash: 0, wed: false, suit: 0, dogs: [dog('red', 62, 0), dog('sable', 104, 0.4)], along: false, still,
+    keys: {}, wheel: 0, wed: false, suit: 0, dogs: [dog('red', 62, 0), dog('sable', 104, 0.4)], along: false, still,
   };
 }
 
@@ -94,7 +92,7 @@ export function begin(w: Walker, s: Screen, to: number): void {
 /** Put him somewhere at once, the camera with him, and the dogs if they have joined him by there. */
 export function standHim(w: Walker, s: Screen, x: number): void {
   w.on = true; w.since = w.t - 9;
-  w.x = x; w.y = w.vy = w.v = w.wheel = w.dash = w.idle = w.sit = w.front = 0;
+  w.x = x; w.y = w.vy = w.v = w.wheel = w.idle = w.sit = w.front = 0;
   w.goal = w.then = w.enter = null;
   w.suit = suitAt(x);
   w.lead = ahead(s);
@@ -114,18 +112,9 @@ export function jump(w: Walker): void {
   if (w.on && !w.y && !w.enter && !w.still) { w.vy = PACE.JUMP; w.y = 0.1; }
 }
 
-/** A swipe sets him running on, faster for a faster finger; swiping again before he slows adds to it. */
-export function swipe(w: Walker, dir: number, fast: number): void {
-  if (!w.on || w.enter) return;
-  w.goal = w.then = null;
-  const on = w.dash * dir > 0 ? Math.abs(w.dash) * 0.6 : 0;
-  w.dash = dir * clamp(fast + on, PACE.RUN, PACE.SPRINT);
-}
-
 export function goIn(w: Walker, id: string, x: number): void {
   if (w.enter) return;
   w.goal = w.then = null;
-  w.dash = 0;
   w.enter = { id, x, stage: 'walking', t: 0, gone: false };
 }
 
@@ -186,7 +175,7 @@ function walk(w: Walker, dt: number, limits: [number, number]): void {
   if (w.goal === null) w.stroll = false;
   const top = k.Shift ? PACE.SPRINT : w.stroll ? PACE.WALK : PACE.RUN;
   let want = (k.ArrowRight || k.d ? 1 : 0) - (k.ArrowLeft || k.a ? 1 : 0);
-  if (want) { w.goal = w.then = null; w.dash = 0; }
+  if (want) w.goal = w.then = null;
   else if (w.goal !== null) {
     const d = w.goal - w.x;
     if (Math.abs(d) < 5) { const { then } = w; w.goal = w.then = null; then?.(); }
@@ -194,9 +183,6 @@ function walk(w: Walker, dt: number, limits: [number, number]): void {
   }
   w.wheel *= Math.exp(-dt * 4);
   if (!want && Math.abs(w.wheel) > 25) want = clamp(w.wheel * 1.35, -PACE.SPRINT, PACE.SPRINT) / top;
-  w.dash *= Math.exp(-dt * 0.5);
-  if (Math.abs(w.dash) < 150) w.dash = 0;
-  if (!want && w.dash) want = w.dash / top;
   if (!want && k.Shift && w.goal === null) want = w.face; // Shift by itself: he sprints the way he is facing
   w.v += (want * top - w.v) * Math.min(1, dt * PACE.GRIP);
   if (Math.abs(w.v) < 3 && !want) w.v = 0;

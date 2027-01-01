@@ -36,7 +36,13 @@ export function createCaptions(root: HTMLElement, stops: Stop[]) {
     },
     /** The door he is standing near, if any. */
     door: (): Stop | undefined => list.find((c) => c.near && c.stop.type === 'door')?.stop,
-    /** The door painted at a point on the screen, if any. */
+    /** The doorway itself at a point on the screen, if any: for fingers, which also tap to run past. */
+    doorwayAt(px: number, py: number, w: Walker, s: Screen): Stop | undefined {
+      const x = px / s.U + w.cam;
+      const up = groundAt(x) - (py - (s.H - 1080 * s.U)) / s.U;
+      return list.find((c) => c.stop.type === 'door' && Math.abs(x - c.place.door!) < 55 && up > -30 && up < 200)?.stop;
+    },
+    /** The building with a door painted at a point on the screen, if any: for the mouse. */
     doorAt(px: number, py: number, w: Walker, s: Screen): Stop | undefined {
       const x = px / s.U + w.cam;
       const y = (py - (s.H - 1080 * s.U)) / s.U;
@@ -67,7 +73,7 @@ export function createMap(el: HTMLElement, stops: Stop[], travel: (x: number) =>
 export function createHint(el: HTMLElement) {
   let timer = 0;
   const hide = () => { clearTimeout(timer); el.classList.remove('show'); };
-  return { hide, show(): void { el.classList.add('show'); timer = window.setTimeout(hide, 7000); } };
+  return { hide, show(): void { clearTimeout(timer); el.classList.add('show'); timer = window.setTimeout(hide, 7000); } };
 }
 
 /** Describes the stop he has reached, in the same words as its caption. */
