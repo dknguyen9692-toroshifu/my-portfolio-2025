@@ -166,15 +166,15 @@ export function mountWalk(root: HTMLElement): void {
   const HOLD = 280;
   /** A finger that moves this far (px) before then is swiping, which does nothing but bring back the hint. */
   const SLIP = 28;
-  /** A tap sends him to that spot. At a doorway he stops in front of it: going in takes another tap,
-   * once he is standing there (or "Step inside"), so nobody is taken inside by running past. */
+  /** A tap sends him to that spot. On a doorway it takes him inside; the rest of the building doesn't,
+   * since on a phone it fills the screen and a tap there is mostly someone running past. */
   const tap = (e: PointerEvent) => {
     if (!w.on) { start(); return; }
     const d = captions.doorwayAt(e.clientX, e.clientY, w, s);
-    if (d && Math.abs(w.x - standAt(d)) < 40 && Math.abs(w.v) < 60) enter(d);
+    if (d) enter(d);
     else if (still) hop(Math.sign(worldX(e) - w.x));
-    else if (!d && onHim(e)) jump(w);
-    else { w.then = null; w.goal = clamp(d ? standAt(d) : worldX(e), ...pics.limits(w.x)); }
+    else if (onHim(e)) jump(w);
+    else { w.then = null; w.goal = clamp(worldX(e), ...pics.limits(w.x)); }
   };
   let hold: { x: number; y: number; x0: number; y0: number; t0: number; walking: boolean; since: number } | null = null;
   cv.addEventListener('pointerdown', (e) => {
