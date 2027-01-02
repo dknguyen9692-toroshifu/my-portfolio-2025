@@ -17,7 +17,7 @@ glance:
   # The short version: the whole project in three lines, for someone who stops here.
   story:
     - ["Problem", "Microsoft Advertising’s sellers manage their pipeline in half-year cycles. When they or their leaders needed a forecast, they had to piece it together by hand from several tools."]
-    - ["What I’m doing", "Redesigning pipeline around where sellers will really land against quota, while helping them spot upside opportunities and protect revenue at risk."]
+    - ["What I’m doing", "Redesigning Pipeline around how close sellers are to quota (their half-year sales target), while pointing them to what to do next, like creating an opportunity."]
     - ["Where it stands", "A logging chore is becoming a number sellers can trust, and will launch as part of TrueCRM v2."]
   rows:
     - [Role, "Design lead, TrueCRM Pipeline"]
@@ -108,7 +108,7 @@ needs:
         text: "Accurate seller pipelines roll up into a forecast leaders can commit to."
       - icon: risk
         title: "See risk early"
-        text: "Gaps and slippage show up in time to redirect coverage, partner support or investment."
+        text: "Leaders can see who is behind quota and which opportunities are delayed, in time to step in."
       - icon: coach
         title: "Coach and allocate"
         text: "Leaders see which sellers, accounts and opportunities need attention."
@@ -118,7 +118,7 @@ needs:
 pains:
   - icon: money
     title: "The wrong metrics"
-    text: "Nothing separated billed revenue from open opportunities (potential revenue), so the outlook didn’t show how money was actually moving."
+    text: "Billed revenue and open opportunities (potential revenue) were mixed together, so sellers couldn’t tell how much they could count on."
   - icon: tools
     title: "Fragmented across tools"
     text: "Pipeline and outlook lived in several tools, and sellers stitched the data together by hand."
@@ -159,7 +159,7 @@ measures:
     text: "We’ll look for fewer stale opportunities, and more that move forward with a logged customer meeting."
 bet:
   money:
-    title: "How money actually moves"
+    title: "What’s billed, and what’s still open"
     items: ["Billed", "Projected to bill", "Weighted pipeline"]
   seller:
     title: "One place, one honest projection per seller"
@@ -201,7 +201,7 @@ paths:
   place:
     - { q: "Am I on track?", a: "One projection against quota" }
     - { q: "Where should I focus?", a: "Customers ranked by their gap" }
-    - { q: "What can I do about it?", a: "Each customer’s moves, with what they add" }
+    - { q: "What can I do about it?", a: "Actions for each customer, like creating an opportunity, and what each could add" }
     - { q: "What if I add this opportunity?", a: "Its impact, shown before it’s saved" }
     - { q: "Did my number move?", a: "The projection updates in place" }
   next:
@@ -216,7 +216,7 @@ tour:
     notes:
       - { title: "Plain language summary insights", text: "These highlight what needs attention first, for example the customers furthest behind target, and take sellers directly to them in the customers table." }
       - { title: "Pipeline based projection", text: "This shows where a seller is likely to land against quota, and separates billed revenue from open opportunities." }
-      - { title: "Recommended actions", text: "These are grouped by how they help: moving the projection, keeping the Sales call current, or prioritizing customers." }
+      - { title: "Recommended actions", text: "These are things sellers can do next, like creating an opportunity, updating their Sales call (their own estimate), or focusing on customers behind target." }
     shots:
       - src: /work/microsoft-ai/screen-overview.webp
         width: 2160
@@ -349,7 +349,7 @@ launch:
 
 ## What TrueCRM Pipeline is
 
-TrueCRM is Microsoft Advertising’s internal CRM. Its first version has launched, and Pipeline is part of v2, which I’m working on now. TrueCRM Pipeline is where Microsoft Advertising’s sellers manage their pipeline day to day: how their money is moving, where they’ll land against quota, and which customers in their book to prioritize. For leaders, every seller’s pipeline adds up to one view of the business: it’s how they keep a pulse on it, find the gaps and the drivers behind them, and make strategic business development decisions.
+TrueCRM is Microsoft Advertising’s internal CRM. Its first version has launched, and Pipeline is part of v2, which I’m working on now. TrueCRM Pipeline is where Microsoft Advertising’s sellers see how much revenue is billed, how close they are to quota, and which customers to focus on. For leaders, every seller’s pipeline adds up to one view of the business, so they can see where it’s heading as a whole, which customers are behind and where to step in, and where there’s room to grow, like expanding with an existing customer.
 
 <PipeRollup build={frontmatter.build} {...frontmatter.rollup} label="One seller’s Pipeline based projection builds up on a bar against a $120K quota: billed revenue, $38K, projected billed revenue, $50K, and weighted pipeline, $15K, making $103K, $17K short. Then it zooms out into the leaders’ business review, a table of six sellers, sample data, each with the same parts against their quota and their gap; together $583K against $645K, $62K short." />
 
@@ -377,13 +377,13 @@ Pipeline had become a logging chore for sellers and a number leaders couldn’t 
 
 ## The bet
 
-The bet had three parts: rebuild pipeline on how money actually moves, bring it into one place, and connect it to the work behind it. Then the numbers can tell a seller what to do next, and roll up into a forecast leaders can trust.
+The bet had three parts: show billed revenue apart from open opportunities, bring everything into one place, and connect it to sellers’ work with customers. Then the numbers can tell a seller what to do next, and roll up into a forecast leaders can trust.
 
 <MoneyFlow {...frontmatter.bet} />
 
-## The bet, part 1: Pipeline built on real money
+## The bet, part 1: A projection sellers can trust
 
-The bet started with the numbers. Our mission was to redefine pipeline’s underlying concepts and metrics, so sellers get an accurate picture of how money moves through their pipeline: what’s already billed, what’s still to bill, and what’s still an open opportunity.
+The bet started with the numbers. Each seller’s projection now has three parts: what’s already billed, what’s still to bill, and what’s still an open opportunity.
 
 <PipeBar {...frontmatter.build} label="The Pipeline based projection bar as the product draws it, built up one part at a time against a $120K quota, from the prototype’s composition simulator with sample data: billed revenue, $38K; plus projected billed revenue, $50K, making expected billed revenue of $88K; plus weighted pipeline, $15K (Accepted $4K, Pitch $8K, Plan $3K), making a Pipeline based projection of $103K, 86% of quota, $17K short." />
 
@@ -391,7 +391,7 @@ The bet started with the numbers. Our mission was to redefine pipeline’s under
 
 Sellers can find the answers to their questions in one place, and every action they take updates their projection. They no longer have to export data or stitch it together from a second tool.
 
-<ThinkPath steps={frontmatter.paths.place} label="A seller’s path through Pipeline: Am I on track? One projection against quota. Where should I focus? Customers ranked by their gap. What can I do about it? Each customer’s moves, with what they add. What if I add this opportunity? Its impact, shown before it’s saved. Did my number move? The projection updates in place." />
+<ThinkPath steps={frontmatter.paths.place} label="A seller’s path through Pipeline: Am I on track? One projection against quota. Where should I focus? Customers ranked by their gap. What can I do about it? Actions for each customer, like creating an opportunity, and what each could add. What if I add this opportunity? Its impact, shown before it’s saved. Did my number move? The projection updates in place." />
 
 ## The bet, part 3: Connected data guides the next action
 
