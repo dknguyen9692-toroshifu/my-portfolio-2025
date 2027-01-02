@@ -91,6 +91,7 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
   .mark small { position: absolute; top: calc(100% + 4px); font-size: var(--t-small); font-weight: 600; line-height: 1.15; text-align: center; width: min-content; color: var(--acc-text); }
   .joined .mark { left: calc(100% + var(--gap) * 0.38); }
   .joined .mark small { translate: calc(var(--gap) * 0.12); font-size: var(--t-label); }
+  .joined .s4 .mark { left: calc(100% + var(--gap) / 2); }
   .joined .s4 .mark small { translate: none; }
   .joined .mark::before { border-radius: 5px; rotate: 45deg; inset: 5px; box-shadow: 0 0 0 3px var(--bg); }
   .joined .mark svg { width: 16px; height: 16px; }
@@ -144,7 +145,7 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
     .flow { display: flex; flex-direction: column; gap: var(--vg); padding: 0; --vg: 42px; }
     .st { min-height: 0; gap: 5px; padding: 11px 14px 12px; font-size: 16px; }
     .joined .flow { --vg: 58px; }
-    .joined .mark { left: 50%; top: calc(100% + 24px); }
+    .joined .st .mark { left: 50%; top: calc(100% + 24px); }
     .joined .mark small { translate: none; }
     .joined .st::before { display: none; }
     .start { left: 50%; top: 0; }
