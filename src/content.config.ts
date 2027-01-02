@@ -104,7 +104,8 @@ const workLoop = z.object({
   base: z.object({ name: z.string(), items: z.array(z.string()).min(1) }),
   inside: z.object({ title: z.string(), agents: z.array(z.string()).length(2), me: z.string(), writes: z.string(), reads: z.string() }).optional(),
   // the connected version: what happens between two stages, and who does it
-  handoff: z.object({ title: z.string(), steps: z.array(z.object({ who: z.enum(['me', 'agent']), title: z.string(), text: z.string() })).length(2) }).optional(),
+  handoff: z.object({ title: z.string(), steps: z.array(z.object({ who: z.enum(['review', 'me', 'agent']), title: z.string(), text: z.string() })).length(3) }).optional(),
+  lane: z.object({ worker: z.string(), reviewer: z.string(), legend: z.string() }).optional(), // the connected version's agents
   close: z.string().optional(),
 });
 
