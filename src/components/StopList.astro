@@ -30,7 +30,7 @@ const label = (s: (typeof stops)[number]) => [s.title, s.meta].filter(Boolean).j
               ? <span>{s.meta ?? s.title}</span>
               : <span>{s.title}{s.meta && <small class="meta">{s.meta}</small>}{(s.story2 ?? s.story) && <small class="res">{s.story2 ?? s.story}</small>}</span>}
             <span class="row">
-              {s.type === 'door' && <a class="btn" href={`/work/${s.slug}/`}>Open</a>}
+              {s.type === 'door' && <a class="btn" href={s.href}>Open</a>}
               {s.links?.map((l) => <a class="btn" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
             </span>
           </li>
@@ -42,7 +42,7 @@ const label = (s: (typeof stops)[number]) => [s.title, s.meta].filter(Boolean).j
   <ol>
     {stops.map((s) => (
       <li>
-        {s.type === 'door' ? <a href={`/work/${s.slug}/`}>{label(s)}</a> : label(s)}
+        {s.type === 'door' ? <a href={s.href}>{label(s)}</a> : label(s)}
         {s.story && ` — ${s.story}${s.story2 ? ` ${s.story2}` : ''}`}
         {s.type === 'start' && ` — ${s.headline?.replace(/\*|\.\*?$/g, '')}. ${s.tagline}`}
         {s.type === 'contact' && s.links?.map((l) => <> <a href={l.href}>{l.label}</a></>)}

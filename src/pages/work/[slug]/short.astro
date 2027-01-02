@@ -1,0 +1,36 @@
+---
+// A case study in one minute (src/content/short/), for a first read: its door opens this, and the full story is one click away.
+import { render } from 'astro:content';
+import Case from '../../../layouts/Case.astro';
+import GapSketch from '../../../components/GapSketch.astro';
+import IconList from '../../../components/IconList.astro';
+import Notes from '../../../components/Notes.astro';
+import Still from '../../../components/Still.astro';
+import Storyboard from '../../../components/Storyboard.astro';
+import { getShort, getStops, getWork } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getShort()).map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const door = (await getStops()).find((s) => s.slug === d.slug)!.id;
+const full = (await getWork()).find((w) => w.data.slug === d.slug)!.data;
+---
+<Case title={`${full.title} in one minute · Khiem Nguyen`} description={d.description} image={{ src: `/og/${d.slug}.jpg`, width: 1200, height: 630, alt: full.share.alt }} type="article" text={{ href: `/work/${d.slug}.md`, type: 'text/markdown' }} name={`${full.title} in one minute`} {door} slug={d.slug} other={{ href: `/work/${d.slug}/`, label: 'Full case study' }}>
+  <p class="meta">{d.meta}</p>
+  <h1>{d.title}</h1>
+  <p class="hook">{d.summary}</p>
+  <p class="meta role">{d.role}</p>
+  <Content components={{ GapSketch, IconList, Notes, Still, Storyboard }} />
+</Case>
+<style is:global>
+  .case .cta, .deck .cta { background: var(--acc); border-color: var(--acc); color: var(--bg); font-weight: 600; }
+  .deck .cta { margin-top: 0.6em; }
+  .deck .cta:hover { background: color-mix(in srgb, var(--acc) 85%, var(--ink)); color: var(--bg); }
+  .deck .s-title .role { margin-top: 1.2em; }
+  /* Phones: the painting starts lower, clear of the role line. */
+  @media (max-width: 760px) { .deck .cover img { height: 56%; } }
+</style>

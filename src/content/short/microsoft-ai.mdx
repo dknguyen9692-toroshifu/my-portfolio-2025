@@ -1,0 +1,74 @@
+---
+slug: microsoft-ai
+meta: "Microsoft AI · 2026–present"
+title: "TrueCRM Pipeline"
+summary: "Helping Microsoft Advertising’s sellers find the next move that gets them to quota, or past it."
+role: "I’m the design lead, working with 1 PM, 1 UX researcher and 5 engineers."
+description: "TrueCRM Pipeline in one minute: how sellers get from their gap to quota to their next action, what testing changed, and where it stands."
+notes:
+  - { title: "What needs my attention?", text: "Plain language summary insights point to it. Here, 8 customers are behind target." }
+  - { title: "How far am I from quota?", text: "One projection, with billed revenue and open opportunities kept apart." }
+  - { title: "What should I do next?", text: "Recommended actions, like creating an opportunity or focusing on customers behind target." }
+steps:
+  - title: "Strengthen the proposal"
+    text: "Pipeline suggests products that fit the customer’s goals, and what each one could add."
+    src: /work/microsoft-ai/short-strengthen.webp
+    width: 1296
+    height: 568
+    alt: "On an opportunity for Customer A, under Strengthen the proposal, three products fit the customer’s goals, each with its estimated budget and an Add button."
+  - title: "Move the opportunity forward"
+    text: "Sellers see the impact before they confirm. Here, they go from 64% to 78% of quota."
+    src: /work/microsoft-ai/short-impact.webp
+    width: 1067
+    height: 468
+    alt: "The impact of moving an opportunity from Plan to Pitch. Weighted pipeline goes from $19K to $35K, the Pipeline based projection from 64% to 78% of quota, and Customer A from 47% to 100% of target."
+next:
+  - { icon: moved, title: "How we’ll know it worked", text: "More opportunities moving forward, and projections close to the revenue that’s actually billed." }
+  - { icon: agent, title: "How we’re building it", text: "Designers ship the UI to production with AI agents, an initiative I spearheaded. Engineers approve the code." }
+  - { icon: chat, title: "Where it could go", text: "Sales Intelligence, a concept where agents prepare the next best actions and sellers approve them." }
+---
+
+## Sellers couldn’t see how to reach their quota
+
+Every half, sellers have one job: **meet or beat their quota.**
+
+Their pipeline didn’t help. It was spread across tools, mixed billed revenue with open opportunities (potential revenue), and **never pointed to a next step.**
+
+Leaders were left with a forecast put together by hand.
+
+<GapSketch label="The site’s stick figure in front of a wall of numbers, scratching their head under an orange question mark." />
+
+## Now Pipeline guides them to what to do next
+
+<div data-tour><section class="group">
+  <Notes items={frontmatter.notes} />
+  <figure class="wide" data-tshot>
+    <Still src="/work/microsoft-ai/screen-overview.webp" width={2160} height={1350} pins={[[20.1, 9.1], [44.7, 9.1], [20, 58.2]]} landing="overview" alt="The Pipeline page in TrueCRM. An insight says 8 customers are behind target. Beside it, the Pipeline based projection is 64% of quota, $77K out of $120K. Below are recommended actions, then the customers table." />
+    <figcaption>The Pipeline page, with sample data</figcaption>
+  </figure>
+</section></div>
+
+## Then they act, and see what it adds
+
+<Storyboard frames={frontmatter.steps} />
+
+## Testing with seven sellers changed the design
+
+Sellers liked being guided to a next step. But they also know things about their customers that the system doesn’t.
+
+**So I added the Sales call,** where they set their own number and say why.
+
+**What I kept:** the projection stays the headline, because the business wants sellers to trust it over time.
+
+<figure class="wide">
+  <Still src="/work/microsoft-ai/close-call.webp" width={1544} height={828} alt="The projection card. The Pipeline based projection reads 64% of quota, $77K out of $120K. Beside it, the seller’s Sales call reads 68%, $81K out of $120K, $4K above the projection." />
+  <figcaption>The projection, and the seller’s Sales call</figcaption>
+</figure>
+
+## It launches with TrueCRM v2
+
+I’m still working on it, so there are no results to share yet.
+
+<a class="btn cta" href="/work/microsoft-ai/">See the full case study →</a>
+
+<IconList items={frontmatter.next} />

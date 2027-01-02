@@ -12,13 +12,16 @@ interface Props {
   door: string;
   /** The painting behind the title slide, from public/walk/ (the working slides stay plain, so screens keep their colours). */
   cover: string;
+  /** The other version of this case study (full, or in one minute), always one click away in the header. */
+  other?: { href: string; label: string };
 }
-const { title, door, cover } = Astro.props;
+const { title, door, cover, other } = Astro.props;
 ---
 <div class="deck" data-deck role="region" aria-roledescription="slide deck" aria-label={title}>
   <div class="cover" aria-hidden="true"><img src={`/walk/${cover}.webp`} alt="" width="1920" height="1080" /></div>
   <header class="top">
     <a class="btn" href={`/#${door}`}>← Back to the line</a>
+    {other && <a class="btn" href={other.href}>{other.label}</a>}
   </header>
   <div class="slides" data-deck-slides></div>
   <div class="bar">

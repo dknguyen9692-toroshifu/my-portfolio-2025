@@ -21,7 +21,7 @@ const [before, marked, after] = nice(start.headline)!.split('*');
 // Labels and descriptions (a stop's own copy lives in src/content/line.yaml).
 const ui = { enter: 'Step inside' };
 const data: WalkData = {
-  stops: stops.map(({ id, type, x, title, meta, story, story2, slug }) => ({ id, type, x, title, meta, story, story2, slug })),
+  stops: stops.map(({ id, type, x, title, meta, story, story2, slug, href }) => ({ id, type, x, title, meta, story, story2, slug, href })),
   say: {
     sayDoor: 'Press the up arrow or Enter to open the case study.',
     sayDoorTouch: 'Tap to open the case study.',
@@ -60,7 +60,7 @@ const data: WalkData = {
           <h2>{nice(s.title)}</h2>
           {s.meta && <p class="meta">{nice(s.meta)}</p>}
           {[s.story, s.story2].map((line) => line && <p class="story">{line}</p>)}
-          {s.type === 'door' && <a class="cta" href={`/work/${s.slug}/`}>{ui.enter}</a>}
+          {s.type === 'door' && <a class="cta" href={s.href}>{ui.enter}</a>}
           {s.links?.map((l) => <a class="more" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
         </section>
       ))}

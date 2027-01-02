@@ -91,7 +91,7 @@ const tourGroups = z
 
 // A list item with a small drawing (IconList.astro); `icon` picks the drawing (PaperIcon.astro).
 const iconItems = z.array(z.object({
-  icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent', 'money', 'tools', 'link', 'week', 'moved', 'outreach', 'meeting', 'support', 'team', 'whistle', 'ask']), title: z.string(), text: z.string(),
+  icon: z.enum(['forecast', 'risk', 'coach', 'review', 'hierarchy', 'decide', 'flow', 'agent', 'money', 'tools', 'link', 'week', 'moved', 'outreach', 'meeting', 'support', 'team', 'whistle', 'ask', 'chat']), title: z.string(), text: z.string(),
 })).min(1);
 
 /** One version of the design workflow (WorkLoop.astro): what feeds it, its five stages, and what they share. */
@@ -243,6 +243,22 @@ const work = defineCollection({
   }),
 });
 
+// One-minute versions: one MDX file per case study that has one, about five slides; its door opens this first.
+const short = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/short' }),
+  schema: z.object({
+    slug: z.string(), // its case study's
+    meta: z.string(), title: z.string(), summary: z.string(), role: z.string(),
+    description: z.string().max(160),
+    // the numbered reasons beside the product screen (<Notes />), matching its pins
+    notes: z.array(z.object({ title: z.string(), text: z.string() })).max(3),
+    // acting on it, side by side (<Storyboard />)
+    steps: z.array(still.extend({ title: z.string(), text: z.string() })).min(2).max(3),
+    // the closing list (<IconList />)
+    next: iconItems,
+  }).strict(),
+});
+
 // Site-wide copy (one entry): titles and the default share text and image.
 const site = defineCollection({
   loader: file('src/content/site.yaml'),
@@ -258,4 +274,4 @@ const site = defineCollection({
   }),
 });
 
-export const collections = { line, work, site };
+export const collections = { line, work, short, site };
