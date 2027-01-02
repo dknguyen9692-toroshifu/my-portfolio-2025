@@ -63,23 +63,23 @@ workflow:
   joined:
     tag: "Version 2"
     pass: "I approve"
-    legend: ["Agent working", "Human"]
+    legend: ["Worker agent", "Human"]
     inputs: ["Workshop notes", "UXR notes", "PRD"]
-    lane: { one: "One agent", review: "Agent reviewing" }
+    lane: { worker: "Worker", reviewer: "Reviewer", legend: "Reviewer agent" }
     stages:
-      - { name: "Frame", both: ["Research synthesis", "PRD analysis"], full: "The agent and I work together on the synthesis of workshop notes and UXR notes, the PRD analysis and the primary core user journeys (CUJs). An agent reviews the work, I approve the framing, and the agent starts Explore." }
-      - { name: "Explore", both: ["Concepts"], full: "The agent and I build and critique concepts together. An agent reviews the work, I approve the direction, and the agent starts Validate." }
-      - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Prototype user testing with UXR", full: "The agent tests logic with spreadsheet simulators and flags conflicts. Then UXR and I test the converged prototype with sellers. Concepts that fail with sellers go back to Explore. An agent reviews the work, I approve what goes forward, using what sellers told us, and the agent starts Build." }
-      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], full: "The agent and I design together. Once I approve the design, the agent builds and runs QA through pull requests. An agent reviews the work. Engineers review and merge the code. I approve the build, and the agent starts Ship." }
-      - { name: "Ship", ai: ["Release notes"], mark: "Team sign off", full: "The agent drafts release notes and the changelog. An agent reviews the work, then the team signs off." }
+      - { name: "Frame", both: ["Research synthesis", "PRD analysis"], full: "The worker agent and I work together on the synthesis of workshop notes and UXR notes, the PRD analysis and the primary core user journeys (CUJs). The reviewer agent checks the work, I approve the framing, and the worker agent starts Explore." }
+      - { name: "Explore", both: ["Concepts"], full: "The worker agent and I build and critique concepts together. The reviewer agent checks the work, I approve the direction, and the worker agent starts Validate." }
+      - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Prototype user testing with UXR", full: "The worker agent tests logic with spreadsheet simulators and flags conflicts. Then UXR and I test the converged prototype with sellers. Concepts that fail with sellers go back to Explore. The reviewer agent checks the work, I approve what goes forward, using what sellers told us, and the worker agent starts Build." }
+      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], full: "The worker agent and I design together. Once I approve the design, the worker agent builds and runs QA through pull requests. The reviewer agent checks the work. Engineers review and merge the code. I approve the build, and the worker agent starts Ship." }
+      - { name: "Ship", ai: ["Release notes"], mark: "Team sign off", full: "The worker agent drafts release notes and the changelog. The reviewer agent checks the work, then the team signs off." }
     base: { name: "One shared repo", items: ["research", "decisions", "data", "design rules", "prototypes", "production code"] }
     # What happens between two stages, in order.
     handoff:
       title: "Between stages"
       steps:
-        - { who: review, title: "An agent reviews the work", text: "At the end of every stage" }
+        - { who: review, title: "Reviewer agent checks", text: "At the end of every stage" }
         - { who: me, title: "I approve the stage", text: "As the designer, I orchestrate the agents" }
-        - { who: agent, title: "The agent initiates the next stage", text: "With me in the loop as a collaborator" }
+        - { who: agent, title: "Worker agent initiates the next stage", text: "With me in the loop as a collaborator" }
 ship:
   steps: ["Designer and agent build", "Design system check", "Engineering’s checks", "Production"]
   rules: ["Standards", "Guidelines", "Rules"]
@@ -463,7 +463,7 @@ For TrueCRM Pipeline, AI helped at every stage, but each tool had its own agent,
 
 ## Now agents move the work, and I decide at every gate
 
-One agent works across stages from one shared repo, so I no longer carry context. We’re gradually moving projects to it.
+One worker agent spans every stage in one shared repo, so I no longer carry context. We’re gradually moving projects to it.
 
 <WorkLoop {...frontmatter.workflow.joined} label="Version 2, the new process for all future TrueCRM projects" />
 
