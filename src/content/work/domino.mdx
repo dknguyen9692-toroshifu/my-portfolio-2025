@@ -24,21 +24,21 @@ glance:
   story:
     - ["Problem", "Data scientists use Domino’s environments, reusable software setups, to run their code. When they couldn’t find the right one, they kept making new ones."]
     - ["What I did", "Redesigned environments around finding and reusing an existing one, while still letting data scientists create their own."]
-    - ["Result", "A cluttered catalog became one people could reuse from, and helped customers waste less computing power and storage."]
+    - ["Result", "A cluttered catalog became one people could reuse from, and helped customers waste less compute and storage."]
   rows:
     - [Role, "Sole designer, leading research and design"]
     - [Team, "1 PM and a small engineering team"]
     - [Timeline, "About 3–4 months, from discovery to launch"]
   statsTitle: Impact
   stats:
-    - { to: 61, suf: "%", label: fewer environments made and never used }
+    - { to: 61, suf: "%", label: fewer accidental environments }
     - { to: 35, suf: "%", label: more environment reuse }
     - { to: 40, pre: "~", suf: "%", label: faster setup }
 # "The problem": the warning signs before the redesign (<Signals />).
 signals:
   - { group: Cost, value: Common, label: "New environments never used after their build", trend: up }
   - { group: Admins, value: Manual, label: Cleanup of abandoned environments, trend: up }
-  - { group: Product, value: Slow, label: "Getting from \"create\" to an environment that’s ready to use", trend: up }
+  - { group: Product, value: Slow, label: "From \"create\" to a working build", trend: up }
   - { group: Product, value: Low, label: Reuse of existing environments, trend: down }
 # "What we learned": three research insights, each with the decision it led to (<Insights />).
 insights:
@@ -46,11 +46,11 @@ insights:
     text: "They wanted to browse and compare environments, but the list showed almost no detail and couldn’t be filtered."
     decision: We focused on discovery first.
   - title: "The “advanced” path was actually the common one."
-    text: "Most people started from a file listing the software packages they need (`requirements.txt` or Conda), yet the product treated it as advanced."
+    text: "Most people set up from a `requirements.txt` or Conda file, yet the product treated it as advanced."
     decision: We made it one of the main ways to start.
   - title: Experts still need advanced options.
-    text: Editing the Dockerfile, the instructions that build an environment, mattered to a smaller group of experts.
-    decision: "We kept it, with suggestions as they type, and placed it last."
+    text: Dockerfile editing mattered to a smaller group of power users.
+    decision: "We kept it, with syntax suggestions, and placed it last."
 # "What happened": bars are relative (before = 100), so they follow from the percentages.
 results:
   - to: 61
@@ -73,16 +73,16 @@ results:
 story:
   - kicker: Before
     title: A catalog that kept growing
-    text: Data scientists couldn’t tell environments apart, so they made new ones. Each one used computing power and storage, and made the catalog harder to search for the next person.
+    text: Data scientists couldn’t tell environments apart, so they made new ones. Each one triggered a build, cost compute and storage, and made the catalog harder to search for the next person.
   - kicker: After · 1 · Find
     title: Narrow it down
     text: Data scientists can filter by tag, owner, package or date to narrow the catalog down to the few environments that fit.
   - kicker: After · 2 · Peek
     title: Look before you open
-    text: A quick view shows what an environment is made of, including the setup it starts from and its software packages, so data scientists don’t have to leave the list.
+    text: A quick view shows what an environment is made of, including its base image and packages, so data scientists don’t have to leave the list.
   - kicker: After · 3 · Pick a path
     title: Start from how people work
-    text: "There are three clear ways to start: upload a file that lists the packages needed, which is how most people worked, pick Python packages, or write Dockerfile instructions, which are placed last for the experts who need them."
+    text: "There are three clear ways to start: a requirements.txt or Conda file, which is how most people worked, Python packages, and Dockerfile instructions, which are placed last for the experts who need them."
   - kicker: After · 4 · Review, then build
     title: Review before building
     text: Data scientists review their choices before anything is built, which helps them avoid creating an environment by accident.
@@ -93,7 +93,7 @@ tour:
     title: Filtering down to the right environment
     text: "The old list couldn’t be filtered. Now data scientists can narrow it down to the few environments that fit what they need."
     notes:
-      - { title: "Combined filters", text: "Filters can be combined, by tag and creation date for example, and stay visible above the environments list." }
+      - { title: "Combined filters", text: "Filters can be combined, by tag and creation date for example, and stay visible as chips above the environments list." }
       - { title: "Easier to compare", text: "In this example, 21 custom environments are narrowed down to 3, which makes it easier to compare them and pick the right one." }
     shots:
       - src: /work/domino/screen-find.webp
@@ -116,8 +116,8 @@ tour:
         caption: "The same page, with an environment’s quick view open"
         pins: [[30.8, 66.4], [82.2, 10.4]]
   - kicker: 3–4 · Pick a path, then review
-    title: A guided flow instead of a pop-up
-    text: "A step-by-step panel guides data scientists through creating an environment. They pick a setup to start from, edit its files with suggestions as they type, add tags, choose who can find it, and review everything before it builds."
+    title: A guided flow instead of a modal
+    text: "A multi-step drawer guides data scientists through creating an environment. They pick a base, modify files with syntax suggestions, add tags, choose who can find it, and review everything before it builds."
     shots:
       - src: /work/domino/global-environments-created-2750.webp
         width: 2750
@@ -133,9 +133,9 @@ tour:
 
 ## The problem
 
-Domino is an enterprise AI platform used by 20% of the Fortune 100, from pharma to banking. Every piece of work a data scientist runs on it, from a notebook to a deployed model, runs inside an **environment**: a saved, shareable setup with the software that work needs to run. Environments are the foundation of Domino's core promise, reproducible data science: anyone can run the same work again and get the same result.
+Domino is an enterprise AI platform used by 20% of the Fortune 100, from pharma to banking. Every piece of work a data scientist runs on it, from a notebook to a deployed model, runs inside an **environment**: a versioned, shareable template built on a Docker image. Environments are the foundation of Domino's core promise, reproducible data science.
 
-But the experience around them assumed people already knew exactly which environment they needed, and most didn't. They ended up making new ones in a cramped pop-up, which made it easy to create environments by accident, and every one of them used computing power and storage.
+But the experience around them assumed people already knew exactly which environment they needed, and most didn't. They ended up making new ones in a cramped modal, which made it easy to create environments by accident, and every one of them triggered a build.
 
 <WorkSketch label="Two data scientists at work: one at a laptop on a desk that rests on a solid environment; the other, unsure which environment they need, beside a growing pile of accidental ones" />
 
@@ -147,13 +147,13 @@ The cluttered catalog affected customers, admins and the product itself.
 
 ## What we learned
 
-We ran about a dozen sessions with data scientists, interviewing them and watching them work, and reviewed support tickets. Three insights stood out, and each one led to a design decision.
+We ran about a dozen interviews and contextual inquiries with data scientists, and reviewed support tickets. Three insights stood out, and each one led to a design decision.
 
 <Insights items={frontmatter.insights} decisionLabel="Decision" />
 
 ## Making reuse the easy path
 
-Every accidental environment started with someone who couldn't find the one they needed. The design goal was to make reuse easier than creation. The next few slides show the idea in drawings, before the real screens.
+Every accidental environment started with someone who couldn't find the one they needed. The design goal was to make reuse easier than creation. The next few slides will discuss conceptually what that meant.
 
 <ReuseSketch reuse="Reuse" create="Create" label="The stick figure at a signpost on the line: Reuse points a few steps along to a shelf of tidy environments, the one they need ticked in orange; Create points up a long dashed staircase to an unbuilt environment" />
 
@@ -171,13 +171,13 @@ Reusing an environment became the easy path, and far fewer environments were cre
 
 <Results items={frontmatter.results} />
 
-Fewer accidental environments meant less wasted computing power and storage for customers, less cleanup for admins, and a cleaner catalog, which is what made reuse possible.
+Fewer accidental environments meant less wasted build compute and storage for customers, less cleanup for admins, and a cleaner catalog, which is what made reuse possible.
 
 ## What I learned
 
 **Reproducibility is a form of trust.** Data scientists need to know exactly what produced a result before they can trust it.
 
-**Designing for machine learning meant learning the technology under it.** I had to understand how the software behind a model is packaged, run and tracked. That’s what later let me work with AI engineers on how AI reaches its answers, as well as on its screens, right as AI was about to take off.
+**Designing for ML meant learning the infrastructure under it.** Containers, compute and versioning stopped being abstractions. That fluency is what later let me work at the substrate level alongside AI engineers, right as AI was about to take off.
 
 <StackSketch label="The site's stick figure sets the top container onto a neat stack of three, its label in orange, while loose, unused copies fade behind him." />
 
@@ -185,6 +185,6 @@ Fewer accidental environments meant less wasted computing power and storage for 
 
 Alongside this work, I partnered with another design lead and a brand agency to overhaul Domino's design system and brand. I also helped design its global navigation and worked with the engineering team to implement it.
 
-**A design system can ship in layers.** We first restyled the components teams already used, with new fonts, icons and colors, and only changed how they work if there was time, so teams could adopt the new brand without rebuilding their pages.
+**A design system can ship in layers.** We first restyled the components teams already used, with new type, icons and color tokens, and kept behavior changes as stretch goals, so teams could adopt the new brand without a rewrite.
 
 <Figure src="/work/domino/nav-open-collapsed.webp" alt={"Domino's new global navigation in its two sizes. Open: the product switcher set to Lab, Search, Recents, then Projects, Models, Endpoints, Data, Environments (selected), Tags and Model Monitor, with Documentation, Notifications and the account at the bottom. Collapsed: the same items in the same order, as a narrow rail of icons."} caption={"The new global navigation, open and collapsed to a rail of icons"} width={719} height={1712} />

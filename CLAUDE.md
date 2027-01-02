@@ -31,7 +31,6 @@ There is no linter. Tests use Node's built-in runner (no dependencies). `tests/w
 
 ## Architecture
 
-- **Write for someone new to the subject.** Name the real thing instead of describing it (“Recommended actions, like creating an opportunity”, not “grouped by what they move”), and explain a specialist word in a few plain words the first time it appears in each case study. Product names, metric names and quotes stay as they are.
 - **All copy lives in content, never in code.**
   - `src/content/line.yaml`: every stop on the walk (id, type, `x`, title, meta, story, …). Order comes from `x`, which is where the place is painted: moving one means repainting it.
   - `src/content/work/*.mdx`: one case study per door. Frontmatter schema in `src/content.config.ts`. Body is `## Section` headings, Markdown prose, `<Figure src alt caption />` and `<Stats items={[…]} />`. These components are injected by `src/pages/work/[slug].astro`; MDX files don't import them.

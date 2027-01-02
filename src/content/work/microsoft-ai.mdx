@@ -7,22 +7,22 @@ focus: "Microsoft AI"
 year: "2026–present"
 tenure: "2026–present"
 summary: "This story is still being written."
-description: "An early look at TrueCRM Pipeline, which I'm leading design on at Microsoft Advertising: it shows sellers how close they are to quota and what to do next."
+description: "An early look at TrueCRM Pipeline, which I'm leading design on at Microsoft Advertising: one honest pipeline for sellers that rolls up to leaders' forecast."
 soon: true
 # The share card, /og/microsoft-ai.jpg: redo with `node reference/paint/cards.mjs`.
 share:
-  line: "An early look at TrueCRM Pipeline: how sellers see what to do next."
+  line: "An early look at TrueCRM Pipeline: one honest pipeline for sellers."
   alt: "Microsoft AI, a case study by Khiem Nguyen. In the painting behind the title, Khiem sits at a desk by a wide window at dawn, with mountains beyond."
 glance:
   # The short version: the whole project in three lines, for someone who stops here.
   story:
-    - ["Problem", "Microsoft Advertising’s sellers have six months at a time to reach a sales target, called a quota. When they or their leaders needed a forecast, they had to piece it together by hand from several tools."]
-    - ["What I’m doing", "Redesigning Pipeline, where sellers track their sales in progress, so they can see how close they are to quota and what to do next."]
-    - ["Where it stands", "A record-keeping chore is becoming a number sellers can trust and act on, and will launch as part of TrueCRM v2."]
+    - ["Problem", "Microsoft Advertising’s sellers manage their pipeline in half-year cycles. When they or their leaders needed a forecast, they had to piece it together by hand from several tools."]
+    - ["What I’m doing", "Redesigning pipeline around where sellers will really land against quota, while helping them spot upside opportunities and protect revenue at risk."]
+    - ["Where it stands", "A logging chore is becoming a number sellers can trust, and will launch as part of TrueCRM v2."]
   rows:
     - [Role, "Design lead, TrueCRM Pipeline"]
     - [Org, "Microsoft Advertising"]
-    - [Team, "1 PM, 1 UX researcher and 5 engineers, along with stakeholders in Business and Sales Operations"]
+    - [Team, "1 PM, 1 UXR, 5 engineers, along with Business and Sales Ops stakeholders"]
     - [Timeline, "November 2026 to now"]
   stats: []
 # Designed in code, shipped by designers: one piece of UI on its way to production.
@@ -97,43 +97,43 @@ needs:
         text: "Sellers can see what’s billed, what’s still to bill, and what’s still an open opportunity."
       - icon: flow
         title: "One place to work"
-        text: "Sellers see their opportunities, projection and next actions together, instead of switching between tools."
+        text: "Pipeline, projection and actions are together, so sellers don’t have to stitch them."
       - icon: decide
         title: "A clear next step"
-        text: "Pipeline is connected to client meetings and the client’s goals, so it can suggest what to do next."
+        text: "Pipeline is tied to engagements and the client’s context, so it can guide what to do next."
   - title: "Leaders"
     items:
       - icon: forecast
         title: "Forecast with confidence"
-        text: "Every seller’s numbers add up to a forecast leaders can commit to."
+        text: "Accurate seller pipelines roll up into a forecast leaders can commit to."
       - icon: risk
         title: "See risk early"
-        text: "Leaders see shortfalls and delays early enough to send support or change where they invest."
+        text: "Gaps and slippage show up in time to redirect coverage, partner support or investment."
       - icon: coach
-        title: "Know where to help"
+        title: "Coach and allocate"
         text: "Leaders see which sellers, accounts and opportunities need attention."
       - icon: review
         title: "Run credible business reviews"
-        text: "Leaders can explain what changed and why, instead of matching up numbers by hand."
+        text: "Leaders can explain what moved with real drivers, instead of reconciling numbers by hand."
 pains:
   - icon: money
     title: "The wrong metrics"
-    text: "Nothing separated billed revenue from open opportunities (potential revenue), so sellers couldn’t tell how much of their total they could count on."
+    text: "Nothing separated billed revenue from open opportunities (potential revenue), so the outlook didn’t show how money was actually moving."
   - icon: tools
-    title: "Spread across tools"
-    text: "Sales and forecast numbers lived in several tools, and sellers put them together by hand."
+    title: "Fragmented across tools"
+    text: "Pipeline and outlook lived in several tools, and sellers stitched the data together by hand."
   - icon: link
     title: "Disconnected from the work"
-    text: "Pipeline wasn’t connected to client meetings or the client’s goals, so it never pointed to a next step."
+    text: "Pipeline wasn’t tied to client engagements or the client’s context, so it never pointed to a next step."
 # "What sellers told us": the seller validation's three findings and where each shows in the design (<Insights />).
 # "The hard calls": two decisions, each with what it gave up (Khiem's pick, from the project's decision log).
 calls:
   - title: "Every step forward needs an engagement."
-    text: "Leaders want to know what moves opportunities forward, so Sales Operations needed an engagement, such as a client meeting, linked each time."
+    text: "Leaders want to know what moves opportunities forward, so Sales Ops needed a client engagement linked to every step forward."
     decision: "This adds one more step for sellers. To keep it quick, they can link an engagement they’ve already logged, or create one right there."
     image: { src: /work/microsoft-ai/close-link.webp, width: 1100, height: 428, alt: "Moving forward needs a saved engagement for this opportunity, as evidence for the move. The seller searches their engagements and finds the Measurement check-in." }
   - title: "The projection can’t show spending pace yet."
-    text: "TrueCRM can’t track daily spend yet, so the projection counts the budget a customer has left, not how fast they’re spending it."
+    text: "TrueCRM can’t track daily spend yet, so projected billed revenue counts the budget that’s left, not how fast it’s being spent."
     decision: "The projection can’t show yet when a customer is spending slower than planned."
     image: { src: /work/microsoft-ai/close-pace.webp, width: 660, height: 257, alt: "An opportunity’s budget: $15,000 in all, $2.9K billed so far and $12.1K projected to bill, which is what’s left." }
 insights:
@@ -141,7 +141,7 @@ insights:
     text: "Sellers trusted the projection more once they could tell billed revenue apart from open opportunities."
     decision: "The bar keeps billed revenue and open opportunities apart."
   - title: "Sellers want their judgment to count."
-    text: "Sellers wanted their own estimate shown alongside the system’s number."
+    text: "Sellers wanted their own call visible alongside the system’s number."
     decision: "That led directly to the Sales call, where sellers add their own number beside the projection."
   - title: "Sellers like being guided to a next step."
     text: "Sellers responded well to the overview page guiding them from where they stand to their best next actions."
@@ -156,18 +156,18 @@ measures:
     text: "We’ll look at how many sellers use Pipeline each week."
   - icon: moved
     title: "Pipeline health"
-    text: "We’ll look for fewer opportunities that have stopped moving, and more that move forward with a logged customer meeting."
+    text: "We’ll look for fewer stale opportunities, and more that move forward with a logged customer meeting."
 bet:
   money:
-    title: "What’s billed, and what isn’t yet"
+    title: "How money actually moves"
     items: ["Billed", "Projected to bill", "Weighted pipeline"]
   seller:
-    title: "One place, with one clear projection per seller"
+    title: "One place, one honest projection per seller"
   leaders:
-    title: "A forecast leaders can trust"
+    title: "A forecast leaders can run on"
   data:
-    title: "Connected to client work"
-    items: ["Client meetings", "Client goals", "Product priorities"]
+    title: "Connected to the work"
+    items: ["Engagements", "Client objectives", "Product priorities"]
   next:
     title: "Recommended actions to close the gap to quota"
 build:
@@ -199,16 +199,16 @@ rollup:
     - { name: "Omar", billed: 26, projected: 31, weighted: 12, quota: 95 }
 paths:
   place:
-    - { q: "Am I on track?", a: "Where they’re likely to land against quota" }
-    - { q: "Where should I focus?", a: "Customers ranked by how far they are behind target" }
-    - { q: "What can I do about it?", a: "Actions for each customer, and how much each one could add" }
+    - { q: "Am I on track?", a: "One projection against quota" }
+    - { q: "Where should I focus?", a: "Customers ranked by their gap" }
+    - { q: "What can I do about it?", a: "Each customer’s moves, with what they add" }
     - { q: "What if I add this opportunity?", a: "Its impact, shown before it’s saved" }
-    - { q: "Did my number move?", a: "The projection updates right away" }
+    - { q: "Did my number move?", a: "The projection updates in place" }
   next:
-    - { q: "What’s going on with this client?", a: "Recent client meetings and the client’s goals, beside the pipeline" }
+    - { q: "What’s going on with this client?", a: "Engagements and the client’s objectives, beside the pipeline" }
     - { q: "What should I do next?", a: "Recommended actions, like creating an opportunity" }
-    - { q: "What should I pitch?", a: "Products that fit the client’s goals and performance, and why" }
-    - { q: "I just met with them.", a: "Log the meeting, and the opportunity moves to its next step" }
+    - { q: "What should I pitch?", a: "Products that fit the client’s objectives and performance, with why" }
+    - { q: "I just met with them.", a: "Log the engagement, and the opportunity moves to its next step" }
 tour:
   - kicker: "1 · Pipeline overview"
     title: "A guided path to the next best action"
@@ -216,7 +216,7 @@ tour:
     notes:
       - { title: "Plain language summary insights", text: "These highlight what needs attention first, for example the customers furthest behind target, and take sellers directly to them in the customers table." }
       - { title: "Pipeline based projection", text: "This shows where a seller is likely to land against quota, and separates billed revenue from open opportunities." }
-      - { title: "Recommended actions", text: "These are things sellers can do next, like creating an opportunity, adding their own estimate (the Sales call), or focusing on customers behind target." }
+      - { title: "Recommended actions", text: "These are grouped by how they help: moving the projection, keeping the Sales call current, or prioritizing customers." }
     shots:
       - src: /work/microsoft-ai/screen-overview.webp
         width: 2160
@@ -254,7 +254,7 @@ tour:
         pins: [[52.6, 28.9], [63.4, 64.3], [79.8, 61]]
   - kicker: "4 · Moving to Pitch"
     title: "Seeing the impact before moving forward"
-    text: "When a proposal is ready to present, the opportunity moves from the Plan stage to Pitch. Sellers first link the engagement that supports the move, such as a customer meeting, and see how it changes their projection before confirming."
+    text: "To move an opportunity from Plan to Pitch, sellers first link the customer engagement that supports it. They can then review how the move will impact their projection before confirming it."
     shots:
       - src: /work/microsoft-ai/demo/move-6-2880.webp
         width: 2880
@@ -266,7 +266,7 @@ tour:
 workspace:
   - kicker: "In TrueCRM · a concept"
     title: "The seller’s work, already prioritized"
-    text: "Pipeline shows sellers where they stand, and Sales Intelligence helps them act on it. It’s an AI workspace in TrueCRM that opens on Today, where AI agents have already gone through the seller’s customers and pipeline and prioritized what to work on."
+    text: "Pipeline shows sellers where they stand, and Sales Intelligence helps them act on it. It’s an AI workspace in TrueCRM that opens on Today, where agents have already gone through the seller’s book and pipeline and prioritized what to work on."
     notes:
       - { title: "A summary of the half", text: "This tells sellers where they stand against quota, and what changed with their customers." }
       - { title: "The day’s work, in order", text: "Each item says where it comes from and why it matters, with one button to start." }
@@ -349,7 +349,7 @@ launch:
 
 ## What TrueCRM Pipeline is
 
-TrueCRM is Microsoft Advertising’s internal CRM, the tool its sellers use to manage their customers. Its first version has launched, and Pipeline is part of v2, which I’m working on now. TrueCRM Pipeline is where sellers track their sales in progress: how much is billed, how close they’ll get to their quota (their sales target for the half-year), and which customers to focus on. For leaders, every seller’s pipeline adds up to one view of the business, so they can see where it’s falling short, why, and where to invest.
+TrueCRM is Microsoft Advertising’s internal CRM. Its first version has launched, and Pipeline is part of v2, which I’m working on now. TrueCRM Pipeline is where Microsoft Advertising’s sellers manage their pipeline day to day: how their money is moving, where they’ll land against quota, and which customers in their book to prioritize. For leaders, every seller’s pipeline adds up to one view of the business: it’s how they keep a pulse on it, find the gaps and the drivers behind them, and make strategic business development decisions.
 
 <PipeRollup build={frontmatter.build} {...frontmatter.rollup} label="One seller’s Pipeline based projection builds up on a bar against a $120K quota: billed revenue, $38K, projected billed revenue, $50K, and weighted pipeline, $15K, making $103K, $17K short. Then it zooms out into the leaders’ business review, a table of six sellers, sample data, each with the same parts against their quota and their gap; together $583K against $645K, $62K short." />
 
@@ -359,7 +359,7 @@ TrueCRM is Microsoft Advertising’s internal CRM, the tool its sellers use to m
 
 ## The problem for leaders
 
-**Leaders couldn’t run the business.** Microsoft Advertising’s sales org had no reliable way to track sales in progress or predict where they would end up. Forecasts were calculated by hand and pulled from several systems, and they didn’t reflect what was really happening, seller by seller, client by client. Leaders couldn’t see what was driving the business.
+**Leaders couldn’t run the business.** Microsoft Advertising’s sales org had no reliable way to manage pipeline or project the outlook. Forecasts were calculated by hand and pulled from several systems, and they didn’t reflect what was really happening, seller by seller, client by client. Leaders couldn’t see what was driving the business.
 
 <GapSketch label="The site’s stick figure in front of a wall of numbers, scratching their head under an orange question mark." />
 
@@ -371,33 +371,33 @@ TrueCRM is Microsoft Advertising’s internal CRM, the tool its sellers use to m
 
 ## What sellers and leaders needed
 
-Pipeline had become a record-keeping chore for sellers and a number leaders couldn’t commit to. Each needed something different from it, and the leaders’ forecast could only be as good as the sellers’ numbers.
+Pipeline had become a logging chore for sellers and a number leaders couldn’t commit to. Each needed something different from it, and the leaders’ forecast could only be as good as the sellers’ numbers.
 
 <IconList groups={frontmatter.needs} />
 
 ## The bet
 
-The bet had three parts: separate what’s billed from what isn’t yet, bring everything into one place, and connect it to sellers’ work with clients. Then Pipeline can tell a seller what to do next, and give leaders a forecast they can trust.
+The bet had three parts: rebuild pipeline on how money actually moves, bring it into one place, and connect it to the work behind it. Then the numbers can tell a seller what to do next, and roll up into a forecast leaders can trust.
 
 <MoneyFlow {...frontmatter.bet} />
 
 ## The bet, part 1: Pipeline built on real money
 
-The bet started with the numbers. A seller’s projection now has three parts: revenue that’s already billed, revenue that’s still to be billed, and weighted pipeline, which is their open opportunities, each counting for more as it gets closer to being won. Sellers can see how much they can count on, and how far they are from quota.
+The bet started with the numbers. Our mission was to redefine pipeline’s underlying concepts and metrics, so sellers get an accurate picture of how money moves through their pipeline: what’s already billed, what’s still to bill, and what’s still an open opportunity.
 
 <PipeBar {...frontmatter.build} label="The Pipeline based projection bar as the product draws it, built up one part at a time against a $120K quota, from the prototype’s composition simulator with sample data: billed revenue, $38K; plus projected billed revenue, $50K, making expected billed revenue of $88K; plus weighted pipeline, $15K (Accepted $4K, Pitch $8K, Plan $3K), making a Pipeline based projection of $103K, 86% of quota, $17K short." />
 
 ## The bet, part 2: Everything in one place
 
-Sellers can find the answers to their questions in one place, and every action they take updates their projection. They no longer have to export data and combine it in a second tool.
+Sellers can find the answers to their questions in one place, and every action they take updates their projection. They no longer have to export data or stitch it together from a second tool.
 
-<ThinkPath steps={frontmatter.paths.place} label="A seller’s path through Pipeline: Am I on track? Where they’re likely to land against quota. Where should I focus? Customers ranked by how far they are behind target. What can I do about it? Actions for each customer, and how much each one could add. What if I add this opportunity? Its impact, shown before it’s saved. Did my number move? The projection updates right away." />
+<ThinkPath steps={frontmatter.paths.place} label="A seller’s path through Pipeline: Am I on track? One projection against quota. Where should I focus? Customers ranked by their gap. What can I do about it? Each customer’s moves, with what they add. What if I add this opportunity? Its impact, shown before it’s saved. Did my number move? The projection updates in place." />
 
 ## The bet, part 3: Connected data guides the next action
 
-We brought client meetings, the client’s goals and the projection together, so Pipeline can suggest what to do next instead of only recording what’s already done.
+We brought engagements, the client’s context and the projection together, so pipeline can guide sellers to their next action instead of only logging their work.
 
-<ThinkPath steps={frontmatter.paths.next} label="A seller’s path with one client: What’s going on with this client? Recent client meetings and the client’s goals, beside the pipeline. What should I do next? Recommended actions, like creating an opportunity. What should I pitch? Products that fit the client’s goals and performance, and why. I just met with them: log the meeting, and the opportunity moves to its next step." />
+<ThinkPath steps={frontmatter.paths.next} label="A seller’s path with one client: What’s going on with this client? Engagements and the client’s objectives, beside the pipeline. What should I do next? Recommended actions, like creating an opportunity. What should I pitch? Products that fit the client’s objectives and performance, with why. I just met with them: log the engagement, and the opportunity moves to its next step." />
 
 ## In the product
 
@@ -463,13 +463,13 @@ For TrueCRM Pipeline, AI helped at every stage, but each tool had its own agent,
 
 ## Now agents move the work, and I decide at every gate
 
-One worker agent now covers every stage. It works from one shared repo that holds the research, decisions and design rules, so I no longer carry context. We’re gradually moving projects to it.
+One worker agent spans every stage in one shared repo, so I no longer carry context. We’re gradually moving projects to it.
 
 <WorkLoop {...frontmatter.workflow.joined} label="Version 2, the new process for all future TrueCRM projects" />
 
 ## Designed in code, shipped by designers
 
-Here is what the Build stage looks like up close. Beyond using AI for design explorations, we designers ship code to production. On TrueCRM, we own the front end, the part sellers see and use, and build it with AI agents. I spearheaded this initiative for the team, in collaboration with our PM and engineering partners.
+Here is what the Build stage looks like up close. Beyond using AI for design explorations, we designers ship code to production. On TrueCRM, we own the front end and build the UI with AI agents. I spearheaded this initiative for the team, in collaboration with our PM and engineering partners.
 
 <ShipLine {...frontmatter.ship} label="How a UI change reaches production" />
 
