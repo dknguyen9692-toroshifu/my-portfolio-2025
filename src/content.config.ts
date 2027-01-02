@@ -99,13 +99,13 @@ const workLoop = z.object({
   hand: z.boolean().optional(), tag: z.string(), pass: z.string(), legend: z.array(z.string()).length(2), inputs: z.array(z.string()).min(1),
   stages: z.array(z.object({
     name: z.string(), both: z.array(z.string()).optional(), ai: z.array(z.string()).optional(), people: z.string().optional(),
-    mark: z.string().optional(), agent: z.string().optional(), fork: z.boolean().optional(), full: z.string(),
+    mark: z.string().optional(), full: z.string(),
   })).length(5),
   base: z.object({ name: z.string(), items: z.array(z.string()).min(1) }),
   inside: z.object({ title: z.string(), agents: z.array(z.string()).length(2), me: z.string(), writes: z.string(), reads: z.string() }).optional(),
   // the connected version: what happens between two stages, and who does it
   handoff: z.object({ title: z.string(), steps: z.array(z.object({ who: z.enum(['review', 'me', 'agent']), title: z.string(), text: z.string() })).length(3) }).optional(),
-  lane: z.object({ one: z.string(), many: z.string(), review: z.string() }).optional(), // the connected version's agents
+  lane: z.object({ one: z.string(), review: z.string() }).optional(), // the connected version's agents
   close: z.string().optional(),
 });
 

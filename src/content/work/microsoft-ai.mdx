@@ -27,7 +27,7 @@ glance:
   stats: []
 # Designed in code, shipped by designers: one piece of UI on its way to production.
 # The two workflow slides: the same five stages, by hand (how Pipeline was built), then connected (the finished workflow; projects move to it gradually).
-# `both` is work a person and an agent do together, `ai` is the agent’s alone, `people` is people’s alone; `agent` is who works inside that stage’s tool; `fork` splits the one agent into several; `mark` is what I do between this stage and the next (`pass` unless set; empty where both stages share a tool, so nothing is carried); `full` is the whole wording, for screen readers and the text version.
+# `both` is work a person and an agent do together, `ai` is the agent’s alone, `people` is people’s alone; `mark` is what I do between this stage and the next (`pass` unless set; empty where both stages share a tool, so nothing is carried); `full` is the whole wording, for screen readers and the text version.
 workflow:
   hand:
     hand: true
@@ -36,10 +36,10 @@ workflow:
     legend: ["Agent", "Human"]
     inputs: ["Workshop notes", "UXR notes", "PRD"]
     stages:
-      - { name: "Frame", both: ["Research synthesis", "PRD analysis"], agent: "Own agent", full: "AI and I work together on the research synthesis, the PRD analysis and the primary core user journeys (CUJs), in a separate tool. I carry the learnings and CUJs over." }
-      - { name: "Explore", both: ["Concepts"], agent: "Own agent", full: "AI and I build and compare concepts together in a separate tool. I pick and combine." }
-      - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Prototype user testing with UXR", agent: "Own agent", full: "AI tests logic with spreadsheet simulators, in another separate tool. UXR and I test the converged prototype with sellers, and I carry the findings over." }
-      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], mark: "", agent: "Two agents", full: "The design agent and I design together, and agents handle the code and QA. The design agent and the build agent don’t talk to each other, so I carry messages between them. Both work from one shared folder: the design agent writes the specs, data and decisions there, and the build agent reads them and writes a question when it’s unsure. The folder reached 80+ versions in 4 days, with 110+ design decisions logged. Engineers merge. Ship happens in the same tool, so I have no context to carry over." }
+      - { name: "Frame", both: ["Research synthesis", "PRD analysis"], full: "AI and I work together on the research synthesis, the PRD analysis and the primary core user journeys (CUJs), in a separate tool. I carry the learnings and CUJs over." }
+      - { name: "Explore", both: ["Concepts"], full: "AI and I build and compare concepts together in a separate tool. I pick and combine." }
+      - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Prototype user testing with UXR", full: "AI tests logic with spreadsheet simulators, in another separate tool. UXR and I test the converged prototype with sellers, and I carry the findings over." }
+      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], mark: "", full: "The design agent and I design together, and agents handle the code and QA. The design agent and the build agent don’t talk to each other, so I carry messages between them. Both work from one shared folder: the design agent writes the specs, data and decisions there, and the build agent reads them and writes a question when it’s unsure. The folder reached 80+ versions in 4 days, with 110+ design decisions logged. Engineers merge. Ship happens in the same tool, so I have no context to carry over." }
       - { name: "Ship", ai: ["Changelog"], mark: "Team sign off", full: "AI drafts the changelog in the same tool as Build. The team signs off. Pipeline hasn’t launched yet." }
     base: { name: "Shared folder", items: ["80+ versions", "110+ decisions"] }
     inside:
@@ -63,21 +63,21 @@ workflow:
   joined:
     tag: "Version 2"
     pass: "I approve"
-    legend: ["Agent", "Human"]
+    legend: ["Agent working", "Human"]
     inputs: ["Workshop notes", "UXR notes", "PRD"]
-    lane: { one: "One agent", many: "Multiple agents", review: "Reviewer" }
+    lane: { one: "One agent", review: "Agent reviewing" }
     stages:
-      - { name: "Frame", both: ["Research synthesis", "PRD analysis"], full: "The agent and I work together on the synthesis of workshop notes and UXR notes, the PRD analysis and the primary core user journeys (CUJs). A reviewer agent checks the work, I approve the framing, and the agent starts Explore." }
-      - { name: "Explore", both: ["Concepts"], fork: true, full: "Multiple agents run in parallel, and I build and critique concepts with them. A reviewer agent checks the work, I approve the direction, and the agent starts Validate." }
-      - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Prototype user testing with UXR", full: "The agent tests logic with spreadsheet simulators and flags conflicts. Then UXR and I test the converged prototype with sellers. Concepts that fail with sellers go back to Explore. A reviewer agent checks the work, I approve what goes forward, using what sellers told us, and the agent starts Build." }
-      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], full: "The agent and I design together. Once I approve the design, the agent builds and runs QA through pull requests. A reviewer agent checks the work. Engineers review and merge the code. I approve the build, and the agent starts Ship." }
-      - { name: "Ship", ai: ["Release notes"], mark: "Team sign off", full: "The agent drafts release notes and the changelog. A reviewer agent checks the work, then the team signs off." }
+      - { name: "Frame", both: ["Research synthesis", "PRD analysis"], full: "The agent and I work together on the synthesis of workshop notes and UXR notes, the PRD analysis and the primary core user journeys (CUJs). An agent reviews the work, I approve the framing, and the agent starts Explore." }
+      - { name: "Explore", both: ["Concepts"], full: "The agent and I build and critique concepts together. An agent reviews the work, I approve the direction, and the agent starts Validate." }
+      - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Prototype user testing with UXR", full: "The agent tests logic with spreadsheet simulators and flags conflicts. Then UXR and I test the converged prototype with sellers. Concepts that fail with sellers go back to Explore. An agent reviews the work, I approve what goes forward, using what sellers told us, and the agent starts Build." }
+      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], full: "The agent and I design together. Once I approve the design, the agent builds and runs QA through pull requests. An agent reviews the work. Engineers review and merge the code. I approve the build, and the agent starts Ship." }
+      - { name: "Ship", ai: ["Release notes"], mark: "Team sign off", full: "The agent drafts release notes and the changelog. An agent reviews the work, then the team signs off." }
     base: { name: "One shared repo", items: ["research", "decisions", "data", "design rules", "prototypes", "production code"] }
     # What happens between two stages, in order.
     handoff:
       title: "Between stages"
       steps:
-        - { who: review, title: "A reviewer agent checks", text: "At the end of every stage" }
+        - { who: review, title: "An agent reviews the work", text: "At the end of every stage" }
         - { who: me, title: "I approve the stage", text: "As the designer, I orchestrate the agents" }
         - { who: agent, title: "The agent initiates the next stage", text: "With me in the loop as a collaborator" }
 ship:
