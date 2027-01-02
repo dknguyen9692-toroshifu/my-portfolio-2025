@@ -17,6 +17,8 @@ export interface Stop {
   story?: string;
   story2?: string;
   slug?: string;
+  /** doors: where it leads (content.ts) */
+  href?: string;
 }
 
 /** Where he starts, the last place he can stand, and how far the painting runs. */

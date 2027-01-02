@@ -72,7 +72,7 @@ export function mountWalk(root: HTMLElement): void {
     cv.focus({ preventScroll: true });
     hint.show();
   };
-  const leave = (d: Stop) => { store(LEFT_BY, d.id); store(LAMP, '1'); location.assign(`/work/${d.slug}/`); };
+  const leave = (d: Stop) => { store(LEFT_BY, d.id); store(LAMP, '1'); location.assign(d.href!); };
   const enter = (d: Stop) => {
     hint.hide();
     if (still) leave(d);
@@ -215,7 +215,7 @@ export function mountWalk(root: HTMLElement): void {
   // --- links to case studies, and the Quick menu (a plain link to /index/ without JavaScript) ---
   root.addEventListener('click', (e) => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="/work/"]');
-    const d = a && doors.find((o) => a.pathname === `/work/${o.slug}/`);
+    const d = a && doors.find((o) => a.pathname === o.href);
     if (!d) return;
     if (a.closest('[data-stop]') && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); enter(d); }
     else store(LEFT_BY, d.id);

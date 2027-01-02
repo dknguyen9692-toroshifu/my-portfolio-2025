@@ -1,0 +1,52 @@
+---
+// A case study's page, full (pages/work/[slug].astro) or in one minute (pages/work/[slug]/short.astro): the article
+// (the slot), the deck made from it, and the way in and out of its door.
+import type { ComponentProps } from 'astro/types';
+import Base from './Base.astro';
+import Deck from '../components/Deck.astro';
+import PaperFilter from '../components/PaperFilter.astro';
+
+type Props = ComponentProps<typeof Base> & {
+  /** The deck's name, for screen readers. */
+  name: string;
+  /** Its door's id on the walk. */
+  door: string;
+  slug: string;
+  /** The other version of this case study, linked from the header. */
+  other?: { href: string; label: string };
+};
+const { name, door, slug, other, ...base } = Astro.props;
+// The rooms behind the doors (reference/paint/cover.py and rooms.py).
+const COVERS: Record<string, string> = { 'microsoft-ai': 'cover-studio', tiktok: 'cover-counter', domino: 'cover-observatory', salesforce: 'cover-cabin' };
+---
+<Base {...base}>
+  <link slot="head" rel="preconnect" href="https://res.cloudinary.com" />
+  <script is:inline slot="head">document.documentElement.classList.add('deck-on')</script>
+  <main class="col case" data-case>
+    <div class="case-top">
+      <a class="btn" href={`/#${door}`}>← Back to the line</a>
+      {other && <a class="btn" href={other.href}>{other.label}</a>}
+    </div>
+    <slot />
+    <p class="end"><a class="btn" href={`/#${door}`}>← Back to the line</a></p>
+  </main>
+  <Deck title={name} {door} cover={COVERS[slug]} {other} />
+  <!-- Coming in from the walk, the page opens in the doorway's lamplight, which then fades. -->
+  <script is:inline>try{if(sessionStorage.getItem('walk:lamp')){sessionStorage.removeItem('walk:lamp');document.body.insertAdjacentHTML('beforeend','<div class="lamplight"></div>')}}catch(e){}</script>
+  <PaperFilter />
+</Base>
+<style>
+  /* With JavaScript the deck replaces the article (which stays in the HTML as its source). */
+  :global(html.deck-on) .case { display: none; }
+  .case :global(.hook) { font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.35; }
+  .case-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .case :global(.hero) { margin-block: 32px 40px; }
+  .case :global(h2) { font-family: var(--serif); font-size: 28px; font-weight: 300; letter-spacing: -0.012em; margin: 48px 0 8px; }
+  .case :global(blockquote) { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--ink); }
+  .case :global(blockquote cite) { font-style: normal; font-size: var(--t-small); color: var(--mute); }
+  .case :global(blockquote cite)::before { content: '— '; }
+  .end { margin-top: 64px; }
+  :global(.lamplight) { position: fixed; inset: 0; z-index: 99; pointer-events: none; background: radial-gradient(circle at 50% 60%, #ffe9b8, #f6c67c 45%, #c98a55 110%); animation: lamplight 1.1s ease forwards; }
+  @keyframes lamplight { to { opacity: 0; visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { :global(.lamplight) { display: none; } }
+</style>
