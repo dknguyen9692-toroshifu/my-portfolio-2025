@@ -27,7 +27,7 @@ glance:
   stats: []
 # Designed in code, shipped by designers: one piece of UI on its way to production.
 # The two workflow slides: the same five stages, by hand (how Pipeline was built), then connected (the finished workflow; projects move to it gradually).
-# `both` is work a person and an agent do together, `ai` is the agent’s alone, `people` is people’s alone; `mark` is what I do between this stage and the next (`pass` unless set); `full` is the whole wording, for screen readers and the text version.
+# `both` is work a person and an agent do together, `ai` is the agent’s alone, `people` is people’s alone; `mark` is what I do between this stage and the next (`pass` unless set; empty where both stages share a tool, so nothing is carried); `full` is the whole wording, for screen readers and the text version.
 workflow:
   hand:
     hand: true
@@ -39,8 +39,8 @@ workflow:
       - { name: "Frame", both: ["Research synthesis", "PRD analysis"], full: "AI and I work together on the research synthesis, the PRD analysis and the primary core user journeys (CUJs), in a separate tool. I carry the learnings and CUJs over." }
       - { name: "Explore", both: ["Concepts"], full: "AI and I build and compare concepts together in a separate tool. I pick and combine." }
       - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Prototype for seller testing with UXR", full: "AI tests logic with spreadsheet simulators, in another separate tool. I create a concept prototype for seller testing, UXR and I test it with sellers, and I carry the findings over." }
-      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], full: "The design agent and I design together, and agents handle the code and QA. The design agent and the build agent don’t talk to each other, so I carry messages between them. Both work from one shared folder: the design agent writes the specs, data and decisions there, and the build agent reads them and writes a question when it’s unsure. The folder reached 80+ versions in 4 days, with 110+ design decisions logged. I hand off and engineers merge." }
-      - { name: "Ship", ai: ["Changelog"], mark: "I sign off", full: "AI drafts the changelog in a separate tool. I sign off. Pipeline hasn’t launched yet." }
+      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], mark: "", full: "The design agent and I design together, and agents handle the code and QA. The design agent and the build agent don’t talk to each other, so I carry messages between them. Both work from one shared folder: the design agent writes the specs, data and decisions there, and the build agent reads them and writes a question when it’s unsure. The folder reached 80+ versions in 4 days, with 110+ design decisions logged. Engineers merge. Ship happens in the same tool, so I have no context to carry over." }
+      - { name: "Ship", ai: ["Changelog"], mark: "I sign off", full: "AI drafts the changelog in the same tool as Build. I sign off. Pipeline hasn’t launched yet." }
     base: { name: "Shared folder", items: ["80+ versions", "110+ decisions"] }
     inside:
       title: "Inside Build"
@@ -59,7 +59,7 @@ workflow:
       text: "The agents shared no memory, so I passed messages between them and brought the findings from one stage to the next."
     - icon: flow
       title: "I repeated every change"
-      text: "Only Build had a shared source, so when something changed, I had to explain it again in the other stages."
+      text: "Only Build and Ship shared a source, so when something changed, I had to explain it again in the earlier stages."
   joined:
     tag: "Version 2"
     pass: "I approve"
@@ -449,13 +449,13 @@ Working at Microsoft AI has helped me evolve as a product designer, from using A
 
 ## My first stab at an AI-assisted workflow
 
-For TrueCRM Pipeline, AI helped at every stage, but the stages ran in separate tools, so I carried the context between them.
+For TrueCRM Pipeline, AI helped at every stage, but most stages ran in separate tools, so I carried the context between them.
 
 <WorkLoop {...frontmatter.workflow.hand} label="Version 1, how we built TrueCRM Pipeline" />
 
 ## Why it didn’t scale
 
-**Nothing connected the stages except me.** That’s fine for one designer and one feature, but it wouldn’t hold for a team.
+**Until Build, nothing connected the stages except me.** That’s fine for one designer and one feature, but it wouldn’t hold for a team.
 
 <IconList items={frontmatter.workflow.drawbacks} />
 

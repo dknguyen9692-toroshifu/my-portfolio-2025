@@ -23,17 +23,17 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
   </ol>
   <div class="flow" aria-hidden="true">
     {stages.map((s, i) => (
-      <div class={`st s${i}`} style={`--i:${i};--c:${i + 1}`}>
+      <div class:list={['st', `s${i}`, { same: s.mark === '' }]} style={`--i:${i};--c:${i + 1}`}>
         <b>{s.name}</b>
         {s.both?.map((t) => <span class="both"><svg class="bot" viewBox="0 0 16 16"><path d={AI} /></svg><svg viewBox="0 0 16 16"><path d={PERSON} /></svg><em>{t}</em></span>)}
         {s.ai?.map((t) => <span class="ai"><svg class="bot" viewBox="0 0 16 16"><path d={AI} /></svg><em>{t}</em></span>)}
         {s.people && <span class="man"><svg viewBox="0 0 16 16"><path d={PERSON} /></svg><em>{s.people}</em></span>}
         {inside && i === 3 && <div class="in-card"><WorkInside {...inside} base={base} ai={AI} person={PERSON} /></div>}
         {!hand && i > 0 && <i class="start"><svg class="bot" viewBox="0 0 16 16"><path d={AI} /></svg></i>}
-        <span class="mark">
+        {s.mark !== '' && <span class="mark">
           <svg viewBox="0 0 16 16">{hand ? <path d={PERSON} /> : <path class="ok" d="M3.5 8.4 L6.8 11.6 L12.6 4.8" />}</svg>
           <small>{s.mark ?? pass}</small>
-        </span>
+        </span>}
       </div>
     ))}
     {inside && <div class="under"><WorkInside {...inside} base={base} ai={AI} person={PERSON} /></div>}
@@ -82,7 +82,7 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
   .joined .st::before { content: ''; position: absolute; left: 50%; top: 100%; height: 26px; border-left: 2px solid color-mix(in srgb, var(--ink) 45%, transparent); }
   /* What sits in the gap: a person carrying the work over (round), or a gate they open (a diamond with a tick). */
   .st::after { content: ''; position: absolute; left: 100%; width: var(--gap); top: calc(var(--mid) - 1px); border-top: 2px solid var(--ink); }
-  .hand .st::after { border-top: 2px dashed var(--acc); }
+  .hand .st:not(.same)::after { border-top: 2px dashed var(--acc); }
   .loop .st.s4::after { width: calc(var(--gap) / 2); }
   .mark { position: absolute; z-index: 1; left: calc(100% + var(--gap) / 2); top: var(--mid); translate: -50% -50%; display: grid; place-items: center; width: 36px; height: 36px; }
   .mark::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--acc); }
@@ -151,7 +151,7 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
     .mark { left: 50%; top: calc(100% + var(--vg) / 2); scale: 0.85; }
     .mark small { top: auto; left: calc(100% + 7px); width: max-content; }
     .st::after { left: calc(50% - 1px); top: 100%; width: 0; height: var(--vg); border-top: 0; border-left: 2px solid var(--ink); }
-    .hand .st::after { border-top: 0; border-left: 2px dashed var(--acc); }
+    .hand .st:not(.same)::after { border-top: 0; border-left: 2px dashed var(--acc); }
     .loop .st.s4::after { height: 21px; width: 0; }
     .handoff { flex-direction: column; align-items: stretch; margin-top: 22px; }
     :global(.deck .body) .handoff ol { grid-template-columns: 1fr; }
