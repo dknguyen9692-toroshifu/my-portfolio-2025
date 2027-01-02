@@ -2,7 +2,7 @@
 // A few moments side by side, in time order (Microsoft AI's north star, frontmatter `day`): a still
 // close-up, when it happens, a title and a line. In the slide deck the frames rise in one by one;
 // `data-board` tells the deck to give it a slide of its own ahead of the section's tour (deck.ts).
-interface Frame { kicker: string; title: string; text: string; src: string; alt: string; width: number; height: number }
+interface Frame { kicker?: string; title: string; text: string; src: string; alt: string; width: number; height: number }
 interface Props { frames: Frame[] }
 const { frames } = Astro.props;
 ---
@@ -10,7 +10,7 @@ const { frames } = Astro.props;
   {frames.map((f, k) => (
     <li style={`--k: ${k}`}>
       <img src={f.src} alt={f.alt} width={f.width} height={f.height} loading="lazy" decoding="async" />
-      <span class="k">{f.kicker}</span>
+      {f.kicker && <span class="k">{f.kicker}</span>}
       <b>{f.title}</b>
       <p>{f.text}</p>
     </li>

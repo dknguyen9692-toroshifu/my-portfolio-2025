@@ -6,6 +6,7 @@ import GapSketch from '../../../components/GapSketch.astro';
 import IconList from '../../../components/IconList.astro';
 import Notes from '../../../components/Notes.astro';
 import Still from '../../../components/Still.astro';
+import Storyboard from '../../../components/Storyboard.astro';
 import { getShort, getStops, getWork } from '../../../lib/content';
 
 export async function getStaticPaths() {
@@ -23,7 +24,7 @@ const full = (await getWork()).find((w) => w.data.slug === d.slug)!.data;
   <h1>{d.title}</h1>
   <p class="hook">{d.summary}</p>
   <p class="meta role">{d.role}</p>
-  <Content components={{ GapSketch, IconList, Notes, Still }} />
+  <Content components={{ GapSketch, IconList, Notes, Still, Storyboard }} />
 </Case>
 <style is:global>
   .case .cta, .deck .cta { background: var(--acc); border-color: var(--acc); color: var(--bg); font-weight: 600; }

@@ -252,6 +252,8 @@ const short = defineCollection({
     description: z.string().max(160),
     // the numbered reasons beside the product screen (<Notes />), matching its pins
     notes: z.array(z.object({ title: z.string(), text: z.string() })).max(3),
+    // acting on it, side by side (<Storyboard />)
+    steps: z.array(still.extend({ title: z.string(), text: z.string() })).min(2).max(3),
     // the closing list (<IconList />)
     next: iconItems,
   }).strict(),
