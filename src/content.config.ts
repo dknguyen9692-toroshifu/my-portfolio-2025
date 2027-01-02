@@ -99,7 +99,7 @@ const workLoop = z.object({
   hand: z.boolean().optional(), tag: z.string(), pass: z.string(), legend: z.array(z.string()).length(2), inputs: z.array(z.string()).min(1),
   stages: z.array(z.object({
     name: z.string(), both: z.array(z.string()).optional(), ai: z.array(z.string()).optional(), people: z.string().optional(),
-    place: z.string().optional(), mark: z.string().optional(), full: z.string(),
+    mark: z.string().optional(), full: z.string(),
   })).length(5),
   base: z.object({ name: z.string(), items: z.array(z.string()).min(1) }),
   inside: z.object({ title: z.string(), agents: z.array(z.string()).length(2), me: z.string(), writes: z.string(), reads: z.string() }).optional(),

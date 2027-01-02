@@ -27,7 +27,7 @@ glance:
   stats: []
 # Designed in code, shipped by designers: one piece of UI on its way to production.
 # The two workflow slides: the same five stages, by hand (how Pipeline was built), then connected (the finished workflow; projects move to it gradually).
-# `both` is work a person and an agent do together, `ai` is the agent’s alone, `people` is people’s alone; `place` is where a stage’s context lived; `mark` is what I do between this stage and the next (`pass` unless set); `full` is the whole wording, for screen readers and the text version.
+# `both` is work a person and an agent do together, `ai` is the agent’s alone, `people` is people’s alone; `mark` is what I do between this stage and the next (`pass` unless set); `full` is the whole wording, for screen readers and the text version.
 workflow:
   hand:
     hand: true
@@ -36,11 +36,11 @@ workflow:
     legend: ["Agent", "Human"]
     inputs: ["Workshop notes", "UXR notes", "PRD"]
     stages:
-      - { name: "Frame", both: ["Research synthesis", "PRD analysis"], place: "Separate tool", full: "AI and I work together on the research synthesis, the PRD analysis and the primary core user journeys (CUJs), in a separate tool. I carry the learnings and CUJs over." }
-      - { name: "Explore", both: ["Concepts"], place: "Separate tool", full: "AI and I build and compare concepts together in a separate tool. I pick and combine." }
-      - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Seller testing with UXR", place: "Separate tool", full: "AI tests logic with spreadsheet simulators, in another separate tool. UXR and I test concept prototypes with sellers, and I carry the findings over." }
-      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], place: "Shared folder", full: "The design agent and I design together, and agents handle the code and QA. The design agent and the build agent don’t talk to each other, so I carry messages between them. Both work from one shared folder: the design agent writes the specs, data and decisions there, and the build agent reads them and writes a question when it’s unsure. The folder reached 80+ versions in 4 days, with 110+ design decisions logged. I hand off and engineers merge." }
-      - { name: "Ship", ai: ["Changelog"], place: "Separate tool", mark: "I sign off", full: "AI drafts the changelog in a separate tool. I sign off. Pipeline hasn’t launched yet." }
+      - { name: "Frame", both: ["Research synthesis", "PRD analysis"], full: "AI and I work together on the research synthesis, the PRD analysis and the primary core user journeys (CUJs), in a separate tool. I carry the learnings and CUJs over." }
+      - { name: "Explore", both: ["Concepts"], full: "AI and I build and compare concepts together in a separate tool. I pick and combine." }
+      - { name: "Validate", ai: ["Spreadsheet simulators"], people: "Seller testing with UXR", full: "AI tests logic with spreadsheet simulators, in another separate tool. UXR and I test concept prototypes with sellers, and I carry the findings over." }
+      - { name: "Build", both: ["Design"], ai: ["Code", "QA"], full: "The design agent and I design together, and agents handle the code and QA. The design agent and the build agent don’t talk to each other, so I carry messages between them. Both work from one shared folder: the design agent writes the specs, data and decisions there, and the build agent reads them and writes a question when it’s unsure. The folder reached 80+ versions in 4 days, with 110+ design decisions logged. I hand off and engineers merge." }
+      - { name: "Ship", ai: ["Changelog"], mark: "I sign off", full: "AI drafts the changelog in a separate tool. I sign off. Pipeline hasn’t launched yet." }
     base: { name: "Shared folder", items: ["80+ versions", "110+ decisions"] }
     inside:
       title: "Inside Build"

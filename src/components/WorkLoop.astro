@@ -2,12 +2,11 @@
 import WorkInside from './WorkInside.astro';
 // Microsoft AI's two slides on the design workflow (frontmatter `workflow`): the same five stages twice, a few
 // words each. By hand (`hand`), a person carries the work across every gap, and the only shared source is a
-// folder inside Build, whose close-up (WorkInside.astro) shows how two agents and a person worked from it; the
-// other stages each sit on a tool of their own. Connected, those have joined into one repo that every stage stands
-// on, each gap is a gate the designer opens, and the agent's sparkle on the next stage's edge is it starting that
+// folder inside Build, whose close-up (WorkInside.astro) shows how two agents and a person worked from it. Connected,
+// the folder has widened into one repo that every stage stands on, each gap is a gate the designer opens, and the agent's sparkle on the next stage's edge is it starting that
 // stage; `handoff` spells out the two steps. Both share one grid, so only what changed moves; the connected one
 // plays that change once when its slide opens. The drawing is hidden from screen readers, which get `full`, the whole wording.
-interface Stage { name: string; both?: string[]; ai?: string[]; people?: string; place?: string; mark?: string; full: string }
+interface Stage { name: string; both?: string[]; ai?: string[]; people?: string; mark?: string; full: string }
 interface Step { who: 'me' | 'agent'; title: string; text: string }
 interface Props { hand?: boolean; tag: string; pass: string; legend: string[]; inputs: string[]; stages: Stage[]; base: { name: string; items: string[] }; inside?: { title: string; agents: string[]; me: string; writes: string; reads: string }; handoff?: { title: string; steps: Step[] }; close?: string; label: string }
 const { hand = false, tag, pass, legend, inputs, stages, base, inside, handoff, close, label } = Astro.props;
@@ -30,7 +29,6 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
         {s.ai?.map((t) => <span class="ai"><svg class="bot" viewBox="0 0 16 16"><path d={AI} /></svg><em>{t}</em></span>)}
         {s.people && <span class="man"><svg viewBox="0 0 16 16"><path d={PERSON} /></svg><em>{s.people}</em></span>}
         {inside && i === 3 && <div class="in-card"><WorkInside {...inside} base={base} ai={AI} person={PERSON} /></div>}
-        {s.place && <i class:list={['place', { shared: inside && i === 3 }]}>{s.place}</i>}
         {!hand && i > 0 && <i class="start"><svg class="bot" viewBox="0 0 16 16"><path d={AI} /></svg></i>}
         <span class="mark">
           <svg viewBox="0 0 16 16">{hand ? <path d={PERSON} /> : <path class="ok" d="M3.5 8.4 L6.8 11.6 L12.6 4.8" />}</svg>
@@ -77,9 +75,6 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
   .ai { color: var(--mute); }
   /* on phones the close-up of Build sits inside its card */
   .in-card { display: none; }
-  /* where the stage's context lived: a folder of its own each time, until the repo joins them */
-  .place { margin-top: auto; align-self: start; padding: 3px 9px 4px; border-radius: 2px 6px 6px 6px; background: var(--paper); font-style: normal; font-size: var(--t-label); line-height: 1.3; color: var(--mute); }
-  .place.shared { color: var(--ink); }
   /* the agent, starting the stage it touches; the gate moves over to make room */
   .start { position: absolute; z-index: 1; left: -13px; top: var(--mid); translate: -50% -50%; display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--bg); }
   .loop .start svg { width: 12px; height: 12px; }
@@ -151,8 +146,6 @@ const PERSON = 'M8 1.5 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6 M2 15 C2 7.8 14 7.8 14 15 
     .joined .mark { left: 50%; top: calc(100% + 24px); }
     .joined .mark small { translate: none; }
     .joined .st::before { display: none; }
-    .place { margin-top: 4px; }
-    .place.shared { display: none; } /* the close-up right above says it */
     .start { left: 50%; top: 0; }
     .handoff li + li::before { display: none; }
     .mark { left: 50%; top: calc(100% + var(--vg) / 2); scale: 0.85; }
