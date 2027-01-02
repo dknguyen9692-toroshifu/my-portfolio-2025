@@ -43,7 +43,7 @@
   x: 5100
   title: TikTok
   meta: Staff product designer · 2024–26
-  story: My first agentic AI feature
+  story: The first AI feature I designed, for ad sellers
   # Doors: one result from the case study, under the story.
   story2: ~80% of sellers used it in its first quarter
   slug: tiktok
@@ -55,7 +55,7 @@
   title: Domino AI
   meta: Lead product designer · 2023–24
   story: My first foray into AI/ML tech
-  story2: 61% fewer environments built and never used
+  story2: 61% fewer software setups built and never used
   slug: domino
   thumb: containers
 
