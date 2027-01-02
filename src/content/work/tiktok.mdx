@@ -21,7 +21,7 @@ glance:
   # The short version: the whole project in three lines, for someone who stops here.
   story:
     - ["Problem", "About 3,000 sellers and sales leaders use TikTok’s CRM to manage advertising accounts. When they needed an insight, they had to dig for it across scattered tools."]
-    - ["What I did", "Designed SalesAlly, a conversational AI assistant grounded in CRM and sales opportunity data, while focusing first on reporting attainment and pipeline data."]
+    - ["What I did", "Designed SalesAlly, an AI assistant that answers sellers’ questions using TikTok’s own sales data, starting with how close they are to target and which opportunities are open."]
     - ["Result", "Switching between dashboards became simply asking SalesAlly, which shipped on time to every global sales region."]
   rows:
     - [Role, "Design lead for the CRM team of four designers. Owned SalesAlly, TikTok's first CRM AI copilot, from vision to MVP."]
@@ -45,7 +45,7 @@ places:
     text: Answering questions about tools, workflows and policy at any time.
   - icon: team
     title: Performance management
-    text: Giving leaders visibility into their team, along with forecast diagnostics and drill-downs.
+    text: Showing leaders how their team is doing, and what’s behind their forecast.
   - icon: whistle
     title: Sales coach
     text: Coaching sellers based on top performers’ patterns and their own history.
@@ -66,14 +66,14 @@ phases:
       text: The copilot and its initial entry points in 3M, for the most critical use cases.
     - when: Next
       title: Then unified
-      text: One assistant with specialized capabilities, across systems and surfaces.
+      text: One assistant that can do more, across the tools sellers use.
 trust:
   surface: "Suggested prompts, visible reasoning steps, a citation on every claim and one-tap actions."
   layers:
     - title: Intent matrix
-      text: Routes each question to the capability that answers it.
+      text: Decides how each type of question gets handled.
     - title: Schema + template
-      text: Defines what the model sends to the UI and what a good answer looks like.
+      text: Defines what a good answer includes, and how it’s laid out on screen.
     - title: Prompt spec
       text: "Sets the voice, and when to say there’s no source."
     - title: Eval rubric
@@ -210,7 +210,7 @@ next:
 
 ## The problem
 
-TikTok's internal CRM, 3M ("Make More Money"), is where about 3,000 advertising sellers and sales leaders manage accounts, track campaign performance and plan the next quarter. But the insights they needed were always scattered across tools, missing strategic context, and hard for leaders to analyze at team-level.
+TikTok's internal CRM, 3M ("Make More Money"), is where about 3,000 advertising sellers and sales leaders manage accounts, track campaign performance and plan the next quarter. But the insights they needed were scattered across tools, with little context on what they meant, and leaders couldn't easily see how their whole team was doing.
 
 ## One seller put it bluntly
 
@@ -232,7 +232,7 @@ Our vision mapped six places AI could help across a seller's journey, from outre
 
 **One assistant, six capabilities.** The six overlapped, so we designed SalesAlly as the single way into one smart assistant, with the six as its capabilities. The first release covered a selected few, along with AI entry points inside the 3M pages sellers already used.
 
-**Agentic reasoning, with sellers in control.** SalesAlly chooses which tools to call and reasons across multiple steps to answer a question, but it doesn't act on a seller's behalf. It makes suggestions, and the seller decides what to do with them. In client relationships, a wrong action costs more than a slow one, so we chose to earn trust before automating.
+**Agentic reasoning, with sellers in control.** SalesAlly works through a question in steps, like finding a seller's inactive accounts, then suggesting a next step for each, but it doesn't act on a seller's behalf. It makes suggestions, and the seller decides what to do with them. In client relationships, a wrong action costs more than a slow one, so we chose to earn trust before automating.
 
 <OneCopilot places={frontmatter.places} name="SalesAlly" note="All six, one place" label="One assistant, six capabilities: the six places fold into one copilot, SalesAlly" />
 
@@ -240,9 +240,9 @@ Our vision mapped six places AI could help across a seller's journey, from outre
 
 Phase 1 (May to September 2025) shipped the copilot and its initial entry points in 3M, solving for the most critical use cases.
 
-After 1.0, the focus will be to converge on one assistant offering a range of specialized capabilities, operating across systems and surfaces.
+After 1.0, the focus will be on one assistant that can do more, and works across the different tools sellers use.
 
-<PhaseLine phases={frontmatter.phases} label="Timeline: phase 1, May to September 2025, the copilot and its initial entry points in 3M, up to 1.0 shipping in September 2025; then one assistant with specialized capabilities, across systems and surfaces" />
+<PhaseLine phases={frontmatter.phases} label="Timeline: phase 1, May to September 2025, the copilot and its initial entry points in 3M, up to 1.0 shipping in September 2025; then one assistant that can do more, across the tools sellers use" />
 
 ## Three principles
 
@@ -250,7 +250,7 @@ After 1.0, the focus will be to converge on one assistant offering a range of sp
 
 ## Designing trust
 
-Trust had to be designed at two layers: the surface, what sellers see, and the substrate, the reasoning beneath the UI. Borrowing a concept from <a href="https://suffsyed.com/futurememo/designers-have-to-move-from-the-surface-to-the-substrate/" target="_blank" rel="noopener">Suff Syed</a>, we designed the substrate as deliberately as the pixels. This meant going underneath the design canvas in Figma, and touching a whole range of novel experience building blocks.
+Trust had to be designed at two layers: what sellers see on screen (the surface), and the reasoning behind it that shapes each answer (the substrate). Borrowing a concept from <a href="https://suffsyed.com/futurememo/designers-have-to-move-from-the-surface-to-the-substrate/" target="_blank" rel="noopener">Suff Syed</a>, we designed the substrate as deliberately as the pixels. This meant working beyond Figma, on how the AI handles each type of question, what a good answer includes and how answers are graded.
 
 <TrustMap {...frontmatter.trust} label="Designing trust: the surface sellers see, above the substrate beneath it: intent matrix, schema and template, prompt spec, eval rubric" />
 
@@ -292,7 +292,7 @@ Time saved was measured with timed task studies before and after SalesAlly, and 
 
 ## Answers sellers could use
 
-A low regeneration rate meant most answers were usable on the first try.
+Sellers asked SalesAlly to try again on only about 16% of answers, so most were usable on the first try.
 
 <Results items={frontmatter.quality} />
 
@@ -300,7 +300,7 @@ The other AI features in 3M reached about 79% adoption.
 
 ## One miss, and what's next
 
-**Time-to-value averaged about 160 seconds** against a 90-second target. That was partly the price of transparency, since showing the reasoning and checking sources takes time.
+**Time-to-value averaged about 160 seconds** against a 90-second target. That's the time from opening SalesAlly to using its answer, like copying or exporting it. It was partly the price of transparency, since showing the reasoning and checking sources takes time.
 
 Faster tool calls and streaming became the next investments. I'd also make answers quicker to use, through their layout, formatting and tone, and keep the reasoning and sources visible. The roadmap has three steps.
 
